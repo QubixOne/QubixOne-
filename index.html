@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>QubixOne</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <script src="https://unpkg.com"></script>
+</head>
+<body>
+
+    <section id="auth-screen" class="screen active">
+        <div class="auth-box">
+            <img src="logo.png" alt="QubixOne" class="auth-logo">
+            <h2>QubixOne</h2>
+            <p>ಖಾತೆಗೆ ಲಾಗಿನ್ ಆಗಿ ಅಥವಾ ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ</p>
+            <input type="text" id="user-contact" placeholder="ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ Email ID">
+            <input type="password" id="user-pass" placeholder="ಪಾಸ್‌ವರ್ಡ್ (Password) ಅಥವಾ OTP">
+            <div class="auth-links">
+                <span onclick="sendOTP()">OTP ಪಡೆಯಿರಿ</span>
+                <span onclick="forgotPass()">ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರುವಿರಾ?</span>
+            </div>
+            <button class="main-btn" onclick="completeAuth()">Sign In / Sign Up</button>
+        </div>
+    </section>
+
+    <section id="location-screen" class="screen">
+        <div class="globe-container">
+            <div id="globeViz"></div>
+            <div id="hand-pointer" class="hand-sticker">👆</div>
+            <p class="guide-text">ಮುಂದುವರೆಯಲು ಭೂಗೋಳವನ್ನು ಸ್ಪರ್ಶಿಸಿ</p>
+        </div>
+        <div id="selectors-box" class="selectors hidden">
+            <h3>ನಿಮ್ಮ ಸ್ಥಳ ಮತ್ತು ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ</h3>
+            <select id="country-select" onchange="loadStates()"><option value="">ದೇಶ ಆಯ್ಕೆಮಾಡಿ</option></select>
+            <select id="state-select" onchange="loadDistricts()" disabled><option value="">ರಾಜ್ಯ ಆಯ್ಕೆಮಾಡಿ</option></select>
+            <select id="district-select" onchange="loadLanguages()" disabled><option value="">ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ</option></select>
+            <select id="lang-select" onchange="enableStartBtn()" disabled><option value="">ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ</option></select>
+            <button id="start-video-btn" class="main-btn" onclick="playIntroVideo()" disabled>ಮುಂದುವರೆಯಿರಿ</button>
+        </div>
+    </section>
+
+    <section id="video-screen" class="screen">
+        <div class="video-wrapper">
+            <video id="intro-video" playsinline>
+                <source id="video-source" src="intro_kn.mp4" type="video/mp4">
+            </video>
+            <div class="video-lang-badge" id="video-lang-label">ಭಾಷೆ: ಕನ್ನಡ</div>
+            <button class="skip-btn" onclick="goToHome()">Skip ⏭</button>
+        </div>
+    </section>
+
+    <section id="home-screen" class="screen">
+        <header class="app-header">
+            <div class="header-left" onclick="toggleMenu()">
+                <i class="fas fa-bars menu-icon"></i>
+                <img src="logo.png" alt="Logo" class="header-logo">
+                <span class="app-title">QubixOne</span>
+            </div>
+            <div class="header-right" onclick="showNotifications()">
+                <i class="fas fa-bell"></i>
+                <span class="badge">3</span>
+            </div>
+        </header>
+
+        <main class="slider-container">
+            <div class="slider-track" id="app-slider"></div>
+        </main>
+
+        <footer class="app-footer">
+            <button class="icon-nav-btn" onclick="prevSlide()"><i class="fas fa-chevron-left"></i></button>
+            <button class="icon-nav-btn" onclick="goHomeSlide()"><i class="fas fa-home"></i></button>
+            <button class="icon-nav-btn" onclick="nextSlide()"><i class="fas fa-chevron-right"></i></button>
+        </footer>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+      </html>
