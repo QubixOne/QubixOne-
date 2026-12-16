@@ -289,3 +289,253 @@
         </div>
     </div>
     
+<script>
+        const subApps = [
+            { id: "zynfo", name: "Zynfo", file: "Zynfo.png" },
+            { id: "khelverse", name: "KhelVerse", file: "KhelVerse.png" },
+            { id: "kathaaflix", name: "KathaaFlix", file: "KathaaFlix.png" },
+            { id: "growmind", name: "GrowMind", file: "GrowMind.png" },
+            { id: "careerkanasu", name: "CareerKanasu", file: "CareerKanasu.png" },
+            { id: "litvibe", name: "LitVibe", file: "LitVibe.png" },
+            { id: "timeless", name: "TimeLess Bulletin", file: "TimeLess%20Bulletin.png" },
+            { id: "imgtransa", name: "Img Transa", file: "Img%20Transa.png" },
+            { id: "routeradar", name: "RouteRadar", file: "RouteRadar.png" }
+        ];
+
+        let userLat = 13.3392, userLon = 77.1140, userLocation = "Tumakuru, India";
+        let worldGlobe = null, streetMap = null, isStreetMapOpen = false;
+        let isSubPageOpen = false, currentSlide = 0, selectedStars = 0;
+        let appStats = JSON.parse(localStorage.getItem("qubix_stats") || "{}");
+
+        setTimeout(function() {
+            var splash = document.getElementById("splashScreen");
+            if (splash) splash.style.display = "none";
+            if (localStorage.getItem("qubix_remember")) {
+                showGlobeScreen();
+            } else {
+                document.getElementById("authScreen").classList.add("active");
+            }
+        }, 1500);
+
+
+        function pushAppState(screen) { history.pushState({ screen: screen }, "", "#" + screen); }
+        window.addEventListener("popstate", function() {
+            if (document.getElementById("sideDrawer").classList.contains("open")) { toggleMenu(); return; }
+            if (document.getElementById("notifModal").classList.contains("open")) { closeNotifModal(); return; }
+            if (document.getElementById("statsModal").classList.contains("open")) { closeStatsModal(); return; }
+            if (isSubPageOpen) { goHome(); pushAppState("home"); return; }
+            if (document.getElementById("mainApp").classList.contains("active")) { showGlobeScreen(); pushAppState("globe"); return; }
+        });
+
+        let authMode = "signin";
+        function switchAuthMode(mode) {
+            authMode = mode;
+            document.getElementById("tabSignIn").classList.toggle("active", mode === "signin");
+            document.getElementById("tabSignUp").classList.toggle("active", mode === "signup");
+            document.getElementById("nameGroup").style.display = mode === "signup" ? "block" : "none";
+            document.getElementById("passwordGroup").style.display = mode === "forgot" ? "none" : "block";
+            document.getElementById("authOptions").style.display = mode === "signin" ? "flex" : "none";
+            document.getElementById("backToSignInBox").style.display = mode === "forgot" ? "block" : "none";
+            document.getElementById("submitBtn").innerText = mode === "signup" ? "Sign Up" : (mode === "forgot" ? "Reset Password" : "Sign In");
+        }
+
+        function togglePassword() {
+            var p = document.getElementById("userPassword");
+            p.type = p.type === "password" ? "text" : "password";
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            if (authMode === "forgot") { showToast("Reset link sent!"); switchAuthMode("signin"); return; }
+            if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
+            showGlobeScreen();
+        }
+
+        function socialLogin(p) { localStorage.setItem("qubix_remember", "true"); showGlobeScreen(); }
+
+        function logoutUser() {
+            localStorage.removeItem("qubix_remember");
+            toggleMenu();
+            document.getElementById("mainApp").classList.remove("active");
+            document.getElementById("globeScreen").classList.remove("active");
+            document.getElementById("authScreen").classList.add("active");
+        }
+
+
+        function showGlobeScreen() {
+            document.getElementById("authScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.remove("active");
+            document.getElementById("globeScreen").classList.add("active");
+            pushAppState("globe");
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(function(pos) {
+                    userLat = pos.coords.latitude; userLon = pos.coords.longitude;
+                    userLocation = userLat.toFixed(2) + ", " + userLon.toFixed(2);
+                    document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
+                    if (worldGlobe) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.8 }, 1000);
+                }, function() {
+                    document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
+                });
+            }
+            if (!worldGlobe && typeof Globe === "function") {
+                try {
+                    worldGlobe = Globe()(document.getElementById("globeCanvasContainer"))
+                        .globeImageUrl("https://unpkg.com")
+                        .backgroundColor("#000000")
+                        .ringsData([{ lat: userLat, lng: userLon }])
+                        .ringColor(function() { return "#ef4444"; });
+                } catch (e) {}
+            }
+        }
+
+        function toggleStreetMap() {
+            var mapDiv = document.getElementById("zoomMapContainer");
+            var btn = document.getElementById("toggleMapBtn");
+            isStreetMapOpen = !isStreetMapOpen;
+            if (isStreetMapOpen) {
+                mapDiv.classList.add("visible");
+                btn.innerText = "🌍 Back to 3D Globe";
+                if (!streetMap && typeof L !== "undefined") {
+                    streetMap = L.map("zoomMapContainer").setView([userLat, userLon], 14);
+                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(streetMap);
+                    L.marker([userLat, userLon]).addTo(streetMap).bindPopup("You are here").openPopup();
+                }
+            } else {
+                mapDiv.classList.remove("visible");
+                btn.innerText = "🗺 Zoom to Live Place Map";
+            }
+        }
+
+        function enterWorkspace() {
+            document.getElementById("globeScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.add("active");
+            pushAppState("home");
+            initSlider();
+            updateActionUI();
+        }
+
+
+        function initSlider() {
+            var slider = document.getElementById("appsSlider");
+            var dots = document.getElementById("dotsContainer");
+            var links = document.getElementById("drawerLinks");
+            slider.innerHTML = ""; dots.innerHTML = ""; links.innerHTML = "";
+
+            subApps.forEach(function(app, idx) {
+                if (!appStats[idx]) appStats[idx] = { likes: 0, shares: 0, starVotes: 0, logs: [] };
+                var slide = document.createElement("div");
+                slide.className = "slide-item";
+                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><img src="' + app.file + '" alt="' + app.name + '"><span style="font-size:1.2rem;font-weight:700;">' + app.name + '</span></button>';
+                slider.appendChild(slide);
+
+                var dot = document.createElement("div");
+                dot.className = idx === 0 ? "dot active" : "dot";
+                dot.onclick = function() { scrollToSlide(idx); };
+                dots.appendChild(dot);
+
+                var btn = document.createElement("button");
+                btn.className = "drawer-item";
+                btn.innerText = app.name;
+                btn.onclick = function() { toggleMenu(); openSubApp(idx); };
+                links.appendChild(btn);
+            });
+
+            slider.onscroll = function() {
+                var w = slider.clientWidth;
+                if (w > 0) {
+                    var n = Math.round(slider.scrollLeft / w);
+                    if (n !== currentSlide && subApps[n]) { currentSlide = n; selectedStars = 0; updateDots(); updateActionUI(); }
+                }
+            };
+        }
+
+        function scrollToSlide(idx) {
+            currentSlide = idx; selectedStars = 0;
+            var slider = document.getElementById("appsSlider");
+            slider.scrollTo({ left: idx * slider.clientWidth, behavior: "smooth" });
+            updateDots(); updateActionUI();
+        }
+
+        function updateDots() {
+            document.querySelectorAll(".dot").forEach(function(d, i) { d.classList.toggle("active", i === currentSlide); });
+        }
+
+        function openSubApp(idx) {
+            isSubPageOpen = true; currentSlide = idx;
+            pushAppState("subapp");
+            document.getElementById("homeSliderView").style.display = "none";
+            document.getElementById("subAppPage").classList.add("active");
+            document.getElementById("subAppImg").src = subApps[idx].file;
+            document.getElementById("subAppTitle").innerText = subApps[idx].name;
+            updateActionUI();
+        }
+
+        function goHome() {
+            isSubPageOpen = false;
+            document.getElementById("subAppPage").classList.remove("active");
+            document.getElementById("homeSliderView").style.display = "flex";
+            scrollToSlide(0);
+        }
+
+        function goBack() {
+            var prev = (currentSlide - 1 + subApps.length) % subApps.length;
+            if (isSubPageOpen) openSubApp(prev); else scrollToSlide(prev);
+        }
+
+        function goNext() {
+            var next = (currentSlide + 1) % subApps.length;
+            if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
+        }
+
+
+        function selectStar(s) {
+            selectedStars = s;
+            document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < s); });
+        }
+
+        function submitStarRating() {
+            if (selectedStars === 0) { showToast("Select stars first!"); return; }
+            appStats[currentSlide].starVotes += 1;
+            appStats[currentSlide].logs.unshift("Rated " + selectedStars + "★ • " + userLocation);
+            selectedStars = 0;
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Thank you for rating!");
+        }
+
+        function sendLike() {
+            appStats[currentSlide].likes += 1;
+            appStats[currentSlide].logs.unshift("Liked • " + userLocation);
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Liked " + subApps[currentSlide].name);
+        }
+
+        function shareApp() {
+            appStats[currentSlide].shares += 1;
+            appStats[currentSlide].logs.unshift("Shared • " + userLocation);
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Shared " + subApps[currentSlide].name);
+        }
+
+        function updateActionUI() {
+            var st = appStats[currentSlide] || { likes: 0, shares: 0, starVotes: 0 };
+            document.getElementById("likeCount").innerText = st.likes;
+            document.getElementById("shareCount").innerText = st.shares;
+            document.getElementById("starVoteCount").innerText = st.starVotes;
+            document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < selectedStars); });
+        }
+
+        function openNotifModal() { document.getElementById("notifBadge").innerText = "0"; document.getElementById("notifModal").classList.add("open"); }
+        function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
+        function openStatsModal() {
+            document.getElementById("statsList").innerHTML = subApps.map(function(app, i) {
+                var st = appStats[i] || { likes: 0, shares: 0, starVotes: 0, logs: [] };
+                return '<div class="stat-row"><strong>' + app.name + '</strong> — ❤️ ' + st.likes + ' | ⭐ ' + st.starVotes + ' | 🔗 ' + st.shares + '<div class="loc-log">' + (st.logs[0] || "No activity yet") + '</div></div>';
+            }).join("");
+            document.getElementById("statsModal").classList.add("open");
+        }
+        function closeStatsModal() { document.getElementById("statsModal").classList.remove("open"); }
+        function toggleMenu() { document.getElementById("sideDrawer").classList.toggle("open"); document.getElementById("drawerOverlay").classList.toggle("open"); }
+        function showToast(msg) { var t = document.getElementById("toast"); t.innerText = msg; t.classList.add("show"); setTimeout(function() { t.classList.remove("show"); }, 2500); }
+    </script>
+</body>
+</html>
