@@ -1000,6 +1000,59 @@
             setTimeout(() => toast.classList.remove("show"), 2000);
         }
 
+        // ಮೊಬೈಲ್ Back ಬಟನ್ ಒತ್ತಿದಾಗ ಆ್ಯಪ್ ಒಳಗೇ ಹಿಂದಿನ ಸ್ಕ್ರೀನ್‌ಗೆ ಹೋಗುವಂತೆ ಮಾಡುವ ಕೋಡ್
+        function pushAppState(screenName) {
+            history.pushState({ screen: screenName }, "", "#" + screenName);
+        }
+
+        window.addEventListener("popstate", function (event) {
+            // 1. ಯಾವುದಾದರೂ ಪಾಪ್-ಅಪ್ ಅಥವಾ ಮೆನು ತೆರೆದಿದ್ದರೆ ಮೊದಲು ಅದನ್ನು ಮುಚ್ಚಿ
+            if (document.getElementById("sideDrawer").classList.contains("open")) {
+                toggleMenu();
+                return;
+            }
+            if (document.getElementById("notifModal").classList.contains("open")) {
+                closeNotifModal();
+                return;
+            }
+            if (document.getElementById("statsModal").classList.contains("open")) {
+                closeStatsModal();
+                return;
+            }
+
+            // 2. ಸಬ್-ಆ್ಯಪ್ ತೆರೆದಿದ್ದರೆ, ಮುಖ್ಯ ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಬನ್ನಿ
+            if (isSubPageOpen) {
+                goHome();
+                pushAppState("home");
+                return;
+            }
+
+            // 3. ಮುಖ್ಯ ಆ್ಯಪ್ (MainApp) ನಲ್ಲಿದ್ದರೆ, 3D ಗ್ಲೋಬ್ ಸ್ಕ್ರೀನ್‌ಗೆ ಹೋಗಿ
+            if (document.getElementById("mainApp").classList.contains("active")) {
+                showGlobeScreen();
+                pushAppState("globe");
+                return;
+            }
+        });
+
+        // ಪ್ರತಿ ಸ್ಕ್ರೀನ್ ಬದಲಾದಾಗ ಹಿಸ್ಟರಿ ಸೇವ್ ಮಾಡುವುದು
+        const oldOpenSubApp = openSubApp;
+        openSubApp = function(index) {
+            oldOpenSubApp(index);
+            pushAppState("subapp");
+        };
+
+        const oldProceedToMainApp = proceedToMainApp;
+        proceedToMainApp = function() {
+            oldProceedToMainApp();
+            pushAppState("home");
+        };
+
+        const oldShowGlobeScreen = showGlobeScreen;
+        showGlobeScreen = function() {
+            oldShowGlobeScreen();
+            pushAppState("globe");
+        };
         updateActionUI();
     </script>
 </body>
