@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="kn">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
-    <link rel="preconnect" href="https://githubusercontent.com">
     <style>
         :root {
             --header-height: 60px;
             --footer-height: 68px;
+            --primary: #1a73e8;
             --bg-color: #ffffff;
             --text-color: #202124;
             --border-color: #e8eaed;
@@ -23,13 +23,83 @@
         body {
             background-color: var(--bg-color);
             color: var(--text-color);
-            padding-top: var(--header-height);
-            padding-bottom: calc(var(--footer-height) + 15px);
             overflow-x: hidden;
             min-height: 100vh;
+        }
+        #splashScreen {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
             display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+        #splashScreen img {
+            width: 72vw;
+            height: 72vh;
+            max-width: 340px;
+            max-height: 340px;
+            object-fit: contain;
+            background: transparent;
+            border: none;
+            animation: zoomInLogo 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes zoomInLogo {
+            0% { transform: scale(0.82); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        #authScreen {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            background: #ffffff;
+        }
+        #authScreen.active { display: flex; }
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 24px 20px;
+            border-radius: 24px;
+            background: #ffffff;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.06);
+        }
+        .auth-header { text-align: center; margin-bottom: 20px; }
+        .auth-header img { width: 64px; height: 64px; object-fit: contain; background: transparent; margin-bottom: 8px; }
+        .auth-header h1 { font-size: 1.45rem; font-weight: 700; color: #202124; }
+        .auth-header p { font-size: 0.88rem; color: #5f6368; margin-top: 4px; }
+        .auth-tabs { display: flex; background: #f1f3f4; border-radius: 14px; padding: 4px; margin-bottom: 18px; }
+        .auth-tab { flex: 1; padding: 9px; border: none; background: transparent; border-radius: 10px; font-weight: 600; font-size: 0.9rem; color: #5f6368; cursor: pointer; }
+        .auth-tab.active { background: #ffffff; color: #202124; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+        .input-group { margin-bottom: 14px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 600; color: #3c4043; margin-bottom: 5px; }
+        .input-field { width: 100%; padding: 12px 14px; border: 1px solid #dadce0; border-radius: 12px; font-size: 0.95rem; outline: none; }
+        .pass-wrapper { position: relative; display: flex; align-items: center; }
+        .pass-wrapper .input-field { padding-right: 44px; }
+        .toggle-pass { position: absolute; right: 12px; background: none; border: none; cursor: pointer; color: #5f6368; display: flex; }
+        .auth-options { display: flex; align-items: center; justify-content: space-between; font-size: 0.82rem; margin-bottom: 18px; }
+        .remember-box { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #3c4043; }
+        .forgot-link { color: var(--primary); font-weight: 600; cursor: pointer; background: none; border: none; font-size: 0.82rem; }
+        .primary-btn { width: 100%; padding: 13px; background: #202124; color: #ffffff; border: none; border-radius: 12px; font-size: 0.98rem; font-weight: 600; cursor: pointer; }
+        .divider { display: flex; align-items: center; text-align: center; margin: 18px 0; color: #80868b; font-size: 0.78rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #e8eaed; }
+        .divider span { padding: 0 10px; }
+        .social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .social-btn { display: flex; align-items: center; justify-content: center; padding: 10px; border: 1px solid #dadce0; border-radius: 12px; background: #ffffff; font-size: 0.82rem; font-weight: 600; color: #3c4043; cursor: pointer; }
+        #mainApp {
+            display: none;
+            padding-top: var(--header-height);
+            padding-bottom: calc(var(--footer-height) + 15px);
+            min-height: 100vh;
             flex-direction: column;
         }
+        #mainApp.active { display: flex; }
         header {
             position: fixed;
             top: 0;
@@ -45,60 +115,15 @@
             padding: 0 16px;
             z-index: 1000;
         }
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .icon-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 6px;
-            border-radius: 50%;
-            color: var(--text-color);
-        }
-        .brand-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-        .brand-logo {
-            width: 34px;
-            height: 34px;
-            object-fit: contain;
-            background: transparent;
-        }
-        .brand-name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--text-color);
-        }
-        .slider-wrapper {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            position: relative;
-        }
-        .apps-slider {
-            display: flex;
-            width: 100%;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            scroll-behavior: smooth;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .apps-slider::-webkit-scrollbar {
-            display: none;
-        }
+        .header-left, .header-right { display: flex; align-items: center; gap: 10px; }
+        .icon-btn { background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 6px; border-radius: 50%; color: var(--text-color); }
+        .lang-select { border: 1px solid #dadce0; border-radius: 16px; padding: 4px 8px; font-size: 0.78rem; font-weight: 600; background: #f8f9fa; color: #202124; outline: none; }
+        .brand-box { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .brand-logo { width: 34px; height: 34px; object-fit: contain; background: transparent; }
+        .brand-name { font-size: 1.25rem; font-weight: 700; color: var(--text-color); }
+        .slider-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; }
+        .apps-slider { display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+        .apps-slider::-webkit-scrollbar { display: none; }
         .slide-item {
             flex: 0 0 100%;
             width: 100%;
@@ -106,148 +131,122 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px 68px 20px 20px;
+            padding: 20px 85px 20px 20px;
             min-height: calc(100vh - var(--header-height) - var(--footer-height) - 40px);
         }
         .logo-btn {
             background: transparent;
             border: none;
             cursor: pointer;
-            width: 230px;
-            height: 230px;
-            max-width: 62vw;
-            max-height: 62vw;
+            width: 220px;
+            height: 220px;
+            max-width: 58vw;
+            max-height: 58vw;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.25s;
         }
-        .logo-btn:hover { transform: scale(1.04); }
-        .logo-btn:active { transform: scale(0.95); }
-        .logo-btn img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            background: transparent;
-        }
-        .dots-container {
-            display: flex;
-            gap: 8px;
-            justify-content: center;
-            margin-bottom: 12px;
-        }
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #dadce0;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        .dot.active {
-            width: 24px;
-            border-radius: 4px;
-            background: #202124;
-        }
+        .logo-btn img { width: 100%; height: 100%; object-fit: contain; background: transparent; }
+        .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #dadce0; transition: all 0.3s; cursor: pointer; }
+        .dot.active { width: 24px; border-radius: 4px; background: #202124; }
         .right-action-bar {
             position: fixed;
-            right: 12px;
-            bottom: calc(var(--footer-height) + 24px);
+            right: 10px;
+            bottom: calc(var(--footer-height) + 18px);
             display: flex;
             flex-direction: column-reverse;
-            align-items: center;
-            gap: 14px;
+            align-items: flex-end;
+            gap: 12px;
             z-index: 950;
         }
+        /* ಐಕಾನ್ ಮತ್ತು ಸ್ಟಾರ್‌ಗಳ ಎಡಭಾಗದಲ್ಲಿ ಕ್ವಾಂಟಿಟಿ ಕಾಣಿಸುವ ವಿನ್ಯಾಸ */
+        .action-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+        }
+        .qty-left {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #202124;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 3px 8px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            min-width: 26px;
+            text-align: center;
+        }
         .action-circle {
-            width: 46px;
-            height: 46px;
+            width: 42px;
+            height: 42px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
             border: 1px solid rgba(0, 0, 0, 0.06);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.2s;
         }
-        .action-circle:hover {
-            transform: translateY(-2px) scale(1.06);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-        }
-        .action-circle:active { transform: scale(0.9); }
-        @keyframes heartPop {
+        .action-circle:active { transform: scale(0.88); }
+        @keyframes pulseHeart {
             0% { transform: scale(1); }
-            50% { transform: scale(1.35); }
+            50% { transform: scale(1.35); fill: #e53935; stroke: #e53935; }
             100% { transform: scale(1); }
         }
-        .heart-active {
-            background: rgba(255, 235, 238, 0.95);
-            border-color: rgba(229, 57, 53, 0.25);
-        }
-        .heart-active svg {
-            fill: #e53935;
-            stroke: #e53935;
-            animation: heartPop 0.35s ease;
-        }
-        .stars-vertical {
+        .heart-flash svg { animation: pulseHeart 0.45s ease; }
+        .stars-box {
             display: flex;
-            flex-direction: column-reverse;
+            flex-direction: column;
             align-items: center;
-            gap: 7px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 12px 7px;
-            border-radius: 30px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 9px 6px 7px 6px;
+            border-radius: 26px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
             border: 1px solid rgba(0, 0, 0, 0.06);
+            gap: 5px;
         }
-        .star-btn {
-            background: none;
+        .stars-vertical { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+        .star-btn { background: none; border: none; cursor: pointer; padding: 1px; display: flex; color: #cfd8dc; }
+        .star-btn.active { color: #ffb300; }
+        .star-1 svg { width: 13px; height: 13px; }
+        .star-2 svg { width: 16px; height: 16px; }
+        .star-3 svg { width: 19px; height: 19px; }
+        .star-4 svg { width: 22px; height: 22px; }
+        .star-5 svg { width: 26px; height: 26px; }
+        .rate-btn {
+            background: #202124;
+            color: #ffffff;
             border: none;
+            border-radius: 10px;
+            padding: 3px 7px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
             cursor: pointer;
-            padding: 2px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #cfd8dc;
-            transition: transform 0.2s, color 0.2s;
+            margin-top: 2px;
         }
-        .star-btn:hover { transform: scale(1.2); }
-        .star-btn.active {
-            color: #ffb300;
-            filter: drop-shadow(0 2px 5px rgba(255, 179, 0, 0.45));
-        }
-        .star-1 svg { width: 14px; height: 14px; }
-        .star-2 svg { width: 17px; height: 17px; }
-        .star-3 svg { width: 21px; height: 21px; }
-        .star-4 svg { width: 25px; height: 25px; }
-        .star-5 svg { width: 29px; height: 29px; }
         .sub-page {
             display: none;
-            position: relative;
             min-height: calc(100vh - var(--header-height) - var(--footer-height) - 20px);
             max-width: 900px;
             width: 100%;
             margin: 0 auto;
-            padding: 20px 68px 20px 20px;
+            padding: 20px 85px 20px 20px;
             flex-direction: column;
             align-items: center;
             justify-content: center;
         }
         .sub-page.active { display: flex; }
         .sub-app-showcase { text-align: center; width: 100%; }
-        .sub-app-showcase img {
-            width: 170px;
-            height: 170px;
-            object-fit: contain;
-            background: transparent;
-            margin-bottom: 16px;
-        }
+        .sub-app-showcase img { width: 170px; height: 170px; object-fit: contain; background: transparent; margin-bottom: 16px; }
         footer {
             position: fixed;
             bottom: 10px;
@@ -266,147 +265,309 @@
             justify-content: space-around;
             z-index: 1000;
         }
-        .footer-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-color);
-        }
-        .footer-btn:active { background: #f1f3f4; transform: scale(0.9); }
-        .drawer-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1100;
-        }
+        .footer-btn { background: none; border: none; cursor: pointer; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--text-color); }
+        .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4); z-index: 1100; }
         .drawer-overlay.open { display: block; }
-        .side-drawer {
-            position: fixed;
-            top: 0;
-            left: -260px;
-            width: 250px;
-            height: 100%;
-            background: #fff;
-            z-index: 1200;
-            transition: left 0.25s ease;
-            padding: 20px;
-            overflow-y: auto;
-        }
+        .side-drawer { position: fixed; top: 0; left: -270px; width: 260px; height: 100%; background: #fff; z-index: 1200; transition: left 0.25s ease; padding: 20px; overflow-y: auto; }
         .side-drawer.open { left: 0; }
-        .toast {
-            position: fixed;
-            top: 72px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(32, 33, 36, 0.92);
-            color: #fff;
-            padding: 8px 18px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s;
-            z-index: 1500;
-        }
+        .modal-box { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box.open { display: flex; }
+        .modal-content { background: #fff; width: 100%; max-width: 460px; max-height: 82vh; border-radius: 20px; padding: 20px; overflow-y: auto; }
+        .stat-row { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.84rem; }
+        .loc-log { font-size: 0.76rem; color: #5f6368; margin-top: 4px; background: #f8f9fa; padding: 6px 8px; border-radius: 8px; }
+        .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: rgba(32, 33, 36, 0.92); color: #fff; padding: 8px 18px; border-radius: 20px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10000; }
         .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
-    <header>
-        <div class="header-left">
-            <button class="icon-btn" onclick="toggleMenu()" aria-label="Menu">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-            </button>
-            <div class="brand-box" onclick="goHome()">
+    <div class="toast" id="toast"></div>
+
+    <div id="splashScreen">
+        <img src="logo.png" alt="QubixOne">
+    </div>
+
+    <div id="authScreen">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="logo.png" alt="QubixOne">
+                <h1 id="authTitle">Welcome to QubixOne</h1>
+                <p id="authSubtitle">Sign in to continue to your workspace</p>
+            </div>
+
+            <div class="auth-tabs" id="authTabs">
+                <button class="auth-tab active" id="tabSignIn" onclick="switchAuthMode('signin')">Sign In</button>
+                <button class="auth-tab" id="tabSignUp" onclick="switchAuthMode('signup')">Sign Up</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                <div class="input-group" id="nameGroup" style="display: none;">
+                    <label>Full Name</label>
+                    <input type="text" class="input-field" id="fullName" placeholder="Enter your full name">
+                </div>
+
+                <div class="input-group">
+                    <label>Mobile Number or Email</label>
+                    <input type="text" class="input-field" id="userIdentifier" placeholder="Enter mobile number or email" required>
+                </div>
+
+                <div class="input-group" id="passwordGroup">
+                    <label>Password</label>
+                    <div class="pass-wrapper">
+                        <input type="password" class="input-field" id="userPassword" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePassword()" aria-label="Show or Hide Password">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-options" id="authOptions">
+                    <label class="remember-box">
+                        <input type="checkbox" id="rememberMe" checked>
+                        <span>Remember me</span>
+                    </label>
+                    <button type="button" class="forgot-link" onclick="switchAuthMode('forgot')">Forgot Password?</button>
+                </div>
+
+                <button type="submit" class="primary-btn" id="submitBtn">Sign In</button>
+
+                <div id="backToSignInBox" style="display: none; text-align: center; margin-top: 14px;">
+                    <button type="button" class="forgot-link" onclick="switchAuthMode('signin')">Back to Sign In</button>
+                </div>
+            </form>
+
+            <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+            <div class="social-grid">
+                <button type="button" class="social-btn" onclick="socialLogin('Google')">Google</button>
+                <button type="button" class="social-btn" onclick="socialLogin('Apple')">Apple</button>
+                <button type="button" class="social-btn" onclick="socialLogin('Facebook')">Facebook</button>
+            </div>
+        </div>
+    </div>
+    <div id="mainApp">
+        <header>
+            <div class="header-left">
+                <button class="icon-btn" onclick="toggleMenu()" aria-label="Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+                <div class="brand-box" onclick="goHome()">
+                    <img src="logo.png" alt="QubixOne" class="brand-logo">
+                    <span class="brand-name">QubixOne</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <select class="lang-select" id="langSelect" onchange="changeLanguage(this.value)" aria-label="Language">
+                    <option value="en">EN</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="hi">हिंदी</option>
+                </select>
+                <button class="icon-btn" onclick="openStatsModal()" aria-label="Analytics">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
+        <div class="side-drawer" id="sideDrawer">
+            <div class="brand-box" style="margin-bottom: 20px;" onclick="goHome(); toggleMenu();">
                 <img src="logo.png" alt="QubixOne" class="brand-logo">
                 <span class="brand-name">QubixOne</span>
             </div>
+            <button onclick="toggleMenu(); openStatsModal();" style="width:100%; padding:10px; margin-bottom:16px; border-radius:10px; border:none; background:#1a73e8; color:#fff; font-weight:600; cursor:pointer;">📍 Location & Qty Report</button>
+            <div id="drawerLinks" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            <button onclick="logoutUser()" style="margin-top: 24px; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #dadce0; background: #f8f9fa; font-weight: 600; cursor: pointer;">Logout</button>
         </div>
-        <button class="icon-btn" onclick="showToast('ಹೊಸ ನೋಟಿಫಿಕೇಶನ್‌ಗಳಿಲ್ಲ')" aria-label="Notifications">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-        </button>
-    </header>
 
-    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
-    <div class="side-drawer" id="sideDrawer">
-        <div class="brand-box" style="margin-bottom: 24px;" onclick="goHome(); toggleMenu();">
-             <img src="logo.png" alt="QubixOne" class="brand-logo">
+        <main class="slider-wrapper" id="homeView">
+            <div class="apps-slider" id="appsSlider"></div>
+            <div class="dots-container" id="dotsContainer"></div>
+        </main>
+
+        <section class="sub-page" id="subAppView">
+            <div class="sub-app-showcase">
+                <img id="subAppLogo" src="" alt="Sub App">
+                <h2 id="subAppTitle" style="font-size: 1.4rem; margin-bottom: 8px;"></h2>
+                <p style="color: #5f6368; font-size: 0.95rem;">QubixOne Sub-Application</p>
+            </div>
+        </section>
+
+        <!-- ಬಲಭಾಗದ ತುದಿಯಲ್ಲಿರುವ ಬಟನ್‌ಗಳು & ಅವುಗಳ ಎಡಭಾಗದಲ್ಲಿ ಕ್ವಾಂಟಿಟಿ -->
+        <div class="right-action-bar">
+            <div class="action-row">
+                <span class="qty-left" id="shareQty">0</span>
+                <button class="action-circle" onclick="shareApp()" aria-label="Share">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+                </button>
+            </div>
+
+            <div class="action-row">
+                <span class="qty-left" id="likeQty">0</span>
+                <button class="action-circle" id="likeBtn" onclick="sendLike()" aria-label="Like">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                </button>
+            </div>
+
+            <div class="action-row">
+                <span class="qty-left" id="starQty">0</span>
+                <div class="stars-box">
+                    <div class="stars-vertical">
+                        <button class="star-btn star-1" onclick="selectStar(1)" aria-label="1 Star"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button class="star-btn star-2" onclick="selectStar(2)" aria-label="2 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button class="star-btn star-3" onclick="selectStar(3)" aria-label="3 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button class="star-btn star-4" onclick="selectStar(4)" aria-label="4 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                        <button class="star-btn star-5" onclick="selectStar(5)" aria-label="5 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+                    </div>
+                    <button class="rate-btn" onclick="submitStarRating()">RATE</button>
+                </div>
+            </div>
         </div>
-        <div id="drawerLinks" style="display: flex; flex-direction: column; gap: 14px;"></div>
-    </div>
-
-    <div class="toast" id="toast"></div>
-
-    <main class="slider-wrapper" id="homeView">
-        <div class="apps-slider" id="appsSlider"></div>
-        <div class="dots-container" id="dotsContainer"></div>
-    </main>
-
-    <section class="sub-page" id="subAppView">
-        <div class="sub-app-showcase">
-            <img id="subAppLogo" src="" alt="Sub App">
-            <h2 id="subAppTitle" style="font-size: 1.4rem; margin-bottom: 8px;"></h2>
-            <p style="color: #5f6368; font-size: 0.95rem;">QubixOne Sub-Application</p>
-        </div>
-    </section>
-
-    <div class="right-action-bar">
-        <button class="action-circle" onclick="shareApp()" aria-label="Share">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
-        </button>
-        <button class="action-circle" id="likeBtn" onclick="toggleLike()" aria-label="Like">
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#202124" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
-        </button>
-        <div class="stars-vertical">
-            <button class="star-btn star-1" onclick="rateApp(1)" aria-label="1 Star"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button class="star-btn star-2" onclick="rateApp(2)" aria-label="2 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button class="star-btn star-3" onclick="rateApp(3)" aria-label="3 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button class="star-btn star-4" onclick="rateApp(4)" aria-label="4 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-            <button class="star-btn star-5" onclick="rateApp(5)" aria-label="5 Stars"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
-        </div>
-    </div>
-
-    <footer>
-        <button class="footer-btn" onclick="goBack()" aria-label="Back">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
-        </button>
-        <button class="footer-btn" onclick="goHome()" aria-label="Home">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-        </button>
-        <button class="footer-btn" onclick="goNext()" aria-label="Next">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-        </button>
+        <footer>
+            <button class="footer-btn" onclick="goBack()" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+            <button class="footer-btn" onclick="goHome()" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></button>
+            <button class="footer-btn" onclick="goNext()" aria-label="Next"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
         </footer>
-        <script>
-        const baseUrl = "";
-            const subApps = [
-            { name: "Zynfo", file: "Zynfo.png" },
-            { name: "KhelVerse", file: "KhelVerse.png" },
-            { name: "KathaaFlix", file: "KathaaFlix.png" },
-            { name: "GrowMind", file: "GrowMind.png" },
-            { name: "CareerKanasu", file: "CareerKanasu.png" },
-            { name: "LitVibe", file: "LitVibe.png" },
-            { name: "TimeLess Bulletin", file: "TimeLess%20Bulletin.png" },
-            { name: "Img Transa", file: "Img%20Transa.png" },
-            { name: "RouteRadar", file: "RouteRadar.png" }
+    </div>
+
+    <div class="modal-box" id="statsModal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:1.05rem;">📍 Public Qty & Location Report</h3>
+                <button onclick="closeStatsModal()" style="border:none; background:none; font-size:1.3rem; cursor:pointer;">✕</button>
+            </div>
+            <div id="statsList"></div>
+        </div>
+    </div>
+    <script>
+        let currentLang = "en";
+        let userLocation = "Detecting location...";
+
+        async function detectUserLocation() {
+            try {
+                const res = await fetch("https://ipapi.co");
+                const data = await res.json();
+                if (data.city && data.country_name) {
+                    userLocation = `${data.city}, ${data.country_name}`;
+                } else {
+                    userLocation = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown Location";
+                }
+            } catch (e) {
+                userLocation = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown Location";
+            }
+        }
+        detectUserLocation();
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            showToast("Language updated");
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            setTimeout(() => {
+                document.getElementById("splashScreen").classList.add("hide");
+                if (localStorage.getItem("qubix_remember") === "true") {
+                    document.getElementById("mainApp").classList.add("active");
+                } else {
+                    document.getElementById("authScreen").classList.add("active");
+                }
+            }, 1500);
+        });
+
+        let authMode = "signin";
+        function switchAuthMode(mode) {
+            authMode = mode;
+            const title = document.getElementById("authTitle");
+            const subtitle = document.getElementById("authSubtitle");
+            const nameGroup = document.getElementById("nameGroup");
+            const passGroup = document.getElementById("passwordGroup");
+            const authOptions = document.getElementById("authOptions");
+            const submitBtn = document.getElementById("submitBtn");
+            const authTabs = document.getElementById("authTabs");
+            const backBox = document.getElementById("backToSignInBox");
+            const passInput = document.getElementById("userPassword");
+
+            document.getElementById("tabSignIn").classList.toggle("active", mode === "signin");
+            document.getElementById("tabSignUp").classList.toggle("active", mode === "signup");
+
+            if (mode === "signin") {
+                authTabs.style.display = "flex"; backBox.style.display = "none";
+                nameGroup.style.display = "none"; passGroup.style.display = "block";
+                authOptions.style.display = "flex"; passInput.required = true;
+                title.textContent = "Welcome to QubixOne"; subtitle.textContent = "Sign in to continue to your workspace";
+                submitBtn.textContent = "Sign In";
+            } else if (mode === "signup") {
+                authTabs.style.display = "flex"; backBox.style.display = "none";
+                nameGroup.style.display = "block"; passGroup.style.display = "block";
+                authOptions.style.display = "none"; passInput.required = true;
+                title.textContent = "Create Account"; subtitle.textContent = "Sign up to get started with QubixOne";
+                submitBtn.textContent = "Sign Up";
+            } else if (mode === "forgot") {
+                authTabs.style.display = "none"; backBox.style.display = "block";
+                nameGroup.style.display = "none"; passGroup.style.display = "none";
+                authOptions.style.display = "none"; passInput.required = false;
+                title.textContent = "Reset Password"; subtitle.textContent = "Enter mobile number or email to receive reset link";
+                submitBtn.textContent = "Send Reset Link";
+            }
+        }
+
+        function togglePassword() {
+            const passInput = document.getElementById("userPassword");
+            passInput.type = passInput.type === "password" ? "text" : "password";
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            if (authMode === "forgot") {
+                showToast("Reset link sent!");
+                switchAuthMode("signin");
+                return;
+            }
+            if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
+            enterMainApp();
+        }
+
+        function socialLogin(provider) {
+            showToast(`Signed in with ${provider}`);
+            localStorage.setItem("qubix_remember", "true");
+            enterMainApp();
+        }
+
+        function enterMainApp() {
+            document.getElementById("authScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.add("active");
+        }
+
+        function logoutUser() {
+            localStorage.removeItem("qubix_remember");
+            toggleMenu();
+            document.getElementById("mainApp").classList.remove("active");
+            document.getElementById("authScreen").classList.add("active");
+        }
+        const namespace = "qubixone_global_v4";
+        const subApps = [
+            { id: "zynfo", name: "Zynfo", file: "Zynfo.png" },
+            { id: "khelverse", name: "KhelVerse", file: "KhelVerse.png" },
+            { id: "kathaaflix", name: "KathaaFlix", file: "KathaaFlix.png" },
+            { id: "growmind", name: "GrowMind", file: "GrowMind.png" },
+            { id: "careerkanasu", name: "CareerKanasu", file: "CareerKanasu.png" },
+            { id: "litvibe", name: "LitVibe", file: "LitVibe.png" },
+            { id: "timeless", name: "TimeLess Bulletin", file: "TimeLess%20Bulletin.png" },
+            { id: "imgtransa", name: "Img Transa", file: "Img%20Transa.png" },
+            { id: "routeradar", name: "RouteRadar", file: "RouteRadar.png" }
         ];
 
         let isSubPageOpen = false;
         let currentSlide = 0;
-        const appStates = {};
+        let selectedStars = 0;
+
+        const appStats = JSON.parse(localStorage.getItem("qubix_global_stats_v4") || "{}");
         const appsSlider = document.getElementById("appsSlider");
         const dotsContainer = document.getElementById("dotsContainer");
         const drawerLinks = document.getElementById("drawerLinks");
 
         subApps.forEach((app, index) => {
-            appStates[index] = { liked: false, rating: 0 };
+            if (!appStats[index]) {
+                appStats[index] = { likes: 0, shares: 0, starVotes: 0, totalStars: 0, logs: [] };
+            }
 
             const slide = document.createElement("div");
             slide.className = "slide-item";
@@ -417,7 +578,7 @@
             btn.onclick = () => openSubApp(index);
 
             const img = document.createElement("img");
-            img.src = baseUrl + app.file;
+            img.src = app.file;
             img.alt = app.name;
             if (index > 1) img.loading = "lazy";
 
@@ -432,7 +593,7 @@
 
             const link = document.createElement("div");
             link.style.cssText = "display:flex; align-items:center; gap:10px; cursor:pointer; padding:6px 0;";
-            link.innerHTML = `<img src="${baseUrl + app.file}" style="width:26px; height:26px; object-fit:contain;"> <span>${index + 1}. ${app.name}</span>`;
+            link.innerHTML = `<img src="${app.file}" style="width:26px; height:26px; object-fit:contain;"> <span>${index + 1}. ${app.name}</span>`;
             link.onclick = () => { openSubApp(index); toggleMenu(); };
             drawerLinks.appendChild(link);
         });
@@ -443,6 +604,7 @@
                 const newIndex = Math.round(appsSlider.scrollLeft / slideWidth);
                 if (newIndex !== currentSlide && newIndex >= 0 && newIndex < subApps.length) {
                     currentSlide = newIndex;
+                    selectedStars = 0;
                     updateDots();
                     updateActionUI();
                 }
@@ -451,6 +613,7 @@
 
         function scrollToSlide(index) {
             currentSlide = index;
+            selectedStars = 0;
             appsSlider.scrollTo({ left: index * appsSlider.clientWidth, behavior: "smooth" });
             updateDots();
             updateActionUI();
@@ -463,10 +626,11 @@
         function openSubApp(index) {
             isSubPageOpen = true;
             currentSlide = index;
+            selectedStars = 0;
             const app = subApps[index];
             document.getElementById("homeView").style.display = "none";
             document.getElementById("subAppView").classList.add("active");
-            document.getElementById("subAppLogo").src = baseUrl + app.file;
+            document.getElementById("subAppLogo").src = app.file;
             document.getElementById("subAppTitle").textContent = app.name;
             updateActionUI();
         }
@@ -492,47 +656,137 @@
             if (isSubPageOpen) openSubApp(next);
             else scrollToSlide(next);
         }
-
-        function toggleLike() {
-            appStates[currentSlide].liked = !appStates[currentSlide].liked;
-            updateActionUI();
-            const appName = subApps[currentSlide].name;
-            showToast(appStates[currentSlide].liked ? `${appName} ಗೆ Like ಮಾಡಲಾಗಿದೆ ❤️` : `${appName} Like ತೆಗೆಯಲಾಗಿದೆ`);
+        function saveStats() {
+            localStorage.setItem("qubix_global_stats_v4", JSON.stringify(appStats));
         }
 
-        function rateApp(stars) {
-            appStates[currentSlide].rating = stars;
-            updateActionUI();
-            const appName = subApps[currentSlide].name;
-            showToast(`${appName} ಗೆ ${stars} Star ರೇಟಿಂಗ್ ನೀಡಲಾಗಿದೆ ⭐`);
-        }
-
-        function updateActionUI() {
-            const state = appStates[currentSlide];
-            document.getElementById("likeBtn").classList.toggle("heart-active", state.liked);
-            document.querySelectorAll(".star-btn").forEach((btn, idx) => btn.classList.toggle("active", idx < state.rating));
-        }
-
-        function shareApp() {
-            const appName = subApps[currentSlide].name;
-            if (navigator.share) {
-                navigator.share({ title: appName + " - QubixOne", text: `Check out ${appName} on QubixOne!`, url: window.location.href });
-            } else {
-                showToast(appName + " ಲಿಂಕ್ ಕಾಪಿ ಆಗಿದೆ!");
+        async function syncGlobal(key) {
+            try {
+                const res = await fetch(`https://counterapi.dev{namespace}/${key}/up`);
+                const data = await res.json();
+                return data.count || null;
+            } catch (e) {
+                return null;
             }
         }
 
+        function recordLocationLog(index, actionText) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            appStats[index].logs.unshift(`${actionText} from 📍 ${userLocation} (${time})`);
+            if (appStats[index].logs.length > 40) appStats[index].logs.pop();
+        }
+
+        function selectStar(stars) {
+            selectedStars = stars;
+            document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+                btn.classList.toggle("active", idx < selectedStars);
+            });
+        }
+
+        async function submitStarRating() {
+            if (selectedStars === 0) {
+                showToast("Please select stars first!");
+                return;
+            }
+            const st = appStats[currentSlide];
+            const app = subApps[currentSlide];
+            const given = selectedStars;
+
+            st.starVotes += 1;
+            st.totalStars += given;
+            recordLocationLog(currentSlide, `⭐ ${given} Stars`);
+
+            const globalVotes = await syncGlobal(`${app.id}_rate_qty`);
+            if (globalVotes) st.starVotes = globalVotes;
+
+            selectedStars = 0; // Stars reset immediately
+            saveStats();
+            updateActionUI();
+            showToast(`Rated ${given} ★! Thank you`);
+        }
+
+        async function sendLike() {
+            const st = appStats[currentSlide];
+            const app = subApps[currentSlide];
+            const likeBtn = document.getElementById("likeBtn");
+
+            likeBtn.classList.remove("heart-flash");
+            void likeBtn.offsetWidth;
+            likeBtn.classList.add("heart-flash");
+
+            st.likes += 1;
+            recordLocationLog(currentSlide, `❤️ Liked`);
+
+            const globalLikes = await syncGlobal(`${app.id}_like_qty`);
+            if (globalLikes) st.likes = globalLikes;
+
+            saveStats();
+            updateActionUI();
+            showToast(`Liked ${app.name} ❤️`);
+        }
+
+        async function shareApp() {
+            const st = appStats[currentSlide];
+            const app = subApps[currentSlide];
+
+            st.shares += 1;
+            recordLocationLog(currentSlide, `🔗 Shared`);
+
+            const globalShares = await syncGlobal(`${app.id}_share_qty`);
+            if (globalShares) st.shares = globalShares;
+
+            saveStats();
+            updateActionUI();
+
+            if (navigator.share) {
+                navigator.share({ title: app.name + " - QubixOne", text: `Check out ${app.name} on QubixOne!`, url: window.location.href });
+            } else {
+                showToast(`Shared ${app.name}!`);
+            }
+        }
+
+        function updateActionUI() {
+            const st = appStats[currentSlide];
+            document.getElementById("likeQty").textContent = st.likes;
+            document.getElementById("shareQty").textContent = st.shares;
+            document.getElementById("starQty").textContent = st.starVotes;
+
+            document.querySelectorAll(".star-btn").forEach((btn, idx) => {
+                btn.classList.toggle("active", idx < selectedStars);
+            });
+        }
+
+        function openStatsModal() {
+            const list = document.getElementById("statsList");
+            list.innerHTML = `<p style="font-size:0.78rem; color:#1a73e8; margin-bottom:10px;">Your Location: <strong>${userLocation}</strong></p>`;
+            subApps.forEach((app, idx) => {
+                const st = appStats[idx];
+                const recentLogs = st.logs.slice(0, 4).join("<br>") || "No activity yet";
+                list.innerHTML += `
+                    <div class="stat-row">
+                        <div style="display:flex; justify-content:space-between;">
+                            <strong>${idx + 1}. ${app.name}</strong>
+                            <span>⭐ Qty: ${st.starVotes} | ❤️ Qty: ${st.likes} | 🔗 Qty: ${st.shares}</span>
+                        </div>
+                        <div class="loc-log">${recentLogs}</div>
+                    </div>`;
+            });
+            document.getElementById("statsModal").classList.add("open");
+        }
+
+        function closeStatsModal() { document.getElementById("statsModal").classList.remove("open"); }
         function toggleMenu() {
             document.getElementById("sideDrawer").classList.toggle("open");
             document.getElementById("drawerOverlay").classList.toggle("open");
         }
-
         function showToast(msg) {
             const toast = document.getElementById("toast");
             toast.textContent = msg;
             toast.classList.add("show");
             setTimeout(() => toast.classList.remove("show"), 2000);
         }
+
+        updateActionUI();
     </script>
 </body>
 </html>
