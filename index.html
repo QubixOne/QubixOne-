@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
+    <!-- 3D ಭೂಗೋಳಕ್ಕಾಗಿ ವೇಗವಾದ Three.js CDN -->
+    <script src="https://cloudflare.com"></script>
     <style>
         :root {
             --header-height: 60px;
@@ -13,7 +15,6 @@
             --border-dark: rgba(255, 255, 255, 0.12);
             --text-white: #ffffff;
             --text-muted: #9aa0a6;
-            --accent-gold: #ffb300;
         }
         * {
             box-sizing: border-box;
@@ -53,7 +54,8 @@
             0% { transform: scale(0.82); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
-#authScreen {
+
+        #authScreen {
             display: none;
             min-height: 100vh;
             width: 100%;
@@ -101,13 +103,71 @@
         .divider { display: flex; align-items: center; text-align: center; margin: 18px 0; color: #6b7280; font-size: 0.78rem; }
         .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #2c2c2e; }
         .divider span { padding: 0 10px; }
-        .social-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .social-btn {
-            display: flex; align-items: center; justify-content: center; padding: 10px;
-            border: 1px solid #2c2c2e; border-radius: 12px; background: #1c1c1e;
-            font-size: 0.82rem; font-weight: 600; color: #ffffff; cursor: pointer;
+        /* ಪದಗಳ ಬದಲು ಕೇವಲ ಸಿಂಬಲ್‌ಗಳಿರುವ Social Login ಬಟನ್‌ಗಳು */
+        .social-symbols-row { display: flex; justify-content: center; gap: 20px; }
+        .social-icon-btn {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #1c1c1e;
+            border: 1px solid #2c2c2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
         }
-#mainApp {
+        .social-icon-btn:hover { background: #2c2c2e; transform: scale(1.08); }
+        .social-icon-btn:active { transform: scale(0.92); }
+
+        /* 3D ನೈಜ್ಯ ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ (Login ಮತ್ತು Home ಮಧ್ಯೆ) */
+        #globeScreen {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 5000;
+            overflow: hidden;
+        }
+        #globeScreen.active { display: flex; }
+        #globeCanvasContainer {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .globe-overlay-ui {
+            position: relative;
+            z-index: 10;
+            margin-top: auto;
+            margin-bottom: 44px;
+            text-align: center;
+            pointer-events: auto;
+        }
+        .enter-world-btn {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(96, 165, 250, 0.4);
+            transition: all 0.25s;
+        }
+        .enter-world-btn:hover { background: #ffffff; color: #000000; }
+
+        /* Main App Header & Slider */
+        #mainApp {
             display: none;
             padding-top: var(--header-height);
             padding-bottom: calc(var(--footer-height) + 18px);
@@ -132,70 +192,28 @@
             z-index: 1000;
         }
         .header-left { display: flex; align-items: center; gap: 12px; }
-        .icon-btn {
-            position: relative;
-            background: none;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 7px;
-            border-radius: 50%;
-            color: #ffffff;
-        }
+        .icon-btn { position: relative; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 7px; border-radius: 50%; color: #ffffff; }
         .notif-badge {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            min-width: 16px;
-            height: 16px;
-            background: #ef4444;
-            color: #ffffff;
-            font-size: 0.65rem;
-            font-weight: 800;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 4px;
-            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+            position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; background: #ef4444; color: #ffffff;
+            font-size: 0.65rem; font-weight: 800; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 4px;
         }
         .brand-box { display: flex; align-items: center; gap: 8px; cursor: pointer; }
         .brand-logo { width: 34px; height: 34px; object-fit: contain; background: transparent; }
-        .brand-name { font-size: 1.25rem; font-weight: 700; color: #ffffff; letter-spacing: 0.3px; }
+        .brand-name { font-size: 1.25rem; font-weight: 700; color: #ffffff; }
         .slider-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; }
         .apps-slider { display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
         .apps-slider::-webkit-scrollbar { display: none; }
         .slide-item {
-            flex: 0 0 100%;
-            width: 100%;
-            scroll-snap-align: center;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px 68px 20px 20px;
-            min-height: calc(100vh - var(--header-height) - var(--footer-height) - 45px);
+            flex: 0 0 100%; width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center;
+            padding: 20px 68px 20px 20px; min-height: calc(100vh - var(--header-height) - var(--footer-height) - 45px);
         }
-        .logo-btn {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            width: 235px;
-            height: 235px;
-            max-width: 62vw;
-            max-height: 62vw;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.25s;
-        }
-        .logo-btn:active { transform: scale(0.95); }
+        .logo-btn { background: transparent; border: none; cursor: pointer; width: 235px; height: 235px; max-width: 62vw; max-height: 62vw; display: flex; align-items: center; justify-content: center; transition: transform 0.25s; }
         .logo-btn img { width: 100%; height: 100%; object-fit: contain; background: transparent; }
         .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #333336; transition: all 0.3s; cursor: pointer; }
-        .dot.active { width: 22px; border-radius: 4px; background: #ffffff; box-shadow: 0 0 8px rgba(255,255,255,0.6); }
-.right-action-bar {
+        .dot.active { width: 22px; border-radius: 4px; background: #ffffff; }
+
+        .right-action-bar {
             position: fixed;
             right: 10px;
             bottom: calc(var(--footer-height) + 18px);
@@ -205,13 +223,7 @@
             gap: 10px;
             z-index: 950;
         }
-        /* ಐಕಾನ್ ಮತ್ತು ಸ್ಟಾರ್‌ಗಳ ಕೆಳಗಡೆ ಕ್ವಾಂಟಿಟಿ ಕಾಣಿಸುವ ವಿನ್ಯಾಸ */
-        .action-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-        }
+        .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .qty-bottom {
             font-size: 0.7rem;
             font-weight: 700;
@@ -230,15 +242,12 @@
             background: rgba(24, 24, 27, 0.88);
             backdrop-filter: blur(12px);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             color: #ffffff;
-            transition: transform 0.2s;
         }
-        .action-circle:active { transform: scale(0.88); }
         @keyframes pulseHeart {
             0% { transform: scale(1); }
             50% { transform: scale(1.35); fill: #ef4444; stroke: #ef4444; }
@@ -254,29 +263,17 @@
             padding: 9px 6px 7px 6px;
             border-radius: 26px;
             border: 1px solid rgba(255, 255, 255, 0.14);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
             gap: 5px;
         }
         .stars-vertical { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 1px; display: flex; color: #4b5563; }
-        .star-btn.active { color: #ffb300; filter: drop-shadow(0 0 6px rgba(255, 179, 0, 0.6)); }
+        .star-btn.active { color: #ffb300; }
         .star-1 svg { width: 13px; height: 13px; }
         .star-2 svg { width: 16px; height: 16px; }
         .star-3 svg { width: 19px; height: 19px; }
         .star-4 svg { width: 22px; height: 22px; }
         .star-5 svg { width: 26px; height: 26px; }
-        .rate-btn {
-            background: #ffffff;
-            color: #000000;
-            border: none;
-            border-radius: 10px;
-            padding: 3px 7px;
-            font-size: 0.64rem;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            cursor: pointer;
-            margin-top: 2px;
-        }
+        .rate-btn { background: #ffffff; color: #000000; border: none; border-radius: 10px; padding: 3px 7px; font-size: 0.64rem; font-weight: 800; cursor: pointer; margin-top: 2px; }
         .sub-page {
             display: none;
             min-height: calc(100vh - var(--header-height) - var(--footer-height) - 20px);
@@ -291,7 +288,6 @@
         .sub-page.active { display: flex; }
         .sub-app-showcase { text-align: center; width: 100%; }
         .sub-app-showcase img { width: 175px; height: 175px; object-fit: contain; background: transparent; margin-bottom: 16px; }
-        /* ವಿಭಿನ್ನವಾದ Dark Neon-Glass Footer */
         footer {
             position: fixed;
             bottom: 12px;
@@ -304,48 +300,17 @@
             backdrop-filter: blur(14px);
             border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 32px;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 22px;
             z-index: 1000;
         }
-        .footer-btn {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            cursor: pointer;
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            transition: all 0.2s;
-        }
-        .footer-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.18); }
-        .footer-home-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: #ffffff;
-            color: #000000;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 0 16px rgba(255, 255, 255, 0.35);
-            transition: transform 0.2s;
-        }
-        .footer-home-btn:active { transform: scale(0.92); }
+        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; }
+        .footer-home-btn { width: 50px; height: 50px; border-radius: 50%; background: #ffffff; color: #000000; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
         .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 1100; }
         .drawer-overlay.open { display: block; }
-        .side-drawer {
-            position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #111113;
-            border-right: 1px solid var(--border-dark); z-index: 1200; transition: left 0.25s ease; padding: 20px; overflow-y: auto; color: #ffffff;
-        }
+        .side-drawer { position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #111113; border-right: 1px solid var(--border-dark); z-index: 1200; transition: left 0.25s ease; padding: 20px; overflow-y: auto; color: #ffffff; }
         .side-drawer.open { left: 0; }
         .modal-box { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
         .modal-box.open { display: flex; }
@@ -356,13 +321,16 @@
         .toast.show { opacity: 1; }
     </style>
 </head>
+
 <body>
     <div class="toast" id="toast"></div>
 
+    <!-- 1. 1.5s Full Black Splash Screen -->
     <div id="splashScreen">
         <img src="logo.png" alt="QubixOne">
     </div>
 
+    <!-- 2. Login Page (ಪದಗಳ ಬದಲು Google, Apple, Facebook ಸಿಂಬಲ್‌ಗಳು) -->
     <div id="authScreen">
         <div class="auth-card">
             <div class="auth-header">
@@ -412,16 +380,33 @@
                 </div>
             </form>
 
-            <div class="divider"><span>OR CONTINUE WITH</span></div>
+            <div class="divider"><span>OR</span></div>
 
-            <div class="social-grid">
-                <button type="button" class="social-btn" onclick="socialLogin('Google')">Google</button>
-                <button type="button" class="social-btn" onclick="socialLogin('Apple')">Apple</button>
-                <button type="button" class="social-btn" onclick="socialLogin('Facebook')">Facebook</button>
+            <!-- Google, Apple (iOS), Facebook ಸಿಂಬಲ್‌ಗಳು ಮಾತ್ರ -->
+            <div class="social-symbols-row">
+                <button type="button" class="social-icon-btn" onclick="socialLogin('Google')" aria-label="Google">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                </button>
+                <button type="button" class="social-icon-btn" onclick="socialLogin('Apple')" aria-label="Apple">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+                </button>
+                <button type="button" class="social-icon-btn" onclick="socialLogin('Facebook')" aria-label="Facebook">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                </button>
             </div>
         </div>
     </div>
-<div id="mainApp">
+
+    <!-- 3. 3D Rotating Realistic Earth Globe Screen (Login & Home ಮಧ್ಯೆ) -->
+    <div id="globeScreen">
+        <div id="globeCanvasContainer"></div>
+        <div class="globe-overlay-ui">
+            <p style="color:#93c5fd; font-size:0.85rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px;">Connecting the World</p>
+            <button class="enter-world-btn" onclick="proceedToMainApp()">Explore QubixOne →</button>
+        </div>
+    </div>
+
+    <div id="mainApp">
         <header>
             <div class="header-left">
                 <button class="icon-btn" onclick="toggleMenu()" aria-label="Menu">
@@ -432,14 +417,12 @@
                     <span class="brand-name">QubixOne</span>
                 </div>
             </div>
-            <!-- ಬಲಭಾಗದಲ್ಲಿ Notification ಸಿಂಬಲ್ -->
             <button class="icon-btn" onclick="openNotifModal()" aria-label="Notifications">
                 <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 <span class="notif-badge" id="notifCountBadge">0</span>
             </button>
         </header>
 
-        <!-- ಸೈಡ್ ಮೆನು ಒಳಗೆ Language, Location Report, ಮತ್ತು 9 Apps -->
         <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
         <div class="side-drawer" id="sideDrawer">
             <div class="brand-box" style="margin-bottom: 18px;" onclick="goHome(); toggleMenu();">
@@ -456,7 +439,8 @@
                 </select>
             </div>
 
-            <button onclick="toggleMenu(); openStatsModal();" style="width:100%; padding:10px; margin-bottom:16px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;">📍 Location & Qty Report</button>
+            <button onclick="toggleMenu(); openStatsModal();" style="width:100%; padding:10px; margin-bottom:10px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;">📍 Location & Qty Report</button>
+            <button onclick="toggleMenu(); showGlobeScreen();" style="width:100%; padding:9px; margin-bottom:16px; border-radius:10px; border:1px solid #3f3f46; background:#1c1c1e; color:#93c5fd; font-weight:600; cursor:pointer; font-size:0.82rem;">🌍 View 3D Earth Globe</button>
 
             <div id="drawerLinks" style="display: flex; flex-direction: column; gap: 14px;"></div>
 
@@ -476,7 +460,6 @@
             </div>
         </section>
 
-        <!-- ಬಲಭಾಗದ ತುದಿಯಲ್ಲಿರುವ ಬಟನ್‌ಗಳು & ಅವುಗಳ ಕೆಳಗಡೆ ಕ್ವಾಂಟಿಟಿ -->
         <div class="right-action-bar">
             <div class="action-col">
                 <button class="action-circle" onclick="shareApp()" aria-label="Share">
@@ -506,7 +489,7 @@
                 <span class="qty-bottom" id="starQty">0</span>
             </div>
         </div>
-<!-- ವಿಭಿನ್ನ ವಿನ್ಯಾಸದ Footer -->
+
         <footer>
             <button class="footer-btn" onclick="goBack()" aria-label="Back">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
@@ -520,7 +503,6 @@
         </footer>
     </div>
 
-    <!-- Auto-Notifications Modal -->
     <div class="modal-box" id="notifModal">
         <div class="modal-content">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -531,7 +513,6 @@
         </div>
     </div>
 
-    <!-- Location & Qty Report Modal -->
     <div class="modal-box" id="statsModal">
         <div class="modal-content">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -541,11 +522,94 @@
             <div id="statsList"></div>
         </div>
     </div>
-<script>
+
+    <script>
         let currentLang = "en";
         let userLocation = "Detecting location...";
+        let globeInitialized = false;
+        let globeTimer = null;
 
-        // 9 Sub-Apps List (ಇಲ್ಲಿ ಹೊಸ ಆಪ್ ಸೇರಿಸಿದರೆ ಆಟೋಮ್ಯಾಟಿಕ್ ನೋಟಿಫಿಕೇಶನ್ ಹೋಗುತ್ತದೆ)
+        // 3D ನೈಜ್ಯ ಭೂಗೋಳ (Three.js 3D Earth with Continents, Clouds & Stars)
+        function init3DGlobe() {
+            if (globeInitialized || typeof THREE === "undefined") return;
+            globeInitialized = true;
+
+            const container = document.getElementById("globeCanvasContainer");
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = window.innerWidth < 600 ? 3.4 : 2.8;
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // ನಕ್ಷತ್ರಗಳ ಹಿನ್ನೆಲೆ (Starfield)
+            const starGeo = new THREE.BufferGeometry();
+            const starCoords = [];
+            for (let i = 0; i < 1200; i++) {
+                starCoords.push((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40);
+            }
+            starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starCoords, 3));
+            const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 });
+            scene.add(new THREE.Points(starGeo, starMat));
+
+            // ನೈಜ್ಯ ಭೂಗೋಳದ ಟೆಕ್ಸ್‌ಚರ್ (ಎಲ್ಲಾ ದೇಶಗಳು ಮತ್ತು ಖಂಡಗಳು ಕಾಣುವಂತೆ)
+            const loader = new THREE.TextureLoader();
+            const earthTex = loader.load("https://unpkg.com");
+            const bumpTex = loader.load("https://unpkg.com");
+
+            const earthGeo = new THREE.SphereGeometry(1, 64, 64);
+            const earthMat = new THREE.MeshPhongMaterial({
+                map: earthTex,
+                bumpMap: bumpTex,
+                bumpScale: 0.03,
+                specular: new THREE.Color("#222222"),
+                shininess: 12
+            });
+            const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+            earthMesh.rotation.y = 4.2; // ಭಾರತ ಮತ್ತು ಏಷ್ಯಾ ಖಂಡಗಳು ಮೊದಲು ಕಾಣುವಂತೆ
+            scene.add(earthMesh);
+
+            // ಸೂರ್ಯನ ಬೆಳಕು
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambientLight);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            dirLight.position.set(5, 3, 5);
+            scene.add(dirLight);
+
+            function animate() {
+                requestAnimationFrame(animate);
+                earthMesh.rotation.y += 0.0035; // ನಿಧಾನವಾಗಿ (Slow) ಸುತ್ತುವ ವೇಗ
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener("resize", () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        function showGlobeScreen() {
+            document.getElementById("authScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.remove("active");
+            document.getElementById("globeScreen").classList.add("active");
+            init3DGlobe();
+
+            clearTimeout(globeTimer);
+            globeTimer = setTimeout(() => {
+                proceedToMainApp();
+            }, 6000); // 6 ಸೆಕೆಂಡ್‌ಗಳ ನಂತರ ಆಟೋಮ್ಯಾಟಿಕ್ ಹೋಮ್ ಪೇಜ್‌ಗೆ ಹೋಗುತ್ತದೆ (ಅಥವಾ ಬಟನ್ ಒತ್ತಬಹುದು)
+        }
+
+        function proceedToMainApp() {
+            clearTimeout(globeTimer);
+            document.getElementById("globeScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.add("active");
+        }
+
         const subApps = [
             { id: "zynfo", name: "Zynfo", file: "Zynfo.png", version: "1.0" },
             { id: "khelverse", name: "KhelVerse", file: "KhelVerse.png", version: "1.0" },
@@ -558,19 +622,16 @@
             { id: "routeradar", name: "RouteRadar", file: "RouteRadar.png", version: "1.0" }
         ];
 
-        // Auto-detect new additions or updates across all 9 apps and notify all users
         let notifications = JSON.parse(localStorage.getItem("qubix_notifs") || "[]");
         function checkAutoUpdates() {
             const knownSignature = subApps.map(a => `${a.id}_${a.version}`).join("|");
             const lastSignature = localStorage.getItem("qubix_app_sig");
-
             if (lastSignature !== knownSignature) {
                 const time = new Date().toLocaleDateString();
-                if (!lastSignature) {
-                    notifications.unshift({ text: "🎉 Welcome to QubixOne! All 9 Sub-Apps are live.", date: time, unread: true });
-                } else {
-                    notifications.unshift({ text: "🆕 New update added in QubixOne Sub-Apps! Check them out now.", date: time, unread: true });
-                }
+                notifications.unshift({
+                    text: !lastSignature ? "🎉 Welcome to QubixOne! All 9 Sub-Apps are live." : "🆕 New update added in QubixOne Sub-Apps!",
+                    date: time, unread: true
+                });
                 localStorage.setItem("qubix_app_sig", knownSignature);
                 localStorage.setItem("qubix_notifs", JSON.stringify(notifications));
             }
@@ -608,23 +669,21 @@
         }
         detectUserLocation();
 
-        function changeLanguage(lang) {
-            currentLang = lang;
-            showToast("Language updated");
-        }
+        function changeLanguage(lang) { currentLang = lang; showToast("Language updated"); }
 
         window.addEventListener("DOMContentLoaded", () => {
             checkAutoUpdates();
             setTimeout(() => {
                 document.getElementById("splashScreen").classList.add("hide");
                 if (localStorage.getItem("qubix_remember") === "true") {
-                    document.getElementById("mainApp").classList.add("active");
+                    showGlobeScreen(); // ಲಾಗಿನ್ ಆಗಿದ್ದರೆ 3D ಭೂಗೋಳ ಪೇಜ್ ತೋರಿಸಿ ನಂತರ ಹೋಮ್‌ಗೆ ಹೋಗುತ್ತದೆ
                 } else {
                     document.getElementById("authScreen").classList.add("active");
                 }
             }, 1500);
         });
-let authMode = "signin";
+
+        let authMode = "signin";
         function switchAuthMode(mode) {
             authMode = mode;
             const title = document.getElementById("authTitle");
@@ -670,18 +729,13 @@ let authMode = "signin";
             e.preventDefault();
             if (authMode === "forgot") { showToast("Reset link sent!"); switchAuthMode("signin"); return; }
             if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
-            enterMainApp();
+            showGlobeScreen(); // ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ 3D ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ ಬರುತ್ತದೆ
         }
 
         function socialLogin(provider) {
             showToast(`Signed in with ${provider}`);
             localStorage.setItem("qubix_remember", "true");
-            enterMainApp();
-        }
-
-        function enterMainApp() {
-            document.getElementById("authScreen").classList.remove("active");
-            document.getElementById("mainApp").classList.add("active");
+            showGlobeScreen(); // Google/Apple/Facebook ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ 3D ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ ಬರುತ್ತದೆ
         }
 
         function logoutUser() {
@@ -690,13 +744,12 @@ let authMode = "signin";
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("authScreen").classList.add("active");
         }
-
-        const namespace = "qubixone_black_v5";
+        const namespace = "qubixone_black_v6";
         let isSubPageOpen = false;
         let currentSlide = 0;
         let selectedStars = 0;
 
-        const appStats = JSON.parse(localStorage.getItem("qubix_black_stats_v5") || "{}");
+        const appStats = JSON.parse(localStorage.getItem("qubix_black_stats_v6") || "{}");
         const appsSlider = document.getElementById("appsSlider");
         const dotsContainer = document.getElementById("dotsContainer");
         const drawerLinks = document.getElementById("drawerLinks");
@@ -784,7 +837,8 @@ let authMode = "signin";
             const next = (currentSlide + 1) % subApps.length;
             if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
         }
-function saveStats() { localStorage.setItem("qubix_black_stats_v5", JSON.stringify(appStats)); }
+
+        function saveStats() { localStorage.setItem("qubix_black_stats_v6", JSON.stringify(appStats)); }
 
         async function syncGlobal(key) {
             try {
@@ -817,7 +871,7 @@ function saveStats() { localStorage.setItem("qubix_black_stats_v5", JSON.stringi
             const globalVotes = await syncGlobal(`${app.id}_rate_qty`);
             if (globalVotes) st.starVotes = globalVotes;
 
-            selectedStars = 0; // Stars reset immediately
+            selectedStars = 0;
             saveStats();
             updateActionUI();
             showToast(`Rated ${given} ★!`);
