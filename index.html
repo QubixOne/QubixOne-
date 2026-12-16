@@ -717,10 +717,12 @@
         }
 
         function updateGlobePin() {
-            if (userBeaconGroup) {
-                userBeaconGroup.position.copy(latLonToVector3(userLat, userLon, 1.015));
-                userBeaconGroup.lookAt(new THREE.Vector3(0, 0, 0));
-            }
+    if (worldGlobe) {
+        const updatedData = [{ lat: userLat, lng: userLon, name: userLocation }];
+        worldGlobe.ringsData(updatedData).pointsData(updatedData);
+        worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.3 }, 1000);
+    }
+}
         }
         detectUserLocation();
 
@@ -753,18 +755,12 @@
 
             document.getElementById("tabSignIn").classList.toggle("active", mode === "signin");
             document.getElementById("tabSignUp").classList.toggle("active", mode === "signup");
+}
 
-            function updateGlobePin() {
-            if (worldGlobe) {
-                const updatedData = [{ lat: userLat, lng: userLon, name: userLocation }];
-                worldGlobe.ringsData(updatedData).pointsData(updatedData);
-                worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.3 }, 1000);
-            }
-        }
+        function togglePassword() {
             const passInput = document.getElementById("userPassword");
             passInput.type = passInput.type === "password" ? "text" : "password";
         }
-
         function handleAuthSubmit(e) {
             e.preventDefault();
             if (authMode === "forgot") { showToast("Reset link sent!"); switchAuthMode("signin"); return; }
@@ -883,7 +879,7 @@
 
         async function syncGlobal(key) {
             try {
-                const res = await fetch(`https://counterapi.dev{namespace}/${key}/up`);
+                const res = await fetch("https://counterapi.dev" + namespace + "/" + key + "/up");
                 const data = await res.json();
                 return data.count || null;
             } catch (e) { return null; }
