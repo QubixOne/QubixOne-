@@ -729,16 +729,24 @@
         function changeLanguage(lang) { currentLang = lang; showToast("Language updated"); }
 
         window.addEventListener("DOMContentLoaded", () => {
-            checkAutoUpdates();
-            setTimeout(() => {
-                document.getElementById("splashScreen").classList.add("hide");
-                if (localStorage.getItem("qubix_remember") === "true") {
-                    showGlobeScreen();
-                } else {
-                    document.getElementById("authScreen").classList.add("active");
-                }
-            }, 1500);
-        });
+    setTimeout(() => {
+        const splash = document.getElementById("splashScreen");
+        if (splash) splash.classList.add("hide");
+
+        try {
+            if (localStorage.getItem("qubix_remember") && typeof showGlobeScreen === "function") {
+                showGlobeScreen();
+            } else {
+                const auth = document.getElementById("authScreen");
+                if (auth) auth.classList.add("active");
+            }
+        } catch (err) {
+            const auth = document.getElementById("authScreen");
+            if (auth) auth.classList.add("active");
+        }
+    }, 1500);
+    try { checkAutoUpdates(); } catch (e) {}
+});
 
         let authMode = "signin";
         function switchAuthMode(mode) {
