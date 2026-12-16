@@ -93,3 +93,199 @@
         .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 14px; }
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #333336; transition: all 0.3s; cursor: pointer; }
         .dot.active { width: 22px; border-radius: 4px; background: #ffffff; }
+
+        .right-action-bar { position: fixed; right: 10px; bottom: calc(var(--footer-height) + 18px); display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; z-index: 950; }
+        .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        .qty-bottom { font-size: 0.7rem; font-weight: 700; color: #e5e7eb; background: rgba(28, 28, 30, 0.9); padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); min-width: 24px; text-align: center; }
+        .action-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(24, 24, 27, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.14); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff; }
+        .stars-box { display: flex; flex-direction: column; align-items: center; background: rgba(24, 24, 27, 0.88); backdrop-filter: blur(12px); padding: 9px 6px 7px 6px; border-radius: 26px; border: 1px solid rgba(255, 255, 255, 0.14); gap: 5px; }
+        .stars-vertical { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
+        .star-btn { background: none; border: none; cursor: pointer; padding: 1px; display: flex; color: #4b5563; }
+        .star-btn.active { color: #ffb300; }
+        .star-1 svg { width: 13px; height: 13px; } .star-2 svg { width: 16px; height: 16px; } .star-3 svg { width: 19px; height: 19px; } .star-4 svg { width: 22px; height: 22px; } .star-5 svg { width: 26px; height: 26px; }
+        .rate-btn { background: #ffffff; color: #000000; border: none; border-radius: 10px; padding: 3px 7px; font-size: 0.64rem; font-weight: 800; cursor: pointer; margin-top: 2px; }
+
+        .sub-page { display: none; min-height: calc(100vh - var(--header-height) - var(--footer-height) - 20px); max-width: 900px; width: 100%; margin: 0 auto; padding: 20px 68px 20px 20px; flex-direction: column; align-items: center; justify-content: center; }
+        .sub-page.active { display: flex; }
+        .sub-app-showcase { text-align: center; width: 100%; }
+        .sub-app-showcase img { width: 180px; height: 180px; object-fit: contain; margin-bottom: 16px; }
+
+        footer { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; height: 58px; background: linear-gradient(145deg, rgba(28, 28, 32, 0.94), rgba(14, 14, 16, 0.96)); backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; z-index: 1000; }
+        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 1rem; }
+        .footer-home-btn { width: 50px; height: 50px; border-radius: 50%; background: #ffffff; color: #000000; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.3rem; }
+
+        .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); z-index: 1100; }
+        .drawer-overlay.open { display: block; }
+        .side-drawer { position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #111113; border-right: 1px solid var(--border-dark); z-index: 1200; transition: left 0.25s ease; padding: 20px; overflow-y: auto; color: #ffffff; }
+        .side-drawer.open { left: 0; }
+        .drawer-item { width: 100%; text-align: left; background: #1c1c1e; border: 1px solid #2c2c2e; color: #ffffff; padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 0.9rem; }
+        .modal-box { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+        .modal-box.open { display: flex; }
+        .modal-content { background: #161618; border: 1px solid var(--border-dark); color: #ffffff; width: 100%; max-width: 460px; max-height: 82vh; border-radius: 20px; padding: 20px; overflow-y: auto; }
+        .stat-row { padding: 10px 0; border-bottom: 1px solid #27272a; font-size: 0.84rem; }
+        .loc-log { font-size: 0.76rem; color: #a1a1aa; margin-top: 4px; background: #1f1f23; padding: 6px 8px; border-radius: 8px; }
+        .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #ffffff; color: #000000; font-weight: 600; padding: 8px 18px; border-radius: 20px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10000; }
+        .toast.show { opacity: 1; }
+    </style>
+</head>
+
+<body>
+    <div class="toast" id="toast"></div>
+
+    <div id="splashScreen">
+        <img src="logo.png" alt="QubixOne" onerror="this.style.display='none'; document.getElementById('splashFallback').style.display='block';">
+        <h1 id="splashFallback" style="display:none; font-size:2.5rem; letter-spacing:2px;">QubixOne</h1>
+    </div>
+
+    <div id="authScreen">
+        <div class="auth-card">
+            <div class="auth-header">
+                <img src="logo.png" alt="QubixOne" onerror="this.style.display='none'">
+                <h1 id="authTitle">Welcome to QubixOne</h1>
+                <p id="authSubtitle">Sign in to continue to your workspace</p>
+            </div>
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabSignIn" onclick="switchAuthMode('signin')">Sign In</button>
+                <button class="auth-tab" id="tabSignUp" onclick="switchAuthMode('signup')">Sign Up</button>
+            </div>
+            <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                <div class="input-group" id="nameGroup" style="display: none;">
+                    <label>Full Name</label>
+                    <input type="text" class="input-field" id="fullName" placeholder="Enter your full name">
+                </div>
+                <div class="input-group">
+                    <label>Mobile Number or Email</label>
+                    <input type="text" class="input-field" id="userIdentifier" placeholder="Enter mobile number or email" required>
+                </div>
+                <div class="input-group" id="passwordGroup">
+                    <label>Password</label>
+                    <div class="pass-wrapper">
+                        <input type="password" class="input-field" id="userPassword" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-pass" onclick="togglePassword()">👁️</button>
+                    </div>
+                </div>
+                <div class="auth-options" id="authOptions">
+                    <label class="remember-box">
+                        <input type="checkbox" id="rememberMe" checked><span>Remember me</span>
+                    </label>
+                    <button type="button" class="forgot-link" onclick="switchAuthMode('forgot')">Forgot Password?</button>
+                </div>
+                <button type="submit" class="primary-btn" id="submitBtn">Sign In</button>
+                <div id="backToSignInBox" style="display: none; text-align: center; margin-top: 14px;">
+                    <button type="button" class="forgot-link" onclick="switchAuthMode('signin')">Back to Sign In</button>
+                </div>
+            </form>
+            <div class="divider"><span>OR</span></div>
+            <div class="social-symbols-row">
+                <button type="button" class="social-icon-btn" onclick="socialLogin('Google')" aria-label="Google">
+                    <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="globeScreen">
+        <div id="globeCanvasContainer"></div>
+        <div id="zoomMapContainer"></div>
+        <div class="globe-top-bar">
+            <div class="globe-top-badge">
+                <span class="live-dot"></span>
+                <span id="liveLocText">Live Location: Detecting...</span>
+            </div>
+            <div class="globe-hint">👆 Drag to rotate • Pinch/Zoom in for Street Map</div>
+        </div>
+        <div class="globe-bottom-controls">
+            <button class="mini-ctrl-btn" id="toggleMapBtn" onclick="toggleStreetMap()">🗺 Zoom to Live Place Map</button>
+            <button class="enter-world-btn" onclick="enterWorkspace()">Explore QubixOne →</button>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <header>
+            <div class="header-left">
+                <button class="icon-btn" onclick="toggleMenu()">☰</button>
+                <div class="brand-box" onclick="goHome()">
+                    <img src="logo.png" class="brand-logo" alt="QubixOne" onerror="this.style.display='none'">
+                    <span class="brand-name">QubixOne</span>
+                </div>
+            </div>
+            <button class="icon-btn" onclick="openNotifModal()">
+                🔔<span class="notif-badge" id="notifBadge">1</span>
+            </button>
+        </header>
+
+        <div class="slider-wrapper" id="homeSliderView">
+            <div class="apps-slider" id="appsSlider"></div>
+            <div class="dots-container" id="dotsContainer"></div>
+        </div>
+
+        <div class="sub-page" id="subAppPage">
+            <div class="sub-app-showcase">
+                <img id="subAppImg" src="logo.png" alt="Sub App" onerror="this.style.display='none'">
+                <h2 id="subAppTitle" style="font-size:1.6rem; margin-bottom:8px;">Sub-App</h2>
+                <p style="color:var(--text-muted); margin-bottom:20px;">QubixOne Ecosystem Application</p>
+                <button class="primary-btn" style="max-width:200px;" onclick="goHome()">← Back to Home</button>
+            </div>
+        </div>
+
+        <div class="right-action-bar">
+            <div class="action-col">
+                <button class="action-circle" onclick="shareApp()">🔗</button>
+                <span class="qty-bottom" id="shareCount">0</span>
+            </div>
+            <div class="action-col">
+                <button class="action-circle" onclick="sendLike()">❤️</button>
+                <span class="qty-bottom" id="likeCount">0</span>
+            </div>
+            <div class="stars-box">
+                <div class="stars-vertical">
+                    <button class="star-btn star-1" onclick="selectStar(1)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+                    <button class="star-btn star-2" onclick="selectStar(2)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+                    <button class="star-btn star-3" onclick="selectStar(3)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+                    <button class="star-btn star-4" onclick="selectStar(4)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+                    <button class="star-btn star-5" onclick="selectStar(5)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></button>
+                </div>
+                <button class="rate-btn" onclick="submitStarRating()">RATE</button>
+                <span class="qty-bottom" id="starVoteCount">0</span>
+            </div>
+        </div>
+
+        <footer>
+            <button class="footer-btn" onclick="goBack()">◀</button>
+            <button class="footer-home-btn" onclick="goHome()">⌂</button>
+            <button class="footer-btn" onclick="goNext()">▶</button>
+        </footer>
+    </div>
+
+    <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
+    <div class="side-drawer" id="sideDrawer">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+            <h3>QubixOne Menu</h3>
+            <button onclick="toggleMenu()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+        </div>
+        <div id="drawerLinks" style="margin-bottom:16px;"></div>
+        <button class="drawer-item" onclick="toggleMenu(); openStatsModal();">📍 Location & Qty Report</button>
+        <button class="drawer-item" onclick="toggleMenu(); showGlobeScreen();">🌍 Open 3D Globe & Live Map</button>
+        <button class="drawer-item" style="color:#ef4444;" onclick="logoutUser()">Logout</button>
+    </div>
+
+    <div class="modal-box" id="notifModal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3>🔔 Notifications</h3>
+                <button onclick="closeNotifModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+            </div>
+            <div class="stat-row"><strong>Welcome to QubixOne!</strong><div style="font-size:0.75rem;color:#9aa0a6;">All 9 Apps are ready.</div></div>
+        </div>
+    </div>
+
+    <div class="modal-box" id="statsModal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <h3>📍 Public Qty & Location Report</h3>
+                <button onclick="closeStatsModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+            </div>
+            <div id="statsList"></div>
+        </div>
+    </div>
+    
