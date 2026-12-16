@@ -4,10 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
-    <script src="https://cloudflare.com"></script>
-    <script src="https://jsdelivr.net"></script>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
+<script>const u = "https://unpkg.com";
+        document.write('<script src="' + u + 'globe.gl@2.32.1/dist/globe.gl.min.js"><\/script>');
+        document.write('<link rel="stylesheet" href="' + u + 'leaflet@1.9.4/dist/leaflet.css" />');
+        document.write('<script src="' + u + 'leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    </script>
     <style>
         :root {
             --header-height: 60px;
@@ -546,113 +547,53 @@
         let leafletMap = null;
         let isMapMode = false;
 
-        function latLonToVector3(lat, lon, radius) {
-            const phi = (90 - lat) * (Math.PI / 180);
-            const theta = (lon + 180) * (Math.PI / 180);
-            const x = -(radius * Math.sin(phi) * Math.cos(theta));
-            const z = (radius * Math.sin(phi) * Math.sin(theta));
-            const y = (radius * Math.cos(phi));
-            return new THREE.Vector3(x, y, z);
-        }
-
-        function createBlinkingPin(lat, lon, colorHex, size) {
-            const group = new THREE.Group();
-            const pos = latLonToVector3(lat, lon, 1.015);
-            group.position.copy(pos);
-            group.lookAt(new THREE.Vector3(0, 0, 0));
-
-            const dot = new THREE.Mesh(
-                new THREE.SphereGeometry(size, 16, 16),
-                new THREE.MeshBasicMaterial({ color: colorHex })
-            );
-            group.add(dot);
-
-            const ring = new THREE.Mesh(
-                new THREE.RingGeometry(size * 1.4, size * 2.8, 32),
-                new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
-            );
-            group.add(ring);
-
-            group.userData = { ring: ring, phase: Math.random() * Math.PI * 2 };
-            return group;
-        }
+        let worldGlobe = null;
 
         function init3DGlobe() {
-            if (globeInitialized || typeof THREE === "undefined") return;
-            globeInitialized = true;
-
+            if (globeInitialized || typeof Globe === "undefined") return;
+            
             const container = document.getElementById("globeCanvasContainer");
-            const scene = new THREE.Scene();
-            const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = window.innerWidth < 600 ? 3.3 : 2.7;
+            const markerData = [{
+                lat: userLat,
+                lng: userLon,
+                name: userLocation
+            }];
 
-            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            container.appendChild(renderer.domElement);
+            worldGlobe = Globe()(container)
+                .width(window.innerWidth)
+                .height(window.innerHeight)
+                .backgroundColor("#000000")
+                .globeImageUrl(u + "three-globe/example/img/earth-blue-marble.jpg")
+.bumpImageUrl(u + "three-globe/example/img/earth-topology.png")
+                .showAtmosphere(true)
+                .atmosphereColor("#38bdf8")
+                .atmosphereAltitude(0.18)
+                .ringsData(markerData)
+                .ringColor(() => "#fbbf24")
+                .ringMaxRadius(6)
+                .ringPropagationSpeed(2.5)
+                .ringRepeatPeriod(900)
+                .pointsData(markerData)
+                .pointColor(() => "#ef4444")
+                .pointAltitude(0.02)
+                .pointRadius(0.6);
 
-            const controls = new THREE.OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.06;
-            controls.rotateSpeed = 0.75;
-            controls.zoomSpeed = 0.9;
-            controls.minDistance = 1.35;
-            controls.maxDistance = 5.0;
+            worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.3 }, 1000);
+
+            const controls = worldGlobe.controls();
             controls.autoRotate = true;
-            controls.autoRotateSpeed = 0.65;
-
-            const loader = new THREE.TextureLoader();
-            loader.setCrossOrigin("anonymous");
-            const colorMapTex = loader.load("https://wikimedia.org");
-
-            const earthGeo = new THREE.SphereGeometry(1, 64, 64);
-            const earthMat = new THREE.MeshPhongMaterial({
-                map: colorMapTex,
-                specular: new THREE.Color("#334155"),
-                shininess: 22
-            });
-            const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-            earthMesh.rotation.y = 4.35;
-            scene.add(earthMesh);
-
-            const wireGeo = new THREE.SphereGeometry(1.003, 24, 18);
-            const wireMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, wireframe: true, transparent: true, opacity: 0.22 });
-            earthMesh.add(new THREE.Mesh(wireGeo, wireMat));
-
-            userBeaconGroup = createBlinkingPin(userLat, userLon, 0xef4444, 0.028);
-            earthMesh.add(userBeaconGroup);
-
-            scene.add(new THREE.AmbientLight(0xffffff, 1.05));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
-            dirLight.position.set(5, 3, 5);
-            scene.add(dirLight);
+            controls.autoRotateSpeed = 0.7;
+            controls.enableZoom = true;
 
             controls.addEventListener("change", () => {
-                const dist = camera.position.distanceTo(new THREE.Vector3(0, 0, 0));
-                if (dist < 1.55 && !isMapMode) {
+                const pov = worldGlobe.pointOfView();
+                if (pov.altitude < 0.55 && !isMapMode) {
                     openLiveZoomMap();
                 }
             });
 
-            let clock = 0;
-            function animate() {
-                requestAnimationFrame(animate);
-                clock += 0.07;
-                controls.update();
-
-                const ring = userBeaconGroup.userData.ring;
-                const scale = 1 + 0.75 * Math.sin(clock);
-                ring.scale.set(scale, scale, 1);
-                ring.material.opacity = 0.9 - 0.5 * ((scale - 1) / 0.75);
-
-                renderer.render(scene, camera);
-            }
-            animate();
-
             window.addEventListener("resize", () => {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+                worldGlobe.width(window.innerWidth).height(window.innerHeight);
             });
         }
 
@@ -813,28 +754,13 @@
             document.getElementById("tabSignIn").classList.toggle("active", mode === "signin");
             document.getElementById("tabSignUp").classList.toggle("active", mode === "signup");
 
-            if (mode === "signin") {
-                authTabs.style.display = "flex"; backBox.style.display = "none";
-                nameGroup.style.display = "none"; passGroup.style.display = "block";
-                authOptions.style.display = "flex"; passInput.required = true;
-                title.textContent = "Welcome to QubixOne"; subtitle.textContent = "Sign in to continue to your workspace";
-                submitBtn.textContent = "Sign In";
-            } else if (mode === "signup") {
-                authTabs.style.display = "flex"; backBox.style.display = "none";
-                nameGroup.style.display = "block"; passGroup.style.display = "block";
-                authOptions.style.display = "none"; passInput.required = true;
-                title.textContent = "Create Account"; subtitle.textContent = "Sign up to get started with QubixOne";
-                submitBtn.textContent = "Sign Up";
-            } else if (mode === "forgot") {
-                authTabs.style.display = "none"; backBox.style.display = "block";
-                nameGroup.style.display = "none"; passGroup.style.display = "none";
-                authOptions.style.display = "none"; passInput.required = false;
-                title.textContent = "Reset Password"; subtitle.textContent = "Enter mobile number or email to receive reset link";
-                submitBtn.textContent = "Send Reset Link";
+            function updateGlobePin() {
+            if (worldGlobe) {
+                const updatedData = [{ lat: userLat, lng: userLon, name: userLocation }];
+                worldGlobe.ringsData(updatedData).pointsData(updatedData);
+                worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.3 }, 1000);
             }
         }
-
-        function togglePassword() {
             const passInput = document.getElementById("userPassword");
             passInput.type = passInput.type === "password" ? "text" : "password";
         }
