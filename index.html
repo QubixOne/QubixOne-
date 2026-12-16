@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
-    <!-- 3D ಭೂಗೋಳಕ್ಕಾಗಿ ವೇಗವಾದ Three.js CDN -->
     <script src="https://cloudflare.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <link rel="stylesheet" href="https://unpkg.com" />
+    <script src="https://unpkg.com"></script>
     <style>
         :root {
             --header-height: 60px;
@@ -16,6 +18,7 @@
             --text-white: #ffffff;
             --text-muted: #9aa0a6;
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -103,7 +106,6 @@
         .divider { display: flex; align-items: center; text-align: center; margin: 18px 0; color: #6b7280; font-size: 0.78rem; }
         .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #2c2c2e; }
         .divider span { padding: 0 10px; }
-        /* ಪದಗಳ ಬದಲು ಕೇವಲ ಸಿಂಬಲ್‌ಗಳಿರುವ Social Login ಬಟನ್‌ಗಳು */
         .social-symbols-row { display: flex; justify-content: center; gap: 20px; }
         .social-icon-btn {
             width: 52px;
@@ -118,9 +120,7 @@
             transition: transform 0.2s, background 0.2s;
         }
         .social-icon-btn:hover { background: #2c2c2e; transform: scale(1.08); }
-        .social-icon-btn:active { transform: scale(0.92); }
 
-        /* 3D ನೈಜ್ಯ ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ (Login ಮತ್ತು Home ಮಧ್ಯೆ) */
         #globeScreen {
             display: none;
             position: fixed;
@@ -128,7 +128,8 @@
             background: #000000;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            padding: 24px 16px 32px 16px;
             z-index: 5000;
             overflow: hidden;
         }
@@ -138,35 +139,87 @@
             height: 100vh;
             position: absolute;
             inset: 0;
+            z-index: 1;
+        }
+        #zoomMapContainer {
+            display: none;
+            position: absolute;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+        }
+        #zoomMapContainer.visible { display: block; }
+        .globe-top-bar {
+            position: relative;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .globe-top-badge {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            padding: 8px 18px;
+            border-radius: 24px;
             display: flex;
             align-items: center;
-            justify-content: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: #e0f2fe;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
         }
-        .globe-overlay-ui {
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 12px #ef4444;
+            animation: blinkDot 1s infinite alternate;
+        }
+        @keyframes blinkDot {
+            0% { opacity: 0.4; transform: scale(0.85); }
+            100% { opacity: 1; transform: scale(1.3); }
+        }
+        .globe-hint {
+            font-size: 0.75rem;
+            color: #93c5fd;
+            background: rgba(0,0,0,0.65);
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+        .globe-bottom-controls {
             position: relative;
-            z-index: 10;
-            margin-top: auto;
-            margin-bottom: 44px;
-            text-align: center;
-            pointer-events: auto;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .mini-ctrl-btn {
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            border: 1px solid rgba(255,255,255,0.28);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
         }
         .enter-world-btn {
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(12px);
-            color: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            padding: 12px 30px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            padding: 12px 32px;
             border-radius: 30px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            letter-spacing: 0.5px;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 0 25px rgba(96, 165, 250, 0.4);
-            transition: all 0.25s;
+            box-shadow: 0 4px 24px rgba(255, 255, 255, 0.35);
         }
-        .enter-world-btn:hover { background: #ffffff; color: #000000; }
-
-        /* Main App Header & Slider */
         #mainApp {
             display: none;
             padding-top: var(--header-height);
@@ -214,39 +267,18 @@
         .dot.active { width: 22px; border-radius: 4px; background: #ffffff; }
 
         .right-action-bar {
-            position: fixed;
-            right: 10px;
-            bottom: calc(var(--footer-height) + 18px);
-            display: flex;
-            flex-direction: column-reverse;
-            align-items: center;
-            gap: 10px;
-            z-index: 950;
+            position: fixed; right: 10px; bottom: calc(var(--footer-height) + 18px);
+            display: flex; flex-direction: column-reverse; align-items: center; gap: 10px; z-index: 950;
         }
         .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .qty-bottom {
-            font-size: 0.7rem;
-            font-weight: 700;
-            color: #e5e7eb;
-            background: rgba(28, 28, 30, 0.9);
-            padding: 1px 7px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            min-width: 24px;
-            text-align: center;
+            font-size: 0.7rem; font-weight: 700; color: #e5e7eb; background: rgba(28, 28, 30, 0.9);
+            padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); min-width: 24px; text-align: center;
         }
         .action-circle {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            background: rgba(24, 24, 27, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            color: #ffffff;
+            width: 42px; height: 42px; border-radius: 50%; background: rgba(24, 24, 27, 0.88);
+            backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.14);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; color: #ffffff;
         }
         @keyframes pulseHeart {
             0% { transform: scale(1); }
@@ -255,15 +287,9 @@
         }
         .heart-flash svg { animation: pulseHeart 0.45s ease; }
         .stars-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: rgba(24, 24, 27, 0.88);
-            backdrop-filter: blur(12px);
-            padding: 9px 6px 7px 6px;
-            border-radius: 26px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            gap: 5px;
+            display: flex; flex-direction: column; align-items: center; background: rgba(24, 24, 27, 0.88);
+            backdrop-filter: blur(12px); padding: 9px 6px 7px 6px; border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.14); gap: 5px;
         }
         .stars-vertical { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 1px; display: flex; color: #4b5563; }
@@ -275,36 +301,17 @@
         .star-5 svg { width: 26px; height: 26px; }
         .rate-btn { background: #ffffff; color: #000000; border: none; border-radius: 10px; padding: 3px 7px; font-size: 0.64rem; font-weight: 800; cursor: pointer; margin-top: 2px; }
         .sub-page {
-            display: none;
-            min-height: calc(100vh - var(--header-height) - var(--footer-height) - 20px);
-            max-width: 900px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 20px 68px 20px 20px;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            display: none; min-height: calc(100vh - var(--header-height) - var(--footer-height) - 20px);
+            max-width: 900px; width: 100%; margin: 0 auto; padding: 20px 68px 20px 20px;
+            flex-direction: column; align-items: center; justify-content: center;
         }
         .sub-page.active { display: flex; }
         .sub-app-showcase { text-align: center; width: 100%; }
         .sub-app-showcase img { width: 175px; height: 175px; object-fit: contain; background: transparent; margin-bottom: 16px; }
         footer {
-            position: fixed;
-            bottom: 12px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 88%;
-            max-width: 400px;
-            height: 58px;
-            background: linear-gradient(145deg, rgba(28, 28, 32, 0.94), rgba(14, 14, 16, 0.96));
-            backdrop-filter: blur(14px);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 22px;
-            z-index: 1000;
+            position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 400px; height: 58px;
+            background: linear-gradient(145deg, rgba(28, 28, 32, 0.94), rgba(14, 14, 16, 0.96)); backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; z-index: 1000;
         }
         .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); cursor: pointer; width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #ffffff; }
         .footer-home-btn { width: 50px; height: 50px; border-radius: 50%; background: #ffffff; color: #000000; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -325,12 +332,10 @@
 <body>
     <div class="toast" id="toast"></div>
 
-    <!-- 1. 1.5s Full Black Splash Screen -->
     <div id="splashScreen">
         <img src="logo.png" alt="QubixOne">
     </div>
 
-    <!-- 2. Login Page (ಪದಗಳ ಬದಲು Google, Apple, Facebook ಸಿಂಬಲ್‌ಗಳು) -->
     <div id="authScreen">
         <div class="auth-card">
             <div class="auth-header">
@@ -382,7 +387,6 @@
 
             <div class="divider"><span>OR</span></div>
 
-            <!-- Google, Apple (iOS), Facebook ಸಿಂಬಲ್‌ಗಳು ಮಾತ್ರ -->
             <div class="social-symbols-row">
                 <button type="button" class="social-icon-btn" onclick="socialLogin('Google')" aria-label="Google">
                     <svg width="24" height="24" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>
@@ -397,11 +401,20 @@
         </div>
     </div>
 
-    <!-- 3. 3D Rotating Realistic Earth Globe Screen (Login & Home ಮಧ್ಯೆ) -->
     <div id="globeScreen">
         <div id="globeCanvasContainer"></div>
-        <div class="globe-overlay-ui">
-            <p style="color:#93c5fd; font-size:0.85rem; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px;">Connecting the World</p>
+        <div id="zoomMapContainer"></div>
+
+        <div class="globe-top-bar">
+            <div class="globe-top-badge">
+                <span class="live-dot"></span>
+                <span id="globeLiveLocText">Live Location: Detecting...</span>
+            </div>
+            <span class="globe-hint" id="globeHintText">👆 Drag to rotate • Pinch/Zoom in for Street Map</span>
+        </div>
+
+        <div class="globe-bottom-controls">
+            <button class="mini-ctrl-btn" id="toggleMapModeBtn" onclick="toggleManualMapMode()">🗺️ Zoom to Live Place Map</button>
             <button class="enter-world-btn" onclick="proceedToMainApp()">Explore QubixOne →</button>
         </div>
     </div>
@@ -440,7 +453,7 @@
             </div>
 
             <button onclick="toggleMenu(); openStatsModal();" style="width:100%; padding:10px; margin-bottom:10px; border-radius:10px; border:none; background:#2563eb; color:#fff; font-weight:600; cursor:pointer; font-size:0.85rem;">📍 Location & Qty Report</button>
-            <button onclick="toggleMenu(); showGlobeScreen();" style="width:100%; padding:9px; margin-bottom:16px; border-radius:10px; border:1px solid #3f3f46; background:#1c1c1e; color:#93c5fd; font-weight:600; cursor:pointer; font-size:0.82rem;">🌍 View 3D Earth Globe</button>
+            <button onclick="toggleMenu(); showGlobeScreen();" style="width:100%; padding:9px; margin-bottom:16px; border-radius:10px; border:1px solid #3f3f46; background:#1c1c1e; color:#fbbf24; font-weight:600; cursor:pointer; font-size:0.82rem;">🌍 Open 3D Globe & Live Map</button>
 
             <div id="drawerLinks" style="display: flex; flex-direction: column; gap: 14px;"></div>
 
@@ -525,11 +538,45 @@
 
     <script>
         let currentLang = "en";
-        let userLocation = "Detecting location...";
+        let userLocation = "Tumakur, Karnataka, India";
+        let userLat = 13.3392;
+        let userLon = 77.1140;
         let globeInitialized = false;
-        let globeTimer = null;
+        let userBeaconGroup = null;
+        let leafletMap = null;
+        let isMapMode = false;
 
-        // 3D ನೈಜ್ಯ ಭೂಗೋಳ (Three.js 3D Earth with Continents, Clouds & Stars)
+        function latLonToVector3(lat, lon, radius) {
+            const phi = (90 - lat) * (Math.PI / 180);
+            const theta = (lon + 180) * (Math.PI / 180);
+            const x = -(radius * Math.sin(phi) * Math.cos(theta));
+            const z = (radius * Math.sin(phi) * Math.sin(theta));
+            const y = (radius * Math.cos(phi));
+            return new THREE.Vector3(x, y, z);
+        }
+
+        function createBlinkingPin(lat, lon, colorHex, size) {
+            const group = new THREE.Group();
+            const pos = latLonToVector3(lat, lon, 1.015);
+            group.position.copy(pos);
+            group.lookAt(new THREE.Vector3(0, 0, 0));
+
+            const dot = new THREE.Mesh(
+                new THREE.SphereGeometry(size, 16, 16),
+                new THREE.MeshBasicMaterial({ color: colorHex })
+            );
+            group.add(dot);
+
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(size * 1.4, size * 2.8, 32),
+                new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+            );
+            group.add(ring);
+
+            group.userData = { ring: ring, phase: Math.random() * Math.PI * 2 };
+            return group;
+        }
+
         function init3DGlobe() {
             if (globeInitialized || typeof THREE === "undefined") return;
             globeInitialized = true;
@@ -537,50 +584,67 @@
             const container = document.getElementById("globeCanvasContainer");
             const scene = new THREE.Scene();
             const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = window.innerWidth < 600 ? 3.4 : 2.8;
+            camera.position.z = window.innerWidth < 600 ? 3.3 : 2.7;
 
             const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             container.appendChild(renderer.domElement);
 
-            // ನಕ್ಷತ್ರಗಳ ಹಿನ್ನೆಲೆ (Starfield)
-            const starGeo = new THREE.BufferGeometry();
-            const starCoords = [];
-            for (let i = 0; i < 1200; i++) {
-                starCoords.push((Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40, (Math.random() - 0.5) * 40);
-            }
-            starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starCoords, 3));
-            const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.05 });
-            scene.add(new THREE.Points(starGeo, starMat));
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.rotateSpeed = 0.75;
+            controls.zoomSpeed = 0.9;
+            controls.minDistance = 1.35;
+            controls.maxDistance = 5.0;
+            controls.autoRotate = true;
+            controls.autoRotateSpeed = 0.65;
 
-            // ನೈಜ್ಯ ಭೂಗೋಳದ ಟೆಕ್ಸ್‌ಚರ್ (ಎಲ್ಲಾ ದೇಶಗಳು ಮತ್ತು ಖಂಡಗಳು ಕಾಣುವಂತೆ)
             const loader = new THREE.TextureLoader();
-            const earthTex = loader.load("https://unpkg.com");
-            const bumpTex = loader.load("https://unpkg.com");
+            loader.setCrossOrigin("anonymous");
+            const colorMapTex = loader.load("https://wikimedia.org");
 
             const earthGeo = new THREE.SphereGeometry(1, 64, 64);
             const earthMat = new THREE.MeshPhongMaterial({
-                map: earthTex,
-                bumpMap: bumpTex,
-                bumpScale: 0.03,
-                specular: new THREE.Color("#222222"),
-                shininess: 12
+                map: colorMapTex,
+                specular: new THREE.Color("#334155"),
+                shininess: 22
             });
             const earthMesh = new THREE.Mesh(earthGeo, earthMat);
-            earthMesh.rotation.y = 4.2; // ಭಾರತ ಮತ್ತು ಏಷ್ಯಾ ಖಂಡಗಳು ಮೊದಲು ಕಾಣುವಂತೆ
+            earthMesh.rotation.y = 4.35;
             scene.add(earthMesh);
 
-            // ಸೂರ್ಯನ ಬೆಳಕು
-            const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
-            scene.add(ambientLight);
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+            const wireGeo = new THREE.SphereGeometry(1.003, 24, 18);
+            const wireMat = new THREE.MeshBasicMaterial({ color: 0x0284c7, wireframe: true, transparent: true, opacity: 0.22 });
+            earthMesh.add(new THREE.Mesh(wireGeo, wireMat));
+
+            userBeaconGroup = createBlinkingPin(userLat, userLon, 0xef4444, 0.028);
+            earthMesh.add(userBeaconGroup);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 1.05));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
             dirLight.position.set(5, 3, 5);
             scene.add(dirLight);
 
+            controls.addEventListener("change", () => {
+                const dist = camera.position.distanceTo(new THREE.Vector3(0, 0, 0));
+                if (dist < 1.55 && !isMapMode) {
+                    openLiveZoomMap();
+                }
+            });
+
+            let clock = 0;
             function animate() {
                 requestAnimationFrame(animate);
-                earthMesh.rotation.y += 0.0035; // ನಿಧಾನವಾಗಿ (Slow) ಸುತ್ತುವ ವೇಗ
+                clock += 0.07;
+                controls.update();
+
+                const ring = userBeaconGroup.userData.ring;
+                const scale = 1 + 0.75 * Math.sin(clock);
+                ring.scale.set(scale, scale, 1);
+                ring.material.opacity = 0.9 - 0.5 * ((scale - 1) / 0.75);
+
                 renderer.render(scene, camera);
             }
             animate();
@@ -592,20 +656,49 @@
             });
         }
 
+        function openLiveZoomMap() {
+            isMapMode = true;
+            const mapDiv = document.getElementById("zoomMapContainer");
+            mapDiv.classList.add("visible");
+            document.getElementById("toggleMapModeBtn").textContent = "🌍 Back to 3D Globe";
+            document.getElementById("globeHintText").textContent = "📍 Live Map View • Showing your surrounding places";
+
+            if (!leafletMap && typeof L !== "undefined") {
+                leafletMap = L.map("zoomMapContainer").setView([userLat, userLon], 15);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 19,
+                    attribution: "© OpenStreetMap"
+                }).addTo(leafletMap);
+                L.marker([userLat, userLon]).addTo(leafletMap)
+                    .bindPopup(`<b>📍 Your Live Location</b><br>${userLocation}`).openPopup();
+            } else if (leafletMap) {
+                leafletMap.invalidateSize();
+                leafletMap.setView([userLat, userLon], 15);
+            }
+        }
+
+        function closeLiveZoomMap() {
+            isMapMode = false;
+            document.getElementById("zoomMapContainer").classList.remove("visible");
+            document.getElementById("toggleMapModeBtn").textContent = "🗺️ Zoom to Live Place Map";
+            document.getElementById("globeHintText").textContent = "👆 Drag to rotate • Pinch/Zoom in for Street Map";
+        }
+
+        function toggleManualMapMode() {
+            if (isMapMode) closeLiveZoomMap();
+            else openLiveZoomMap();
+        }
+
         function showGlobeScreen() {
             document.getElementById("authScreen").classList.remove("active");
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("globeScreen").classList.add("active");
+            closeLiveZoomMap();
+            document.getElementById("globeLiveLocText").textContent = `Live: ${userLocation}`;
             init3DGlobe();
-
-            clearTimeout(globeTimer);
-            globeTimer = setTimeout(() => {
-                proceedToMainApp();
-            }, 6000); // 6 ಸೆಕೆಂಡ್‌ಗಳ ನಂತರ ಆಟೋಮ್ಯಾಟಿಕ್ ಹೋಮ್ ಪೇಜ್‌ಗೆ ಹೋಗುತ್ತದೆ (ಅಥವಾ ಬಟನ್ ಒತ್ತಬಹುದು)
         }
 
         function proceedToMainApp() {
-            clearTimeout(globeTimer);
             document.getElementById("globeScreen").classList.remove("active");
             document.getElementById("mainApp").classList.add("active");
         }
@@ -662,9 +755,30 @@
             try {
                 const res = await fetch("https://ipapi.co");
                 const data = await res.json();
-                userLocation = (data.city && data.country_name) ? `${data.city}, ${data.country_name}` : (Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown");
-            } catch (e) {
-                userLocation = Intl.DateTimeFormat().resolvedOptions().timeZone || "Unknown";
+                if (data.city && data.country_name) {
+                    userLocation = `${data.city}, ${data.region || ''}, ${data.country_name}`;
+                    if (data.latitude && data.longitude) {
+                        userLat = data.latitude;
+                        userLon = data.longitude;
+                        updateGlobePin();
+                    }
+                    document.getElementById("globeLiveLocText").textContent = `Live: ${userLocation}`;
+                }
+            } catch (e) {}
+
+            if ("geolocation" in navigator) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    userLat = pos.coords.latitude;
+                    userLon = pos.coords.longitude;
+                    updateGlobePin();
+                }, () => {});
+            }
+        }
+
+        function updateGlobePin() {
+            if (userBeaconGroup) {
+                userBeaconGroup.position.copy(latLonToVector3(userLat, userLon, 1.015));
+                userBeaconGroup.lookAt(new THREE.Vector3(0, 0, 0));
             }
         }
         detectUserLocation();
@@ -676,7 +790,7 @@
             setTimeout(() => {
                 document.getElementById("splashScreen").classList.add("hide");
                 if (localStorage.getItem("qubix_remember") === "true") {
-                    showGlobeScreen(); // ಲಾಗಿನ್ ಆಗಿದ್ದರೆ 3D ಭೂಗೋಳ ಪೇಜ್ ತೋರಿಸಿ ನಂತರ ಹೋಮ್‌ಗೆ ಹೋಗುತ್ತದೆ
+                    showGlobeScreen();
                 } else {
                     document.getElementById("authScreen").classList.add("active");
                 }
@@ -729,13 +843,13 @@
             e.preventDefault();
             if (authMode === "forgot") { showToast("Reset link sent!"); switchAuthMode("signin"); return; }
             if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
-            showGlobeScreen(); // ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ 3D ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ ಬರುತ್ತದೆ
+            showGlobeScreen();
         }
 
         function socialLogin(provider) {
             showToast(`Signed in with ${provider}`);
             localStorage.setItem("qubix_remember", "true");
-            showGlobeScreen(); // Google/Apple/Facebook ಲಾಗಿನ್ ಆದ ತಕ್ಷಣ 3D ಭೂಗೋಳ ಸ್ಕ್ರೀನ್ ಬರುತ್ತದೆ
+            showGlobeScreen();
         }
 
         function logoutUser() {
@@ -744,12 +858,13 @@
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("authScreen").classList.add("active");
         }
-        const namespace = "qubixone_black_v6";
+
+        const namespace = "qubixone_black_v9";
         let isSubPageOpen = false;
         let currentSlide = 0;
         let selectedStars = 0;
 
-        const appStats = JSON.parse(localStorage.getItem("qubix_black_stats_v6") || "{}");
+        const appStats = JSON.parse(localStorage.getItem("qubix_black_stats_v9") || "{}");
         const appsSlider = document.getElementById("appsSlider");
         const dotsContainer = document.getElementById("dotsContainer");
         const drawerLinks = document.getElementById("drawerLinks");
@@ -838,7 +953,7 @@
             if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
         }
 
-        function saveStats() { localStorage.setItem("qubix_black_stats_v6", JSON.stringify(appStats)); }
+        function saveStats() { localStorage.setItem("qubix_black_stats_v9", JSON.stringify(appStats)); }
 
         async function syncGlobal(key) {
             try {
@@ -927,7 +1042,7 @@
 
         function openStatsModal() {
             const list = document.getElementById("statsList");
-            list.innerHTML = `<p style="font-size:0.78rem; color:#60a5fa; margin-bottom:10px;">Your Location: <strong>${userLocation}</strong></p>`;
+            list.innerHTML = `<p style="font-size:0.78rem; color:#fbbf24; margin-bottom:10px;">Your Live Location: <strong>${userLocation}</strong></p>`;
             subApps.forEach((app, idx) => {
                 const st = appStats[idx];
                 const recentLogs = st.logs.slice(0, 4).join("<br>") || "No activity yet";
