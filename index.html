@@ -294,6 +294,17 @@
     </div>
     
 <script>
+        window.onerror = function(msg, url, line) {
+            alert("Error: " + msg + " (Line: " + line + ")");
+        };
+        setTimeout(function() {
+            var splash = document.getElementById("splashScreen");
+            if (splash) splash.style.display = "none";
+            var auth = document.getElementById("authScreen");
+            if (auth) auth.classList.add("active");
+        }, 1500);
+    </script>
+    <script>
         const subApps = [
             { id: "zynfo", name: "Zynfo", file: "Zynfo.png" },
             { id: "khelverse", name: "KhelVerse", file: "KhelVerse.png" },
