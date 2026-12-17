@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
-    <script src="https://unpkg.com"></script>
+    <script src="https://jsdelivr.net"></script>
     <link rel="stylesheet" href="https://unpkg.com" />
     <script src="https://unpkg.com"></script>
     <style>
@@ -367,24 +367,92 @@
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("globeScreen").classList.add("active");
             pushAppState("globe");
+
+            if (!worldGlobe && typeof Globe === "function") {
+                try {
+                    const container = document.getElementById("globeCanvasContainer");
+                    container.innerHTML = "";
+                    container.style.background = "radial-gradient(circle at center, #09152b 0%, #030712 65%, #000000 100%)";
+
+                    const countryColors = [
+                        "#f59e0b", "#ec4899", "#eab308", "#84cc16", 
+                        "#a855f7", "#14b8a6", "#f97316", "#6366f1", "#10b981"
+                    ];
+
+                    worldGlobe = Globe()(container)
+                        .backgroundColor("rgba(0,0,0,0)")
+                        .showGlobe(true)
+                        .globeMaterial(new THREE.MeshPhongMaterial({ color: "#0284c7", shininess: 35 }))
+                        .showGraticules(true)
+                        .atmosphereColor("#60a5fa")
+                        .atmosphereAltitude(0.22)
+                        .ringsData([{ lat: userLat, lng: userLon }])
+                        .ringColor(() => "#ef4444")
+                        .ringMaxRadius(5)
+                        .ringPropagationSpeed(2);
+
+                    const scene = worldGlobe.scene();
+
+                    const starGeo = new THREE.BufferGeometry();
+                    const starPos = new Float32Array(2500 * 3);
+                    for (let i = 0; i < 2500 * 3; i++) {
+                        starPos[i] = (Math.random() - 0.5) * 1800;
+                    }
+                    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+                    const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, transparent: true, opacity: 0.85 }));
+                    scene.add(starField);
+
+                    new THREE.TextureLoader().load("https://jsdelivr.net", cloudsTexture => {
+                        const clouds = new THREE.Mesh(
+                            new THREE.SphereGeometry(worldGlobe.getGlobeRadius() * 1.025, 75, 75),
+                            new THREE.MeshPhongMaterial({ map: cloudsTexture, transparent: true, opacity: 0.65 })
+                        );
+                        scene.add(clouds);
+                        (function rotateClouds() {
+                            clouds.rotation.y += -0.0006;
+                            starField.rotation.y += 0.0001;
+                            requestAnimationFrame(rotateClouds);
+                        })();
+                    });
+
+                    fetch("https://githubusercontent.com")
+                        .then(res => res.json())
+                        .then(countries => {
+                            worldGlobe
+                                .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
+                                .polygonAltitude(0.01)
+                                .polygonCapColor((d, idx) => countryColors[idx % countryColors.length])
+                                .polygonSideColor(() => "rgba(0, 0, 0, 0.3)")
+                                .polygonStrokeColor(() => "#1e293b")
+                                .labelsData(countries.features.filter(d => d.properties.POP_EST > 20000000))
+                                .labelLat(d => d.properties.LABEL_Y || d.bbox[1])
+                                .labelLng(d => d.properties.LABEL_X || d.bbox[0])
+                                .labelText(d => d.properties.NAME.toUpperCase())
+                                .labelSize(1.2)
+                                .labelDotRadius(0.2)
+                                .labelColor(() => "#000000")
+                                .labelResolution(2);
+                        });
+
+                    worldGlobe.controls().autoRotate = true;
+                    worldGlobe.controls().autoRotateSpeed = 0.6;
+                    worldGlobe.pointOfView({ lat: 13.34, lng: 77.11, altitude: 1.9 }, 1000);
+                } catch (e) { console.error("Globe Error:", e); }
+            }
+
             if ("geolocation" in navigator) {
                 navigator.geolocation.getCurrentPosition(function(pos) {
-                    userLat = pos.coords.latitude; userLon = pos.coords.longitude;
+                    userLat = pos.coords.latitude;
+                    userLon = pos.coords.longitude;
                     userLocation = userLat.toFixed(2) + ", " + userLon.toFixed(2);
                     document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
-                    if (worldGlobe) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.8 }, 1000);
+                    if (worldGlobe) {
+                        worldGlobe.ringsData([{ lat: userLat, lng: userLon }]);
+                        worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.7 }, 1200);
+                    }
                 }, function() {
                     document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
                 });
-            }
-            if (!worldGlobe && typeof Globe === "function") {
-                try {
-                    worldGlobe = Globe()(document.getElementById("globeCanvasContainer"))
-                        .globeImageUrl("https://unpkg.com")
-                        .backgroundColor("#000000")
-                        .ringsData([{ lat: userLat, lng: userLon }])
-                        .ringColor(function() { return "#ef4444"; });
-                } catch (e) {}
             }
         }
 
