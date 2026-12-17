@@ -385,22 +385,37 @@
                 try {
                     const container = document.getElementById("globeCanvasContainer");
                     container.innerHTML = "";
-                    container.style.background = "radial-gradient(circle at center, #09152b 0%, #030712 65%, #000000 100%)";
+                    container.style.background = "radial-gradient(circle at center, #0a1930 0%, #020617 70%, #000000 100%)";
 
+                    // ಪ್ರಪಂಚದ ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳ ಪರದೆಯ ಗಾತ್ರಕ್ಕೆ ತಕ್ಕಂತೆ ಹೊಂದಾಣಿಕೆ
+                    const w = window.innerWidth;
+                    const h = window.innerHeight;
+                    const responsiveAltitude = w < 600 ? 2.6 : (w < 1024 ? 2.3 : 2.1);
+
+                    // ಪ್ರಕಾಶಮಾನವಾದ ನೀಲಿ ಸಾಗರ (Ocean Blue)
+                    const oceanCanvas = document.createElement("canvas");
+                    oceanCanvas.width = 64; oceanCanvas.height = 64;
+                    const ctx = oceanCanvas.getContext("2d");
+                    ctx.fillStyle = "#1d9bf0";
+                    ctx.fillRect(0, 0, 64, 64);
+                    const oceanUrl = oceanCanvas.toDataURL();
+
+                    // ದೇಶಗಳಿಗೆ ಆಕರ್ಷಕ ಬಣ್ಣಗಳು
                     const countryColors = [
-                        "#f59e0b", "#ec4899", "#eab308", "#84cc16", 
-                        "#a855f7", "#14b8a6", "#f97316", "#6366f1", "#10b981"
+                        "#facc15", "#f472b6", "#fb923c", "#a3e635", 
+                        "#c084fc", "#38bdf8", "#fde047", "#4ade80", "#f87171"
                     ];
 
                     const skyImg = "https://cdn." + "jsdelivr.net" + "/npm/three-globe/example/img/night-sky.png";
-                    const earthImg = "https://cdn." + "jsdelivr.net" + "/npm/three-globe/example/img/earth-blue-marble.jpg";
 
                     worldGlobe = Globe()(container)
-                        .globeImageUrl(earthImg)
+                        .width(w)
+                        .height(h)
+                        .globeImageUrl(oceanUrl)
                         .backgroundImageUrl(skyImg)
                         .showGraticules(true)
-                        .atmosphereColor("#60a5fa")
-                        .atmosphereAltitude(0.22)
+                        .atmosphereColor("#38bdf8")
+                        .atmosphereAltitude(0.18)
                         .ringsData([{ lat: userLat, lng: userLon }])
                         .ringColor(() => "#ef4444")
                         .ringMaxRadius(5)
@@ -414,21 +429,28 @@
                                 .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
                                 .polygonAltitude(0.012)
                                 .polygonCapColor((d, idx) => countryColors[idx % countryColors.length])
-                                .polygonSideColor(() => "rgba(0, 0, 0, 0.3)")
-                                .polygonStrokeColor(() => "#1e293b")
-                                .labelsData(countries.features.filter(d => d.properties.POP_EST > 20000000))
+                                .polygonSideColor(() => "rgba(0, 0, 0, 0.25)")
+                                .polygonStrokeColor(() => "#0f172a")
+                                .labelsData(countries.features.filter(d => d.properties.POP_EST > 15000000))
                                 .labelLat(d => d.properties.LABEL_Y || d.bbox[1])
                                 .labelLng(d => d.properties.LABEL_X || d.bbox[0])
                                 .labelText(d => d.properties.NAME.toUpperCase())
-                                .labelSize(1.2)
+                                .labelSize(1.25)
                                 .labelDotRadius(0.2)
                                 .labelColor(() => "#000000")
                                 .labelResolution(2);
                         });
 
                     worldGlobe.controls().autoRotate = true;
-                    worldGlobe.controls().autoRotateSpeed = 0.7;
-                    worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.8 }, 1000);
+                    worldGlobe.controls().autoRotateSpeed = 0.6;
+                    worldGlobe.pointOfView({ lat: 20.59, lng: 78.96, altitude: responsiveAltitude }, 1000);
+
+                    // ಫೋನ್ ತಿರುಗಿಸಿದಾಗ (Rotate/Resize) ಗ್ಲೋಬ್ ತಾನಾಗಿಯೇ ಹೊಂದಿಕೊಳ್ಳುವಂತೆ
+                    window.addEventListener("resize", () => {
+                        if (worldGlobe) {
+                            worldGlobe.width(window.innerWidth).height(window.innerHeight);
+                        }
+                    });
                 } catch (e) { console.error(e); }
             }
 
