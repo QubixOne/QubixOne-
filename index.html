@@ -465,7 +465,7 @@
                 mapDiv.classList.add("visible");
                 btn.innerText = "🌍 Back to 3D Globe";
                 if (!streetMap && typeof L !== "undefined") {
-                    streetMap = L.map("zoomMapContainer").setView([userLat, userLon], 14);
+                    L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(streetMap);
                     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(streetMap);
                     L.marker([userLat, userLon]).addTo(streetMap).bindPopup("You are here").openPopup();
                 }
