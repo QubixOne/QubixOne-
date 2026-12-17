@@ -427,7 +427,7 @@
                         })();
                     });
 
-                    const mapDataUrl = "https://raw." + 'githubusercontet.com" + "/vasturiano/globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson";
+                    cons mapDataUrl = "https://raw." + "githubusercontent.com" + "/vasturiano/globe.gl/master/example/datasets/" + "ne_110m_admin_0_countries.geojson";
                     fetch(mapDataUrl)
                         .then(countries => {
                             worldGlobe
@@ -477,7 +477,7 @@
                 btn.innerText = "🌍 Back to 3D Globe";
                 if (!streetMap && typeof L !== "undefined") {
                     L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(streetMap);
-                    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(streetMap);
+                    
                     L.marker([userLat, userLon]).addTo(streetMap).bindPopup("You are here").openPopup();
                 }
             } else {
