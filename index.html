@@ -375,24 +375,54 @@
         }
 
 
+        let diamondInterval = null;
+        let exactPlaceName = "Detecting place...";
+
+        // ಅಕ್ಷಾಂಶ/ರೇಖಾಂಶದಿಂದ ನಿಖರವಾದ ಊರು, ರಾಜ್ಯ, ದೇಶದ ಹೆಸರು ಪಡೆಯುವ ಫಂಕ್ಷನ್ (Reverse Geocoding)
+        function fetchExactPlaceName(lat, lon) {
+            const geoUrl = "https://nominatim." + "openstreetmap.org" + "/reverse?format=json&lat=" + lat + "&lon=" + lon;
+            fetch(geoUrl)
+                .then(res => res.json())
+                .then(data => {
+                    if (data && data.address) {
+                        const a = data.address;
+                        const area = a.suburb || a.neighbourhood || a.village || a.town || a.city_district || "";
+                        const city = a.city || a.state_district || a.county || "";
+                        const state = a.state || "";
+                        const country = a.country || "";
+                        exactPlaceName = [area, city, state, country].filter(Boolean).join(", ");
+                        document.getElementById("liveLocText").innerText = "💎 " + exactPlaceName;
+                        if (streetMap) {
+                            L.marker([lat, lon]).addTo(streetMap)
+                                .bindPopup("<b>💎 ನಿಮ್ಮ ನಿಖರವಾದ ಸ್ಥಳ:</b><br>" + exactPlaceName)
+                                .openPopup();
+                        }
+                    }
+                })
+                .catch(() => {
+                    exactPlaceName = lat.toFixed(4) + ", " + lon.toFixed(4);
+                    document.getElementById("liveLocText").innerText = "💎 " + exactPlaceName;
+                });
+        }
+
         function showGlobeScreen() {
             document.getElementById("authScreen").classList.remove("active");
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("globeScreen").classList.add("active");
             pushAppState("globe");
 
-        if (!worldGlobe && typeof Globe === "function") {
+            if (!worldGlobe && typeof Globe === "function") {
                 try {
                     const container = document.getElementById("globeCanvasContainer");
                     container.innerHTML = "";
                     container.style.background = "radial-gradient(circle at center, #0a1930 0%, #020617 70%, #000000 100%)";
 
-                    // ಪ್ರಪಂಚದ ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳ ಪರದೆಯ ಗಾತ್ರಕ್ಕೆ ತಕ್ಕಂತೆ ಹೊಂದಾಣಿಕೆ
+                    // ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳ ಪರದೆಯ ಗಾತ್ರಕ್ಕೆ ತಕ್ಕಂತೆ ಹೊಂದಾಣಿಕೆ
                     const w = window.innerWidth;
                     const h = window.innerHeight;
-                    const responsiveAltitude = w < 600 ? 2.6 : (w < 1024 ? 2.3 : 2.1);
+                    const responsiveAltitude = w < 600 ? 2.5 : (w < 1024 ? 2.2 : 2.0);
 
-                    // ಪ್ರಕಾಶಮಾನವಾದ ನೀಲಿ ಸಾಗರ (Ocean Blue)
+                    // ಪ್ರಕಾಶಮಾನವಾದ ನೀಲಿ ಸಾಗರ
                     const oceanCanvas = document.createElement("canvas");
                     oceanCanvas.width = 64; oceanCanvas.height = 64;
                     const ctx = oceanCanvas.getContext("2d");
@@ -400,7 +430,7 @@
                     ctx.fillRect(0, 0, 64, 64);
                     const oceanUrl = oceanCanvas.toDataURL();
 
-                    // ದೇಶಗಳಿಗೆ ಆಕರ್ಷಕ ಬಣ್ಣಗಳು
+                    // ದೇಶಗಳಿಗೆ ಆಕರ್ಷಕ ಹಳದಿ, ಗುಲಾಬಿ, ಹಸಿರು, ಕೇಸರಿ ಬಣ್ಣಗಳು
                     const countryColors = [
                         "#facc15", "#f472b6", "#fb923c", "#a3e635", 
                         "#c084fc", "#38bdf8", "#fde047", "#4ade80", "#f87171"
@@ -415,20 +445,22 @@
                         .backgroundImageUrl(skyImg)
                         .showGraticules(true)
                         .atmosphereColor("#38bdf8")
-                        .atmosphereAltitude(0.18)
-                        .ringsData([{ lat: userLat, lng: userLon }])
-                        .ringColor(() => "#ef4444")
-                        .ringMaxRadius(5)
-                        .ringPropagationSpeed(2);
+                        .atmosphereAltitude(0.18);
 
-                    const mapDataUrl = "https://raw." + "githubusercontent.com" + "/vasturiano/globe.gl/master/example/datasets/" + "ne_110m_admin_0_countries.geojson";
+                    // ದೇಶಗಳ ಬಣ್ಣ ಮತ್ತು ಹೆಸರುಗಳನ್ನು ಲೋಡ್ ಮಾಡುವುದು
+                    const mapDataUrl = "https://raw." + "githubusercontent.com" + "/vasturiano/globe.gl/master/example/datasets/" + "ne_110m_" + "admin_0_countries.geojson";
                     fetch(mapDataUrl)
                         .then(res => res.json())
                         .then(countries => {
                             worldGlobe
                                 .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
                                 .polygonAltitude(0.012)
-                                .polygonCapColor((d, idx) => countryColors[idx % countryColors.length])
+                                .polygonCapColor(d => {
+                                    // ಪ್ರತಿ ದೇಶದ ಹೆಸರಿನ ಆಧಾರದ ಮೇಲೆ ಸ್ಥಿರವಾದ ಬಣ್ಣ ನೀಡುವುದು (ಬಿಳಿ ಬರುವುದಿಲ್ಲ)
+                                    const name = d.properties.NAME || "A";
+                                    const code = name.charCodeAt(0) + name.length;
+                                    return countryColors[code % countryColors.length];
+                                })
                                 .polygonSideColor(() => "rgba(0, 0, 0, 0.25)")
                                 .polygonStrokeColor(() => "#0f172a")
                                 .labelsData(countries.features.filter(d => d.properties.POP_EST > 15000000))
@@ -441,50 +473,77 @@
                                 .labelResolution(2);
                         });
 
-                    worldGlobe.controls().autoRotate = true;
-                    worldGlobe.controls().autoRotateSpeed = 0.6;
+                    // 3D ಗ್ಲೋಬ್ ಜೂಮ್ ಮಾಡಿದಂತೆ ತಾನಾಗಿಯೇ ಬೀದಿ ನಕ್ಷೆಗೆ (Street Map) ಬದಲಾಗುವಂತೆ
+                    const controls = worldGlobe.controls();
+                    controls.autoRotate = true;
+                    controls.autoRotateSpeed = 0.6;
+                    controls.addEventListener("change", () => {
+                        const pov = worldGlobe.pointOfView();
+                        if (pov.altitude < 0.75 && !isStreetMapOpen) {
+                            toggleStreetMap(true);
+                        }
+                    });
+
                     worldGlobe.pointOfView({ lat: 20.59, lng: 78.96, altitude: responsiveAltitude }, 1000);
 
-                    // ಫೋನ್ ತಿರುಗಿಸಿದಾಗ (Rotate/Resize) ಗ್ಲೋಬ್ ತಾನಾಗಿಯೇ ಹೊಂದಿಕೊಳ್ಳುವಂತೆ
                     window.addEventListener("resize", () => {
-                        if (worldGlobe) {
-                            worldGlobe.width(window.innerWidth).height(window.innerHeight);
-                        }
+                        if (worldGlobe) worldGlobe.width(window.innerWidth).height(window.innerHeight);
                     });
                 } catch (e) { console.error(e); }
             }
 
+            // ಲೊಕೇಶನ್ ON ಮಾಡಿದ ತಕ್ಷಣ ನೆಟ್‌ವರ್ಕ್/GPS ಟ್ರೇಸ್ ಮಾಡಿ ವಜ್ರದಂತೆ ಮಿನುಗುವ ಪಿನ್ ಹಾಕುವುದು
             if ("geolocation" in navigator) {
-                navigator.geolocation.getCurrentPosition(function(pos) {
+                navigator.geolocation.watchPosition(function(pos) {
                     userLat = pos.coords.latitude;
                     userLon = pos.coords.longitude;
-                    userLocation = userLat.toFixed(2) + ", " + userLon.toFixed(2);
-                    document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
+                    fetchExactPlaceName(userLat, userLon);
+
                     if (worldGlobe) {
-                        worldGlobe.ringsData([{ lat: userLat, lng: userLon }]);
-                        worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.7 }, 1200);
+                        // ವಜ್ರದಂತೆ ಮಿನುಗುವ ರಿಂಗ್ಸ್ ಮತ್ತು ಬಿಂದು (Diamond Sparkle Effect)
+                        worldGlobe
+                            .ringsData([{ lat: userLat, lng: userLon }])
+                            .ringColor(() => t => `rgba(255, 255, 255, ${1 - t})`)
+                            .ringMaxRadius(4)
+                            .ringPropagationSpeed(3)
+                            .ringRepeatPeriod(600)
+                            .pointsData([{ lat: userLat, lng: userLon }])
+                            .pointColor(() => "#ffffff")
+                            .pointAltitude(0.04)
+                            .pointRadius(0.35);
+
+                        worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.8 }, 1500);
                     }
                 }, function() {
-                    document.getElementById("liveLocText").innerText = "Live Location: " + userLocation;
-                });
+                    document.getElementById("liveLocText").innerText = "⚠️ ದಯವಿಟ್ಟು ಫೋನ್ Location (GPS) ON ಮಾಡಿ";
+                }, { enableHighAccuracy: true });
             }
         }
 
-        function toggleStreetMap() {
+        function toggleStreetMap(forceOpen) {
             var mapDiv = document.getElementById("zoomMapContainer");
             var btn = document.getElementById("toggleMapBtn");
-            isStreetMapOpen = !isStreetMapOpen;
+            isStreetMapOpen = (typeof forceOpen === "boolean") ? forceOpen : !isStreetMapOpen;
             if (isStreetMapOpen) {
                 mapDiv.classList.add("visible");
                 btn.innerText = "🌍 Back to 3D Globe";
                 if (!streetMap && typeof L !== "undefined") {
+                    streetMap = L.map("zoomMapContainer").setView([userLat, userLon], 6);
                     L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(streetMap);
-                    
-                    L.marker([userLat, userLon]).addTo(streetMap).bindPopup("You are here").openPopup();
+                    // ದೇಶ -> ರಾಜ್ಯ -> ಊರು -> ನಿಖರವಾದ ಜಾಗದವರೆಗೆ ಸ್ಮೂತ್ ಆಗಿ ಜೂಮ್ ಆಗುವುದು
+                    setTimeout(() => {
+                        streetMap.flyTo([userLat, userLon], 16, { duration: 2.5 });
+                        L.marker([userLat, userLon]).addTo(streetMap)
+                            .bindPopup("<b>💎 ನಿಮ್ಮ ನಿಖರವಾದ ಸ್ಥಳ:</b><br>" + exactPlaceName)
+                            .openPopup();
+                    }, 400);
+                } else if (streetMap) {
+                    streetMap.flyTo([userLat, userLon], 16, { duration: 2.0 });
                 }
             } else {
                 mapDiv.classList.remove("visible");
                 btn.innerText = "🗺 Zoom to Live Place Map";
+                if (worldGlobe) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.2 }, 1000);
             }
         }
 
