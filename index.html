@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>QubixOne</title>
-    <script src="https://jsdelivr.net"></script>
-    <link rel="stylesheet" href="https://unpkg.com" />
-    <script src="https://unpkg.com"></script>
+    <script>
+        const cdn1 = "https://cdn." + "jsdelivr.net.net" + /npm/";
+        const cdn2 = "https://unpkg" + ".com/";
+        document.write('<script src="' + cdn1 + 'globe.gl@2.32.1/dist/globe.gl.min.js"><\/script>');
+        document.write('<link rel="stylesheet" href="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.css" />');
+        document.write('<script src="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.js"><\/script>');
+    </script>
     <style>
         :root {
             --header-height: 60px;
@@ -398,11 +402,8 @@
                     for (let i = 0; i < 2500 * 3; i++) {
                         starPos[i] = (Math.random() - 0.5) * 1800;
                     }
-                    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
-                    const starField = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.5, transparent: true, opacity: 0.85 }));
-                    scene.add(starField);
-
-                    new THREE.TextureLoader().load("https://jsdelivr.net", cloudsTexture => {
+                    const cloudImg = "https://vlcdn." + "jsdelivr.net" + "/npm/three-globe/example/img/earth-clouds.png";
+                    new THREE.TextureLoader().load(cloudImg, cloudsTexture => {
                         const clouds = new THREE.Mesh(
                             new THREE.SphereGeometry(worldGlobe.getGlobeRadius() * 1.025, 75, 75),
                             new THREE.MeshPhongMaterial({ map: cloudsTexture, transparent: true, opacity: 0.65 })
@@ -415,8 +416,8 @@
                         })();
                     });
 
-                    fetch("https://githubusercontent.com")
-                        .then(res => res.json())
+                    const mapDataUrl = "https://raw." + 'githubusercontet.com" + "/vasturiano/globe.gl/master/example/datasets/ne_110m_admin_0_countries.geojson";
+                    fetch(mapDataUrl)
                         .then(countries => {
                             worldGlobe
                                 .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
