@@ -605,6 +605,9 @@
         function closeStatsModal() { document.getElementById("statsModal").classList.remove("open"); }
         function toggleMenu() { document.getElementById("sideDrawer").classList.toggle("open"); document.getElementById("drawerOverlay").classList.toggle("open"); }
         function showToast(msg) { var t = document.getElementById("toast"); t.innerText = msg; t.classList.add("show"); setTimeout(function() { t.classList.remove("show"); }, 2500); }
+    window.onerror = function(msg, url, line) {
+            alert("Error: " + msg + " (Line: " + line + ")");
+        };
     </script>
 </body>
 </html>
