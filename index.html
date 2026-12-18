@@ -9,6 +9,7 @@
         const cdn2 = "https://unpkg" + ".com/";
         document.write('<script src="' + cdn1 + 'globe.gl@2.32.1/dist/globe.gl.min.js"><\/script>');
         document.write('<script src="' + cdn1 + 'gun/gun.js"><\/script>');
+        document.write('<script src="' + cdn1 + 'qrcode@1.5.1/build/qrcode.min.js"><\/script>');
         document.write('<link rel="stylesheet" href="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.css" />');
         document.write('<script src="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.js"><\/script>');
     </script>
@@ -17,7 +18,7 @@
             --header-height: 58px;
             --footer-height: 70px;
             --bg-main: #040914;
-            --card-bg: rgba(15, 23, 42, 0.92);
+            --card-bg: rgba(15, 23, 42, 0.94);
             --border-glow: rgba(56, 189, 248, 0.35);
             --text-white: #f8fafc;
             --text-muted: #94a3b8;
@@ -25,14 +26,14 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg-main); color: var(--text-white); min-height: 100dvh; }
 
-        #gpsLockOverlay { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(2, 6, 23, 0.96); backdrop-filter: blur(18px); z-index: 99999; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        #gpsLockOverlay { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(2, 6, 23, 0.97); backdrop-filter: blur(18px); z-index: 99999; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
         #gpsLockOverlay.active { display: flex; }
-        .gps-lock-card { max-width: 360px; width: 100%; background: #0f172a; border: 1px solid rgba(255, 23, 68, 0.6); border-radius: 24px; padding: 26px 20px; box-shadow: 0 0 40px rgba(255, 23, 68, 0.25); }
+        .gps-lock-card { max-width: 360px; width: 100%; background: #0f172a; border: 1px solid rgba(255, 23, 68, 0.6); border-radius: 24px; padding: 26px 20px; }
         .gps-lock-icon { width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 23, 68, 0.15); border: 2px solid #ff1744; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 14px auto; animation: brightRedBlink 0.7s infinite alternate; }
 
         #splashScreen { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000000; display: flex; align-items: center; justify-content: center; z-index: 9999; overflow: hidden; }
-        #splashScreen img { width: 100%; height: 100%; object-fit: contain; padding: 8px; animation: zoomInLogo 1s ease; }
-        @keyframes zoomInLogo { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        #splashScreen img { width: min(56vw, 220px); height: min(56vw, 220px); aspect-ratio: 1 / 1; object-fit: contain; border-radius: 0; box-shadow: none !important; filter: none !important; background: transparent !important; animation: zoomInLogo 0.9s ease; }
+        @keyframes zoomInLogo { 0% { transform: scale(0.92); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
         #authScreen { display: none; min-height: 100dvh; width: 100%; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at top, #132238 0%, #060b19 65%, #02040a 100%); }
         #authScreen.active { display: flex; }
@@ -69,6 +70,9 @@
         .globe-top-badge { background: rgba(10, 22, 48, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.45); padding: 8px 14px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.78rem; color: #e0f2fe; width: 100%; }
         .bright-red-dot { width: 11px; height: 11px; border-radius: 50%; background: #ff1744; border: 1.5px solid #ffffff; box-shadow: 0 0 12px #ff1744, 0 0 24px #ff0000; animation: brightRedBlink 0.65s infinite alternate; flex-shrink: 0; }
         @keyframes brightRedBlink { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 22px #ff1744, 0 0 38px #ff0000; } }
+        .drill-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: rgba(15, 23, 42, 0.94); border: 1px solid #38bdf8; padding: 6px 12px; border-radius: 18px; font-size: 0.78rem; }
+        .drill-bar.active { display: flex; }
+        .drill-back-btn { background: #0284c7; color: #fff; border: none; padding: 4px 10px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
         .gps-req-btn { background: linear-gradient(135deg, #ff1744, #d50000); color: #fff; border: none; padding: 7px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
         .globe-bottom-panel { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 370px; pointer-events: auto; }
@@ -95,48 +99,87 @@
         #stateMiniMap { width: 68px; height: 46px; border-radius: 8px; overflow: hidden; flex-shrink: 0; border: 1px solid #38bdf8; }
         .famous-tag { margin-top: 6px; font-size: 0.78rem; color: #fde047; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 5px 10px; border-radius: 10px; display: none; }
 
-        #mainApp { display: none; padding-top: var(--header-height); padding-bottom: calc(var(--footer-height) + 16px); min-height: 100dvh; flex-direction: column; background: radial-gradient(circle at center, #0c172a 0%, #030712 80%); }
+
+        #mainApp { display: none; padding-top: var(--header-height); padding-bottom: calc(var(--footer-height) + 12px); min-height: 100dvh; flex-direction: column; background: radial-gradient(circle at center, #0c172a 0%, #030712 80%); }
         #mainApp.active { display: flex; }
-        header { position: fixed; top: 0; left: 0; width: 100%; height: var(--header-height); background: rgba(4, 9, 20, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 1000; }
-        .header-left { display: flex; align-items: center; gap: 10px; }
+        header { position: fixed; top: 0; left: 0; width: 100%; height: var(--header-height); background: rgba(4, 9, 20, 0.94); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: space-between; padding: 0 12px; z-index: 1000; }
+        .header-left, .header-right { display: flex; align-items: center; gap: 8px; }
         .icon-btn { position: relative; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 7px; border-radius: 50%; color: #fff; font-size: 1.2rem; }
-        .notif-badge { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; background: #ef4444; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+        .sos-header-btn { background: linear-gradient(135deg, #ff1744, #b91c1c); color: #fff; border: 1.5px solid #fecaca; padding: 5px 11px; border-radius: 18px; font-size: 0.76rem; font-weight: 900; letter-spacing: 0.5px; cursor: pointer; box-shadow: 0 0 14px rgba(255, 23, 68, 0.65); animation: sosPulse 1.2s infinite alternate; }
+        @keyframes sosPulse { 0% { transform: scale(0.96); } 100% { transform: scale(1.04); box-shadow: 0 0 22px #ff1744; } }
+        .notif-badge { position: absolute; top: 3px; right: 3px; min-width: 16px; height: 16px; background: #ef4444; color: #fff; font-size: 0.65rem; font-weight: 800; border-radius: 10px; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
         .brand-box { display: flex; align-items: center; gap: 8px; cursor: pointer; }
         .brand-logo { width: 32px; height: 32px; object-fit: contain; mix-blend-mode: screen; }
-        .brand-name { font-size: 1.2rem; font-weight: 800; color: #fff; }
+        .brand-name { font-size: 1.18rem; font-weight: 800; color: #fff; }
+
         .slider-wrapper { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; position: relative; }
         .apps-slider { display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
         .apps-slider::-webkit-scrollbar { display: none; }
-        .slide-item { flex: 0 0 100%; width: 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 64px 16px 16px; min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 40px); }
-        .logo-btn { background: transparent; border: none; cursor: pointer; width: 230px; height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; }
-        .logo-btn img { width: 175px; height: 175px; object-fit: contain; }
-        .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+        .slide-item { flex: 0 0 100%; width: 100%; scroll-snap-align: center; display: flex; align-items: center; justify-content: center; padding: 10px 68px 10px 14px; min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 20px); }
+        .logo-btn { background: transparent; border: none; cursor: pointer; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .logo-btn img { width: min(82vw, 430px); height: min(82vw, 430px); max-height: 68dvh; object-fit: contain; filter: drop-shadow(0 14px 32px rgba(56, 189, 248, 0.28)); transition: transform 0.25s ease; }
+        .logo-btn:active img { transform: scale(0.96); }
+        .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 8px; }
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; transition: all 0.3s; cursor: pointer; }
         .dot.active { width: 22px; border-radius: 4px; background: #38bdf8; }
 
-        .right-action-bar { position: fixed; right: 10px; bottom: calc(var(--footer-height) + 16px); display: flex; flex-direction: column-reverse; align-items: center; gap: 9px; z-index: 950; }
+
+        .right-action-bar { position: fixed; right: 10px; bottom: calc(var(--footer-height) + 14px); display: flex; flex-direction: column-reverse; align-items: center; gap: 9px; z-index: 950; }
         .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .qty-bottom { font-size: 0.68rem; font-weight: 700; color: #e2e8f0; background: rgba(15, 23, 42, 0.9); padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.25); min-width: 24px; text-align: center; }
-        .action-circle { width: 40px; height: 40px; border-radius: 50%; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; }
-        .stars-box { display: flex; flex-direction: column; align-items: center; background: rgba(15, 23, 42, 0.9); padding: 8px 6px 6px 6px; border-radius: 26px; border: 1px solid rgba(56, 189, 248, 0.25); gap: 5px; }
+        .action-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; font-size: 1.05rem; }
+        .follow-pill-btn { padding: 7px 9px; border-radius: 16px; background: linear-gradient(135deg, #06b6d4, #2563eb); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 0.65rem; font-weight: 800; cursor: pointer; letter-spacing: 0.3px; box-shadow: 0 4px 12px rgba(6, 182, 212, 0.35); }
+        .follow-pill-btn.following { background: linear-gradient(135deg, #10b981, #059669); }
+        .stars-box { display: flex; flex-direction: column; align-items: center; background: rgba(15, 23, 42, 0.92); padding: 8px 6px 6px 6px; border-radius: 26px; border: 1px solid rgba(56, 189, 248, 0.25); gap: 5px; }
         .stars-vertical { display: flex; flex-direction: column-reverse; align-items: center; gap: 4px; }
         .star-btn { background: none; border: none; cursor: pointer; padding: 1px; display: flex; color: #475569; }
         .star-btn.active { color: #facc15; }
         .star-1 svg { width: 13px; height: 13px; } .star-2 svg { width: 16px; height: 16px; } .star-3 svg { width: 19px; height: 19px; } .star-4 svg { width: 22px; height: 22px; } .star-5 svg { width: 25px; height: 25px; }
         .rate-btn { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; border: none; border-radius: 10px; padding: 3px 7px; font-size: 0.62rem; font-weight: 800; cursor: pointer; margin-top: 2px; }
-        .sub-page { display: none; min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 20px); max-width: 900px; width: 100%; margin: 0 auto; padding: 16px 64px 16px 16px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+
+        .sub-page { display: none; min-height: calc(100dvh - var(--header-height) - var(--footer-height) - 20px); max-width: 900px; width: 100%; margin: 0 auto; padding: 16px 68px 16px 16px; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
         .sub-page.active { display: flex; }
-        .sub-page img { width: 160px; height: 160px; object-fit: contain; margin-bottom: 14px; }
+        .sub-page img { width: min(76vw, 340px); height: min(76vw, 340px); object-fit: contain; margin-bottom: 16px; }
+
         footer { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 390px; height: 56px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; z-index: 1000; }
-        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; transition: opacity 0.2s; }
+        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; }
         .footer-btn.hidden-btn { visibility: hidden; pointer-events: none; }
         .footer-home-btn { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.3rem; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4); }
-        .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 1100; }
+
+
+        .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 1100; }
         .drawer-overlay.open { display: block; }
-        .side-drawer { position: fixed; top: 0; left: -280px; width: 270px; height: 100%; background: #0f172a; border-right: 1px solid rgba(56, 189, 248, 0.3); z-index: 1200; transition: left 0.25s ease; padding: 18px; overflow-y: auto; color: #fff; }
+        .side-drawer { position: fixed; top: 0; left: -300px; width: 285px; height: 100%; background: linear-gradient(180deg, #0b1326 0%, #050a17 100%); border-right: 1px solid rgba(56, 189, 248, 0.35); z-index: 1200; transition: left 0.25s ease; padding: 18px 16px; overflow-y: auto; color: #fff; }
         .side-drawer.open { left: 0; }
-        .drawer-item { width: 100%; text-align: left; background: #1e293b; border: 1px solid rgba(56, 189, 248, 0.2); color: #fff; padding: 10px 13px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 0.88rem; }
-        .modal-box { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 6000; align-items: center; justify-content: center; padding: 16px; }
+        .drawer-dp-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; padding: 12px; background: rgba(15, 23, 42, 0.85); border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .drawer-dp-circle { position: relative; width: 126px; height: 126px; border-radius: 50%; overflow: hidden; border: 3px solid #38bdf8; background: #1e293b; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(56, 189, 248, 0.35); }
+        .drawer-dp-circle img { width: 100%; height: 100%; object-fit: cover; }
+        .drawer-dp-name-overlay { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(2, 6, 23, 0.94)); padding: 14px 6px 8px 6px; text-align: center; font-size: 0.95rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; color: #ffffff; text-shadow: 0 1px 4px #000; word-break: break-word; line-height: 1.1; }
+        .drawer-item { width: 100%; text-align: left; background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(56, 189, 248, 0.22); color: #f8fafc; padding: 11px 14px; border-radius: 13px; margin-bottom: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+
+        .menu-page-modal { display: none; position: fixed; inset: 0; width: 100%; height: 100dvh; background: #040914; z-index: 7000; flex-direction: column; overflow-y: auto; }
+        .menu-page-modal.open { display: flex; }
+        .mp-header { position: sticky; top: 0; background: rgba(10, 18, 38, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56, 189, 248, 0.3); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; z-index: 10; }
+        .mp-back-btn { background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 6px 12px; border-radius: 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+        .mp-body { padding: 16px; max-width: 540px; width: 100%; margin: 0 auto; flex: 1; }
+        .profile-field-card { background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+        .pencil-btn { background: #0284c7; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .tracker-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+        .tracker-tab { flex: 1; padding: 9px 6px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.3); background: #0f172a; color: #94a3b8; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+        .tracker-tab.active { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; border-color: transparent; }
+
+
+        .report-country-bar { width: 100%; background: linear-gradient(90deg, #0f172a, #1e1b4b, #0f172a); border-bottom: 1px solid #38bdf8; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; }
+        .report-main-grid { display: flex; flex: 1; width: 100%; overflow: hidden; min-height: 360px; }
+        .report-left-legend { width: 54px; background: #091124; border-right: 1px solid rgba(56, 189, 248, 0.25); display: flex; flex-direction: column-reverse; align-items: center; justify-content: space-around; padding: 10px 4px; font-size: 0.72rem; text-align: center; flex-shrink: 0; }
+        .report-9cols-scroll { flex: 1; display: grid; grid-template-columns: repeat(9, minmax(54px, 1fr)); overflow-x: auto; background: #050b18; }
+        .rep-col { border-right: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 6px 2px; }
+        .rep-metrics { flex: 1; display: flex; flex-direction: column-reverse; justify-content: space-around; align-items: center; width: 100%; font-size: 0.68rem; font-weight: 700; color: #bae6fd; }
+        .rep-app-foot { width: 100%; border-top: 1px solid rgba(56, 189, 248, 0.25); padding-top: 6px; display: flex; flex-direction: column; align-items: center; }
+        .rep-app-foot img { width: 28px; height: 28px; object-fit: contain; }
+        .report-q1-footer { background: #0b142b; border-top: 1px solid #38bdf8; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+
+        .modal-box { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 8000; align-items: center; justify-content: center; padding: 16px; }
         .modal-box.open { display: flex; }
         .modal-content { background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.4); color: #fff; width: 100%; max-width: 440px; max-height: 82dvh; border-radius: 20px; padding: 20px; overflow-y: auto; }
         .stat-row { padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 0.84rem; }
@@ -145,7 +188,6 @@
         .toast.show { opacity: 1; }
     </style>
 </head>
-
 <body>
     <div class="toast" id="toast"></div>
 
@@ -153,7 +195,7 @@
         <div class="gps-lock-card">
             <div class="gps-lock-icon">📍</div>
             <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:8px; color:#fff;">Location is OFF</h2>
-            <p style="font-size:0.86rem; color:#94a3b8; margin-bottom:18px; line-height:1.45;">QubixOne requires active GPS Location on every screen. Please turn ON your device Location to continue using the app.</p>
+            <p style="font-size:0.86rem; color:#94a3b8; margin-bottom:18px; line-height:1.45;">QubixOne requires active GPS Location on every screen. Please turn ON your device Location to continue.</p>
             <button class="primary-btn" style="background:linear-gradient(135deg,#ff1744,#d50000);" onclick="requestLiveLocation()">📍 Turn ON Location Now</button>
         </div>
     </div>
@@ -173,6 +215,8 @@
                 <button class="auth-tab active" id="tabSignIn" onclick="switchAuthMode('signin')">Sign In</button>
                 <button class="auth-tab" id="tabSignUp" onclick="switchAuthMode('signup')">Sign Up</button>
             </div>
+
+
             <form id="authForm" onsubmit="handleAuthSubmit(event)">
                 <div class="input-group" id="nameGroup" style="display: none;">
                     <label>Full Name</label>
@@ -219,7 +263,9 @@
             </div>
         </div>
     </div>
-        <div id="globeScreen">
+
+
+    <div id="globeScreen">
         <div id="globeCanvasContainer"></div>
         <div id="zoomMapContainer"></div>
 
@@ -227,6 +273,10 @@
             <div class="globe-top-badge">
                 <span class="bright-red-dot"></span>
                 <span id="liveLocText">Tracing Exact Live Location...</span>
+            </div>
+            <div class="drill-bar" id="drillBar">
+                <span id="drillTitle" style="font-weight:700; color:#bae6fd;">World View</span>
+                <button class="drill-back-btn" onclick="resetGlobeDrill()">← Back to Countries</button>
             </div>
             <button class="gps-req-btn" id="reqGpsBtn" onclick="requestLiveLocation()">📍 Turn ON Location (Required)</button>
         </div>
@@ -255,18 +305,18 @@
     <div id="setupScreen">
         <div class="setup-card">
             <h2 class="setup-title" id="setupTitle">Select Region & Language</h2>
-            <p class="setup-sub" id="setupSub">First-time login setup • Search & select</p>
+            <p class="setup-sub" id="setupSub">Saved automatically • Change anytime</p>
 
             <div class="setup-step">
-                <label><span>🏳️ 1. Country (240 Nations)</span></label>
+                <label><span id="lblCountryCount">🏳️ 1. Country (240)</span></label>
                 <input type="text" class="mini-search-input" id="searchCountry" placeholder="🔍 Search Country..." oninput="filterDropdown('searchCountry', 'countrySelect')">
-                <select class="setup-select" id="countrySelect" onchange="onCountryChange()"></select>
+                <select class="setup-select" id="countrySelect" onchange="onCountryChange(true)"></select>
             </div>
 
             <div class="setup-step">
-                <label><span>🗺️ 2. State / Province</span></label>
+                <label><span id="lblStateCount">🗺️ 2. State / Province (0)</span></label>
                 <input type="text" class="mini-search-input" id="searchState" placeholder="🔍 Search State..." oninput="filterDropdown('searchState', 'stateSelect')">
-                <select class="setup-select" id="stateSelect" onchange="onStateChange()">
+                <select class="setup-select" id="stateSelect" onchange="onStateChange(true)">
                     <option value="">-- Select State --</option>
                 </select>
                 <div class="state-map-row" id="stateMapRow" style="display:none;">
@@ -276,21 +326,21 @@
             </div>
 
             <div class="setup-step">
-                <label><span>📍 3. District / City</span></label>
+                <label><span id="lblDistrictCount">📍 3. District / City (0)</span></label>
                 <input type="text" class="mini-search-input" id="searchDistrict" placeholder="🔍 Search District..." oninput="filterDropdown('searchDistrict', 'districtSelect')">
-                <select class="setup-select" id="districtSelect" onchange="onDistrictChange()">
+                <select class="setup-select" id="districtSelect" onchange="onDistrictChange(true)">
                     <option value="">-- Select District --</option>
                 </select>
                 <div class="famous-tag" id="districtFamousTag"></div>
             </div>
 
             <div class="setup-step">
-                <label><span>🌐 4. Language (Script Symbols)</span></label>
+                <label><span id="lblLangCount">🌐 4. Language (45)</span></label>
                 <input type="text" class="mini-search-input" id="searchLanguage" placeholder="🔍 Search Language..." oninput="filterDropdown('searchLanguage', 'languageSelect')">
                 <select class="setup-select" id="languageSelect"></select>
             </div>
 
-            <button class="primary-btn" style="margin-top:8px;" onclick="completeSetupAndEnterHome()">Enter QubixOne Home →</button>
+            <button class="primary-btn" style="margin-top:8px;" onclick="completeSetupAndEnterHome()">Save & Enter QubixOne Home →</button>
         </div>
     </div>
 
@@ -304,7 +354,10 @@
                     <span class="brand-name">QubixOne</span>
                 </div>
             </div>
-            <button class="icon-btn" onclick="openNotifModal()">🔔<span class="notif-badge" id="notifBadge">1</span></button>
+            <div class="header-right">
+                <button class="sos-header-btn" onclick="triggerPermanentEmergencySOS()">🚨 SOS</button>
+                <button class="icon-btn" onclick="openNotifModal()">🔔<span class="notif-badge" id="notifBadge">1</span></button>
+            </div>
         </header>
 
         <div class="slider-wrapper" id="homeSliderView">
@@ -314,15 +367,13 @@
 
         <div class="sub-page" id="subAppPage">
             <img id="subAppImg" src="logo.png" alt="Sub App">
-            <h2 id="subAppTitle" style="font-size:1.6rem; margin-bottom:8px;">Sub-App</h2>
-            <p id="subAppDesc" style="color:var(--text-muted); margin-bottom:20px;">QubixOne Ecosystem Application</p>
             <button class="primary-btn" id="backHomeBtn" style="max-width:210px;" onclick="goHome()">← Back to Home</button>
         </div>
 
         <div class="right-action-bar">
             <div class="action-col">
-                <button class="action-circle" onclick="shareApp()">🔗</button>
-                <span class="qty-bottom" id="shareCount">0</span>
+                <button class="follow-pill-btn" id="followBtn" onclick="toggleFollowApp()">Follow</button>
+                <span class="qty-bottom" id="followCount">0</span>
             </div>
             <div class="action-col">
                 <button class="action-circle" id="likeBtn" onclick="sendLike()">❤️</button>
@@ -351,34 +402,268 @@
 
     <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
     <div class="side-drawer" id="sideDrawer">
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
-            <h3 id="menuHeaderTitle">QubixOne Menu</h3>
-            <button onclick="toggleMenu()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
+        <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button onclick="toggleMenu()" style="background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer;">✕</button>
         </div>
-        <div id="drawerLinks" style="margin-bottom:14px;"></div>
-        <button class="drawer-item" id="menuReportBtn" onclick="toggleMenu(); openStatsModal();">📍 Location & Qty Report</button>
-        <button class="drawer-item" id="menuGlobeBtn" onclick="toggleMenu(); showGlobeScreen();">🌍 Open 3D Globe & Peer Route</button>
-        <button class="drawer-item" id="menuLangBtn" onclick="toggleMenu(); openSetupScreen();">🌐 Change Region / Language</button>
-        <button class="drawer-item" id="menuLogoutBtn" style="color:#ef4444;" onclick="logoutUser()">Logout</button>
+        <div class="drawer-dp-box">
+            <div class="drawer-dp-circle">
+                <img id="drawerDpImg" src="logo.png" alt="DP">
+                <div class="drawer-dp-name-overlay" id="drawerBigName">QUBIX USER</div>
+            </div>
+        </div>
+
+        <button class="drawer-item" onclick="openMenuSection('profileModal')">👤 1. Profile</button>
+        <button class="drawer-item" onclick="openMenuSection('trackerModal')">📡 2. Tracker</button>
+        <button class="drawer-item" onclick="openMenuSection('shareModal')">📤 3. Share</button>
+        <button class="drawer-item" onclick="openMenuSection('ratingReportModal')">📊 4. Rating</button>
+        <button class="drawer-item" onclick="openMenuSection('settingsModal')">⚙️ 5. Settings</button>
+        <button class="drawer-item" onclick="toggleMenu(); openGlobeFromMenu();">🌍 6. Open 3D Globe & Peer Route</button>
+        <button class="drawer-item" onclick="openMenuSection('aboutModal')">ℹ️ 7. About</button>
+        <button class="drawer-item" style="color:#ef4444;" onclick="logoutUser()">🚪 8. Log Out</button>
+    </div>
+
+    <input type="file" id="dpFileInput" accept="image/*" style="display:none;" onchange="handleDpUpload(event)">
+
+
+
+    <div class="menu-page-modal" id="profileModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('profileModal')">← Back</button>
+            <h3 style="font-size:1.05rem;">1. Profile</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="mp-body">
+            <div class="profile-field-card">
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <img id="profDpPreview" src="logo.png" style="width:64px; height:64px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8;">
+                    <div><div style="font-size:0.75rem; color:#94a3b8;">Display Picture (DP)</div><div style="font-weight:700;">Tap pencil to change photo</div></div>
+                </div>
+                <button class="pencil-btn" onclick="document.getElementById('dpFileInput').click()" title="Edit DP">✏️</button>
+            </div>
+            <div class="profile-field-card">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Name</div><div id="profNameVal" style="font-size:1.05rem; font-weight:800; text-transform:uppercase;">QUBIX USER</div></div>
+                <button class="pencil-btn" onclick="editProfileName()" title="Edit Name">✏️</button>
+            </div>
+            <div class="profile-field-card"><div><div style="font-size:0.75rem; color:#94a3b8;">Country</div><div id="profCountryVal" style="font-weight:700;">-</div></div><span style="font-size:0.72rem; color:#64748b;">Locked</span></div>
+            <div class="profile-field-card"><div><div style="font-size:0.75rem; color:#94a3b8;">State</div><div id="profStateVal" style="font-weight:700;">-</div></div><span style="font-size:0.72rem; color:#64748b;">Locked</span></div>
+            <div class="profile-field-card"><div><div style="font-size:0.75rem; color:#94a3b8;">District</div><div id="profDistrictVal" style="font-weight:700;">-</div></div><span style="font-size:0.72rem; color:#64748b;">Locked</span></div>
+            <div class="profile-field-card"><div><div style="font-size:0.75rem; color:#94a3b8;">Language</div><div id="profLangVal" style="font-weight:700;">-</div></div><span style="font-size:0.72rem; color:#64748b;">Locked</span></div>
+            <div class="profile-field-card"><div><div style="font-size:0.75rem; color:#94a3b8;">Live Location</div><div id="profLocVal" style="font-weight:700; color:#38bdf8;">-</div></div><span style="font-size:0.72rem; color:#64748b;">GPS Live</span></div>
+        </div>
+    </div>
+
+
+
+    <div class="menu-page-modal" id="trackerModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('trackerModal')">← Back</button>
+            <h3 style="font-size:1.05rem;">2. Tracker (Free P2P)</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="mp-body">
+            <div class="tracker-tabs">
+                <button class="tracker-tab active" id="tTabScan" onclick="switchTrackerTab('scan')">📷 Scanner</button>
+                <button class="tracker-tab" id="tTabBar" onclick="switchTrackerTab('bar')">║▌║ Bar Code</button>
+                <button class="tracker-tab" id="tTabNum" onclick="switchTrackerTab('num')">📞 Mobile No.</button>
+            </div>
+
+            <div id="trackerScanBox">
+                <div class="profile-field-card" style="flex-direction:column; align-items:stretch; gap:10px;">
+                    <div style="font-size:0.86rem; font-weight:700; color:#7dd3fc;">Scan or Enter Linked Account Code</div>
+                    <video id="qrVideo" style="width:100%; max-height:200px; border-radius:12px; background:#000; display:none;" playsinline></video>
+                    <button class="primary-btn" onclick="startCameraScanner()">📷 Open Camera Scanner</button>
+                    <input type="text" class="input-field" id="scannedCodeInput" placeholder="Or paste scanned QubixOne Account Code">
+                    <button class="peer-route-btn" onclick="linkAndTrackBarcode()">🛣️ Link Code & Open Live Route Map</button>
+                </div>
+                <div id="linkedPeersList"></div>
+            </div>
+
+            <div id="trackerBarBox" style="display:none; text-align:center;">
+                <div class="profile-field-card" style="flex-direction:column; align-items:center; gap:12px;">
+                    <div style="font-size:0.9rem; font-weight:800; color:#38bdf8;">Your Permanent Account Barcode</div>
+                    <canvas id="myBarcodeCanvas" style="background:#fff; padding:10px; border-radius:14px;"></canvas>
+                    <div id="myBarcodeText" style="font-size:0.8rem; color:#fde047; font-weight:700; word-break:break-all;"></div>
+                    <p style="font-size:0.78rem; color:#94a3b8;">One unique barcode created at sign-up. Anyone scanning this in QubixOne can view your live route whenever your GPS is ON (Zero Cost).</p>
+                </div>
+            </div>
+
+            <div id="trackerNumBox" style="display:none;">
+                <div class="profile-field-card" style="flex-direction:column; align-items:stretch; gap:8px;">
+                    <div style="font-size:0.86rem; font-weight:700; color:#fca5a5;">🚨 Emergency SOS Alert Numbers</div>
+                    <p style="font-size:0.76rem; color:#94a3b8;">When the header 🚨 SOS button is pressed, your live location link & profile name are automatically broadcast to these numbers.</p>
+                    <div style="display:flex; gap:6px;">
+                        <input type="tel" class="input-field" id="sosPhoneInput" placeholder="Enter mobile number">
+                        <button class="primary-btn" style="width:auto; padding:0 16px;" onclick="addEmergencyNumber()">+ Add</button>
+                    </div>
+                </div>
+                <div id="sosNumbersList"></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="menu-page-modal" id="shareModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('shareModal')">← Back</button>
+            <h3 style="font-size:1.05rem;">3. Share QubixOne</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="mp-body" style="text-align:center;">
+            <div class="profile-field-card" style="flex-direction:column; align-items:center; gap:14px; padding:24px 16px;">
+                <div style="width:74px; height:74px; border-radius:22px; background:linear-gradient(135deg,#06b6d4,#4f46e5); display:flex; align-items:center; justify-content:center; font-size:2rem; box-shadow:0 8px 24px rgba(6,182,212,0.4);">🚀</div>
+                <h2 style="font-size:1.25rem; font-weight:800;">Share QubixOne Ecosystem</h2>
+                <p style="font-size:0.84rem; color:#94a3b8;">Invite friends & family across the world to use all 9 smart apps in one place.</p>
+                <button class="primary-btn" onclick="shareQubixOneApp()">🚀 Share QubixOne Link Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-page-modal" id="ratingReportModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('ratingReportModal')">← Back</button>
+            <h3 style="font-size:1.05rem; letter-spacing:1px;">REPORT</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="report-country-bar">
+            <button class="drill-back-btn" onclick="changeReportCountry(-1)">◀ Prev</button>
+            <div id="reportCountryTitle" style="font-size:0.95rem; font-weight:800; color:#fde047;">🇮🇳 India (1 / 240)</div>
+            <button class="drill-back-btn" onclick="changeReportCountry(1)">Next ▶</button>
+        </div>
+        <div class="report-main-grid" id="reportSwipeArea">
+            <div class="report-left-legend">
+                <div>👤<br><span style="font-size:0.6rem;">Follow</span></div>
+                <div>❤️<br><span style="font-size:0.6rem;">Like</span></div>
+                <div>⭐<br><span style="font-size:0.6rem;">1★</span></div>
+                <div style="font-size:0.82rem;">⭐<br><span style="font-size:0.6rem;">2★</span></div>
+                <div style="font-size:0.92rem;">⭐<br><span style="font-size:0.6rem;">3★</span></div>
+                <div style="font-size:1.02rem;">⭐<br><span style="font-size:0.6rem;">4★</span></div>
+                <div style="font-size:1.15rem;">⭐<br><span style="font-size:0.6rem;">5★</span></div>
+            </div>
+            <div class="report-9cols-scroll" id="report9ColsContainer"></div>
+        </div>
+        <div class="report-q1-footer">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <img src="logo.png" style="width:32px; height:32px; object-fit:contain;">
+                <span style="font-size:1.25rem;">🚀</span>
+                <div>
+                    <div style="font-size:0.8rem; font-weight:800;">QubixOne Country Shares</div>
+                    <div style="font-size:0.7rem; color:#94a3b8;">Auto-tracked from selected country</div>
+                </div>
+            </div>
+            <div id="reportCountryShareCount" style="font-size:1.15rem; font-weight:900; color:#38bdf8;">0</div>
+        </div>
+    </div>
+
+
+    <div class="menu-page-modal" id="settingsModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('settingsModal')">← Back</button>
+            <h3 style="font-size:1.05rem;">5. Settings</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="mp-body">
+            <div class="profile-field-card">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Mobile Number</div><div id="setMobileVal" style="font-weight:700;">-</div></div>
+                <button class="pencil-btn" onclick="editSettingField('mobile')">✏️</button>
+            </div>
+            <div class="profile-field-card">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Email ID</div><div id="setEmailVal" style="font-weight:700;">-</div></div>
+                <button class="pencil-btn" onclick="editSettingField('email')">✏️</button>
+            </div>
+            <div class="profile-field-card">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Password</div><div style="font-weight:700;">••••••••</div></div>
+                <button class="pencil-btn" onclick="editSettingField('password')">✏️</button>
+            </div>
+            <div class="profile-field-card">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Privacy Code (4-Digit PIN)</div><div id="setPrivacyVal" style="font-weight:700; color:#fde047;">Not Set</div></div>
+                <button class="pencil-btn" onclick="editSettingField('privacy')">✏️</button>
+            </div>
+            <div class="profile-field-card" style="cursor:pointer;" onclick="openRegionFromSettings()">
+                <div><div style="font-size:0.75rem; color:#94a3b8;">Region & Language</div><div style="font-weight:700; color:#38bdf8;">🌐 Change Country / State / District / Language</div></div>
+                <span>→</span>
+            </div>
+
+            <div class="profile-field-card" style="flex-direction:column; align-items:stretch; gap:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-weight:700;">🔊 Sound & Volume Level</span>
+                    <span id="volLevelBadge" style="background:#0284c7; padding:2px 10px; border-radius:10px; font-weight:800; font-size:0.82rem;">Level: 5 / 7</span>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="tracker-tab active" id="sndTone1" onclick="selectSoundTone(1)">✨ Crystal</button>
+                    <button class="tracker-tab" id="sndTone2" onclick="selectSoundTone(2)">🎵 Soft Pulse</button>
+                    <button class="tracker-tab" id="sndTone3" onclick="selectSoundTone(3)">🔔 Harmonic</button>
+                </div>
+                <input type="range" id="volRangeSlider" min="0" max="7" value="5" oninput="updateSoundVolume(this.value)" style="width:100%; accent-color:#38bdf8;">
+                <div style="display:flex; justify-content:space-between; font-size:0.7rem; color:#94a3b8;">
+                    <span>0 (Mute)</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7 (Max)</span>
+                </div>
+            </div>
+
+            <button class="primary-btn" style="background:linear-gradient(135deg,#dc2626,#7f1d1d); margin-top:10px;" onclick="deleteUserAccount()">🗑️ Delete Account</button>
+        </div>
+    </div>
+     <div class="menu-page-modal" id="aboutModal">
+        <div class="mp-header">
+            <button class="mp-back-btn" onclick="closeMenuSection('aboutModal')">← Back</button>
+            <h3 style="font-size:1.05rem;">7. About QubixOne</h3>
+            <div style="width:48px;"></div>
+        </div>
+        <div class="mp-body">
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:8px; border-color:#38bdf8;">
+                <h2 style="font-size:1.2rem; color:#38bdf8;">🌐 QubixOne — Unified 9-in-1 Smart Ecosystem</h2>
+                <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.5;">QubixOne brings 9 essential applications together into one fast, zero-cost platform connecting 240 nations and local languages. Instead of installing 9 separate heavy apps, users access information, sports, stories, learning, careers, literature, news, media tools, and live navigation in one place.</p>
+            </div>
+
+            <h3 style="font-size:0.98rem; color:#fde047; margin:14px 0 10px 0;">📱 Our 9 Applications & Their Uses</h3>
+
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">1. Zynfo — Smart Information & Knowledge Hub</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Provides quick, verified daily facts, general knowledge, local updates, and smart answers in your chosen language.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">2. KhelVerse — Sports, Live Scores & Fitness</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Dedicated to sports lovers for tracking live match updates, local tournaments, athletic tips, and team stats.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">3. KathaaFlix — Stories, Cinema & Entertainment</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">A creative hub for regional stories, short films, cultural dramas, and family-friendly video entertainment.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">4. GrowMind — Education, Skills & Self-Development</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Helps students and lifelong learners build practical skills, study notes, and personal growth habits.</p>
+            </div>
+
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">5. CareerKanasu — Jobs, Guidance & Opportunities</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Connects job seekers with local and global career openings, exam alerts, and entrepreneurship guidance.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">6. LitVibe — Literature, Poetry & Books</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Celebrates writers and readers with poems, articles, classic literature, and native language writings.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">7. TimeLess Bulletin — Trusted News & Live Alerts</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Delivers clean, reliable district, state, national, and world news bulletins without clutter.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">8. Img Transa — Smart Image & Media Studio</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Offers instant photo enhancement, format conversion, compression, and creative visual tools.</p>
+            </div>
+            <div class="profile-field-card" style="flex-direction:column; align-items:flex-start; gap:4px;">
+                <strong style="color:#38bdf8;">9. RouteRadar — Live GPS Navigation & Safety Tracker</strong>
+                <p style="font-size:0.8rem; color:#94a3b8; line-height:1.45;">Provides real-time route maps, peer location tracking, and emergency SOS location sharing for public safety.</p>
+            </div>
+        </div>
     </div>
 
     <div class="modal-box" id="notifModal">
         <div class="modal-content">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 id="notifTitle">🔔 Notifications</h3>
+                <h3>🔔 Notifications & SOS Alerts</h3>
                 <button onclick="closeNotifModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
             </div>
-            <div class="stat-row"><strong id="notifMsg1">Welcome to QubixOne!</strong><div class="loc-log" id="notifMsg2">All 9 Apps & Free Live Route Tracker are ready.</div></div>
-        </div>
-    </div>
-
-    <div class="modal-box" id="statsModal">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 id="statsTitle">📍 Public Qty & Location Report</h3>
-                <button onclick="closeStatsModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
-            </div>
-            <div id="statsList"></div>
+            <div id="notifList"></div>
         </div>
     </div>
 
@@ -395,7 +680,6 @@
             { id: "routeradar", name: "RouteRadar", file: "RouteRadar.png" }
         ];
 
-
         const countries240 = [
             "🇦🇫 Afghanistan","🇦🇽 Åland Islands","🇦🇱 Albania","🇩🇿 Algeria","🇦🇸 American Samoa","🇦🇩 Andorra","🇦🇴 Angola","🇦🇮 Anguilla","🇦🇬 Antigua and Barbuda","🇦🇷 Argentina",
             "🇦🇲 Armenia","🇦🇼 Aruba","🇦🇺 Australia","🇦🇹 Austria","🇦🇿 Azerbaijan","🇧🇸 Bahamas","🇧🇭 Bahrain","🇧🇩 Bangladesh","🇧🇧 Barbados","🇧🇾 Belarus",
@@ -409,6 +693,7 @@
             "🇬🇳 Guinea","🇬🇼 Guinea-Bissau","🇬🇾 Guyana","🇭🇳 Honduras","🇭🇰 Hong Kong","🇭🇺 Hungary","🇮🇸 Iceland","🇮🇳 India","🇮🇩 Indonesia","🇮🇷 Iran",
             "🇮🇪 Ireland","🇮🇲 Isle of Man","🇮🇱 Israel","🇮🇹 Italy","🇯🇲 Jamaica","🇸🇯 Jan Mayen","🇯🇵 Japan","🇯🇪 Jersey","🇯🇴 Jordan","🇰🇿 Kazakhstan",
             "🇰🇪 Kenya","🇰🇮 Kiribati","🇽🇰 Kosovo","🇰🇼 Kuwait","🇰🇬 Kyrgyzstan","🇱🇦 Laos","🇱🇻 Latvia","🇱🇸 Lesotho","🇱🇷 Liberia","🇱🇮 Liechtenstein",
+
             "🇱🇹 Lithuania","🇱🇺 Luxembourg","🇲🇴 Macau","🇲🇬 Madagascar","🇲🇼 Malawi","🇲🇾 Malaysia","🇲🇻 Maldives","🇲🇱 Mali","🇲🇹 Malta","🇲🇭 Marshall Islands",
             "🇲🇶 Martinique","🇲🇷 Mauritania","🇲🇺 Mauritius","🇾🇹 Mayotte","🇪🇸 Melilla","🇲🇽 Mexico","🇫🇲 Micronesia","🇲🇩 Moldova","🇲🇨 Monaco","🇲🇳 Mongolia",
             "🇲🇪 Montenegro","🇲🇸 Montserrat","🇲🇦 Morocco","🇲🇿 Mozambique","🇲🇲 Myanmar","🇳🇦 Namibia","🇳🇷 Nauru","🇺🇸 Navassa Island","🇳🇵 Nepal","🇳🇱 Netherlands",
@@ -506,19 +791,33 @@
             "Yadgir": "Yadgir Fort & Sleeping Buddha Hill"
         };
 
-        const uiTranslations = {
-            en: { menu: "QubixOne Menu", report: "📍 Location & Qty Report", globe: "🌍 Open 3D Globe & Peer Route", lang: "🌐 Change Region / Language", logout: "Logout", back: "← Back to Home", desc: "QubixOne Ecosystem Application", rate: "RATE", notif: "🔔 Notifications", welcome: "Welcome to QubixOne!" },
-            kn: { menu: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಮೆನು", report: "📍 ಸ್ಥಳ ಮತ್ತು ರೇಟಿಂಗ್ ವರದಿ", globe: "🌍 3D ಭೂಗೋಳ ಮತ್ತು ರೂಟ್ ಮ್ಯಾಪ್", lang: "🌐 ದೇಶ / ಭಾಷೆ ಬದಲಾಯಿಸಿ", logout: "ಲಾಗ್ ಔಟ್", back: "← ಹೋಮ್‌ಗೆ ಹಿಂತಿರುಗಿ", desc: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಇಕೋಸಿಸ್ಟಮ್ ಆ್ಯಪ್", rate: "ರೇಟ್", notif: "🔔 ಸೂಚನೆಗಳು", welcome: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್‌ಗೆ ಸುಸ್ವಾಗತ!" },
-            hi: { menu: "क्यूबिक्सवन मेनू", report: "📍 स्थान और रेटिंग रिपोर्ट", globe: "🌍 3D ग्लोब और रूट मैप", lang: "🌐 देश / भाषा बदलें", logout: "लॉग आउट", back: "← होम पर वापस जाएं", desc: "क्यूबिक्सवन इकोसिस्टम ऐप", rate: "रेट", notif: "🔔 सूचनाएं", welcome: "क्यूबिक्सवन में आपका स्वागत है!" },
-            ta: { menu: "கியூபிக்ஸ்ஒன் மெனு", report: "📍 இடம் & மதிப்பீடு அறிக்கை", globe: "🌍 3D உலக உருண்டை & வழித்தடம்", lang: "🌐 நாடு / மொழி மாற்று", logout: "வெளியேறு", back: "← முகப்புக்குத் திரும்பு", desc: "கியூபிக்ஸ்ஒன் செயலி", rate: "மதிப்பிடு", notif: "🔔 அறிவிப்புகள்", welcome: "கியூபிக்ஸ்ஒன் வரவேற்கிறது!" },
-            te: { menu: "క్యూబిక్స్‌వన్ మెనూ", report: "📍 ప్రాంతం & రేటింగ్ నివేదిక", globe: "🌍 3D గ్లోబ్ & రూట్ మ్యాప్", lang: "🌐 దేశం / భాష మార్చండి", logout: "లాగ్ అవుట్", back: "← హోమ్‌కు తిరిగి వెళ్ళండి", desc: "క్యూబిక్స్‌వన్ అప్లికేషన్", rate: "రేట్", notif: "🔔 నోటిఫికేషన్‌లు", welcome: "క్యూబిక్స్‌వన్‌కు స్వాగతం!" }
-        };
-
-        let userLat = 13.3392, userLon = 77.1140, userLocation = "", exactPlaceName = "";
+        let userLat = 13.3392, userLon = 77.1140, userLocation = "";
         let isLocationVerified = false, worldGlobe = null, streetMap = null, stateMiniMap = null, isStreetMapOpen = false;
         let isSubPageOpen = false, currentSlide = 0, selectedStars = 0, currentLang = "en";
         let appStats = JSON.parse(localStorage.getItem("qubix_stats") || "{}");
-        let lastBackPressTime = 0, routeLayer = null, peerMarker = null;
+        let lastBackPressTime = 0, routeLayer = null, peerMarker = null, globeReturnMode = false;
+        let soundTone = parseInt(localStorage.getItem("qubix_snd_tone") || "1", 10);
+        let soundVol = parseInt(localStorage.getItem("qubix_snd_vol") || "5", 10);
+
+        function playAppSound() {
+            if (soundVol <= 0) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const freqs = { 1: [587.33, 880], 2: [440, 554.37], 3: [523.25, 659.25] };
+                const pair = freqs[soundTone] || freqs[1];
+                osc.type = soundTone === 2 ? "sine" : "triangle";
+                osc.frequency.setValueAtTime(pair[0], ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(pair[1], ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime((soundVol / 7) * 0.25, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.17);
+            } catch (e) {}
+        }
 
         let gun = null;
         try {
@@ -527,17 +826,24 @@
             }
         } catch (e) {}
 
+        function getMyBarcodeId() {
+            let code = localStorage.getItem("qubix_barcode_id");
+            if (!code) {
+                const base = (localStorage.getItem("qubix_reg_contact") || "user").replace(/[^a-zA-Z0-9]/g, "");
+                code = "QX1-" + base.toUpperCase() + "-" + Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem("qubix_barcode_id", code);
+            }
+            return code;
+        }
+
         function broadcastMyLiveLocation() {
             const myId = (localStorage.getItem("qubix_reg_contact") || "").toLowerCase().trim();
             const myPass = localStorage.getItem("qubix_reg_pass") || "";
-            if (gun && myId && myPass && isLocationVerified) {
-                gun.get("qubixone_live_v1").get(myId).put({
-                    pass: myPass,
-                    lat: userLat,
-                    lng: userLon,
-                    place: userLocation,
-                    updated: Date.now()
-                });
+            const myBar = getMyBarcodeId();
+            if (gun && isLocationVerified) {
+                const payload = { pass: myPass, lat: userLat, lng: userLon, place: userLocation, updated: Date.now() };
+                if (myId) gun.get("qubixone_live_v1").get(myId).put(payload);
+                if (myBar) gun.get("qubixone_bar_v1").get(myBar).put(payload);
             }
         }
 
@@ -568,23 +874,19 @@
                         .pointsData([{ lat: userLat, lng: userLon }])
                         .pointColor(() => "#ff1744")
                         .pointAltitude(0.045)
-                        .pointRadius(0.38);
-                    if (wasOff) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.85 }, 1200);
+                        .pointRadius(0.4);
+                    if (wasOff) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.35 }, 900);
                 }
             }, function() {
                 isLocationVerified = false;
-                const onProtectedScreen = document.getElementById("globeScreen").classList.contains("active") ||
-                                          document.getElementById("setupScreen").classList.contains("active") ||
-                                          document.getElementById("mainApp").classList.contains("active");
-                if (onProtectedScreen) {
-                    document.getElementById("gpsLockOverlay").classList.add("active");
-                }
+                const onProtected = document.getElementById("globeScreen").classList.contains("active") ||
+                                    document.getElementById("setupScreen").classList.contains("active") ||
+                                    document.getElementById("mainApp").classList.contains("active");
+                if (onProtected) document.getElementById("gpsLockOverlay").classList.add("active");
                 const reqBtn = document.getElementById("reqGpsBtn");
                 if (reqBtn) reqBtn.style.display = "inline-block";
                 const nextBtn = document.getElementById("globeNextBtn");
                 if (nextBtn) nextBtn.disabled = true;
-                const locTxt = document.getElementById("liveLocText");
-                if (locTxt) locTxt.innerText = "⚠️ Location OFF — Turn ON GPS to continue";
             }, { enableHighAccuracy: true, maximumAge: 3000 });
         }
 
@@ -598,13 +900,28 @@
                 document.getElementById("authScreen").classList.add("active");
             }
         }, 1500);
-
         function pushAppState(screen) { history.pushState({ screen: screen }, "", "#" + screen); }
         window.addEventListener("popstate", function() {
             if (!isLocationVerified) { document.getElementById("gpsLockOverlay").classList.add("active"); return; }
+
+            const openModals = ["profileModal", "trackerModal", "shareModal", "ratingReportModal", "settingsModal", "aboutModal"];
+            for (let id of openModals) {
+                if (document.getElementById(id).classList.contains("open")) {
+                    closeMenuSection(id);
+                    return;
+                }
+            }
             if (document.getElementById("sideDrawer").classList.contains("open")) { toggleMenu(); pushAppState("home"); return; }
             if (document.getElementById("notifModal").classList.contains("open")) { closeNotifModal(); pushAppState("home"); return; }
-            if (document.getElementById("statsModal").classList.contains("open")) { closeStatsModal(); pushAppState("home"); return; }
+            if (globeReturnMode && document.getElementById("globeScreen").classList.contains("active")) {
+                globeReturnMode = false;
+                enterMainHomeDirectly();
+                return;
+            }
+            if (document.getElementById("setupScreen").classList.contains("active") && localStorage.getItem("qubix_setup_done")) {
+                enterMainHomeDirectly();
+                return;
+            }
             if (isSubPageOpen) { goHome(); pushAppState("home"); return; }
 
             const now = Date.now();
@@ -642,36 +959,48 @@
             const contact = document.getElementById("userIdentifier").value.trim();
             const pass = document.getElementById("userPassword").value;
             const confirmPass = document.getElementById("confirmUserPassword").value;
+            const fName = document.getElementById("fullName").value.trim();
 
             if (authMode === "forgot") { showToast("Reset link sent to " + contact); switchAuthMode("signin"); return; }
             if (authMode === "signup" && pass !== confirmPass) {
                 showToast("⚠️ Password and Confirm Password do not match!");
                 return;
             }
+            if (fName) localStorage.setItem("qubix_user_name", fName.toUpperCase());
+            else if (!localStorage.getItem("qubix_user_name")) localStorage.setItem("qubix_user_name", contact.split("@")[0].toUpperCase());
+
+            if (contact.includes("@")) localStorage.setItem("qubix_user_email", contact);
+            else localStorage.setItem("qubix_user_mobile", contact);
+
             localStorage.setItem("qubix_reg_contact", contact);
             localStorage.setItem("qubix_reg_pass", pass);
-            localStorage.setItem("qubix_needs_setup", "true");
+            getMyBarcodeId();
             if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
+            playAppSound();
             showGlobeScreen();
         }
 
         function socialLogin(p) {
             localStorage.setItem("qubix_reg_contact", p.toLowerCase() + "_user");
             localStorage.setItem("qubix_reg_pass", "social123");
-            localStorage.setItem("qubix_needs_setup", "true");
+            if (!localStorage.getItem("qubix_user_name")) localStorage.setItem("qubix_user_name", p.toUpperCase() + " USER");
+            getMyBarcodeId();
             localStorage.setItem("qubix_remember", "true");
             showGlobeScreen();
         }
 
         function logoutUser() {
             localStorage.removeItem("qubix_remember");
-            localStorage.removeItem("qubix_needs_setup");
             toggleMenu();
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
             document.getElementById("globeScreen").classList.remove("active");
             document.getElementById("authScreen").classList.add("active");
         }
+
+        let worldCountriesGeo = [];
+        let drillStage = "country";
+
         function showGlobeScreen() {
             document.getElementById("authScreen").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
@@ -685,54 +1014,31 @@
                     container.innerHTML = "";
                     const w = window.innerWidth;
                     const h = window.innerHeight;
-                    const responsiveAlt = w < 600 ? 2.4 : (w < 1024 ? 2.1 : 1.95);
-
-                    const oceanCanvas = document.createElement("canvas");
-                    oceanCanvas.width = 64; oceanCanvas.height = 64;
-                    const ctx = oceanCanvas.getContext("2d");
-                    ctx.fillStyle = "#1d9bf0";
-                    ctx.fillRect(0, 0, 64, 64);
-                    const oceanUrl = oceanCanvas.toDataURL();
+                    const compactAlt = w < 600 ? 2.65 : (w < 1024 ? 2.35 : 2.15);
 
                     const countryColors = ["#facc15", "#f472b6", "#fb923c", "#a3e635", "#c084fc", "#38bdf8", "#fde047", "#4ade80", "#f87171"];
                     const skyImg = "https://cdn." + "jsdelivr.net" + "/npm/three-globe/example/img/night-sky.png";
 
                     worldGlobe = Globe()(container)
                         .width(w).height(h)
-                        .globeImageUrl(oceanUrl)
+                        .globeImageUrl("Globe.png")
                         .backgroundImageUrl(skyImg)
                         .showGraticules(true)
                         .atmosphereColor("#38bdf8")
-                        .atmosphereAltitude(0.2);
+                        .atmosphereAltitude(0.18);
 
                     const mapDataUrl = "https://raw." + "githubusercontent.com" + "/vasturiano/globe.gl/master/example/datasets/" + "ne_110m_" + "admin_0_countries.geojson";
                     fetch(mapDataUrl).then(res => res.json()).then(countries => {
-                        worldGlobe
-                            .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
-                            .polygonAltitude(0.012)
-                            .polygonCapColor(d => {
-                                const name = d.properties.NAME || "A";
-                                return countryColors[(name.charCodeAt(0) + name.length) % countryColors.length];
-                            })
-                            .polygonSideColor(() => "rgba(0, 0, 0, 0.25)")
-                            .polygonStrokeColor(() => "#0f172a")
-                            .labelsData(countries.features.filter(d => d.properties.POP_EST > 15000000))
-                            .labelLat(d => d.properties.LABEL_Y || d.bbox[1])
-                            .labelLng(d => d.properties.LABEL_X || d.bbox[0])
-                            .labelText(d => d.properties.NAME.toUpperCase())
-                            .labelSize(1.2)
-                            .labelDotRadius(0)
-                            .labelColor(() => "#000000")
-                            .labelResolution(2);
+                        worldCountriesGeo = countries.features.filter(d => d.properties.ISO_A2 !== "AQ");
+                        renderWorldCountriesOnGlobe(countryColors);
                     });
 
                     const controls = worldGlobe.controls();
                     controls.enableRotate = true;
                     controls.enableZoom = true;
-                    controls.autoRotate = true;
-                    controls.autoRotateSpeed = 0.45;
+                    controls.autoRotate = false;
 
-                    worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: responsiveAlt }, 1000);
+                    worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: compactAlt }, 800);
                     window.addEventListener("resize", () => {
                         if (worldGlobe) worldGlobe.width(window.innerWidth).height(window.innerHeight);
                     });
@@ -741,7 +1047,122 @@
             requestLiveLocation();
         }
 
-        function requestLiveLocation() {
+        function renderWorldCountriesOnGlobe(countryColors) {
+            drillStage = "country";
+            document.getElementById("drillBar").classList.remove("active");
+            const cols = countryColors || ["#facc15", "#f472b6", "#fb923c", "#a3e635", "#c084fc", "#38bdf8", "#fde047", "#4ade80", "#f87171"];
+            worldGlobe
+                .polygonsData(worldCountriesGeo)
+                .polygonAltitude(0.012)
+                .polygonCapColor(d => {
+                    const name = d.properties.NAME || "A";
+                    return cols[(name.charCodeAt(0) + name.length) % cols.length];
+                })
+                .polygonSideColor(() => "rgba(0,0,0,0.25)")
+                .polygonStrokeColor(() => "#0f172a")
+                .labelsData(worldCountriesGeo.filter(d => d.properties.POP_EST > 12000000))
+                .labelLat(d => d.properties.LABEL_Y || d.bbox[1])
+                .labelLng(d => d.properties.LABEL_X || d.bbox[0])
+                .labelText(d => (d.properties.NAME || "").toUpperCase())
+                .labelSize(1.15)
+                .labelDotRadius(0)
+                .labelColor(() => "#000000")
+                .onPolygonClick(feat => {
+                    const cName = feat.properties.NAME;
+                    drillIntoCountryStates(cName, feat);
+                });
+        }
+
+        function drillIntoCountryStates(countryName, feat) {
+            playAppSound();
+            drillStage = "state";
+            document.getElementById("drillBar").classList.add("active");
+            document.getElementById("drillTitle").innerText = "🗺️ " + countryName + " — States (Tap a State)";
+            const lat = feat.properties.LABEL_Y || userLat;
+            const lon = feat.properties.LABEL_X || userLon;
+            worldGlobe.pointOfView({ lat: lat, lng: lon, altitude: 0.95 }, 900);
+
+            const apiUrl = "https://countriesnow." + "space/api/v0.1/countries/states";
+            fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName })
+            }).then(r => r.json()).then(res => {
+                const states = (res && res.data && res.data.states) ? res.data.states : [];
+                if (states.length === 0) { showToast("No sub-states found for " + countryName); return; }
+                const stateLabels = states.map((s, i) => ({
+                    name: s.name,
+                    country: countryName,
+                    lat: lat + ((i % 7) - 3) * 1.4,
+                    lng: lon + (Math.floor(i / 7) - 2) * 1.6
+                }));
+                worldGlobe
+                    .labelsData(stateLabels)
+                    .labelLat(d => d.lat)
+                    .labelLng(d => d.lng)
+                    .labelText(d => d.name.toUpperCase())
+                    .labelSize(0.95)
+                    .labelDotRadius(0.28)
+                    .labelColor(() => "#fde047")
+                    .onLabelClick(st => drillIntoStateDistricts(st.country, st.name, st.lat, st.lng));
+            });
+        }
+
+        function drillIntoStateDistricts(countryName, stateName, sLat, sLon) {
+            playAppSound();
+            drillStage = "district";
+            document.getElementById("drillTitle").innerText = "📍 " + stateName + " — Districts (Final View)";
+            worldGlobe.pointOfView({ lat: sLat, lng: sLon, altitude: 0.55 }, 900);
+
+            if (stateName.toLowerCase().includes("karnataka")) {
+                const dKeys = Object.keys(karnatakaDistricts);
+                const dLabels = dKeys.map((d, i) => ({
+                    name: d,
+                    lat: 12.2 + (i % 6) * 0.85,
+                    lng: 74.8 + Math.floor(i / 6) * 0.75
+                }));
+                worldGlobe
+                    .labelsData(dLabels)
+                    .labelLat(d => d.lat)
+                    .labelLng(d => d.lng)
+                    .labelText(d => d.name)
+                    .labelSize(0.8)
+                    .labelDotRadius(0.22)
+                    .labelColor(() => "#4ade80")
+                    .onLabelClick(dist => showToast("📍 " + dist.name + " (" + stateName + ")"));
+                return;
+            }
+
+            const cityUrl = "https://countriesnow." + "space/api/v0.1/countries/state/cities";
+            fetch(cityUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName, state: stateName })
+            }).then(r => r.json()).then(res => {
+                const cities = (res && res.data) ? res.data.slice(0, 40) : [stateName];
+                const dLabels = cities.map((c, i) => ({
+                    name: c,
+                    lat: sLat + ((i % 6) - 2.5) * 0.45,
+                    lng: sLon + (Math.floor(i / 6) - 2) * 0.45
+                }));
+                worldGlobe
+                    .labelsData(dLabels)
+                    .labelLat(d => d.lat)
+                    .labelLng(d => d.lng)
+                    .labelText(d => d.name)
+                    .labelSize(0.8)
+                    .labelDotRadius(0.22)
+                    .labelColor(() => "#4ade80")
+                    .onLabelClick(dist => showToast("📍 " + dist.name));
+            });
+        }
+
+        function resetGlobeDrill() {
+            playAppSound();
+            renderWorldCountriesOnGlobe();
+            worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 2.4 }, 900);
+        }
+    function requestLiveLocation() {
             if (!("geolocation" in navigator)) { showToast("GPS not supported"); return; }
             navigator.geolocation.getCurrentPosition(function(pos) {
                 userLat = pos.coords.latitude;
@@ -769,8 +1190,7 @@
                     const placeEn = [aEn.suburb || aEn.village || aEn.town, aEn.city || aEn.state_district, aEn.state, aEn.country].filter(Boolean).join(", ");
                     const placeLoc = [aLoc.suburb || aLoc.village || aLoc.town, aLoc.city || aLoc.state_district, aLoc.state].filter(Boolean).join(", ");
 
-                    exactPlaceName = (placeLoc && placeLoc !== placeEn) ? (placeLoc + " (" + placeEn + ")") : placeEn;
-                    userLocation = exactPlaceName || (lat.toFixed(4) + ", " + lon.toFixed(4));
+                    userLocation = (placeLoc && placeLoc !== placeEn) ? (placeLoc + " (" + placeEn + ")") : (placeEn || (lat.toFixed(4) + ", " + lon.toFixed(4)));
                     document.getElementById("liveLocText").innerText = "🔴 " + userLocation;
                     broadcastMyLiveLocation();
                 })
@@ -809,7 +1229,7 @@
                 if (peerMarker) streetMap.removeLayer(peerMarker);
                 if (routeLayer) streetMap.removeLayer(routeLayer);
 
-                peerMarker = L.marker([pLat, pLon]).addTo(streetMap).bindPopup("<b>🟢 Peer Live Location:</b><br>" + pLabel).openPopup();
+                peerMarker = L.marker([pLat, pLon]).addTo(streetMap).bindPopup("<b>🟢 Live Location:</b><br>" + pLabel).openPopup();
 
                 const osrmUrl = "https://router." + "project-osrm.org" + "/route/v1/driving/" + userLon + "," + userLat + ";" + pLon + "," + pLat + "?overview=full&geometries=geojson";
                 fetch(osrmUrl).then(r => r.json()).then(res => {
@@ -854,13 +1274,17 @@
             }
         }
 
-        // ದೇಶ/ಭಾಷೆ ಆಯ್ಕೆ ಲಾಗಿನ್ ಸಮಯದಲ್ಲಿ ಮಾತ್ರ ಬರುವಂತೆ; ನಂತರ ನೇರವಾಗಿ Home ಗೆ
         function proceedFromGlobe() {
             if (!isLocationVerified) { showToast("Please Turn ON Location first!"); return; }
-            if (localStorage.getItem("qubix_needs_setup") === "true") {
-                openSetupScreen();
-            } else {
+            if (globeReturnMode) {
+                globeReturnMode = false;
                 enterMainHomeDirectly();
+                return;
+            }
+            if (localStorage.getItem("qubix_setup_done") === "true") {
+                enterMainHomeDirectly();
+            } else {
+                openSetupScreen();
             }
         }
 
@@ -881,19 +1305,25 @@
             pushAppState("setup");
 
             const cSel = document.getElementById("countrySelect");
+            document.getElementById("lblCountryCount").innerText = "🏳️ 1. Country (" + countries240.length + ")";
             if (cSel.options.length === 0) {
                 cSel.innerHTML = '<option value="">-- Select Country --</option>' + countries240.map(c => '<option value="' + c + '">' + c + '</option>').join("");
-                cSel.value = "🇮🇳 India";
-                onCountryChange();
             }
+            const savedCountry = localStorage.getItem("qubix_saved_country") || "🇮🇳 India";
+            cSel.value = savedCountry;
+            onCountryChange(false);
+
             const lSel = document.getElementById("languageSelect");
+            document.getElementById("lblLangCount").innerText = "🌐 4. Language (" + worldLanguages.length + ")";
             if (lSel.options.length === 0) {
                 lSel.innerHTML = worldLanguages.map(l => '<option value="' + l.code + '">' + l.label + '</option>').join("");
             }
+            lSel.value = localStorage.getItem("qubix_saved_lang") || "en";
         }
 
-        function onCountryChange() {
+        function onCountryChange(isManual) {
             const rawVal = document.getElementById("countrySelect").value;
+            if (isManual && rawVal) localStorage.setItem("qubix_saved_country", rawVal);
             const countryName = rawVal.replace(/^[^\w\s]+\s*/, "").trim();
             const sSel = document.getElementById("stateSelect");
             const dSel = document.getElementById("districtSelect");
@@ -912,27 +1342,37 @@
             })
             .then(r => r.json())
             .then(res => {
-                if (res && res.data && res.data.states && res.data.states.length > 0) {
-                    sSel.innerHTML = '<option value="">-- Select State --</option>' + res.data.states.map(s => '<option value="' + s.name + '">🗺️ ' + s.name + '</option>').join("");
+                const states = (res && res.data && res.data.states) ? res.data.states : [];
+                document.getElementById("lblStateCount").innerText = "🗺️ 2. State / Province (" + (states.length || 1) + ")";
+                if (states.length > 0) {
+                    sSel.innerHTML = '<option value="">-- Select State --</option>' + states.map(s => '<option value="' + s.name + '">🗺️ ' + s.name + '</option>').join("");
                 } else {
                     sSel.innerHTML = '<option value="Main Region">🗺️ ' + countryName + ' (Main Region)</option>';
                 }
+                const savedState = localStorage.getItem("qubix_saved_state");
+                if (!isManual && savedState) {
+                    sSel.value = savedState;
+                    if (sSel.value) onStateChange(false);
+                }
             })
             .catch(() => {
+                document.getElementById("lblStateCount").innerText = "🗺️ 2. State / Province (1)";
                 sSel.innerHTML = '<option value="Main Region">🗺️ ' + countryName + ' (Main Region)</option>';
             });
         }
 
-        function onStateChange() {
+        function onStateChange(isManual) {
             const rawCountry = document.getElementById("countrySelect").value;
             const countryName = rawCountry.replace(/^[^\w\s]+\s*/, "").trim();
             const stateName = document.getElementById("stateSelect").value;
+            if (isManual) localStorage.setItem("qubix_saved_state", stateName);
             const dSel = document.getElementById("districtSelect");
             document.getElementById("districtFamousTag").style.display = "none";
             document.getElementById("searchDistrict").value = "";
 
             if (!stateName) {
                 document.getElementById("stateMapRow").style.display = "none";
+                document.getElementById("lblDistrictCount").innerText = "📍 3. District / City (0)";
                 dSel.innerHTML = '<option value="">-- Select District --</option>';
                 return;
             }
@@ -955,7 +1395,13 @@
 
             if (stateName.toLowerCase().includes("karnataka")) {
                 const distKeys = Object.keys(karnatakaDistricts);
-                dSel.innerHTML = '<option value="">-- Select Karnataka District (31) --</option>' + distKeys.map(d => '<option value="' + d + '">📍 ' + d + '</option>').join("");
+                document.getElementById("lblDistrictCount").innerText = "📍 3. District / City (" + distKeys.length + ")";
+                dSel.innerHTML = '<option value="">-- Select Karnataka District --</option>' + distKeys.map(d => '<option value="' + d + '">📍 ' + d + '</option>').join("");
+                const savedDist = localStorage.getItem("qubix_saved_district");
+                if (!isManual && savedDist) {
+                    dSel.value = savedDist;
+                    if (dSel.value) onDistrictChange(false);
+                }
                 return;
             }
 
@@ -968,19 +1414,28 @@
             })
             .then(r => r.json())
             .then(res => {
-                if (res && res.data && res.data.length > 0) {
-                    dSel.innerHTML = '<option value="">-- Select District / City --</option>' + res.data.map(c => '<option value="' + c + '">📍 ' + c + '</option>').join("");
+                const cities = (res && res.data) ? res.data : [];
+                document.getElementById("lblDistrictCount").innerText = "📍 3. District / City (" + (cities.length || 1) + ")";
+                if (cities.length > 0) {
+                    dSel.innerHTML = '<option value="">-- Select District / City --</option>' + cities.map(c => '<option value="' + c + '">📍 ' + c + '</option>').join("");
                 } else {
                     dSel.innerHTML = '<option value="' + stateName + '">📍 ' + stateName + ' Central</option>';
                 }
+                const savedDist = localStorage.getItem("qubix_saved_district");
+                if (!isManual && savedDist) {
+                    dSel.value = savedDist;
+                    if (dSel.value) onDistrictChange(false);
+                }
             })
             .catch(() => {
+                document.getElementById("lblDistrictCount").innerText = "📍 3. District / City (1)";
                 dSel.innerHTML = '<option value="' + stateName + '">📍 ' + stateName + ' Central</option>';
             });
         }
 
-        function onDistrictChange() {
+        function onDistrictChange(isManual) {
             const dist = document.getElementById("districtSelect").value;
+            if (isManual) localStorage.setItem("qubix_saved_district", dist);
             const state = document.getElementById("stateSelect").value;
             const tag = document.getElementById("districtFamousTag");
             if (!dist) { tag.style.display = "none"; return; }
@@ -990,15 +1445,10 @@
                 tag.innerText = "🏛️ Famous in " + dist + ": " + karnatakaDistricts[dist];
                 return;
             }
-
             tag.innerText = "🏛️ Finding famous place in " + dist + "...";
             const wikiUrl = "https://en." + "wikipedia.org" + "/api/rest_v1/page/summary/" + encodeURIComponent(dist);
             fetch(wikiUrl).then(r => r.json()).then(data => {
-                if (data && data.description) {
-                    tag.innerText = "🏛️ " + dist + " — " + data.description;
-                } else {
-                    tag.innerText = "🏛️ Famous Heritage & Cultural Hub of " + state;
-                }
+                tag.innerText = (data && data.description) ? ("🏛️ " + dist + " — " + data.description) : ("🏛️ Famous Heritage & Cultural Hub of " + state);
             }).catch(() => {
                 tag.innerText = "🏛️ Famous Heritage & Cultural Hub of " + state;
             });
@@ -1007,15 +1457,22 @@
         function completeSetupAndEnterHome() {
             const c = document.getElementById("countrySelect").value;
             if (!c) { showToast("Please select a Country!"); return; }
-            currentLang = document.getElementById("languageSelect").value || "en";
-            localStorage.setItem("qubix_saved_lang", currentLang);
-            localStorage.removeItem("qubix_needs_setup");
+            const s = document.getElementById("stateSelect").value;
+            const d = document.getElementById("districtSelect").value;
+            const l = document.getElementById("languageSelect").value || "en";
+
+            localStorage.setItem("qubix_saved_country", c);
+            if (s) localStorage.setItem("qubix_saved_state", s);
+            if (d) localStorage.setItem("qubix_saved_district", d);
+            localStorage.setItem("qubix_saved_lang", l);
+            localStorage.setItem("qubix_setup_done", "true");
+            playAppSound();
             enterMainHomeDirectly();
         }
 
         function enterMainHomeDirectly() {
             currentLang = localStorage.getItem("qubix_saved_lang") || "en";
-            applyLanguageUI(currentLang);
+            refreshProfileAndDrawerUI();
             document.getElementById("globeScreen").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
             document.getElementById("mainApp").classList.add("active");
@@ -1024,42 +1481,22 @@
             updateActionUI();
         }
 
-        function applyLanguageUI(lang) {
-            const t = uiTranslations[lang] || uiTranslations["en"];
-            document.getElementById("menuHeaderTitle").innerText = t.menu;
-            document.getElementById("menuReportBtn").innerText = t.report;
-            document.getElementById("menuGlobeBtn").innerText = t.globe;
-            document.getElementById("menuLangBtn").innerText = t.lang;
-            document.getElementById("menuLogoutBtn").innerText = t.logout;
-            document.getElementById("backHomeBtn").innerText = t.back;
-            document.getElementById("subAppDesc").innerText = t.desc;
-            document.getElementById("rateBtnText").innerText = t.rate;
-            document.getElementById("notifTitle").innerText = t.notif;
-        }
-
         function initSlider() {
             var slider = document.getElementById("appsSlider");
             var dots = document.getElementById("dotsContainer");
-            var links = document.getElementById("drawerLinks");
-            slider.innerHTML = ""; dots.innerHTML = ""; links.innerHTML = "";
+            slider.innerHTML = ""; dots.innerHTML = "";
 
             subApps.forEach(function(app, idx) {
-                if (!appStats[idx]) appStats[idx] = { likes: 0, shares: 0, starVotes: 0, logs: [] };
+                if (!appStats[idx]) appStats[idx] = { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
                 var slide = document.createElement("div");
                 slide.className = "slide-item";
-                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><img src="' + app.file + '" alt="' + app.name + '"><span style="font-size:1.2rem;font-weight:700;">' + app.name + '</span></button>';
+                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><img src="' + app.file + '" alt="' + app.name + '"></button>';
                 slider.appendChild(slide);
 
                 var dot = document.createElement("div");
                 dot.className = idx === 0 ? "dot active" : "dot";
                 dot.onclick = function() { scrollToSlide(idx); };
                 dots.appendChild(dot);
-
-                var btn = document.createElement("button");
-                btn.className = "drawer-item";
-                btn.innerText = app.name;
-                btn.onclick = function() { toggleMenu(); openSubApp(idx); };
-                links.appendChild(btn);
             });
 
             slider.onscroll = function() {
@@ -1078,7 +1515,6 @@
             updateSmartFooterButtons();
         }
 
-        // 1ನೇ ಪುಟದಲ್ಲಿ Back ಬಟನ್ Hide & 9ನೇ ಪುಟದಲ್ಲಿ Next ಬಟನ್ Hide
         function updateSmartFooterButtons() {
             const backBtn = document.getElementById("footerBackBtn");
             const nextBtn = document.getElementById("footerNextBtn");
@@ -1098,16 +1534,17 @@
         }
 
         function openSubApp(idx) {
+            playAppSound();
             isSubPageOpen = true; currentSlide = idx;
             pushAppState("subapp");
             document.getElementById("homeSliderView").style.display = "none";
             document.getElementById("subAppPage").classList.add("active");
             document.getElementById("subAppImg").src = subApps[idx].file;
-            document.getElementById("subAppTitle").innerText = subApps[idx].name;
             updateActionUI(); updateSmartFooterButtons();
         }
 
         function goHome() {
+            playAppSound();
             isSubPageOpen = false;
             document.getElementById("subAppPage").classList.remove("active");
             document.getElementById("homeSliderView").style.display = "flex";
@@ -1116,63 +1553,421 @@
 
         function goBack() {
             if (currentSlide <= 0) return;
+            playAppSound();
             var prev = currentSlide - 1;
             if (isSubPageOpen) openSubApp(prev); else scrollToSlide(prev);
         }
 
         function goNext() {
             if (currentSlide >= subApps.length - 1) return;
+            playAppSound();
             var next = currentSlide + 1;
             if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
         }
 
+        function getActiveCountryName() {
+            return localStorage.getItem("qubix_saved_country") || "🇮🇳 India";
+        }
+
+        function recordCountryMetric(metricType, starIdx) {
+            const cName = getActiveCountryName();
+            let cData = JSON.parse(localStorage.getItem("qubix_country_metrics") || "{}");
+            if (!cData[cName]) {
+                cData[cName] = { shares: 0, apps: Array.from({ length: 9 }, () => ({ follows: 0, likes: 0, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0 })) };
+            }
+            const appRow = cData[cName].apps[currentSlide];
+            if (metricType === "like") appRow.likes += 1;
+            if (metricType === "follow") appRow.follows += 1;
+            if (metricType === "star") appRow["s" + starIdx] += 1;
+            if (metricType === "share") cData[cName].shares += 1;
+            localStorage.setItem("qubix_country_metrics", JSON.stringify(cData));
+        }
+
         function selectStar(s) {
             selectedStars = s;
+            playAppSound();
             document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < s); });
         }
 
         function submitStarRating() {
             if (selectedStars === 0) { showToast("Select stars first!"); return; }
+            playAppSound();
             appStats[currentSlide].starVotes += 1;
-            appStats[currentSlide].logs.unshift("Rated " + selectedStars + "★ • " + userLocation);
+            recordCountryMetric("star", selectedStars);
             selectedStars = 0;
             localStorage.setItem("qubix_stats", JSON.stringify(appStats));
             updateActionUI(); showToast("Thank you for rating!");
         }
 
         function sendLike() {
+            playAppSound();
             appStats[currentSlide].likes += 1;
-            appStats[currentSlide].logs.unshift("Liked • " + userLocation);
+            recordCountryMetric("like");
             localStorage.setItem("qubix_stats", JSON.stringify(appStats));
             updateActionUI(); showToast("Liked " + subApps[currentSlide].name);
         }
 
-        function shareApp() {
-            appStats[currentSlide].shares += 1;
-            appStats[currentSlide].logs.unshift("Shared • " + userLocation);
+        function toggleFollowApp() {
+            playAppSound();
+            const st = appStats[currentSlide];
+            if (!st.isFollowing) {
+                st.isFollowing = true;
+                st.follows = (st.follows || 0) + 1;
+                recordCountryMetric("follow");
+                showToast("Following " + subApps[currentSlide].name);
+            } else {
+                st.isFollowing = false;
+                st.follows = Math.max(0, (st.follows || 1) - 1);
+                showToast("Unfollowed " + subApps[currentSlide].name);
+            }
             localStorage.setItem("qubix_stats", JSON.stringify(appStats));
-            updateActionUI(); showToast("Shared " + subApps[currentSlide].name);
+            updateActionUI();
         }
 
         function updateActionUI() {
-            var st = appStats[currentSlide] || { likes: 0, shares: 0, starVotes: 0 };
-            document.getElementById("likeCount").innerText = st.likes;
-            document.getElementById("shareCount").innerText = st.shares;
-            document.getElementById("starVoteCount").innerText = st.starVotes;
+            var st = appStats[currentSlide] || { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
+            document.getElementById("likeCount").innerText = st.likes || 0;
+            document.getElementById("followCount").innerText = st.follows || 0;
+            document.getElementById("starVoteCount").innerText = st.starVotes || 0;
+            const fBtn = document.getElementById("followBtn");
+            if (fBtn) {
+                fBtn.innerText = st.isFollowing ? "Following" : "Follow";
+                fBtn.classList.toggle("following", !!st.isFollowing);
+            }
             document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < selectedStars); });
         }
 
-        function openNotifModal() { document.getElementById("notifBadge").innerText = "0"; document.getElementById("notifModal").classList.add("open"); }
-        function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
-        function openStatsModal() {
-            document.getElementById("statsList").innerHTML = subApps.map(function(app, i) {
-                var st = appStats[i] || { likes: 0, shares: 0, starVotes: 0, logs: [] };
-                return '<div class="stat-row"><strong>' + app.name + '</strong> — ❤️ ' + st.likes + ' | ⭐ ' + st.starVotes + ' | 🔗 ' + st.shares + '<div class="loc-log">' + (st.logs[0] || "No activity yet") + '</div></div>';
-            }).join("");
-            document.getElementById("statsModal").classList.add("open");
+        function toggleMenu() {
+            refreshProfileAndDrawerUI();
+            document.getElementById("sideDrawer").classList.toggle("open");
+            document.getElementById("drawerOverlay").classList.toggle("open");
         }
-        function closeStatsModal() { document.getElementById("statsModal").classList.remove("open"); }
-        function toggleMenu() { document.getElementById("sideDrawer").classList.toggle("open"); document.getElementById("drawerOverlay").classList.toggle("open"); }
+
+        function openMenuSection(modalId) {
+            playAppSound();
+            document.getElementById("sideDrawer").classList.remove("open");
+            document.getElementById("drawerOverlay").classList.remove("open");
+            document.getElementById(modalId).classList.add("open");
+            pushAppState(modalId);
+
+            if (modalId === "profileModal") refreshProfileAndDrawerUI();
+            if (modalId === "trackerModal") { renderMyBarcode(); renderLinkedPeers(); renderSosNumbers(); }
+            if (modalId === "ratingReportModal") renderCountryReport();
+            if (modalId === "settingsModal") refreshSettingsUI();
+        }
+
+        function closeMenuSection(modalId) {
+            playAppSound();
+            stopCameraScanner();
+            document.getElementById(modalId).classList.remove("open");
+        }
+
+        function refreshProfileAndDrawerUI() {
+            const uName = (localStorage.getItem("qubix_user_name") || "QUBIX USER").toUpperCase();
+            const uDp = localStorage.getItem("qubix_user_dp") || "logo.png";
+            const c = localStorage.getItem("qubix_saved_country") || "Not Selected";
+            const s = localStorage.getItem("qubix_saved_state") || "Not Selected";
+            const d = localStorage.getItem("qubix_saved_district") || "Not Selected";
+            const lCode = localStorage.getItem("qubix_saved_lang") || "en";
+            const lObj = worldLanguages.find(x => x.code === lCode);
+
+            document.getElementById("drawerDpImg").src = uDp;
+            document.getElementById("drawerBigName").innerText = uName;
+            document.getElementById("profDpPreview").src = uDp;
+            document.getElementById("profNameVal").innerText = uName;
+            document.getElementById("profCountryVal").innerText = c;
+            document.getElementById("profStateVal").innerText = s;
+            document.getElementById("profDistrictVal").innerText = d;
+            document.getElementById("profLangVal").innerText = lObj ? lObj.label : lCode;
+            document.getElementById("profLocVal").innerText = userLocation || (userLat.toFixed(4) + ", " + userLon.toFixed(4));
+        }
+
+        function handleDpUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                localStorage.setItem("qubix_user_dp", ev.target.result);
+                refreshProfileAndDrawerUI();
+                showToast("Profile DP Updated!");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function editProfileName() {
+            const curr = localStorage.getItem("qubix_user_name") || "QUBIX USER";
+            const next = prompt("Enter your Name (displayed in BIG LETTERS):", curr);
+            if (next && next.trim()) {
+                localStorage.setItem("qubix_user_name", next.trim().toUpperCase());
+                refreshProfileAndDrawerUI();
+                showToast("Profile Name Updated!");
+            }
+        }
+
+        function switchTrackerTab(tab) {
+            playAppSound();
+            document.getElementById("tTabScan").classList.toggle("active", tab === "scan");
+            document.getElementById("tTabBar").classList.toggle("active", tab === "bar");
+            document.getElementById("tTabNum").classList.toggle("active", tab === "num");
+            document.getElementById("trackerScanBox").style.display = tab === "scan" ? "block" : "none";
+            document.getElementById("trackerBarBox").style.display = tab === "bar" ? "block" : "none";
+            document.getElementById("trackerNumBox").style.display = tab === "num" ? "block" : "none";
+            if (tab !== "scan") stopCameraScanner();
+            if (tab === "bar") renderMyBarcode();
+        }
+
+        function renderMyBarcode() {
+            const code = getMyBarcodeId();
+            document.getElementById("myBarcodeText").innerText = code;
+            const canvas = document.getElementById("myBarcodeCanvas");
+            if (canvas && typeof QRCode !== "undefined") {
+                QRCode.toCanvas(canvas, code, { width: 170, margin: 1 });
+            }
+        }
+
+        let camStream = null;
+        function startCameraScanner() {
+            const video = document.getElementById("qrVideo");
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("Camera not supported; enter code below");
+                return;
+            }
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+                .then(stream => {
+                    camStream = stream;
+                    video.srcObject = stream;
+                    video.style.display = "block";
+                    video.play();
+                    if ("BarcodeDetector" in window) {
+                        const detector = new BarcodeDetector({ formats: ["qr_code", "code_128"] });
+                        const scanLoop = setInterval(() => {
+                            if (!camStream) { clearInterval(scanLoop); return; }
+                            detector.detect(video).then(codes => {
+                                if (codes.length > 0) {
+                                    document.getElementById("scannedCodeInput").value = codes[0].rawValue;
+                                    stopCameraScanner();
+                                    linkAndTrackBarcode();
+                                }
+                            }).catch(() => {});
+                        }, 700);
+                    } else {
+                        showToast("Camera active — or paste scanned code below");
+                    }
+                })
+                .catch(() => showToast("Camera permission denied; paste code below"));
+        }
+
+        function stopCameraScanner() {
+            if (camStream) {
+                camStream.getTracks().forEach(t => t.stop());
+                camStream = null;
+            }
+            const video = document.getElementById("qrVideo");
+            if (video) video.style.display = "none";
+        }
+
+        function linkAndTrackBarcode() {
+            const code = document.getElementById("scannedCodeInput").value.trim().toUpperCase();
+            if (!code) { showToast("Enter or scan a valid Account Code"); return; }
+            let linked = JSON.parse(localStorage.getItem("qubix_linked_bars") || "[]");
+            if (!linked.includes(code)) {
+                linked.unshift(code);
+                localStorage.setItem("qubix_linked_bars", JSON.stringify(linked));
+            }
+            renderLinkedPeers();
+            trackBarcodeOnRouteMap(code);
+        }
+
+        function renderLinkedPeers() {
+            const linked = JSON.parse(localStorage.getItem("qubix_linked_bars") || "[]");
+            const box = document.getElementById("linkedPeersList");
+            box.innerHTML = linked.map(c => '<div class="profile-field-card"><div><strong>║▌║ ' + c + '</strong><div style="font-size:0.72rem; color:#94a3b8;">Tap to open live route</div></div><button class="drill-back-btn" onclick="trackBarcodeOnRouteMap(\'' + c + '\')">🛣️ Route</button></div>').join("");
+        }
+
+        function trackBarcodeOnRouteMap(barCode) {
+            if (!gun) { showToast("Peer network initializing"); return; }
+            showToast("Tracing live GPS for " + barCode + "...");
+            gun.get("qubixone_bar_v1").get(barCode).once(function(data) {
+                if (!data || !data.lat || !data.lng) {
+                    showToast("Linked user's Location is currently OFF");
+                    return;
+                }
+                closeMenuSection("trackerModal");
+                globeReturnMode = true;
+                showGlobeScreen();
+                drawLiveRouteToPeer(data.lat, data.lng, data.place || barCode);
+            });
+        }
+
+        function addEmergencyNumber() {
+            const num = document.getElementById("sosPhoneInput").value.trim();
+            if (!num) return;
+            let nums = JSON.parse(localStorage.getItem("qubix_sos_nums") || "[]");
+            if (!nums.includes(num)) nums.push(num);
+            localStorage.setItem("qubix_sos_nums", JSON.stringify(nums));
+            document.getElementById("sosPhoneInput").value = "";
+            renderSosNumbers();
+            showToast("Emergency Number Saved!");
+        }
+
+        function removeEmergencyNumber(idx) {
+            let nums = JSON.parse(localStorage.getItem("qubix_sos_nums") || "[]");
+            nums.splice(idx, 1);
+            localStorage.setItem("qubix_sos_nums", JSON.stringify(nums));
+            renderSosNumbers();
+        }
+
+        function renderSosNumbers() {
+            const nums = JSON.parse(localStorage.getItem("qubix_sos_nums") || "[]");
+            document.getElementById("sosNumbersList").innerHTML = nums.map((n, i) => '<div class="profile-field-card"><strong>📞 ' + n + '</strong><button onclick="removeEmergencyNumber(' + i + ')" style="background:none;border:none;color:#ef4444;font-weight:800;cursor:pointer;">✕</button></div>').join("");
+        }
+
+        function triggerPermanentEmergencySOS() {
+            playAppSound();
+            const nums = JSON.parse(localStorage.getItem("qubix_sos_nums") || "[]");
+            const uName = (localStorage.getItem("qubix_user_name") || "QUBIX USER").toUpperCase();
+            const mapUrl = "https://maps." + "google.com" + "/?q=" + userLat + "," + userLon;
+            const sosMsg = "🚨 EMERGENCY SOS ALERT from " + uName + " via QubixOne! Live Location: " + (userLocation || "GPS Active") + " | Map: " + mapUrl;
+
+            let alerts = JSON.parse(localStorage.getItem("qubix_sos_history") || "[]");
+            alerts.unshift({ time: new Date().toLocaleTimeString(), targets: nums.length ? nums.join(", ") : "All Linked Network", msg: sosMsg });
+            localStorage.setItem("qubix_sos_history", JSON.stringify(alerts));
+            document.getElementById("notifBadge").innerText = alerts.length;
+
+            if (gun) {
+                nums.forEach(n => {
+                    gun.get("qubixone_sos_v1").get(n).put({ from: uName, msg: sosMsg, lat: userLat, lng: userLon, time: Date.now() });
+                });
+            }
+            showToast("🚨 SOS Live Location Shared to " + (nums.length || "Network") + " Contacts!");
+        }
+
+        function shareQubixOneApp() {
+            playAppSound();
+            recordCountryMetric("share");
+            const shareUrl = window.location.href;
+            if (navigator.share) {
+                navigator.share({ title: "QubixOne", text: "Explore all 9 smart apps in QubixOne!", url: shareUrl }).catch(() => {});
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareUrl);
+                showToast("QubixOne Link Copied & Share Count Updated!");
+            }
+        }
+
+        let reportCountryIdx = 0;
+        function renderCountryReport() {
+            const savedC = localStorage.getItem("qubix_saved_country");
+            if (savedC && reportCountryIdx === 0) {
+                const foundIdx = countries240.indexOf(savedC);
+                if (foundIdx >= 0) reportCountryIdx = foundIdx;
+            }
+            const cName = countries240[reportCountryIdx];
+            document.getElementById("reportCountryTitle").innerText = cName + " (" + (reportCountryIdx + 1) + " / " + countries240.length + ")";
+
+            const cData = JSON.parse(localStorage.getItem("qubix_country_metrics") || "{}");
+            const entry = cData[cName] || { shares: 0, apps: Array.from({ length: 9 }, () => ({ follows: 0, likes: 0, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0 })) };
+
+            document.getElementById("reportCountryShareCount").innerText = entry.shares || 0;
+            const colsContainer = document.getElementById("report9ColsContainer");
+            colsContainer.innerHTML = subApps.map((app, i) => {
+                const m = entry.apps[i] || { follows: 0, likes: 0, s1: 0, s2: 0, s3: 0, s4: 0, s5: 0 };
+                return '<div class="rep-col">' +
+                    '<div class="rep-metrics">' +
+                    '<div>' + m.follows + '</div>' +
+                    '<div>' + m.likes + '</div>' +
+                    '<div>' + m.s1 + '</div>' +
+                    '<div>' + m.s2 + '</div>' +
+                    '<div>' + m.s3 + '</div>' +
+                    '<div>' + m.s4 + '</div>' +
+                    '<div>' + m.s5 + '</div>' +
+                    '</div>' +
+                    '<div class="rep-app-foot"><img src="' + app.file + '" alt="' + app.name + '"></div>' +
+                    '</div>';
+            }).join("");
+        }
+
+        function changeReportCountry(dir) {
+            playAppSound();
+            reportCountryIdx = (reportCountryIdx + dir + countries240.length) % countries240.length;
+            renderCountryReport();
+        }
+
+        let touchStartX = 0;
+        const repArea = document.getElementById("reportSwipeArea");
+        if (repArea) {
+            repArea.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+            repArea.addEventListener("touchend", e => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 45) changeReportCountry(diff < 0 ? 1 : -1);
+            }, { passive: true });
+        }
+
+        function refreshSettingsUI() {
+            document.getElementById("setMobileVal").innerText = localStorage.getItem("qubix_user_mobile") || "Not Added";
+            document.getElementById("setEmailVal").innerText = localStorage.getItem("qubix_user_email") || "Not Added";
+            const pCode = localStorage.getItem("qubix_privacy_code");
+            document.getElementById("setPrivacyVal").innerText = pCode ? "•••• (Active)" : "Not Set";
+            document.getElementById("volRangeSlider").value = soundVol;
+            document.getElementById("volLevelBadge").innerText = "Level: " + soundVol + " / 7";
+            [1, 2, 3].forEach(t => document.getElementById("sndTone" + t).classList.toggle("active", soundTone === t));
+        }
+
+        function editSettingField(field) {
+            if (field === "mobile") {
+                const v = prompt("Enter Mobile Number:", localStorage.getItem("qubix_user_mobile") || "");
+                if (v && v.trim()) { localStorage.setItem("qubix_user_mobile", v.trim()); refreshSettingsUI(); showToast("Mobile Updated!"); }
+            } else if (field === "email") {
+                const v = prompt("Enter Email ID:", localStorage.getItem("qubix_user_email") || "");
+                if (v && v.trim()) { localStorage.setItem("qubix_user_email", v.trim()); refreshSettingsUI(); showToast("Email Updated!"); }
+            } else if (field === "password") {
+                const v = prompt("Enter New Password:");
+                if (v && v.trim()) { localStorage.setItem("qubix_reg_pass", v.trim()); showToast("Password Changed!"); }
+            } else if (field === "privacy") {
+                const v = prompt("Set 4-Digit Privacy Code:");
+                if (v && v.trim()) { localStorage.setItem("qubix_privacy_code", v.trim()); refreshSettingsUI(); showToast("Privacy Code Saved!"); }
+            }
+        }
+
+        function selectSoundTone(t) {
+            soundTone = t;
+            localStorage.setItem("qubix_snd_tone", String(t));
+            refreshSettingsUI();
+            playAppSound();
+        }
+
+        function updateSoundVolume(val) {
+            soundVol = parseInt(val, 10);
+            localStorage.setItem("qubix_snd_vol", String(soundVol));
+            document.getElementById("volLevelBadge").innerText = "Level: " + soundVol + " / 7";
+            playAppSound();
+        }
+
+        function openRegionFromSettings() {
+            closeMenuSection("settingsModal");
+            openSetupScreen();
+        }
+
+        function openGlobeFromMenu() {
+            globeReturnMode = true;
+            showGlobeScreen();
+        }
+
+        function deleteUserAccount() {
+            if (confirm("Are you sure you want to permanently delete your QubixOne account data from this device?")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        function openNotifModal() {
+            document.getElementById("notifBadge").innerText = "0";
+            const alerts = JSON.parse(localStorage.getItem("qubix_sos_history") || "[]");
+            document.getElementById("notifList").innerHTML =
+                '<div class="stat-row"><strong>Welcome to QubixOne!</strong><div class="loc-log">All 9 Apps & Zero-Cost Live Navigation are active.</div></div>' +
+                alerts.map(a => '<div class="stat-row"><strong>🚨 SOS Sent (' + a.time + ')</strong> — To: ' + a.targets + '<div class="loc-log">' + a.msg + '</div></div>').join("");
+            document.getElementById("notifModal").classList.add("open");
+        }
+        function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
         function showToast(msg) { var t = document.getElementById("toast"); t.innerText = msg; t.classList.add("show"); setTimeout(function() { t.classList.remove("show"); }, 2500); }
     </script>
 </body>
