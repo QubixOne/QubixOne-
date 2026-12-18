@@ -110,8 +110,6 @@
         .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; transition: all 0.3s; cursor: pointer; }
         .dot.active { width: 22px; border-radius: 4px; background: #38bdf8; }
-
-
         .right-action-bar { position: fixed; right: 10px; bottom: calc(var(--footer-height) + 16px); display: flex; flex-direction: column-reverse; align-items: center; gap: 9px; z-index: 950; }
         .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .qty-bottom { font-size: 0.68rem; font-weight: 700; color: #e2e8f0; background: rgba(15, 23, 42, 0.9); padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.25); min-width: 24px; text-align: center; }
@@ -427,8 +425,6 @@
             "🇬🇧 United Kingdom","🇺🇸 United States","🇺🇾 Uruguay","🇺🇿 Uzbekistan","🇻🇺 Vanuatu","🇻🇦 Vatican City","🇻🇪 Venezuela","🇻🇳 Vietnam","🇼🇫 Wallis and Futuna","🇪🇭 Western Sahara",
             "🇿🇲 Zambia","🇿🇼 Zimbabwe"
         ];
-
-
         const worldLanguages = [
             { code: "en", label: "🔤 English (Global)" },
             { code: "kn", label: "ಅ ಕನ್ನಡ (Kannada)" },
@@ -518,7 +514,6 @@
             ta: { menu: "கியூபிக்ஸ்ஒன் மெனு", safety: "🛡️ நேரலை GPS பாதுகாப்பு எச்சரிக்கை", report: "📍 இடம் & மதிப்பீடு அறிக்கை", globe: "🌍 உலக உருண்டை & வரைபடம்", lang: "🌐 நாடு / மொழி மாற்று", logout: "வெளியேறு", back: "← முகப்புக்குத் திரும்பு", desc: "கியூபிக்ஸ்ஒன் செயலி", rate: "மதிப்பிடு", notif: "🔔 அறிவிப்புகள்", welcome: "கியூபிக்ஸ்ஒன் வரவேற்கிறது!" },
             te: { menu: "క్యూబిక్స్‌వన్ మెనూ", safety: "🛡️ లైవ్ GPS భద్రతా హెచ్చరిక", report: "📍 ప్రాంతం & రేటింగ్ నివేదిక", globe: "🌍 గ్లోబ్ & లైవ్ మ్యాప్", lang: "🌐 దేశం / భాష మార్చండి", logout: "లాగ్ అవుట్", back: "← హోమ్‌కు తిరిగి వెళ్ళండి", desc: "క్యూబిక్స్‌వన్ అప్లికేషన్", rate: "రేట్", notif: "🔔 నోటిఫికేషన్‌లు", welcome: "క్యూబిక్స్‌వన్‌కు స్వాగతం!" }
         };
-
 
         let userLat = 13.3392, userLon = 77.1140, userLocation = "", exactPlaceName = "";
         let isLocationVerified = false, streetMap = null, stateMiniMap = null, isStreetMapOpen = false;
@@ -681,3 +676,348 @@
                 document.getElementById("liveLocText").innerText = "⚠️ Location OFF! Turn ON GPS to continue";
             }, { enableHighAccuracy: true });
         }
+
+        function filterDropdown(inputId, selectId) {
+            const query = document.getElementById(inputId).value.toLowerCase();
+            const select = document.getElementById(selectId);
+            for (let i = 0; i < select.options.length; i++) {
+                const txt = select.options[i].text.toLowerCase();
+                select.options[i].style.display = (i === 0 || txt.includes(query)) ? "" : "none";
+            }
+        }
+
+        function toggleStreetMap(forceOpen) {
+            if (!isLocationVerified) { showToast("Please Turn ON Location first!"); return; }
+            var mapDiv = document.getElementById("zoomMapContainer");
+            var btn = document.getElementById("toggleMapBtn");
+            isStreetMapOpen = (typeof forceOpen === "boolean") ? forceOpen : !isStreetMapOpen;
+            if (isStreetMapOpen) {
+                mapDiv.classList.add("visible");
+                btn.innerText = "🌍 Back to Globe";
+                if (!streetMap && typeof L !== "undefined") {
+                    streetMap = L.map("zoomMapContainer").setView([userLat, userLon], 5);
+                    L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(streetMap);
+                    setTimeout(() => {
+                        streetMap.flyTo([userLat, userLon], 16, { duration: 2.5 });
+                        L.marker([userLat, userLon]).addTo(streetMap).bindPopup("<b>🔴 Live Location:</b><br>" + userLocation).openPopup();
+                    }, 400);
+                } else if (streetMap) {
+                    streetMap.flyTo([userLat, userLon], 16, { duration: 2.0 });
+                }
+            } else {
+                mapDiv.classList.remove("visible");
+                btn.innerText = "🗺 Zoom to Live Place Map";
+            }
+        }
+
+        function openSetupScreen() {
+            if (!isLocationVerified) { showToast("Please Turn ON Location first!"); return; }
+            document.getElementById("globeScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.remove("active");
+            document.getElementById("setupScreen").classList.add("active");
+            pushAppState("setup");
+
+            const cSel = document.getElementById("countrySelect");
+            if (cSel.options.length === 0) {
+                cSel.innerHTML = '<option value="">-- Select Country --</option>' + countries240.map(c => '<option value="' + c + '">' + c + '</option>').join("");
+                cSel.value = "🇮🇳 India";
+                onCountryChange();
+            }
+            const lSel = document.getElementById("languageSelect");
+            if (lSel.options.length === 0) {
+                lSel.innerHTML = worldLanguages.map(l => '<option value="' + l.code + '">' + l.label + '</option>').join("");
+            }
+        }
+
+        function onCountryChange() {
+            const rawVal = document.getElementById("countrySelect").value;
+            const countryName = rawVal.replace(/^[^\w\s]+\s*/, "").trim();
+            const sSel = document.getElementById("stateSelect");
+            const dSel = document.getElementById("districtSelect");
+            document.getElementById("stateMapRow").style.display = "none";
+            document.getElementById("districtFamousTag").style.display = "none";
+            document.getElementById("searchState").value = "";
+            sSel.innerHTML = '<option value="">Loading states...</option>';
+            dSel.innerHTML = '<option value="">-- Select District --</option>';
+
+            if (!countryName) return;
+            const apiUrl = "https://countriesnow." + "space/api/v0.1/countries/states";
+            fetch(apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.data && res.data.states && res.data.states.length > 0) {
+                    sSel.innerHTML = '<option value="">-- Select State --</option>' + res.data.states.map(s => '<option value="' + s.name + '">🗺️ ' + s.name + '</option>').join("");
+                } else {
+                    sSel.innerHTML = '<option value="Main Region">🗺️ ' + countryName + ' (Main Region)</option>';
+                }
+            })
+            .catch(() => {
+                sSel.innerHTML = '<option value="Main Region">🗺️ ' + countryName + ' (Main Region)</option>';
+            });
+        }
+
+        function onStateChange() {
+            const rawCountry = document.getElementById("countrySelect").value;
+            const countryName = rawCountry.replace(/^[^\w\s]+\s*/, "").trim();
+            const stateName = document.getElementById("stateSelect").value;
+            const dSel = document.getElementById("districtSelect");
+            document.getElementById("districtFamousTag").style.display = "none";
+            document.getElementById("searchDistrict").value = "";
+
+            if (!stateName) {
+                document.getElementById("stateMapRow").style.display = "none";
+                dSel.innerHTML = '<option value="">-- Select District --</option>';
+                return;
+            }
+
+            document.getElementById("stateMapRow").style.display = "flex";
+            document.getElementById("stateMapLabel").innerText = "🗺️ " + stateName + ", " + countryName;
+            const nomUrl = "https://nominatim." + "openstreetmap.org" + "/search?format=json&limit=1&q=" + encodeURIComponent(stateName + ", " + countryName);
+            fetch(nomUrl).then(r => r.json()).then(geo => {
+                if (geo && geo[0] && typeof L !== "undefined") {
+                    const sLat = parseFloat(geo[0].lat), sLon = parseFloat(geo[0].lon);
+                    if (!stateMiniMap) {
+                        stateMiniMap = L.map("stateMiniMap", { zoomControl: false, attributionControl: false }).setView([sLat, sLon], 6);
+                        L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(stateMiniMap);
+                    } else {
+                        stateMiniMap.setView([sLat, sLon], 6);
+                        setTimeout(() => stateMiniMap.invalidateSize(), 100);
+                    }
+                }
+            });
+
+            if (stateName.toLowerCase().includes("karnataka")) {
+                const distKeys = Object.keys(karnatakaDistricts);
+                dSel.innerHTML = '<option value="">-- Select Karnataka District (31) --</option>' + distKeys.map(d => '<option value="' + d + '">📍 ' + d + '</option>').join("");
+                return;
+            }
+
+            dSel.innerHTML = '<option value="">Loading districts...</option>';
+            const cityUrl = "https://countriesnow." + "space/api/v0.1/countries/state/cities";
+            fetch(cityUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName, state: stateName })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.data && res.data.length > 0) {
+                    dSel.innerHTML = '<option value="">-- Select District / City --</option>' + res.data.map(c => '<option value="' + c + '">📍 ' + c + '</option>').join("");
+                } else {
+                    dSel.innerHTML = '<option value="' + stateName + '">📍 ' + stateName + ' Central</option>';
+                }
+            })
+            .catch(() => {
+                dSel.innerHTML = '<option value="' + stateName + '">📍 ' + stateName + ' Central</option>';
+            });
+        }
+
+        function onDistrictChange() {
+            const dist = document.getElementById("districtSelect").value;
+            const state = document.getElementById("stateSelect").value;
+            const tag = document.getElementById("districtFamousTag");
+            if (!dist) { tag.style.display = "none"; return; }
+
+            tag.style.display = "block";
+            if (karnatakaDistricts[dist]) {
+                tag.innerText = "🏛️ Famous in " + dist + ": " + karnatakaDistricts[dist];
+                return;
+            }
+
+            tag.innerText = "🏛️ Finding famous place in " + dist + "...";
+            const wikiUrl = "https://en." + "wikipedia.org" + "/api/rest_v1/page/summary/" + encodeURIComponent(dist);
+            fetch(wikiUrl).then(r => r.json()).then(data => {
+                if (data && data.description) {
+                    tag.innerText = "🏛️ " + dist + " — " + data.description;
+                } else {
+                    tag.innerText = "🏛️ Famous Heritage & Cultural Hub of " + state;
+                }
+            }).catch(() => {
+                tag.innerText = "🏛️ Famous Heritage & Cultural Hub of " + state;
+            });
+        }
+
+        function completeSetupAndEnterHome() {
+            const c = document.getElementById("countrySelect").value;
+            if (!c) { showToast("Please select a Country!"); return; }
+            currentLang = document.getElementById("languageSelect").value || "en";
+            applyLanguageUI(currentLang);
+
+            document.getElementById("setupScreen").classList.remove("active");
+            document.getElementById("mainApp").classList.add("active");
+            pushAppState("home");
+            initSlider();
+            updateActionUI();
+        }
+
+        function applyLanguageUI(lang) {
+            const t = uiTranslations[lang] || uiTranslations["en"];
+            document.getElementById("menuHeaderTitle").innerText = t.menu;
+            document.getElementById("menuSafetyBtn").innerText = t.safety;
+            document.getElementById("menuReportBtn").innerText = t.report;
+            document.getElementById("menuGlobeBtn").innerText = t.globe;
+            document.getElementById("menuLangBtn").innerText = t.lang;
+            document.getElementById("menuLogoutBtn").innerText = t.logout;
+            document.getElementById("backHomeBtn").innerText = t.back;
+            document.getElementById("subAppDesc").innerText = t.desc;
+            document.getElementById("rateBtnText").innerText = t.rate;
+            document.getElementById("notifTitle").innerText = t.notif;
+        }
+
+        function initSlider() {
+            var slider = document.getElementById("appsSlider");
+            var dots = document.getElementById("dotsContainer");
+            var links = document.getElementById("drawerLinks");
+            slider.innerHTML = ""; dots.innerHTML = ""; links.innerHTML = "";
+
+            subApps.forEach(function(app, idx) {
+                if (!appStats[idx]) appStats[idx] = { likes: 0, shares: 0, starVotes: 0, logs: [] };
+                var slide = document.createElement("div");
+                slide.className = "slide-item";
+                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><img src="' + app.file + '" alt="' + app.name + '"><span style="font-size:1.2rem;font-weight:700;">' + app.name + '</span></button>';
+                slider.appendChild(slide);
+
+                var dot = document.createElement("div");
+                dot.className = idx === 0 ? "dot active" : "dot";
+                dot.onclick = function() { scrollToSlide(idx); };
+                dots.appendChild(dot);
+
+                var btn = document.createElement("button");
+                btn.className = "drawer-item";
+                btn.innerText = app.name;
+                btn.onclick = function() { toggleMenu(); openSubApp(idx); };
+                links.appendChild(btn);
+            });
+
+            slider.onscroll = function() {
+                var w = slider.clientWidth;
+                if (w > 0) {
+                    var n = Math.round(slider.scrollLeft / w);
+                    if (n !== currentSlide && subApps[n]) { currentSlide = n; selectedStars = 0; updateDots(); updateActionUI(); }
+                }
+            };
+        }
+
+        function scrollToSlide(idx) {
+            currentSlide = idx; selectedStars = 0;
+            var slider = document.getElementById("appsSlider");
+            slider.scrollTo({ left: idx * slider.clientWidth, behavior: "smooth" });
+            updateDots(); updateActionUI();
+        }
+
+        function updateDots() {
+            document.querySelectorAll(".dot").forEach(function(d, i) { d.classList.toggle("active", i === currentSlide); });
+        }
+
+        function openSubApp(idx) {
+            isSubPageOpen = true; currentSlide = idx;
+            pushAppState("subapp");
+            document.getElementById("homeSliderView").style.display = "none";
+            document.getElementById("subAppPage").classList.add("active");
+            document.getElementById("subAppImg").src = subApps[idx].file;
+            document.getElementById("subAppTitle").innerText = subApps[idx].name;
+            updateActionUI();
+        }
+
+        function goHome() {
+            isSubPageOpen = false;
+            document.getElementById("subAppPage").classList.remove("active");
+            document.getElementById("homeSliderView").style.display = "flex";
+            scrollToSlide(0);
+        }
+
+        function goBack() {
+            var prev = (currentSlide - 1 + subApps.length) % subApps.length;
+            if (isSubPageOpen) openSubApp(prev); else scrollToSlide(prev);
+        }
+
+        function goNext() {
+            var next = (currentSlide + 1) % subApps.length;
+            if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
+        }
+
+        function selectStar(s) {
+            selectedStars = s;
+            document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < s); });
+        }
+
+        function submitStarRating() {
+            if (selectedStars === 0) { showToast("Select stars first!"); return; }
+            appStats[currentSlide].starVotes += 1;
+            appStats[currentSlide].logs.unshift("Rated " + selectedStars + "★ • " + userLocation);
+            selectedStars = 0;
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Thank you for rating!");
+        }
+
+        function sendLike() {
+            appStats[currentSlide].likes += 1;
+            appStats[currentSlide].logs.unshift("Liked • " + userLocation);
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Liked " + subApps[currentSlide].name);
+        }
+
+        function shareApp() {
+            appStats[currentSlide].shares += 1;
+            appStats[currentSlide].logs.unshift("Shared • " + userLocation);
+            localStorage.setItem("qubix_stats", JSON.stringify(appStats));
+            updateActionUI(); showToast("Shared " + subApps[currentSlide].name);
+        }
+
+        function updateActionUI() {
+            var st = appStats[currentSlide] || { likes: 0, shares: 0, starVotes: 0 };
+            document.getElementById("likeCount").innerText = st.likes;
+            document.getElementById("shareCount").innerText = st.shares;
+            document.getElementById("starVoteCount").innerText = st.starVotes;
+            document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < selectedStars); });
+        }
+
+        function openSafetyModal() {
+            const box = document.getElementById("safetyAlertBody");
+            if (safetyAlerts.length === 0) {
+                box.innerHTML = '<div class="stat-row">No GPS alerts logged yet. Turn ON Location to generate Google Maps safety alert.</div>';
+            } else {
+                box.innerHTML = safetyAlerts.map(a => {
+                    const enc = encodeURIComponent(a.text);
+                    const waUrl = "https://wa." + "me/?text=" + enc;
+                    const smsUrl = "sms:?body=" + enc;
+                    const mailUrl = "mailto:?subject=QubixOne%20Location%20Alert&body=" + enc;
+                    return '<div class="stat-row"><strong>🔴 ' + a.status + ' (' + a.time + ')</strong> — To: ' + a.contact +
+                        '<div class="loc-log">' + a.text + '</div>' +
+                        '<div class="alert-share-row">' +
+                        '<a href="' + waUrl + '" target="_blank" class="alert-chip" style="background:#25D366;">WhatsApp</a>' +
+                        '<a href="' + smsUrl + '" class="alert-chip" style="background:#0284c7;">Offline SMS</a>' +
+                        '<a href="' + mailUrl + '" class="alert-chip" style="background:#ea4335;">Email</a>' +
+                        '</div></div>';
+                }).join("");
+            }
+            document.getElementById("safetyModal").classList.add("open");
+        }
+        function closeSafetyModal() { document.getElementById("safetyModal").classList.remove("open"); }
+        function openPublicModal() { document.getElementById("publicModal").classList.add("open"); }
+        function closePublicModal() { document.getElementById("publicModal").classList.remove("open"); }
+        function openNotifModal() {
+            document.getElementById("notifBadge").innerText = "0";
+            const list = document.getElementById("notifList");
+            list.innerHTML = '<div class="stat-row"><strong>Welcome to QubixOne!</strong><div class="loc-log">All 9 Apps & Safety Alerts are active.</div></div>' +
+                safetyAlerts.slice(0, 5).map(a => '<div class="stat-row"><strong>🔴 ' + a.status + ' (' + a.time + ')</strong><div class="loc-log">' + a.text + '</div></div>').join("");
+            document.getElementById("notifModal").classList.add("open");
+        }
+        function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
+        function openStatsModal() {
+            document.getElementById("statsList").innerHTML = subApps.map(function(app, i) {
+                var st = appStats[i] || { likes: 0, shares: 0, starVotes: 0, logs: [] };
+                return '<div class="stat-row"><strong>' + app.name + '</strong> — ❤️ ' + st.likes + ' | ⭐ ' + st.starVotes + ' | 🔗 ' + st.shares + '<div class="loc-log">' + (st.logs[0] || "No activity yet") + '</div></div>';
+            }).join("");
+            document.getElementById("statsModal").classList.add("open");
+        }
+        function closeStatsModal() { document.getElementById("statsModal").classList.remove("open"); }
+        function toggleMenu() { document.getElementById("sideDrawer").classList.toggle("open"); document.getElementById("drawerOverlay").classList.toggle("open"); }
+        function showToast(msg) { var t = document.getElementById("toast"); t.innerText = msg; t.classList.add("show"); setTimeout(function() { t.classList.remove("show"); }, 2500); }
+    </script>
+</body>
+</html>
