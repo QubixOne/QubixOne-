@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>QubixOne</title>
     <script>
+        const cdn1 = "https://cdn." + "jsdelivr.net" + "/npm/";
         const cdn2 = "https://unpkg" + ".com/";
+        document.write('<script src="' + cdn1 + 'globe.gl@2.32.1/dist/globe.gl.min.js"><\/script>');
+        document.write('<script src="' + cdn1 + 'gun/gun.js"><\/script>');
         document.write('<link rel="stylesheet" href="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.css" />');
         document.write('<script src="' + cdn2 + 'leaflet@1.9.4/dist/leaflet.js"><\/script>');
     </script>
@@ -22,7 +25,11 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
         html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg-main); color: var(--text-white); min-height: 100dvh; }
 
-        /* 1st Page: Full-Screen Responsive Logo */
+        #gpsLockOverlay { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; background: rgba(2, 6, 23, 0.96); backdrop-filter: blur(18px); z-index: 99999; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+        #gpsLockOverlay.active { display: flex; }
+        .gps-lock-card { max-width: 360px; width: 100%; background: #0f172a; border: 1px solid rgba(255, 23, 68, 0.6); border-radius: 24px; padding: 26px 20px; box-shadow: 0 0 40px rgba(255, 23, 68, 0.25); }
+        .gps-lock-icon { width: 54px; height: 54px; border-radius: 50%; background: rgba(255, 23, 68, 0.15); border: 2px solid #ff1744; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin: 0 auto 14px auto; animation: brightRedBlink 0.7s infinite alternate; }
+
         #splashScreen { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000000; display: flex; align-items: center; justify-content: center; z-index: 9999; overflow: hidden; }
         #splashScreen img { width: 100%; height: 100%; object-fit: contain; padding: 8px; animation: zoomInLogo 1s ease; }
         @keyframes zoomInLogo { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
@@ -31,7 +38,7 @@
         #authScreen.active { display: flex; }
         .auth-card { width: 100%; max-width: 390px; padding: 22px 20px; border-radius: 26px; background: var(--card-bg); backdrop-filter: blur(16px); border: 1px solid var(--border-glow); box-shadow: 0 12px 40px rgba(6, 182, 212, 0.18); }
         .auth-header { text-align: center; margin-bottom: 14px; }
-        .auth-header img { width: 78px; height: 78px; object-fit: contain; margin-bottom: 6px; border: none !important; outline: none !important; background: transparent !important; box-shadow: none !important; mix-blend-mode: screen; }
+        .auth-header img { width: 78px; height: 78px; object-fit: contain; margin-bottom: 6px; border: none !important; background: transparent !important; mix-blend-mode: screen; }
         .auth-header h1 { font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, #ffffff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
         .auth-header p { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
         .auth-tabs { display: flex; background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 4px; margin-bottom: 14px; }
@@ -53,34 +60,31 @@
         .social-symbols-row { display: flex; justify-content: center; gap: 20px; }
         .social-icon-btn { width: 48px; height: 48px; border-radius: 50%; background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.3); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-        #globeScreen { display: none; position: fixed; inset: 0; width: 100%; height: 100dvh; background: radial-gradient(circle at center, #0e2447 0%, #050b1a 70%, #010308 100%); flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 14px 30px 14px; z-index: 5000; overflow: hidden; }
+        #globeScreen { display: none; position: fixed; inset: 0; width: 100%; height: 100dvh; background: radial-gradient(circle at 50% 35%, #112d5e 0%, #061229 55%, #02050e 100%); flex-direction: column; align-items: center; justify-content: space-between; padding: 14px 14px 22px 14px; z-index: 5000; overflow: hidden; }
         #globeScreen.active { display: flex; }
+        #globeCanvasContainer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; touch-action: none; }
         #zoomMapContainer { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 15; }
         #zoomMapContainer.visible { display: block; }
-        .globe-top-bar { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 400px; text-align: center; }
-        .globe-top-badge { background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(12px); border: 1px solid rgba(255, 23, 68, 0.6); padding: 8px 14px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.78rem; color: #f8fafc; width: 100%; }
+        .globe-top-bar { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 410px; text-align: center; pointer-events: auto; }
+        .globe-top-badge { background: rgba(10, 22, 48, 0.92); backdrop-filter: blur(12px); border: 1px solid rgba(56, 189, 248, 0.45); padding: 8px 14px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.78rem; color: #e0f2fe; width: 100%; }
         .bright-red-dot { width: 11px; height: 11px; border-radius: 50%; background: #ff1744; border: 1.5px solid #ffffff; box-shadow: 0 0 12px #ff1744, 0 0 24px #ff0000; animation: brightRedBlink 0.65s infinite alternate; flex-shrink: 0; }
         @keyframes brightRedBlink { 0% { opacity: 0.45; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 22px #ff1744, 0 0 38px #ff0000; } }
-        .gps-req-btn { background: linear-gradient(135deg, #ff1744, #d50000); color: #fff; border: none; padding: 8px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 700; cursor: pointer; box-shadow: 0 4px 16px rgba(255, 23, 68, 0.5); }
+        .gps-req-btn { background: linear-gradient(135deg, #ff1744, #d50000); color: #fff; border: none; padding: 7px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
 
-        .globe-center-area { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin: auto 0; }
-        .custom-globe-circle { width: calc(min(56vw, 240px) + 18px); height: calc(min(56vw, 240px) + 18px); border-radius: 50%; overflow: hidden; position: relative; box-shadow: 0 0 45px rgba(56, 189, 248, 0.55), inset 0 0 20px rgba(0, 0, 0, 0.35); border: 2px solid rgba(56, 189, 248, 0.45); animation: floatGlobe 3.5s ease-in-out infinite alternate; }
-        .custom-globe-circle img { width: 106%; height: 106%; object-fit: cover; margin: -3%; display: block; }
-        @keyframes floatGlobe { 0% { transform: translateY(-4px); } 100% { transform: translateY(4px); } }
-        .globe-red-beacon { position: absolute; top: 47%; left: 45%; width: 13px; height: 13px; background: #ff1744; border: 2px solid #ffffff; border-radius: 50%; box-shadow: 0 0 14px #ff1744, 0 0 28px #ff0000; animation: brightRedBlink 0.65s infinite alternate; display: none; z-index: 5; transition: top 0.5s ease, left 0.5s ease; }
-        .globe-red-beacon::after { content: ''; position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; border: 2px solid #ff1744; border-radius: 50%; transform: translate(-50%, -50%) scale(0.3); animation: redWave 1.3s infinite ease-out; }
-        @keyframes redWave { 0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.9); opacity: 0; } }
-        .globe-app-title { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.6px; background: linear-gradient(90deg, #ffffff, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-
-        .globe-bottom-controls { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 9px; width: 100%; max-width: 320px; margin-bottom: 8px; }
-        .mini-ctrl-btn { background: rgba(15, 23, 42, 0.92); color: #fff; border: 1px solid rgba(56, 189, 248, 0.4); padding: 9px 16px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; cursor: pointer; width: 100%; }
-        .enter-world-btn { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #ffffff; border: none; padding: 12px 22px; border-radius: 28px; font-size: 0.94rem; font-weight: 800; cursor: pointer; width: 100%; box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4); }
+        .globe-bottom-panel { position: relative; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 370px; pointer-events: auto; }
+        .peer-track-card { width: 100%; background: rgba(10, 22, 48, 0.92); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 18px; padding: 10px 12px; }
+        .peer-track-title { font-size: 0.78rem; font-weight: 700; color: #7dd3fc; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .peer-inputs-row { display: flex; gap: 6px; margin-bottom: 7px; }
+        .peer-input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.3); background: rgba(2, 6, 23, 0.9); color: #fff; font-size: 0.8rem; outline: none; }
+        .peer-route-btn { width: 100%; padding: 8px; border-radius: 10px; border: none; background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .globe-btns-row { display: flex; gap: 8px; width: 100%; }
+        .mini-ctrl-btn { flex: 1; background: rgba(15, 23, 42, 0.92); color: #fff; border: 1px solid rgba(56, 189, 248, 0.4); padding: 10px 10px; border-radius: 22px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+        .enter-world-btn { flex: 1.2; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #ffffff; border: none; padding: 10px 14px; border-radius: 22px; font-size: 0.85rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 18px rgba(6, 182, 212, 0.4); }
         .enter-world-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-        /* 4th Page: Rich Midnight Indigo Theme + Search Bars */
         #setupScreen { display: none; min-height: 100dvh; width: 100%; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(circle at top right, #1e1b4b 0%, #0f172a 50%, #040914 100%); z-index: 4000; }
         #setupScreen.active { display: flex; }
-        .setup-card { width: 100%; max-width: 440px; padding: 20px 18px; border-radius: 24px; background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65); }
+        .setup-card { width: 100%; max-width: 440px; padding: 20px 18px; border-radius: 24px; background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.4); }
         .setup-title { font-size: 1.32rem; font-weight: 800; text-align: center; margin-bottom: 4px; color: #f8fafc; }
         .setup-sub { font-size: 0.8rem; color: #94a3b8; text-align: center; margin-bottom: 14px; }
         .setup-step { margin-bottom: 12px; }
@@ -90,7 +94,6 @@
         .state-map-row { display: flex; align-items: center; gap: 10px; margin-top: 7px; background: rgba(30, 41, 59, 0.8); padding: 6px 10px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.3); }
         #stateMiniMap { width: 68px; height: 46px; border-radius: 8px; overflow: hidden; flex-shrink: 0; border: 1px solid #38bdf8; }
         .famous-tag { margin-top: 6px; font-size: 0.78rem; color: #fde047; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 5px 10px; border-radius: 10px; display: none; }
-
 
         #mainApp { display: none; padding-top: var(--header-height); padding-bottom: calc(var(--footer-height) + 16px); min-height: 100dvh; flex-direction: column; background: radial-gradient(circle at center, #0c172a 0%, #030712 80%); }
         #mainApp.active { display: flex; }
@@ -110,6 +113,7 @@
         .dots-container { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
         .dot { width: 7px; height: 7px; border-radius: 50%; background: #334155; transition: all 0.3s; cursor: pointer; }
         .dot.active { width: 22px; border-radius: 4px; background: #38bdf8; }
+
         .right-action-bar { position: fixed; right: 10px; bottom: calc(var(--footer-height) + 16px); display: flex; flex-direction: column-reverse; align-items: center; gap: 9px; z-index: 950; }
         .action-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .qty-bottom { font-size: 0.68rem; font-weight: 700; color: #e2e8f0; background: rgba(15, 23, 42, 0.9); padding: 1px 7px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.25); min-width: 24px; text-align: center; }
@@ -124,7 +128,8 @@
         .sub-page.active { display: flex; }
         .sub-page img { width: 160px; height: 160px; object-fit: contain; margin-bottom: 14px; }
         footer { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: 88%; max-width: 390px; height: 56px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(14px); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 32px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; z-index: 1000; }
-        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; }
+        .footer-btn { background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1rem; transition: opacity 0.2s; }
+        .footer-btn.hidden-btn { visibility: hidden; pointer-events: none; }
         .footer-home-btn { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.3rem; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4); }
         .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 1100; }
         .drawer-overlay.open { display: block; }
@@ -136,16 +141,23 @@
         .modal-content { background: #0f172a; border: 1px solid rgba(56, 189, 248, 0.4); color: #fff; width: 100%; max-width: 440px; max-height: 82dvh; border-radius: 20px; padding: 20px; overflow-y: auto; }
         .stat-row { padding: 10px 0; border-bottom: 1px solid #1e293b; font-size: 0.84rem; }
         .loc-log { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; background: #1e293b; padding: 6px 8px; border-radius: 8px; }
-        .alert-share-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
-        .alert-chip { padding: 6px 10px; border-radius: 10px; border: none; font-size: 0.75rem; font-weight: 700; cursor: pointer; color: #fff; text-decoration: none; display: inline-block; }
         .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #38bdf8; color: #000; font-weight: 700; padding: 8px 18px; border-radius: 20px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10000; }
         .toast.show { opacity: 1; }
     </style>
 </head>
 
-
 <body>
     <div class="toast" id="toast"></div>
+
+    <div id="gpsLockOverlay">
+        <div class="gps-lock-card">
+            <div class="gps-lock-icon">📍</div>
+            <h2 style="font-size:1.3rem; font-weight:800; margin-bottom:8px; color:#fff;">Location is OFF</h2>
+            <p style="font-size:0.86rem; color:#94a3b8; margin-bottom:18px; line-height:1.45;">QubixOne requires active GPS Location on every screen. Please turn ON your device Location to continue using the app.</p>
+            <button class="primary-btn" style="background:linear-gradient(135deg,#ff1744,#d50000);" onclick="requestLiveLocation()">📍 Turn ON Location Now</button>
+        </div>
+    </div>
+
     <div id="splashScreen">
         <img src="logo.png" alt="QubixOne" onerror="this.style.display='none'">
     </div>
@@ -205,40 +217,45 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
                 </button>
             </div>
-            <div style="text-align:center; margin-top:12px;">
-                <button type="button" class="forgot-link" onclick="openPublicModal()">ℹ️ About QubixOne & Safety Notice</button>
-            </div>
         </div>
     </div>
-
-    <div id="globeScreen">
+        <div id="globeScreen">
+        <div id="globeCanvasContainer"></div>
         <div id="zoomMapContainer"></div>
+
         <div class="globe-top-bar">
             <div class="globe-top-badge">
                 <span class="bright-red-dot"></span>
-                <span id="liveLocText">Location OFF — Please Turn ON Location</span>
+                <span id="liveLocText">Tracing Exact Live Location...</span>
             </div>
             <button class="gps-req-btn" id="reqGpsBtn" onclick="requestLiveLocation()">📍 Turn ON Location (Required)</button>
         </div>
 
-        <div class="globe-center-area">
-            <div class="custom-globe-circle">
-                <img src="Globe.png" alt="QubixOne World Globe">
-                <div class="globe-red-beacon" id="globeRedBeacon"></div>
+        <div class="globe-bottom-panel">
+            <div class="peer-track-card">
+                <div class="peer-track-title">
+                    <span>🛰️ Free Live Route to Peer Network</span>
+                    <span style="color:#34d399;">Zero Cost</span>
+                </div>
+                <div class="peer-inputs-row">
+                    <input type="text" class="peer-input" id="peerRegId" placeholder="Peer Reg No / Email">
+                    <input type="password" class="peer-input" id="peerPass" placeholder="Peer Password">
+                </div>
+                <button class="peer-route-btn" onclick="findFreePeerRoute()">🛣️ Show Live Route Map to Peer</button>
             </div>
-            <div class="globe-app-title">QubixOne</div>
-        </div>
 
-        <div class="globe-bottom-controls">
-            <button class="mini-ctrl-btn" id="toggleMapBtn" onclick="toggleStreetMap()">🗺 Zoom to Live Place Map</button>
-            <button class="enter-world-btn" id="globeNextBtn" onclick="openSetupScreen()" disabled>Next: Select Region & Language →</button>
+            <div class="globe-btns-row">
+                <button class="mini-ctrl-btn" id="toggleMapBtn" onclick="toggleStreetMap()">🗺 Live Street Map</button>
+                <button class="enter-world-btn" id="globeNextBtn" onclick="proceedFromGlobe()" disabled>Continue →</button>
+            </div>
         </div>
     </div>
+
 
     <div id="setupScreen">
         <div class="setup-card">
             <h2 class="setup-title" id="setupTitle">Select Region & Language</h2>
-            <p class="setup-sub" id="setupSub">Search & choose your location and app language</p>
+            <p class="setup-sub" id="setupSub">First-time login setup • Search & select</p>
 
             <div class="setup-step">
                 <label><span>🏳️ 1. Country (240 Nations)</span></label>
@@ -276,6 +293,7 @@
             <button class="primary-btn" style="margin-top:8px;" onclick="completeSetupAndEnterHome()">Enter QubixOne Home →</button>
         </div>
     </div>
+
 
     <div id="mainApp">
         <header>
@@ -324,11 +342,12 @@
         </div>
 
         <footer>
-            <button class="footer-btn" onclick="goBack()">◀</button>
+            <button class="footer-btn hidden-btn" id="footerBackBtn" onclick="goBack()">◀</button>
             <button class="footer-home-btn" onclick="goHome()">⌂</button>
-            <button class="footer-btn" onclick="goNext()">▶</button>
+            <button class="footer-btn" id="footerNextBtn" onclick="goNext()">▶</button>
         </footer>
     </div>
+
 
     <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMenu()"></div>
     <div class="side-drawer" id="sideDrawer">
@@ -337,32 +356,10 @@
             <button onclick="toggleMenu()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
         </div>
         <div id="drawerLinks" style="margin-bottom:14px;"></div>
-        <button class="drawer-item" id="menuSafetyBtn" onclick="toggleMenu(); openSafetyModal();">🛡️ Live GPS Safety Alert (SMS/WA/Email)</button>
         <button class="drawer-item" id="menuReportBtn" onclick="toggleMenu(); openStatsModal();">📍 Location & Qty Report</button>
-        <button class="drawer-item" id="menuGlobeBtn" onclick="toggleMenu(); showGlobeScreen();">🌍 Open Globe & Live Map</button>
+        <button class="drawer-item" id="menuGlobeBtn" onclick="toggleMenu(); showGlobeScreen();">🌍 Open 3D Globe & Peer Route</button>
         <button class="drawer-item" id="menuLangBtn" onclick="toggleMenu(); openSetupScreen();">🌐 Change Region / Language</button>
         <button class="drawer-item" id="menuLogoutBtn" style="color:#ef4444;" onclick="logoutUser()">Logout</button>
-    </div>
-
-    <div class="modal-box" id="safetyModal">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3>🛡️ QubixOne Safety Location Alert</h3>
-                <button onclick="closeSafetyModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
-            </div>
-            <div id="safetyAlertBody"></div>
-        </div>
-    </div>
-
-    <div class="modal-box" id="publicModal">
-        <div class="modal-content">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3>ℹ️ About QubixOne & Safety Notice</h3>
-                <button onclick="closePublicModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
-            </div>
-            <div class="stat-row"><strong>🌍 Global 9-in-1 Ecosystem</strong><div class="loc-log">QubixOne brings 9 smart apps (Zynfo, KhelVerse, KathaaFlix, GrowMind, CareerKanasu, LitVibe, TimeLess Bulletin, Img Transa, RouteRadar) under one platform.</div></div>
-            <div class="stat-row"><strong>🛡️ Live Location Safety Alert</strong><div class="loc-log">When your GPS is turned ON or OFF, QubixOne prepares an instant Google Maps location alert for your registered number/email/WhatsApp for your safety.</div></div>
-        </div>
     </div>
 
     <div class="modal-box" id="notifModal">
@@ -371,7 +368,7 @@
                 <h3 id="notifTitle">🔔 Notifications</h3>
                 <button onclick="closeNotifModal()" style="background:none; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">✕</button>
             </div>
-            <div id="notifList"></div>
+            <div class="stat-row"><strong id="notifMsg1">Welcome to QubixOne!</strong><div class="loc-log" id="notifMsg2">All 9 Apps & Free Live Route Tracker are ready.</div></div>
         </div>
     </div>
 
@@ -397,6 +394,7 @@
             { id: "imgtransa", name: "Img Transa", file: "Img%20Transa.png" },
             { id: "routeradar", name: "RouteRadar", file: "RouteRadar.png" }
         ];
+
 
         const countries240 = [
             "🇦🇫 Afghanistan","🇦🇽 Åland Islands","🇦🇱 Albania","🇩🇿 Algeria","🇦🇸 American Samoa","🇦🇩 Andorra","🇦🇴 Angola","🇦🇮 Anguilla","🇦🇬 Antigua and Barbuda","🇦🇷 Argentina",
@@ -425,6 +423,7 @@
             "🇬🇧 United Kingdom","🇺🇸 United States","🇺🇾 Uruguay","🇺🇿 Uzbekistan","🇻🇺 Vanuatu","🇻🇦 Vatican City","🇻🇪 Venezuela","🇻🇳 Vietnam","🇼🇫 Wallis and Futuna","🇪🇭 Western Sahara",
             "🇿🇲 Zambia","🇿🇼 Zimbabwe"
         ];
+
         const worldLanguages = [
             { code: "en", label: "🔤 English (Global)" },
             { code: "kn", label: "ಅ ಕನ್ನಡ (Kannada)" },
@@ -508,22 +507,91 @@
         };
 
         const uiTranslations = {
-            en: { menu: "QubixOne Menu", safety: "🛡️ Live GPS Safety Alert (SMS/WA/Email)", report: "📍 Location & Qty Report", globe: "🌍 Open Globe & Live Map", lang: "🌐 Change Region / Language", logout: "Logout", back: "← Back to Home", desc: "QubixOne Ecosystem Application", rate: "RATE", notif: "🔔 Notifications", welcome: "Welcome to QubixOne!" },
-            kn: { menu: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಮೆನು", safety: "🛡️ ಲೈವ್ GPS ಸುರಕ್ಷತಾ ಸಂದೇಶ", report: "📍 ಸ್ಥಳ ಮತ್ತು ರೇಟಿಂಗ್ ವರದಿ", globe: "🌍 ಭೂಗೋಳ ಮತ್ತು ಲೈವ್ ನಕ್ಷೆ", lang: "🌐 ದೇಶ / ಭಾಷೆ ಬದಲಾಯಿಸಿ", logout: "ಲಾಗ್ ಔಟ್", back: "← ಹೋಮ್‌ಗೆ ಹಿಂತಿರುಗಿ", desc: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಇಕೋಸಿಸ್ಟಮ್ ಆ್ಯಪ್", rate: "ರೇಟ್", notif: "🔔 ಸೂಚನೆಗಳು", welcome: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್‌ಗೆ ಸುಸ್ವಾಗತ!" },
-            hi: { menu: "क्यूबिक्सवन मेनू", safety: "🛡️ लाइव GPS सुरक्षा अलर्ट", report: "📍 स्थान और रेटिंग रिपोर्ट", globe: "🌍 ग्लोब और लाइव मैप", lang: "🌐 देश / भाषा बदलें", logout: "लॉग आउट", back: "← होम पर वापस जाएं", desc: "क्यूबिक्सवन इकोसिस्टम ऐप", rate: "रेट", notif: "🔔 सूचनाएं", welcome: "क्यूबिक्सवन में आपका स्वागत है!" },
-            ta: { menu: "கியூபிக்ஸ்ஒன் மெனு", safety: "🛡️ நேரலை GPS பாதுகாப்பு எச்சரிக்கை", report: "📍 இடம் & மதிப்பீடு அறிக்கை", globe: "🌍 உலக உருண்டை & வரைபடம்", lang: "🌐 நாடு / மொழி மாற்று", logout: "வெளியேறு", back: "← முகப்புக்குத் திரும்பு", desc: "கியூபிக்ஸ்ஒன் செயலி", rate: "மதிப்பிடு", notif: "🔔 அறிவிப்புகள்", welcome: "கியூபிக்ஸ்ஒன் வரவேற்கிறது!" },
-            te: { menu: "క్యూబిక్స్‌వన్ మెనూ", safety: "🛡️ లైవ్ GPS భద్రతా హెచ్చరిక", report: "📍 ప్రాంతం & రేటింగ్ నివేదిక", globe: "🌍 గ్లోబ్ & లైవ్ మ్యాప్", lang: "🌐 దేశం / భాష మార్చండి", logout: "లాగ్ అవుట్", back: "← హోమ్‌కు తిరిగి వెళ్ళండి", desc: "క్యూబిక్స్‌వన్ అప్లికేషన్", rate: "రేట్", notif: "🔔 నోటిఫికేషన్‌లు", welcome: "క్యూబిక్స్‌వన్‌కు స్వాగతం!" }
+            en: { menu: "QubixOne Menu", report: "📍 Location & Qty Report", globe: "🌍 Open 3D Globe & Peer Route", lang: "🌐 Change Region / Language", logout: "Logout", back: "← Back to Home", desc: "QubixOne Ecosystem Application", rate: "RATE", notif: "🔔 Notifications", welcome: "Welcome to QubixOne!" },
+            kn: { menu: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಮೆನು", report: "📍 ಸ್ಥಳ ಮತ್ತು ರೇಟಿಂಗ್ ವರದಿ", globe: "🌍 3D ಭೂಗೋಳ ಮತ್ತು ರೂಟ್ ಮ್ಯಾಪ್", lang: "🌐 ದೇಶ / ಭಾಷೆ ಬದಲಾಯಿಸಿ", logout: "ಲಾಗ್ ಔಟ್", back: "← ಹೋಮ್‌ಗೆ ಹಿಂತಿರುಗಿ", desc: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್ ಇಕೋಸಿಸ್ಟಮ್ ಆ್ಯಪ್", rate: "ರೇಟ್", notif: "🔔 ಸೂಚನೆಗಳು", welcome: "ಕ್ಯೂಬಿಕ್ಸ್‌ಒನ್‌ಗೆ ಸುಸ್ವಾಗತ!" },
+            hi: { menu: "क्यूबिक्सवन मेनू", report: "📍 स्थान और रेटिंग रिपोर्ट", globe: "🌍 3D ग्लोब और रूट मैप", lang: "🌐 देश / भाषा बदलें", logout: "लॉग आउट", back: "← होम पर वापस जाएं", desc: "क्यूबिक्सवन इकोसिस्टम ऐप", rate: "रेट", notif: "🔔 सूचनाएं", welcome: "क्यूबिक्सवन में आपका स्वागत है!" },
+            ta: { menu: "கியூபிக்ஸ்ஒன் மெனு", report: "📍 இடம் & மதிப்பீடு அறிக்கை", globe: "🌍 3D உலக உருண்டை & வழித்தடம்", lang: "🌐 நாடு / மொழி மாற்று", logout: "வெளியேறு", back: "← முகப்புக்குத் திரும்பு", desc: "கியூபிக்ஸ்ஒன் செயலி", rate: "மதிப்பிடு", notif: "🔔 அறிவிப்புகள்", welcome: "கியூபிக்ஸ்ஒன் வரவேற்கிறது!" },
+            te: { menu: "క్యూబిక్స్‌వన్ మెనూ", report: "📍 ప్రాంతం & రేటింగ్ నివేదిక", globe: "🌍 3D గ్లోబ్ & రూట్ మ్యాప్", lang: "🌐 దేశం / భాష మార్చండి", logout: "లాగ్ అవుట్", back: "← హోమ్‌కు తిరిగి వెళ్ళండి", desc: "క్యూబిక్స్‌వన్ అప్లికేషన్", rate: "రేట్", notif: "🔔 నోటిఫికేషన్‌లు", welcome: "క్యూబిక్స్‌వన్‌కు స్వాగతం!" }
         };
 
         let userLat = 13.3392, userLon = 77.1140, userLocation = "", exactPlaceName = "";
-        let isLocationVerified = false, streetMap = null, stateMiniMap = null, isStreetMapOpen = false;
+        let isLocationVerified = false, worldGlobe = null, streetMap = null, stateMiniMap = null, isStreetMapOpen = false;
         let isSubPageOpen = false, currentSlide = 0, selectedStars = 0, currentLang = "en";
         let appStats = JSON.parse(localStorage.getItem("qubix_stats") || "{}");
-        let safetyAlerts = JSON.parse(localStorage.getItem("qubix_safety_alerts") || "[]");
+        let lastBackPressTime = 0, routeLayer = null, peerMarker = null;
+
+        let gun = null;
+        try {
+            if (typeof Gun === "function") {
+                gun = Gun(["https://gun-manhattan." + "https://herokuapp.com", "https://peer." + "wallie.io/gun"]);
+            }
+        } catch (e) {}
+
+        function broadcastMyLiveLocation() {
+            const myId = (localStorage.getItem("qubix_reg_contact") || "").toLowerCase().trim();
+            const myPass = localStorage.getItem("qubix_reg_pass") || "";
+            if (gun && myId && myPass && isLocationVerified) {
+                gun.get("qubixone_live_v1").get(myId).put({
+                    pass: myPass,
+                    lat: userLat,
+                    lng: userLon,
+                    place: userLocation,
+                    updated: Date.now()
+                });
+            }
+        }
+
+        function startGlobalGpsMonitor() {
+            if (!("geolocation" in navigator)) return;
+            navigator.geolocation.watchPosition(function(pos) {
+                userLat = pos.coords.latitude;
+                userLon = pos.coords.longitude;
+                const wasOff = !isLocationVerified;
+                isLocationVerified = true;
+
+                document.getElementById("gpsLockOverlay").classList.remove("active");
+                const reqBtn = document.getElementById("reqGpsBtn");
+                if (reqBtn) reqBtn.style.display = "none";
+                const nextBtn = document.getElementById("globeNextBtn");
+                if (nextBtn) nextBtn.disabled = false;
+
+                if (wasOff) fetchExactPlaceDualLang(userLat, userLon);
+                broadcastMyLiveLocation();
+
+                if (worldGlobe) {
+                    worldGlobe
+                        .ringsData([{ lat: userLat, lng: userLon }])
+                        .ringColor(() => t => `rgba(255, 23, 68, ${1 - t})`)
+                        .ringMaxRadius(4.5)
+                        .ringPropagationSpeed(3)
+                        .ringRepeatPeriod(550)
+                        .pointsData([{ lat: userLat, lng: userLon }])
+                        .pointColor(() => "#ff1744")
+                        .pointAltitude(0.045)
+                        .pointRadius(0.38);
+                    if (wasOff) worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: 1.85 }, 1200);
+                }
+            }, function() {
+                isLocationVerified = false;
+                const onProtectedScreen = document.getElementById("globeScreen").classList.contains("active") ||
+                                          document.getElementById("setupScreen").classList.contains("active") ||
+                                          document.getElementById("mainApp").classList.contains("active");
+                if (onProtectedScreen) {
+                    document.getElementById("gpsLockOverlay").classList.add("active");
+                }
+                const reqBtn = document.getElementById("reqGpsBtn");
+                if (reqBtn) reqBtn.style.display = "inline-block";
+                const nextBtn = document.getElementById("globeNextBtn");
+                if (nextBtn) nextBtn.disabled = true;
+                const locTxt = document.getElementById("liveLocText");
+                if (locTxt) locTxt.innerText = "⚠️ Location OFF — Turn ON GPS to continue";
+            }, { enableHighAccuracy: true, maximumAge: 3000 });
+        }
 
         setTimeout(function() {
             var splash = document.getElementById("splashScreen");
             if (splash) splash.style.display = "none";
+            startGlobalGpsMonitor();
             if (localStorage.getItem("qubix_remember")) {
                 showGlobeScreen();
             } else {
@@ -533,14 +601,21 @@
 
         function pushAppState(screen) { history.pushState({ screen: screen }, "", "#" + screen); }
         window.addEventListener("popstate", function() {
-            if (document.getElementById("sideDrawer").classList.contains("open")) { toggleMenu(); return; }
-            if (document.getElementById("safetyModal").classList.contains("open")) { closeSafetyModal(); return; }
-            if (document.getElementById("publicModal").classList.contains("open")) { closePublicModal(); return; }
-            if (document.getElementById("notifModal").classList.contains("open")) { closeNotifModal(); return; }
-            if (document.getElementById("statsModal").classList.contains("open")) { closeStatsModal(); return; }
+            if (!isLocationVerified) { document.getElementById("gpsLockOverlay").classList.add("active"); return; }
+            if (document.getElementById("sideDrawer").classList.contains("open")) { toggleMenu(); pushAppState("home"); return; }
+            if (document.getElementById("notifModal").classList.contains("open")) { closeNotifModal(); pushAppState("home"); return; }
+            if (document.getElementById("statsModal").classList.contains("open")) { closeStatsModal(); pushAppState("home"); return; }
             if (isSubPageOpen) { goHome(); pushAppState("home"); return; }
-            if (document.getElementById("mainApp").classList.contains("active")) { openSetupScreen(); pushAppState("setup"); return; }
-            if (document.getElementById("setupScreen").classList.contains("active")) { showGlobeScreen(); pushAppState("globe"); return; }
+
+            const now = Date.now();
+            if (now - lastBackPressTime < 2000) {
+                try { window.close(); } catch (e) {}
+                history.back();
+            } else {
+                lastBackPressTime = now;
+                showToast("Press Back again to exit QubixOne");
+                pushAppState("exit_guard");
+            }
         });
 
         let authMode = "signin";
@@ -574,55 +649,113 @@
                 return;
             }
             localStorage.setItem("qubix_reg_contact", contact);
+            localStorage.setItem("qubix_reg_pass", pass);
+            localStorage.setItem("qubix_needs_setup", "true");
             if (document.getElementById("rememberMe").checked) localStorage.setItem("qubix_remember", "true");
             showGlobeScreen();
         }
 
         function socialLogin(p) {
-            localStorage.setItem("qubix_reg_contact", p + " Account");
+            localStorage.setItem("qubix_reg_contact", p.toLowerCase() + "_user");
+            localStorage.setItem("qubix_reg_pass", "social123");
+            localStorage.setItem("qubix_needs_setup", "true");
             localStorage.setItem("qubix_remember", "true");
             showGlobeScreen();
         }
 
         function logoutUser() {
             localStorage.removeItem("qubix_remember");
+            localStorage.removeItem("qubix_needs_setup");
             toggleMenu();
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
             document.getElementById("globeScreen").classList.remove("active");
             document.getElementById("authScreen").classList.add("active");
         }
-
-        function triggerSafetyLocationAlert(statusLabel) {
-            if (!localStorage.getItem("qubix_remember")) return;
-            const contact = localStorage.getItem("qubix_reg_contact") || "Registered Contact";
-            const mapLink = "https://maps." + "google.com" + "/?q=" + userLat + "," + userLon;
-            const timeStr = new Date().toLocaleTimeString();
-            const msgText = "QubixOne Safety Alert (" + statusLabel + " at " + timeStr + "): Exact Location: " + (userLocation || "Tracing...") + " | Map: " + mapLink;
-
-            safetyAlerts.unshift({ status: statusLabel, time: timeStr, contact: contact, place: userLocation, mapLink: mapLink, text: msgText });
-            if (safetyAlerts.length > 15) safetyAlerts.pop();
-            localStorage.setItem("qubix_safety_alerts", JSON.stringify(safetyAlerts));
-            document.getElementById("notifBadge").innerText = safetyAlerts.length;
-        }
-
-        function positionRedBeaconOnGlobe(lat, lon) {
-            const beacon = document.getElementById("globeRedBeacon");
-            if (!beacon) return;
-            const topPct = Math.max(15, Math.min(85, 50 - (lat * 0.45)));
-            const leftPct = Math.max(15, Math.min(85, 45 + ((lon - 78) * 0.35)));
-            beacon.style.top = topPct + "%";
-            beacon.style.left = leftPct + "%";
-            beacon.style.display = "block";
-        }
-
         function showGlobeScreen() {
             document.getElementById("authScreen").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
             document.getElementById("mainApp").classList.remove("active");
             document.getElementById("globeScreen").classList.add("active");
             pushAppState("globe");
+
+            if (!worldGlobe && typeof Globe === "function") {
+                try {
+                    const container = document.getElementById("globeCanvasContainer");
+                    container.innerHTML = "";
+                    const w = window.innerWidth;
+                    const h = window.innerHeight;
+                    const responsiveAlt = w < 600 ? 2.4 : (w < 1024 ? 2.1 : 1.95);
+
+                    const oceanCanvas = document.createElement("canvas");
+                    oceanCanvas.width = 64; oceanCanvas.height = 64;
+                    const ctx = oceanCanvas.getContext("2d");
+                    ctx.fillStyle = "#1d9bf0";
+                    ctx.fillRect(0, 0, 64, 64);
+                    const oceanUrl = oceanCanvas.toDataURL();
+
+                    const countryColors = ["#facc15", "#f472b6", "#fb923c", "#a3e635", "#c084fc", "#38bdf8", "#fde047", "#4ade80", "#f87171"];
+                    const skyImg = "https://cdn." + "jsdelivr.net" + "/npm/three-globe/example/img/night-sky.png";
+
+                    worldGlobe = Globe()(container)
+                        .width(w).height(h)
+                        .globeImageUrl(oceanUrl)
+                        .backgroundImageUrl(skyImg)
+                        .showGraticules(true)
+                        .atmosphereColor("#38bdf8")
+                        .atmosphereAltitude(0.2);
+
+                    const mapDataUrl = "https://raw." + "githubusercontent.com" + "/vasturiano/globe.gl/master/example/datasets/" + "ne_110m_" + "admin_0_countries.geojson";
+                    fetch(mapDataUrl).then(res => res.json()).then(countries => {
+                        worldGlobe
+                            .polygonsData(countries.features.filter(d => d.properties.ISO_A2 !== 'AQ'))
+                            .polygonAltitude(0.012)
+                            .polygonCapColor(d => {
+                                const name = d.properties.NAME || "A";
+                                return countryColors[(name.charCodeAt(0) + name.length) % countryColors.length];
+                            })
+                            .polygonSideColor(() => "rgba(0, 0, 0, 0.25)")
+                            .polygonStrokeColor(() => "#0f172a")
+                            .labelsData(countries.features.filter(d => d.properties.POP_EST > 15000000))
+                            .labelLat(d => d.properties.LABEL_Y || d.bbox[1])
+                            .labelLng(d => d.properties.LABEL_X || d.bbox[0])
+                            .labelText(d => d.properties.NAME.toUpperCase())
+                            .labelSize(1.2)
+                            .labelDotRadius(0)
+                            .labelColor(() => "#000000")
+                            .labelResolution(2);
+                    });
+
+                    const controls = worldGlobe.controls();
+                    controls.enableRotate = true;
+                    controls.enableZoom = true;
+                    controls.autoRotate = true;
+                    controls.autoRotateSpeed = 0.45;
+
+                    worldGlobe.pointOfView({ lat: userLat, lng: userLon, altitude: responsiveAlt }, 1000);
+                    window.addEventListener("resize", () => {
+                        if (worldGlobe) worldGlobe.width(window.innerWidth).height(window.innerHeight);
+                    });
+                } catch (e) {}
+            }
             requestLiveLocation();
+        }
+
+        function requestLiveLocation() {
+            if (!("geolocation" in navigator)) { showToast("GPS not supported"); return; }
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                userLat = pos.coords.latitude;
+                userLon = pos.coords.longitude;
+                isLocationVerified = true;
+                document.getElementById("gpsLockOverlay").classList.remove("active");
+                document.getElementById("reqGpsBtn").style.display = "none";
+                document.getElementById("globeNextBtn").disabled = false;
+                fetchExactPlaceDualLang(userLat, userLon);
+                broadcastMyLiveLocation();
+            }, function() {
+                isLocationVerified = false;
+                document.getElementById("gpsLockOverlay").classList.add("active");
+            }, { enableHighAccuracy: true });
         }
 
         function fetchExactPlaceDualLang(lat, lon) {
@@ -639,51 +772,62 @@
                     exactPlaceName = (placeLoc && placeLoc !== placeEn) ? (placeLoc + " (" + placeEn + ")") : placeEn;
                     userLocation = exactPlaceName || (lat.toFixed(4) + ", " + lon.toFixed(4));
                     document.getElementById("liveLocText").innerText = "🔴 " + userLocation;
-                    triggerSafetyLocationAlert("GPS ON");
-
-                    if (streetMap) {
-                        L.marker([lat, lon]).addTo(streetMap).bindPopup("<b>🔴 Live Location:</b><br>" + userLocation).openPopup();
-                    }
+                    broadcastMyLiveLocation();
                 })
                 .catch(() => {
                     userLocation = lat.toFixed(4) + ", " + lon.toFixed(4);
                     document.getElementById("liveLocText").innerText = "🔴 " + userLocation;
-                    triggerSafetyLocationAlert("GPS ON");
                 });
         }
 
-        function requestLiveLocation() {
-            if (!("geolocation" in navigator)) {
-                showToast("GPS not supported on this device");
-                return;
-            }
-            navigator.geolocation.watchPosition(function(pos) {
-                userLat = pos.coords.latitude;
-                userLon = pos.coords.longitude;
-                const wasOff = !isLocationVerified;
-                isLocationVerified = true;
+        function findFreePeerRoute() {
+            if (!isLocationVerified) { showToast("Turn ON your Location first!"); return; }
+            const peerId = document.getElementById("peerRegId").value.toLowerCase().trim();
+            const peerPass = document.getElementById("peerPass").value;
+            if (!peerId || !peerPass) { showToast("Enter Peer Reg Number/Email & Password"); return; }
 
-                document.getElementById("reqGpsBtn").style.display = "none";
-                document.getElementById("globeNextBtn").disabled = false;
-                positionRedBeaconOnGlobe(userLat, userLon);
-                if (wasOff) fetchExactPlaceDualLang(userLat, userLon);
-            }, function() {
-                if (isLocationVerified) triggerSafetyLocationAlert("GPS OFF");
-                isLocationVerified = false;
-                document.getElementById("reqGpsBtn").style.display = "inline-block";
-                document.getElementById("globeNextBtn").disabled = true;
-                document.getElementById("globeRedBeacon").style.display = "none";
-                document.getElementById("liveLocText").innerText = "⚠️ Location OFF! Turn ON GPS to continue";
-            }, { enableHighAccuracy: true });
+            showToast("Searching live peer network...");
+            if (!gun) { showToast("Peer network initializing, try again"); return; }
+
+            gun.get("qubixone_live_v1").get(peerId).once(function(data) {
+                if (!data || !data.lat || !data.lng) {
+                    showToast("Peer is offline or ID not found");
+                    return;
+                }
+                if (data.pass !== peerPass) {
+                    showToast("⚠️ Incorrect Peer Password!");
+                    return;
+                }
+                drawLiveRouteToPeer(data.lat, data.lng, data.place || peerId);
+            });
         }
 
-        function filterDropdown(inputId, selectId) {
-            const query = document.getElementById(inputId).value.toLowerCase();
-            const select = document.getElementById(selectId);
-            for (let i = 0; i < select.options.length; i++) {
-                const txt = select.options[i].text.toLowerCase();
-                select.options[i].style.display = (i === 0 || txt.includes(query)) ? "" : "none";
-            }
+        function drawLiveRouteToPeer(pLat, pLon, pLabel) {
+            toggleStreetMap(true);
+            setTimeout(() => {
+                if (!streetMap) return;
+                if (peerMarker) streetMap.removeLayer(peerMarker);
+                if (routeLayer) streetMap.removeLayer(routeLayer);
+
+                peerMarker = L.marker([pLat, pLon]).addTo(streetMap).bindPopup("<b>🟢 Peer Live Location:</b><br>" + pLabel).openPopup();
+
+                const osrmUrl = "https://router." + "project-osrm.org" + "/route/v1/driving/" + userLon + "," + userLat + ";" + pLon + "," + pLat + "?overview=full&geometries=geojson";
+                fetch(osrmUrl).then(r => r.json()).then(res => {
+                    if (res && res.routes && res.routes[0]) {
+                        const coords = res.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+                        routeLayer = L.polyline(coords, { color: "#10b981", weight: 5 }).addTo(streetMap);
+                        streetMap.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+                        const km = (res.routes[0].distance / 1000).toFixed(1);
+                        showToast("🛣️ Route Found: " + km + " km away");
+                    } else {
+                        routeLayer = L.polyline([[userLat, userLon], [pLat, pLon]], { color: "#10b981", weight: 4, dashArray: "8,8" }).addTo(streetMap);
+                        streetMap.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+                    }
+                }).catch(() => {
+                    routeLayer = L.polyline([[userLat, userLon], [pLat, pLon]], { color: "#10b981", weight: 4 }).addTo(streetMap);
+                    streetMap.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
+                });
+            }, 500);
         }
 
         function toggleStreetMap(forceOpen) {
@@ -693,20 +837,39 @@
             isStreetMapOpen = (typeof forceOpen === "boolean") ? forceOpen : !isStreetMapOpen;
             if (isStreetMapOpen) {
                 mapDiv.classList.add("visible");
-                btn.innerText = "🌍 Back to Globe";
+                btn.innerText = "🌍 Back to 3D Globe";
                 if (!streetMap && typeof L !== "undefined") {
                     streetMap = L.map("zoomMapContainer").setView([userLat, userLon], 5);
                     L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(streetMap);
                     setTimeout(() => {
-                        streetMap.flyTo([userLat, userLon], 16, { duration: 2.5 });
-                        L.marker([userLat, userLon]).addTo(streetMap).bindPopup("<b>🔴 Live Location:</b><br>" + userLocation).openPopup();
-                    }, 400);
+                        streetMap.flyTo([userLat, userLon], 15, { duration: 2.0 });
+                        L.marker([userLat, userLon]).addTo(streetMap).bindPopup("<b>🔴 My Location:</b><br>" + userLocation).openPopup();
+                    }, 300);
                 } else if (streetMap) {
-                    streetMap.flyTo([userLat, userLon], 16, { duration: 2.0 });
+                    streetMap.flyTo([userLat, userLon], 15, { duration: 1.5 });
                 }
             } else {
                 mapDiv.classList.remove("visible");
-                btn.innerText = "🗺 Zoom to Live Place Map";
+                btn.innerText = "🗺 Live Street Map";
+            }
+        }
+
+        // ದೇಶ/ಭಾಷೆ ಆಯ್ಕೆ ಲಾಗಿನ್ ಸಮಯದಲ್ಲಿ ಮಾತ್ರ ಬರುವಂತೆ; ನಂತರ ನೇರವಾಗಿ Home ಗೆ
+        function proceedFromGlobe() {
+            if (!isLocationVerified) { showToast("Please Turn ON Location first!"); return; }
+            if (localStorage.getItem("qubix_needs_setup") === "true") {
+                openSetupScreen();
+            } else {
+                enterMainHomeDirectly();
+            }
+        }
+
+        function filterDropdown(inputId, selectId) {
+            const query = document.getElementById(inputId).value.toLowerCase();
+            const select = document.getElementById(selectId);
+            for (let i = 0; i < select.options.length; i++) {
+                const txt = select.options[i].text.toLowerCase();
+                select.options[i].style.display = (i === 0 || txt.includes(query)) ? "" : "none";
             }
         }
 
@@ -845,8 +1008,15 @@
             const c = document.getElementById("countrySelect").value;
             if (!c) { showToast("Please select a Country!"); return; }
             currentLang = document.getElementById("languageSelect").value || "en";
-            applyLanguageUI(currentLang);
+            localStorage.setItem("qubix_saved_lang", currentLang);
+            localStorage.removeItem("qubix_needs_setup");
+            enterMainHomeDirectly();
+        }
 
+        function enterMainHomeDirectly() {
+            currentLang = localStorage.getItem("qubix_saved_lang") || "en";
+            applyLanguageUI(currentLang);
+            document.getElementById("globeScreen").classList.remove("active");
             document.getElementById("setupScreen").classList.remove("active");
             document.getElementById("mainApp").classList.add("active");
             pushAppState("home");
@@ -857,7 +1027,6 @@
         function applyLanguageUI(lang) {
             const t = uiTranslations[lang] || uiTranslations["en"];
             document.getElementById("menuHeaderTitle").innerText = t.menu;
-            document.getElementById("menuSafetyBtn").innerText = t.safety;
             document.getElementById("menuReportBtn").innerText = t.report;
             document.getElementById("menuGlobeBtn").innerText = t.globe;
             document.getElementById("menuLangBtn").innerText = t.lang;
@@ -897,16 +1066,31 @@
                 var w = slider.clientWidth;
                 if (w > 0) {
                     var n = Math.round(slider.scrollLeft / w);
-                    if (n !== currentSlide && subApps[n]) { currentSlide = n; selectedStars = 0; updateDots(); updateActionUI(); }
+                    if (n !== currentSlide && subApps[n]) {
+                        currentSlide = n;
+                        selectedStars = 0;
+                        updateDots();
+                        updateActionUI();
+                        updateSmartFooterButtons();
+                    }
                 }
             };
+            updateSmartFooterButtons();
+        }
+
+        // 1ನೇ ಪುಟದಲ್ಲಿ Back ಬಟನ್ Hide & 9ನೇ ಪುಟದಲ್ಲಿ Next ಬಟನ್ Hide
+        function updateSmartFooterButtons() {
+            const backBtn = document.getElementById("footerBackBtn");
+            const nextBtn = document.getElementById("footerNextBtn");
+            if (backBtn) backBtn.classList.toggle("hidden-btn", currentSlide === 0);
+            if (nextBtn) nextBtn.classList.toggle("hidden-btn", currentSlide === subApps.length - 1);
         }
 
         function scrollToSlide(idx) {
             currentSlide = idx; selectedStars = 0;
             var slider = document.getElementById("appsSlider");
             slider.scrollTo({ left: idx * slider.clientWidth, behavior: "smooth" });
-            updateDots(); updateActionUI();
+            updateDots(); updateActionUI(); updateSmartFooterButtons();
         }
 
         function updateDots() {
@@ -920,7 +1104,7 @@
             document.getElementById("subAppPage").classList.add("active");
             document.getElementById("subAppImg").src = subApps[idx].file;
             document.getElementById("subAppTitle").innerText = subApps[idx].name;
-            updateActionUI();
+            updateActionUI(); updateSmartFooterButtons();
         }
 
         function goHome() {
@@ -931,12 +1115,14 @@
         }
 
         function goBack() {
-            var prev = (currentSlide - 1 + subApps.length) % subApps.length;
+            if (currentSlide <= 0) return;
+            var prev = currentSlide - 1;
             if (isSubPageOpen) openSubApp(prev); else scrollToSlide(prev);
         }
 
         function goNext() {
-            var next = (currentSlide + 1) % subApps.length;
+            if (currentSlide >= subApps.length - 1) return;
+            var next = currentSlide + 1;
             if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
         }
 
@@ -976,37 +1162,7 @@
             document.querySelectorAll(".star-btn").forEach(function(b, i) { b.classList.toggle("active", i < selectedStars); });
         }
 
-        function openSafetyModal() {
-            const box = document.getElementById("safetyAlertBody");
-            if (safetyAlerts.length === 0) {
-                box.innerHTML = '<div class="stat-row">No GPS alerts logged yet. Turn ON Location to generate Google Maps safety alert.</div>';
-            } else {
-                box.innerHTML = safetyAlerts.map(a => {
-                    const enc = encodeURIComponent(a.text);
-                    const waUrl = "https://wa." + "me/?text=" + enc;
-                    const smsUrl = "sms:?body=" + enc;
-                    const mailUrl = "mailto:?subject=QubixOne%20Location%20Alert&body=" + enc;
-                    return '<div class="stat-row"><strong>🔴 ' + a.status + ' (' + a.time + ')</strong> — To: ' + a.contact +
-                        '<div class="loc-log">' + a.text + '</div>' +
-                        '<div class="alert-share-row">' +
-                        '<a href="' + waUrl + '" target="_blank" class="alert-chip" style="background:#25D366;">WhatsApp</a>' +
-                        '<a href="' + smsUrl + '" class="alert-chip" style="background:#0284c7;">Offline SMS</a>' +
-                        '<a href="' + mailUrl + '" class="alert-chip" style="background:#ea4335;">Email</a>' +
-                        '</div></div>';
-                }).join("");
-            }
-            document.getElementById("safetyModal").classList.add("open");
-        }
-        function closeSafetyModal() { document.getElementById("safetyModal").classList.remove("open"); }
-        function openPublicModal() { document.getElementById("publicModal").classList.add("open"); }
-        function closePublicModal() { document.getElementById("publicModal").classList.remove("open"); }
-        function openNotifModal() {
-            document.getElementById("notifBadge").innerText = "0";
-            const list = document.getElementById("notifList");
-            list.innerHTML = '<div class="stat-row"><strong>Welcome to QubixOne!</strong><div class="loc-log">All 9 Apps & Safety Alerts are active.</div></div>' +
-                safetyAlerts.slice(0, 5).map(a => '<div class="stat-row"><strong>🔴 ' + a.status + ' (' + a.time + ')</strong><div class="loc-log">' + a.text + '</div></div>').join("");
-            document.getElementById("notifModal").classList.add("open");
-        }
+        function openNotifModal() { document.getElementById("notifBadge").innerText = "0"; document.getElementById("notifModal").classList.add("open"); }
         function closeNotifModal() { document.getElementById("notifModal").classList.remove("open"); }
         function openStatsModal() {
             document.getElementById("statsList").innerHTML = subApps.map(function(app, i) {
