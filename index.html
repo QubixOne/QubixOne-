@@ -149,13 +149,30 @@
         .sub-page.active { display: flex; }
         .sub-page img.sub-hero-img { width: min(64vw, 240px); height: min(64vw, 240px); object-fit: contain; margin-bottom: 12px; }
 
+        /* KhelVerse Logo Bottom-Right Live Counter Badge & 25,00,000+ Playable Games CSS */
+        .logo-wrapper-rel { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+        .kv-logo-corner-badge { position: absolute; right: 12px; bottom: 14px; background: rgba(2, 6, 23, 0.94); border: 1.5px solid #38bdf8; color: #f8fafc; padding: 4px 10px; border-radius: 14px; font-size: 0.76rem; font-weight: 900; box-shadow: 0 4px 14px rgba(0,0,0,0.8); display: flex; align-items: center; gap: 4px; pointer-events: none; z-index: 5; }
+        .kv-new-plus { color: #4ade80; font-weight: 900; animation: pulsePlus 0.9s infinite alternate; }
+        @keyframes pulsePlus { 0% { opacity: 0.7; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1.08); } }
+
         .kv-container { width: 100%; text-align: left; }
-        .kv-cat-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
-        .kv-cat-row::-webkit-scrollbar { display: none; }
-        .kv-cat-btn { flex-shrink: 0; padding: 7px 12px; border-radius: 16px; border: 1px solid rgba(56, 189, 248, 0.35); background: #0f172a; color: #cbd5e1; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
-        .kv-cat-btn.active { background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; border-color: transparent; }
-        .kv-game-card { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .kv-era-badge { font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 10px; background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.35); white-space: nowrap; }
+        .kv-entry-search { width: 100%; padding: 11px 14px; border-radius: 16px; border: 1.5px solid #38bdf8; background: rgba(2, 6, 23, 0.95); color: #fff; font-size: 0.9rem; margin-bottom: 12px; outline: none; box-shadow: 0 4px 16px rgba(56, 189, 248, 0.2); }
+        .kv-cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .kv-cat-card { background: linear-gradient(145deg, #0f172a, #1e293b); border: 1.5px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 10px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .kv-cat-card.active { border-color: #38bdf8; box-shadow: 0 0 16px rgba(56, 189, 248, 0.45); background: linear-gradient(145deg, #0284c7, #1e1b4b); }
+        .kv-cat-logo { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); }
+        .kv-game-card { background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .kv-play-btn { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none; padding: 7px 13px; border-radius: 12px; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+        .kv-origin-pill { font-size: 0.72rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+        .kv-era-badge { font-size: 0.64rem; font-weight: 800; padding: 2px 7px; border-radius: 8px; background: rgba(250, 204, 21, 0.16); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.35); display: inline-block; margin-top: 3px; }
+
+        #kvGamePlayerModal { display: none; position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #020617; z-index: 9000; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px; }
+        #kvGamePlayerModal.open { display: flex; }
+        .kv-player-top { width: 100%; max-width: 520px; display: flex; align-items: center; justify-content: space-between; background: #0f172a; padding: 8px 14px; border-radius: 16px; border: 1px solid rgba(56, 189, 248, 0.35); }
+        #kvGameCanvas { background: #090d16; border: 2px solid #38bdf8; border-radius: 16px; max-width: 100%; touch-action: none; }
+        .kv-touch-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 50px); gap: 6px; justify-content: center; margin-top: 6px; }
+        .kv-pad-btn { background: rgba(56, 189, 248, 0.18); border: 1.5px solid #38bdf8; color: #fff; border-radius: 14px; font-size: 1.2rem; font-weight: 900; cursor: pointer; user-select: none; }
+        .kv-pad-btn:active { background: #0284c7; }
      .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 1100; }
         .drawer-overlay.open { display: block; }
         .side-drawer { position: fixed; top: 0; left: -300px; width: 285px; height: 100%; background: linear-gradient(180deg, #0b1326 0%, #050a17 100%); border-right: 1px solid rgba(56, 189, 248, 0.35); z-index: 1200; transition: left 0.25s ease; padding: 18px 16px; overflow-y: auto; color: #fff; }
