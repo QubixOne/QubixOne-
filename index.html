@@ -708,7 +708,11 @@
             <button class="kv-mini-opt" id="kvSpeedOptBtn" onclick="cycleKvGameSpeed()">⚡ Speed: Normal</button>
             <button class="kv-mini-opt" id="kvThemeOptBtn" onclick="cycleKvGameTheme()">🎨 Theme: Cyber</button>
         </div>
-
+<div id="kvHowToPlayBox" style="display:none; width:100%; max-width:360px; background:linear-gradient(145deg,#0f172a,#1e1b4b); border:1.5px solid #facc15; border-radius:16px; padding:14px; text-align:center; margin:6px 0; box-shadow:0 8px 24px rgba(0,0,0,0.85);">
+            <div style="font-size:0.95rem; font-weight:900; color:#fde047; margin-bottom:6px;">🎮 ಹೇಗೆ ಆಡುವುದು? (How to Play)</div>
+            <div id="kvHowToPlayText" style="font-size:0.8rem; color:#e2e8f0; line-height:1.45; margin-bottom:10px;"></div>
+            <button class="kv-play-btn" style="width:100%; padding:9px;" onclick="dismissKvInstructions()">▶ ಸರಿ, ಆಟ ಶುರು ಮಾಡಿ (Start Game)</button>
+        </div>
         <canvas id="kvGameCanvas" width="340" height="340"></canvas>
         <div id="kvBoardContainer" style="display:none; width:100%; max-width:360px;"></div>
 
@@ -1668,40 +1672,56 @@
             fetchNextGlobalGamesBatch();
         }
 
+        const kvInstructionsMap = {
+            chess: "♟️ ಮೊಬೈಲ್/PC: ಬಿಳಿ ಕಾಯಿಯ ಮೇಲೆ ಟ್ಯಾಪ್/ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ ಅದು ಹೋಗಬೇಕಾದ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+            ludo: "🎲 ದಾಳ ಉರುಳಿಸಲು 'Roll Dice Now' ಒತ್ತಿ. 6 ಬಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಅಂಕ ಸಿಗುತ್ತದೆ; 30 ಹೆಜ್ಜೆ ಮೊದಲು ತಲುಪಿ!",
+            carrom: "🎯 ಸ್ಟ್ರೈಕರ್ ಅನ್ನು ಎಡ/ಬಲ ಸರಿಸಲು ◀ ▶ ಒತ್ತಿ, ನಾಣ್ಯಕ್ಕೆ ಹೊಡೆಯಲು ▲ ಒತ್ತಿ!",
+            archery: "🏹 ಗುರಿ (Target) ಮಧ್ಯಕ್ಕೆ ಬಂದಾಗ ಬಾಣ ಬಿಡಲು ▲ ಅಥವಾ ಕೀಬೋರ್ಡ್ Space/Up ಒತ್ತಿ!",
+            khokho: "🏃 ▲ ▼ ◀ ▶ ಬಟನ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಬಾಣಗಳನ್ನು ಬಳಸಿ ಓಡುತ್ತಾ ನಾಣ್ಯ ಸಂಗ್ರಹಿಸಿ, ಎದುರಾಳಿಗಳಿಗೆ ಸಿಗಬೇಡಿ!",
+            cricket: "🏏 ಬೌಲರ್ ಎಸೆದ ಚೆಂಡು ಹತ್ತಿರ ಬಂದಾಗ ಸಿಕ್ಸರ್ ಹೊಡೆಯಲು ▲ ಬಟನ್ ಅಥವಾ Up Arrow ಒತ್ತಿ!",
+            football: "⚽ ಗೋಲ್‌ಕೀಪರ್ ತಪ್ಪಿಸಿ ಗೋಲ್ ಹೊಡೆಯಲು ◀ (ಎಡ), ▲ (ಮಧ್ಯ), ಅಥವಾ ▶ (ಬಲ) ಒತ್ತಿ!",
+            g2048: "🔢 ಒಂದೇ ರೀತಿಯ ಸಂಖ್ಯೆಗಳನ್ನು ಸೇರಿಸಲು ◀ ▶ ▲ ▼ ಬಟನ್ ಅಥವಾ ಕೀಬೋರ್ಡ್ ಬಾಣಗಳನ್ನು ಬಳಸಿ.",
+            memory: "🧠 ಒಂದೇ ರೀತಿಯ ಎರಡು ಚಿತ್ರಗಳನ್ನು ಹುಡುಕಲು ಕಾರ್ಡ್‌ಗಳ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+            snake: "🐍 ◀ ▶ ▲ ▼ ಬಳಸಿ ಹಾವನ್ನು ನಡೆಸಿ ಹಣ್ಣು ತಿನ್ನಿ; ಗೋಡೆಗೆ ತಾಗಬೇಡಿ.",
+            brick: "🏓 ◀ ▶ ಅಥವಾ ಮೌಸ್ ಬಳಸಿ ಪ್ಯಾಡಲ್ ಸರಿಸಿ ಚೆಂಡನ್ನು ಕೆಳಗೆ ಬೀಳದಂತೆ ತಡೆಯಿರಿ.",
+            tictactoe: "⭕ ಖಾಲಿ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ 3 ಚಿಹ್ನೆಗಳನ್ನು ಒಂದೇ ಸಾಲಿನಲ್ಲಿ ಜೋಡಿಸಿ."
+        };
+
         const khelVerseCategories = [
             {
                 id: "ancient",
                 title: "Ancient & Board",
-                sub: "Heritage & Strategy",
+                sub: "Chess, Ludo & Carrom",
                 svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
                 games: [
-                    { name: "Chaturanga / Royal Chess", icon: "♟️", origin: "🇮🇳 India (6th Century)", era: "Ancient → Free Play", engine: "tictactoe" },
-                    { name: "Ashta Chamma & Pachisi", icon: "🎲", origin: "🇮🇳 India (Ancient)", era: "Ancient → Free Play", engine: "memory" },
-                    { name: "Go (Weiqi / Baduk)", icon: "⚫", origin: "🇯🇵🇰🇷 East Asia", era: "Ancient → Free Play", engine: "tictactoe" },
-                    { name: "Mancala / Pallanguzhi", icon: "🪨", origin: "🇮🇳🌍 India & Africa", era: "Ancient → Free Play", engine: "memory" }
+                    { name: "Chaturanga / Royal Chess", icon: "♟️", origin: "🇮🇳 India (6th Century)", era: "8x8 Chess Board", engine: "chess" },
+                    { name: "Carrom Striker Pro", icon: "🎯", origin: "🇮🇳 India", era: "Real Carrom Board", engine: "carrom" },
+                    { name: "Ludo & Ashta Chamma", icon: "🎲", origin: "🇮🇳 India (Ancient)", era: "Royal Dice Race", engine: "ludo" },
+                    { name: "Go (Weiqi / Baduk)", icon: "⚫", origin: "🇯🇵🇰🇷 East Asia", era: "Strategy Grid", engine: "tictactoe" }
                 ]
             },
             {
                 id: "sports",
                 title: "World Sports",
-                sub: "240 Nations Stadium",
+                sub: "Cricket, Kho-Kho, Archery",
                 svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18M3 12h18"/></svg>',
                 games: [
-                    { name: "Kabaddi & Tag Arena", icon: "🤼", origin: "🇮🇳 India", era: "Traditional → Free Play", engine: "snake" },
-                    { name: "Cricket World Super Over", icon: "🏏", origin: "🇮🇳🇦🇺🇬🇧 India / UK / Australia", era: "Global → Free Play", engine: "brick" },
-                    { name: "Football Penalty Cup", icon: "⚽", origin: "🇧🇷🇦🇷🇬🇧 Brazil / UK", era: "Global → Free Play", engine: "brick" },
-                    { name: "Badminton & Cyber Pong", icon: "🏸", origin: "🇮🇳🇮🇩🇩🇰 India / Denmark", era: "Olympic → Free Play", engine: "brick" }
+                    { name: "Cricket World Super Over", icon: "🏏", origin: "🇮🇳🇦🇺🇬🇧 India / UK / Australia", era: "Bat & Ball Pitch", engine: "cricket" },
+                    { name: "Football Penalty Cup", icon: "⚽", origin: "🇧🇷🇦🇷🇬🇧 Brazil / UK", era: "Goalpost & Keeper", engine: "football" },
+                    { name: "Kho-Kho Chase Sprint", icon: "🏃", origin: "🇮🇳 India (Ancient)", era: "Tag & Sprint Arena", engine: "khokho" },
+                    { name: "Ekalavya Archery Cup", icon: "🏹", origin: "🇮🇳🌐 India / Olympic", era: "Target Bow & Arrow", engine: "archery" },
+                    { name: "Table Tennis / Cyber Pong", icon: "🏓", origin: "🇬🇧🇮🇳 UK / India", era: "Paddle Rally", engine: "brick" }
                 ]
             },
             {
                 id: "puzzle",
                 title: "Puzzle & Brain",
-                sub: "Logic & Memory",
+                sub: "2048 & Memory",
                 svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="4"/></svg>',
                 games: [
-                    { name: "240 Nations Sport Memory", icon: "🧠", origin: "🌐 240 Allowed Nations", era: "Classic → Free Play", engine: "memory" },
-                    { name: "2048 Fusion Matrix", icon: "🔢", origin: "🇮🇹 Italy", era: "Modern → Free Play", engine: "memory" },
-                    { name: "Chakravyuha Maze", icon: "🌀", origin: "🇮🇳 India", era: "Ancient → Free Play", engine: "snake" }
+                    { name: "2048 Number Fusion", icon: "🔢", origin: "🇮🇹 Italy", era: "Number Merge Grid", engine: "g2048" },
+                    { name: "240 Nations Flag Memory", icon: "🧠", origin: "🌐 240 Allowed Nations", era: "Card Match Puzzle", engine: "memory" },
+                    { name: "Chakravyuha Maze", icon: "🌀", origin: "🇮🇳 India", era: "Path Finder", engine: "snake" }
                 ]
             },
             {
@@ -1710,14 +1730,28 @@
                 sub: "Live Global Sync",
                 svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>',
                 games: [
-                    { name: "Naga (Classic Snake Evolution)", icon: "🐍", origin: "🇮🇳🌐 India / Global", era: "Classic → Free Play", engine: "snake" },
-                    { name: "Space Brick Smasher", icon: "🧱", origin: "🇺🇸🇯🇵 USA / Japan", era: "Modern → Free Play", engine: "brick" },
-                    { name: "Aero Star Dodger", icon: "🚀", origin: "🌐 Global Federation", era: "New → Free Play", engine: "runner" },
-                    { name: "Galaxy Defender Ship", icon: "🛸", origin: "🇯🇵🇺🇸 Japan / USA", era: "Arcade → Free Play", engine: "runner" }
+                    { name: "Naga (Classic Snake Evolution)", icon: "🐍", origin: "🇮🇳🌐 India / Global", era: "Classic Snake Arena", engine: "snake" },
+                    { name: "Space Brick Smasher", icon: "🧱", origin: "🇺🇸🇯🇵 USA / Japan", era: "Brick Breaker", engine: "brick" },
+                    { name: "Aero Star Dodger", icon: "🚀", origin: "🌐 Global Federation", era: "Space Flight", engine: "khokho" }
                 ]
             }
         ];
 
+        function detectExactEngineByTitle(gameTitle) {
+            const t = gameTitle.toLowerCase();
+            if (t.includes("chess") || t.includes("shogi") || t.includes("checkers")) return "chess";
+            if (t.includes("carrom") || t.includes("billiard") || t.includes("pool") || t.includes("snooker")) return "carrom";
+            if (t.includes("ludo") || t.includes("dice") || t.includes("pachisi")) return "ludo";
+            if (t.includes("archery") || t.includes("bow") || t.includes("arrow") || t.includes("shooting")) return "archery";
+            if (t.includes("kho") || t.includes("kabaddi") || t.includes("sprint") || t.includes("race") || t.includes("run")) return "khokho";
+            if (t.includes("cricket") || t.includes("baseball")) return "cricket";
+            if (t.includes("football") || t.includes("soccer") || t.includes("goal")) return "football";
+            if (t.includes("2048") || t.includes("number") || t.includes("sudoku")) return "g2048";
+            if (t.includes("memory") || t.includes("card") || t.includes("puzzle")) return "memory";
+            if (t.includes("snake") || t.includes("maze")) return "snake";
+            if (t.includes("tennis") || t.includes("pong") || t.includes("badminton")) return "brick";
+            return "tictactoe";
+        }
         let activeKvCatId = "ancient";
         let kvWikiOffset = 0;
         let kvIsFetching = false;
@@ -1913,14 +1947,18 @@
             launchKvGame(kvCurrentTitle, kvEngine, kvCurrentOrigin);
         }
 
+    function dismissKvInstructions() {
+            document.getElementById("kvHowToPlayBox").style.display = "none";
+            kvPaused = false;
+            document.getElementById("kvPauseBtn").innerText = "⏸️ Pause";
+        }
+
         function launchKvGame(title, engine, originCountry) {
             if (kvSoundOn) playAppSound();
             kvCurrentTitle = title;
             kvCurrentOrigin = originCountry || "Global Federation";
-            kvEngine = engine;
+            kvEngine = engine || detectExactEngineByTitle(title);
             kvScore = 0;
-            kvPaused = false;
-            document.getElementById("kvPauseBtn").innerText = "⏸️ Pause";
             document.getElementById("kvActiveGameTitle").innerText = title;
             document.getElementById("kvActiveGameOrigin").innerText = "🏳️ Country of Origin: " + kvCurrentOrigin;
             updateKvBestScore(0);
@@ -1929,42 +1967,41 @@
             const canvas = document.getElementById("kvGameCanvas");
             const board = document.getElementById("kvBoardContainer");
             const pad = document.getElementById("kvMobileTouchControls");
+            const helpBox = document.getElementById("kvHowToPlayBox");
             modal.classList.add("open");
             pushAppState("kvGamePlayerModal");
 
+            const seenKey = "qubix_kv_seen_" + kvEngine;
+            if (!localStorage.getItem(seenKey)) {
+                localStorage.setItem(seenKey, "1");
+                document.getElementById("kvHowToPlayText").innerText = kvInstructionsMap[kvEngine] || "Use Touch Pad or Keyboard Arrows to play!";
+                helpBox.style.display = "block";
+                kvPaused = true;
+            } else {
+                helpBox.style.display = "none";
+                kvPaused = false;
+            }
+            document.getElementById("kvPauseBtn").innerText = kvPaused ? "▶️ Resume" : "⏸️ Pause";
+
             if (kvLoop) clearInterval(kvLoop);
 
-            if (engine === "tictactoe") {
-                canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block";
-                startTicTacToeBoard(board);
-                return;
-            }
-            if (engine === "memory") {
-                canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block";
-                startMemoryGridBoard(board);
-                return;
-            }
+            if (kvEngine === "chess") { canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block"; startRealChessBoard(board); return; }
+            if (kvEngine === "ludo") { canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block"; startRealLudoBoard(board); return; }
+            if (kvEngine === "g2048") { canvas.style.display = "none"; pad.style.display = "grid"; board.style.display = "block"; startReal2048Board(board); return; }
+            if (kvEngine === "tictactoe") { canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block"; startTicTacToeBoard(board); return; }
+            if (kvEngine === "memory") { canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block"; startMemoryGridBoard(board); return; }
 
             board.style.display = "none"; canvas.style.display = "block"; pad.style.display = "grid";
             const speedMult = kvSpeedMode === "Easy" ? 1.35 : (kvSpeedMode === "Fast" ? 0.7 : 1.0);
 
-            if (engine === "snake") {
-                snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }];
-                kvDir = "RIGHT";
-                food = { x: 12, y: 8 };
-                kvLoop = setInterval(stepSnakeGame, Math.round(145 * speedMult));
-            } else if (engine === "brick") {
-                paddleX = 130;
-                const v = kvSpeedMode === "Easy" ? 2.6 : (kvSpeedMode === "Fast" ? 4.8 : 3.5);
-                ball = { x: 170, y: 220, dx: v, dy: -v };
-                kvLoop = setInterval(stepBrickPongGame, 20);
-            } else {
-                runnerY = 170;
-                food = { x: 320, y: 150 };
-                kvLoop = setInterval(stepRunnerGame, Math.round(25 * speedMult));
-            }
+            if (kvEngine === "carrom") { initCarromGame(); kvLoop = setInterval(stepCarromGame, 22); }
+            else if (kvEngine === "archery") { initArcheryGame(); kvLoop = setInterval(stepArcheryGame, Math.round(22 * speedMult)); }
+            else if (kvEngine === "khokho") { initKhoKhoGame(); kvLoop = setInterval(stepKhoKhoGame, Math.round(25 * speedMult)); }
+            else if (kvEngine === "cricket") { initCricketGame(); kvLoop = setInterval(stepCricketGame, Math.round(22 * speedMult)); }
+            else if (kvEngine === "football") { initFootballGame(); kvLoop = setInterval(stepFootballGame, Math.round(22 * speedMult)); }
+            else if (kvEngine === "snake") { snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }]; kvDir = "RIGHT"; food = { x: 12, y: 8 }; kvLoop = setInterval(stepSnakeGame, Math.round(145 * speedMult)); }
+            else { paddleX = 130; const v = kvSpeedMode === "Easy" ? 2.6 : (kvSpeedMode === "Fast" ? 4.8 : 3.5); ball = { x: 170, y: 220, dx: v, dy: -v }; kvLoop = setInterval(stepBrickPongGame, 20); }
         }
-
 
         function closeKvGamePlayer() {
             if (kvLoop) clearInterval(kvLoop);
@@ -1973,6 +2010,23 @@
 
         function sendGameInput(dir) {
             if (kvPaused) return;
+            if (kvEngine === "g2048") { move2048(dir); return; }
+            if (kvEngine === "carrom") {
+                if (dir === "LEFT") carStrikerX = Math.max(55, carStrikerX - 18);
+                if (dir === "RIGHT") carStrikerX = Math.min(285, carStrikerX + 18);
+                if (dir === "UP" && !carShot) { carShot = true; carStrikerY = 275; }
+                return;
+            }
+            if (kvEngine === "archery") { if (dir === "UP" && !arcShot) { arcShot = true; arcArrowY = 290; } return; }
+            if (kvEngine === "khokho") {
+                if (dir === "UP") kkPlayer.y = Math.max(30, kkPlayer.y - 28);
+                if (dir === "DOWN") kkPlayer.y = Math.min(310, kkPlayer.y + 28);
+                if (dir === "LEFT") kkPlayer.x = Math.max(30, kkPlayer.x - 28);
+                if (dir === "RIGHT") kkPlayer.x = Math.min(310, kkPlayer.x + 28);
+                return;
+            }
+            if (kvEngine === "cricket") { crikSwing = 10; return; }
+            if (kvEngine === "football") { if (!fbShooting) { fbTargetX = dir === "LEFT" ? 95 : (dir === "RIGHT" ? 245 : 170); fbShooting = true; } return; }
             if (kvEngine === "snake") {
                 if (dir === "UP" && kvDir !== "DOWN") kvDir = "UP";
                 if (dir === "DOWN" && kvDir !== "UP") kvDir = "DOWN";
@@ -1981,12 +2035,9 @@
             } else if (kvEngine === "brick") {
                 if (dir === "LEFT") paddleX = Math.max(0, paddleX - 34);
                 if (dir === "RIGHT") paddleX = Math.min(260, paddleX + 34);
-            } else if (kvEngine === "runner") {
-                if (dir === "UP") runnerY = Math.max(20, runnerY - 35);
-                if (dir === "DOWN") runnerY = Math.min(310, runnerY + 35);
             }
         }
-
+        
         window.addEventListener("keydown", function(e) {
             if (!document.getElementById("kvGamePlayerModal").classList.contains("open")) return;
             if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") sendGameInput("UP");
@@ -2127,6 +2178,231 @@
             draw();
         }
 
+        let carStrikerX = 170, carStrikerY = 275, carShot = false, carCoinX = 170, carCoinY = 135;
+        function initCarromGame() { carStrikerX = 170; carStrikerY = 275; carShot = false; carCoinX = 110 + Math.random() * 120; carCoinY = 120; }
+        function stepCarromGame() {
+            if (kvPaused) return;
+            const c = document.getElementById("kvGameCanvas"); if (!c) return;
+            const ctx = c.getContext("2d");
+            if (carShot) {
+                carStrikerY -= 9;
+                if (Math.hypot(carStrikerX - carCoinX, carStrikerY - carCoinY) < 22) {
+                    kvScore += 20; if (kvSoundOn) playAppSound(); updateKvBestScore(kvScore);
+                    carShot = false; carStrikerY = 275; carCoinX = 80 + Math.random() * 180;
+                } else if (carStrikerY < 45) { carShot = false; carStrikerY = 275; }
+            }
+            ctx.fillStyle = "#78350f"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#fef3c7"; ctx.fillRect(20, 20, 300, 300);
+            ctx.fillStyle = "#000"; [35, 305].forEach(x => [35, 305].forEach(y => { ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill(); }));
+            ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(carCoinX, carCoinY, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.arc(carStrikerX, carStrikerY, 13, 0, Math.PI * 2); ctx.fill();
+        }
+
+        function startRealLudoBoard(board) {
+            let p1Pos = 0, p2Pos = 0, lastDice = 1;
+            function draw(msg) {
+                board.innerHTML = '<div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:14px;text-align:center;">' +
+                    '<div style="font-size:0.85rem;color:#fde047;font-weight:800;margin-bottom:8px;">' + (msg || "Roll the Dice to reach Step 30!") + '</div>' +
+                    '<div style="display:flex;justify-content:space-around;margin-bottom:12px;">' +
+                    '<div style="background:#1e293b;padding:10px;border-radius:12px;">🔵 You: <strong>' + p1Pos + ' / 30</strong></div>' +
+                    '<div style="background:#1e293b;padding:10px;border-radius:12px;">🟡 CPU: <strong>' + p2Pos + ' / 30</strong></div></div>' +
+                    '<div style="font-size:2.4rem;margin-bottom:10px;">🎲 ' + lastDice + '</div>' +
+                    '<button class="kv-play-btn" style="width:100%;padding:11px;font-size:0.95rem;" onclick="rollLudoDice()">🎲 Roll Dice Now</button></div>';
+            }
+            window.rollLudoDice = function() {
+                if (kvPaused) return;
+                lastDice = Math.floor(Math.random() * 6) + 1;
+                p1Pos = Math.min(30, p1Pos + lastDice);
+                kvScore += lastDice * 5;
+                if (kvSoundOn) playAppSound();
+                updateKvBestScore(kvScore);
+                if (p1Pos >= 30) { draw("🏆 You Won the Royal Ludo Race!"); p1Pos = 0; p2Pos = 0; return; }
+                const cpuRoll = Math.floor(Math.random() * 6) + 1;
+                p2Pos = Math.min(30, p2Pos + cpuRoll);
+                draw("You rolled " + lastDice + " • CPU rolled " + cpuRoll);
+            };
+            draw();
+        }
+
+        let arcTargetX = 170, arcDir = 3.5, arcArrowY = 290, arcShot = false;
+        function initArcheryGame() { arcTargetX = 170; arcArrowY = 290; arcShot = false; }
+        function stepArcheryGame() {
+            if (kvPaused) return;
+            const c = document.getElementById("kvGameCanvas"); if (!c) return;
+            const ctx = c.getContext("2d");
+            arcTargetX += arcDir;
+            if (arcTargetX < 45 || arcTargetX > 295) arcDir = -arcDir;
+            if (arcShot) {
+                arcArrowY -= 11;
+                if (arcArrowY <= 60) {
+                    if (Math.abs(170 - arcTargetX) < 26) { kvScore += 25; if (kvSoundOn) playAppSound(); updateKvBestScore(kvScore); }
+                    arcShot = false; arcArrowY = 290;
+                }
+            }
+            ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(arcTargetX, 50, 22, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(arcTargetX, 50, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.fillRect(168, arcArrowY, 4, 28);
+        }
+
+        let kkPlayer = { x: 170, y: 170 }, kkChaser = { x: 40, y: 40 }, kkCoin = { x: 260, y: 240 };
+        function initKhoKhoGame() { kkPlayer = { x: 170, y: 170 }; kkChaser = { x: 40, y: 40 }; kkCoin = { x: 260, y: 240 }; }
+        function stepKhoKhoGame() {
+            if (kvPaused) return;
+            const c = document.getElementById("kvGameCanvas"); if (!c) return;
+            const ctx = c.getContext("2d");
+            kkChaser.x += (kkPlayer.x - kkChaser.x) * 0.035;
+            kkChaser.y += (kkPlayer.y - kkChaser.y) * 0.035;
+            if (Math.hypot(kkPlayer.x - kkCoin.x, kkPlayer.y - kkCoin.y) < 24) {
+                kvScore += 15; if (kvSoundOn) playAppSound(); updateKvBestScore(kvScore);
+                kkCoin = { x: 40 + Math.random() * 260, y: 40 + Math.random() * 260 };
+            }
+            if (Math.hypot(kkPlayer.x - kkChaser.x, kkPlayer.y - kkChaser.y) < 20) {
+                kvScore = 0; updateKvBestScore(0); initKhoKhoGame();
+            }
+            ctx.fillStyle = "#1e1b4b"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(kkCoin.x, kkCoin.y, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(kkPlayer.x, kkPlayer.y, 13, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(kkChaser.x, kkChaser.y, 13, 0, Math.PI * 2); ctx.fill();
+        }
+        function startRealChessBoard(board) {
+            let grid = [
+                ["♜","♞","♝","♛","♚","♝","♞","♜"],
+                ["♟","♟","♟","♟","♟","♟","♟","♟"],
+                ["","","","","","","",""],
+                ["","","","","","","",""],
+                ["","","","","","","",""],
+                ["","","","","","","",""],
+                ["♙","♙","♙","♙","♙","♙","♙","♙"],
+                ["♖","♘","♗","♕","♔","♗","♘","♖"]
+            ];
+            let sel = null;
+            function draw() {
+                let html = '<div style="display:grid;grid-template-columns:repeat(8,1fr);border:2px solid #38bdf8;border-radius:10px;overflow:hidden;">';
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const isDark = (r + c) % 2 === 1;
+                        const isSel = sel && sel.r === r && sel.c === c;
+                        const bg = isSel ? "#0284c7" : (isDark ? "#1e293b" : "#cbd5e1");
+                        const col = "♙♖♘♗♕♔".includes(grid[r][c]) ? "#38bdf8" : "#facc15";
+                        html += '<button onclick="clickChessCell(' + r + ',' + c + ')" style="height:41px;background:' + bg + ';border:none;font-size:1.35rem;color:' + col + ';cursor:pointer;">' + grid[r][c] + '</button>';
+                    }
+                }
+                html += '</div><div style="text-align:center;font-size:0.75rem;color:#94a3b8;margin-top:6px;">Tap any White piece, then tap destination square</div>';
+                board.innerHTML = html;
+            }
+            window.clickChessCell = function(r, c) {
+                if (kvPaused) return;
+                if (!sel) {
+                    if (grid[r][c]) { sel = { r, c }; draw(); }
+                } else {
+                    if (sel.r !== r || sel.c !== c) {
+                        if (grid[r][c]) kvScore += 20;
+                        grid[r][c] = grid[sel.r][sel.c];
+                        grid[sel.r][sel.c] = "";
+                        if (kvSoundOn) playAppSound();
+                        kvScore += 5;
+                        updateKvBestScore(kvScore);
+                    }
+                    sel = null;
+                    draw();
+                }
+            };
+            draw();
+        }
+
+        let g2048Grid = [];
+        function startReal2048Board(board) {
+            g2048Grid = Array(16).fill(0);
+            add2048Tile(); add2048Tile();
+            draw2048();
+        }
+        function add2048Tile() {
+            const empty = g2048Grid.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0);
+            if (empty.length > 0) g2048Grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.8 ? 2 : 4;
+        }
+        function draw2048() {
+            const board = document.getElementById("kvBoardContainer");
+            if (!board) return;
+            board.innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0f172a;padding:10px;border-radius:14px;border:2px solid #38bdf8;">' +
+                g2048Grid.map(v => '<div style="height:68px;background:' + (v ? '#0284c7' : '#1e293b') + ';border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:#fff;">' + (v || "") + '</div>').join("") +
+                '</div><div style="text-align:center;font-size:0.74rem;color:#94a3b8;margin-top:6px;">Use Arrow Buttons or Keyboard Arrows to Merge Numbers</div>';
+        }
+        function move2048(dir) {
+            let moved = false;
+            for (let i = 0; i < 4; i++) {
+                let row = [];
+                for (let j = 0; j < 4; j++) {
+                    const idx = (dir === "LEFT" || dir === "RIGHT") ? (i * 4 + j) : (j * 4 + i);
+                    if (g2048Grid[idx]) row.push(g2048Grid[idx]);
+                }
+                if (dir === "RIGHT" || dir === "DOWN") row.reverse();
+                for (let k = 0; k < row.length - 1; k++) {
+                    if (row[k] === row[k + 1]) { row[k] *= 2; kvScore += row[k]; row.splice(k + 1, 1); }
+                }
+                while (row.length < 4) row.push(0);
+                if (dir === "RIGHT" || dir === "DOWN") row.reverse();
+                for (let j = 0; j < 4; j++) {
+                    const idx = (dir === "LEFT" || dir === "RIGHT") ? (i * 4 + j) : (j * 4 + i);
+                    if (g2048Grid[idx] !== row[j]) moved = true;
+                    g2048Grid[idx] = row[j];
+                }
+            }
+            if (moved) { if (kvSoundOn) playAppSound(); add2048Tile(); updateKvBestScore(kvScore); draw2048(); }
+        }
+
+        let crikBallY = 40, crikBallX = 170, crikSwing = 0;
+        function initCricketGame() { crikBallY = 40; crikBallX = 140 + Math.random() * 60; crikSwing = 0; }
+        function stepCricketGame() {
+            if (kvPaused) return;
+            const c = document.getElementById("kvGameCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            crikBallY += 5.5;
+            if (crikSwing > 0) crikSwing--;
+            if (crikBallY > 275 && crikBallY < 305 && crikSwing > 0) {
+                kvScore += 6;
+                if (kvSoundOn) playAppSound();
+                updateKvBestScore(kvScore);
+                crikBallY = 40; crikBallX = 135 + Math.random() * 70;
+            } else if (crikBallY > 335) {
+                crikBallY = 40; crikBallX = 135 + Math.random() * 70;
+            }
+            ctx.fillStyle = "#064e3b"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#d97706"; ctx.fillRect(120, 20, 100, 300);
+            ctx.fillStyle = "#fff"; ctx.fillRect(158, 305, 4, 18); ctx.fillRect(168, 305, 4, 18); ctx.fillRect(178, 305, 4, 18);
+            ctx.fillStyle = "#fde047"; ctx.fillRect(crikSwing > 0 ? 140 : 185, 280, crikSwing > 0 ? 55 : 12, 12);
+            ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(crikBallX, crikBallY, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("Tap UP / ▲ to Hit SIX!", 105, 18);
+        }
+
+        let fbBallX = 170, fbBallY = 290, fbTargetX = 170, fbShooting = false, fbKeeperX = 140, fbKeeperDir = 3.5;
+        function initFootballGame() { fbBallX = 170; fbBallY = 290; fbShooting = false; }
+        function stepFootballGame() {
+            if (kvPaused) return;
+            const c = document.getElementById("kvGameCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            fbKeeperX += fbKeeperDir;
+            if (fbKeeperX < 75 || fbKeeperX > 215) fbKeeperDir = -fbKeeperDir;
+            if (fbShooting) {
+                fbBallY -= 8;
+                fbBallX += (fbTargetX - fbBallX) * 0.15;
+                if (fbBallY <= 65) {
+                    if (Math.abs(fbBallX - (fbKeeperX + 25)) > 32) {
+                        kvScore += 10;
+                        if (kvSoundOn) playAppSound();
+                        updateKvBestScore(kvScore);
+                    }
+                    fbShooting = false; fbBallX = 170; fbBallY = 290;
+                }
+            }
+            ctx.fillStyle = "#065f46"; ctx.fillRect(0, 0, 340, 340);
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.strokeRect(70, 25, 200, 50);
+            ctx.fillStyle = "#facc15"; ctx.fillRect(fbKeeperX, 55, 50, 14);
+            ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(fbBallX, fbBallY, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("Tap LEFT ◀ / UP ▲ / RIGHT ▶ to Shoot Goal!", 52, 328);
+        }
         
         function updateSmartFooterButtons() {
             const backBtn = document.getElementById("footerBackBtn");
