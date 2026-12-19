@@ -684,6 +684,28 @@
         </div>
     </div>
 
+    <div id="kvGamePlayerModal">
+        <div class="kv-player-top">
+            <button class="mp-back-btn" onclick="closeKvGamePlayer()">← Exit Game</button>
+            <div style="text-align:center;">
+                <div id="kvActiveGameTitle" style="font-weight:800; font-size:0.92rem; color:#38bdf8;">Game</div>
+                <div id="kvActiveGameOrigin" style="font-size:0.7rem; color:#fde047; font-weight:700;">Created in: Global</div>
+                <div id="kvDeviceHint" style="font-size:0.64rem; color:#94a3b8;">100% Free • Auto-Adapted</div>
+            </div>
+            <div id="kvScoreBadge" style="background:#10b981; color:#000; font-weight:900; padding:4px 10px; border-radius:12px; font-size:0.8rem;">Score: 0</div>
+        </div>
+        <canvas id="kvGameCanvas" width="340" height="340"></canvas>
+        <div id="kvBoardContainer" style="display:none; width:100%; max-width:360px;"></div>
+        <div id="kvMobileTouchControls" class="kv-touch-pad">
+            <div></div>
+            <button class="kv-pad-btn" ontouchstart="sendGameInput('UP')" onclick="sendGameInput('UP')">▲</button>
+            <div></div>
+            <button class="kv-pad-btn" ontouchstart="sendGameInput('LEFT')" onclick="sendGameInput('LEFT')">◀</button>
+            <button class="kv-pad-btn" ontouchstart="sendGameInput('DOWN')" onclick="sendGameInput('DOWN')">▼</button>
+            <button class="kv-pad-btn" ontouchstart="sendGameInput('RIGHT')" onclick="sendGameInput('RIGHT')">▶</button>
+        </div>
+    </div>
+    
     <script>
         const subApps = [
             { id: "zynfo", name: "Zynfo", file: "Zynfo.png" },
@@ -1595,6 +1617,39 @@
             updateActionUI();
         }
 
+        function formatIndianNumber(num) {
+            return Number(num).toLocaleString("en-IN");
+        }
+
+        function getKhelVerseBadgeHtml() {
+            const baseTotal = parseInt(localStorage.getItem("qubix_kv_base_total") || "2500000", 10);
+            const newAdded = parseInt(localStorage.getItem("qubix_kv_new_added") || "0", 10);
+            if (newAdded > 0) {
+                return '<div class="kv-logo-corner-badge" id="kvCornerBadge">🎮 ' + formatIndianNumber(baseTotal) + ' <span class="kv-new-plus">+' + formatIndianNumber(newAdded) + '</span></div>';
+            }
+            return '<div class="kv-logo-corner-badge" id="kvCornerBadge">🎮 ' + formatIndianNumber(baseTotal) + '</div>';
+        }
+
+        function updateKhelVerseLogoCornerBadge() {
+            const el = document.getElementById("kvCornerBadge");
+            if (!el) return;
+            const baseTotal = parseInt(localStorage.getItem("qubix_kv_base_total") || "2500000", 10);
+            const newAdded = parseInt(localStorage.getItem("qubix_kv_new_added") || "0", 10);
+            el.innerHTML = newAdded > 0
+                ? ('🎮 ' + formatIndianNumber(baseTotal) + ' <span class="kv-new-plus">+' + formatIndianNumber(newAdded) + '</span>')
+                : ('🎮 ' + formatIndianNumber(baseTotal));
+        }
+
+        function mergeNewGamesIntoTotalOnVisit() {
+            const baseTotal = parseInt(localStorage.getItem("qubix_kv_base_total") || "2500000", 10);
+            const newAdded = parseInt(localStorage.getItem("qubix_kv_new_added") || "0", 10);
+            if (newAdded > 0) {
+                localStorage.setItem("qubix_kv_base_total", String(baseTotal + newAdded));
+                localStorage.setItem("qubix_kv_new_added", "0");
+                updateKhelVerseLogoCornerBadge();
+            }
+        }
+
         function initSlider() {
             var slider = document.getElementById("appsSlider");
             var dots = document.getElementById("dotsContainer");
@@ -1604,7 +1659,8 @@
                 if (!appStats[idx]) appStats[idx] = { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
                 var slide = document.createElement("div");
                 slide.className = "slide-item";
-                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><img src="' + app.file + '" alt="' + app.name + '"></button>';
+                const cornerBadge = (app.id === "khelverse") ? getKhelVerseBadgeHtml() : "";
+                slide.innerHTML = '<button class="logo-btn" onclick="openSubApp(' + idx + ')"><div class="logo-wrapper-rel"><img src="' + app.file + '" alt="' + app.name + '">' + cornerBadge + '</div></button>';
                 slider.appendChild(slide);
 
                 var dot = document.createElement("div");
@@ -1627,7 +1683,386 @@
                 }
             };
             updateSmartFooterButtons();
+            fetchNextGlobalGamesBatch();
         }
+
+        const khelVerseCategories = [
+            {
+                id: "ancient",
+                title: "Ancient & Heritage",
+                sub: "Oldest World Games",
+                svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>',
+                games: [
+                    { name: "Chaturanga / Royal Chess", origin: "🇮🇳 India (6th Century)", era: "Ancient → Free Play", engine: "tictactoe" },
+                    { name: "Ashta Chamma & Pachisi", origin: "🇮🇳 India (Ancient)", era: "Ancient → Free Play", engine: "memory" },
+                    { name: "Go (Weiqi / Baduk)", origin: "🇯🇵🇰🇷 East Asia", era: "Ancient → Free Play", engine: "tictactoe" },
+                    { name: "Mancala / Pallanguzhi", origin: "🇮🇳🌍 India & Africa", era: "Ancient → Free Play", engine: "memory" },
+                    { name: "Senet & Royal Game of Ur", origin: "🇪🇬🇮🇶 Egypt & Mesopotamia", era: "Ancient → Free Play", engine: "tictactoe" }
+                ]
+            },
+            {
+                id: "sports",
+                title: "World Sports",
+                sub: "240 Nations Stadium",
+                svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a14.5 14.5 0 0 0 0 18 14.5 14.5 0 0 0 0-18M3 12h18"/></svg>',
+                games: [
+                    { name: "Kabaddi & Tag Arena", origin: "🇮🇳 India", era: "Traditional → Free Play", engine: "snake" },
+                    { name: "Cricket World Super Over", origin: "🇮🇳🇦🇺🇬🇧 India / UK / Australia", era: "Global → Free Play", engine: "brick" },
+                    { name: "Football Penalty Cup", origin: "🇧🇷🇦🇷🇬🇧 Brazil / UK", era: "Global → Free Play", engine: "brick" },
+                    { name: "Kho-Kho Chase Sprint", origin: "🇮🇳 India", era: "Traditional → Free Play", engine: "snake" },
+                    { name: "Badminton & Cyber Pong", origin: "🇮🇳🇮🇩🇩🇰 India / Denmark", era: "Olympic → Free Play", engine: "brick" }
+                ]
+            },
+            {
+                id: "puzzle",
+                title: "Puzzle & Brain",
+                sub: "Logic & Memory",
+                svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="4"/></svg>',
+                games: [
+                    { name: "240 Nations Sport Memory", origin: "🌐 240 Allowed Nations", era: "Classic → Free Play", engine: "memory" },
+                    { name: "2048 Fusion Matrix", origin: "🇮🇹 Italy", era: "Modern → Free Play", engine: "memory" },
+                    { name: "Chakravyuha Maze", origin: "🇮🇳 India", era: "Ancient → Free Play", engine: "snake" }
+                ]
+            },
+            {
+                id: "modern",
+                title: "Arcade & Future 25L+",
+                sub: "25,00,000+ Auto-Synced",
+                svg: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg>',
+                games: [
+                    { name: "Naga (Classic Snake Evolution)", origin: "🇮🇳🌐 India / Global", era: "Classic → Free Play", engine: "snake" },
+                    { name: "Space Brick Smasher", origin: "🇺🇸🇯🇵 USA / Japan", era: "Modern → Free Play", engine: "brick" },
+                    { name: "Aero Star Dodger", origin: "🌐 Global Federation", era: "New → Free Play", engine: "runner" }
+                ]
+            }
+        ];
+        let activeKvCatId = "ancient";
+        let kvWikiOffset = 0;
+        let kvIsFetching = false;
+
+        function renderKhelVerseHub(container) {
+            setTimeout(() => mergeNewGamesIntoTotalOnVisit(), 1800);
+            const baseTotal = parseInt(localStorage.getItem("qubix_kv_base_total") || "2500000", 10);
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+            const deviceBadge = isMobile ? "📱 Android Touch • Free" : "💻 PC Keyboard/Mouse • Free";
+
+            container.innerHTML = '<div class="kv-container">' +
+                '<input type="text" class="kv-entry-search" id="kvGameSearchInput" placeholder="🔍 Search 25,00,000+ games or creator countries..." oninput="onKvSearchInput()">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">' +
+                '<span id="kvSyncCounterText" style="font-size:0.78rem; color:#7dd3fc; font-weight:800;">🌍 240 Nations Games • Total: ' + formatIndianNumber(baseTotal) + '+</span>' +
+                '<span style="font-size:0.68rem; background:rgba(16,185,129,0.18); color:#34d399; padding:3px 8px; border-radius:10px; border:1px solid #10b981;">' + deviceBadge + '</span>' +
+                '</div>' +
+                '<div class="kv-cat-grid">' +
+                khelVerseCategories.map(cat =>
+                    '<div class="kv-cat-card ' + (cat.id === activeKvCatId ? 'active' : '') + '" onclick="selectKvCat(\'' + cat.id + '\')">' +
+                    '<div class="kv-cat-logo">' + cat.svg + '</div>' +
+                    '<div style="font-weight:800; font-size:0.8rem; color:#fff;">' + cat.title + '</div>' +
+                    '<div style="font-size:0.66rem; color:#94a3b8;">' + cat.sub + '</div>' +
+                    '</div>'
+                ).join("") +
+                '</div>' +
+                '<div id="kvGamesList"></div>' +
+                '<button class="primary-btn" style="margin-top:8px; font-size:0.84rem;" onclick="fetchNextGlobalGamesBatch()">🔄 Sync Next 200 Free World Games</button>' +
+                '</div>';
+
+            renderKvGamesList(activeKvCatId);
+        }
+
+        function selectKvCat(catId) {
+            playAppSound();
+            activeKvCatId = catId;
+            const customBox = document.getElementById("subAppCustomContent");
+            if (customBox) renderKhelVerseHub(customBox);
+        }
+
+        function onKvSearchInput() {
+            renderKvGamesList(activeKvCatId);
+            const q = (document.getElementById("kvGameSearchInput")?.value || "").trim();
+            if (q.length >= 3 && !kvIsFetching) searchLiveWikidataGames(q);
+        }
+
+        function renderKvGamesList(catId) {
+            const box = document.getElementById("kvGamesList");
+            const cat = khelVerseCategories.find(c => c.id === catId);
+            if (!box || !cat) return;
+            const q = (document.getElementById("kvGameSearchInput")?.value || "").toLowerCase().trim();
+            const filtered = q ? khelVerseCategories.flatMap(c => c.games).filter(g => g.name.toLowerCase().includes(q) || g.origin.toLowerCase().includes(q)) : cat.games;
+
+            box.innerHTML = filtered.slice(0, 200).map((g, i) => {
+                const safeTitle = g.name.replace(/'/g, "");
+                const safeOrigin = g.origin.replace(/'/g, "");
+                return '<div class="kv-game-card">' +
+                    '<div style="flex:1;">' +
+                    '<div style="font-weight:800; font-size:0.88rem; color:#fff;">' + (i + 1) + '. ' + g.name + '</div>' +
+                    '<div class="kv-origin-pill">🏳️ Created in: ' + g.origin + '</div>' +
+                    '<span class="kv-era-badge">' + g.era + '</span>' +
+                    '</div>' +
+                    '<button class="kv-play-btn" onclick="launchKvGame(\'' + safeTitle + '\', \'' + g.engine + '\', \'' + safeOrigin + '\')">▶ PLAY</button>' +
+                    '</div>';
+            }).join("");
+        }
+
+        function fetchNextGlobalGamesBatch() {
+            if (kvIsFetching) return;
+            kvIsFetching = true;
+            const sparql = "SELECT DISTINCT ?gameLabel ?countryLabel WHERE { { ?game wdt:P31/wdt:P279* wd:Q349 . } UNION { ?game wdt:P31/wdt:P279* wd:Q11410 . } UNION { ?game wdt:P31/wdt:P279* wd:Q7889 . } OPTIONAL { ?game wdt:P495 ?country . } SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } } LIMIT 200 OFFSET " + kvWikiOffset;
+            kvWikiOffset += 200;
+            const url = "https://query." + "wikidata.org" + "/sparql?format=json&query=" + encodeURIComponent(sparql);
+            fetch(url).then(r => r.json()).then(data => {
+                kvIsFetching = false;
+                const rows = (data && data.results && data.results.bindings) ? data.results.bindings : [];
+                const modernCat = khelVerseCategories.find(c => c.id === "modern");
+                const engines = ["snake", "brick", "runner", "memory", "tictactoe"];
+                let newlyFetched = 0;
+                rows.forEach((row, idx) => {
+                    const label = row.gameLabel && row.gameLabel.value;
+                    const country = (row.countryLabel && row.countryLabel.value) || "Global Federation";
+                    if (country.includes("Pakistan") || country.includes("North Korea")) return;
+                    if (label && !label.startsWith("Q") && !modernCat.games.some(x => x.name.toLowerCase() === label.toLowerCase())) {
+                        modernCat.games.push({
+                            name: label,
+                            origin: country,
+                            era: "Auto-Synced → Free Play",
+                            engine: engines[idx % engines.length]
+                        });
+                        newlyFetched++;
+                    }
+                });
+                if (newlyFetched > 0) {
+                    const prevNew = parseInt(localStorage.getItem("qubix_kv_new_added") || "0", 10);
+                    localStorage.setItem("qubix_kv_new_added", String(prevNew + newlyFetched));
+                    updateKhelVerseLogoCornerBadge();
+                }
+                if (isSubPageOpen && subApps[currentSlide].id === "khelverse") {
+                    renderKvGamesList(activeKvCatId);
+                }
+            }).catch(() => { kvIsFetching = false; });
+        }
+
+        function searchLiveWikidataGames(queryStr) {
+            kvIsFetching = true;
+            const safeQ = queryStr.replace(/[^a-zA-Z0-9 ]/g, "");
+            const sparql = "SELECT DISTINCT ?gameLabel ?countryLabel WHERE { { ?game wdt:P31/wdt:P279* wd:Q11410 . } UNION { ?game wdt:P31/wdt:P279* wd:Q7889 . } ?game rdfs:label ?gameLabel . FILTER(LANG(?gameLabel) = 'en' && CONTAINS(LCASE(?gameLabel), '" + safeQ.toLowerCase() + "')) OPTIONAL { ?game wdt:P495 ?country . ?country rdfs:label ?countryLabel . FILTER(LANG(?countryLabel) = 'en') } } LIMIT 30";
+            const url = "https://query." + "wikidata.org" + "/sparql?format=json&query=" + encodeURIComponent(sparql);
+            fetch(url).then(r => r.json()).then(data => {
+                kvIsFetching = false;
+                const rows = (data && data.results && data.results.bindings) ? data.results.bindings : [];
+                const modernCat = khelVerseCategories.find(c => c.id === "modern");
+                rows.forEach((row, idx) => {
+                    const label = row.gameLabel && row.gameLabel.value;
+                    const country = (row.countryLabel && row.countryLabel.value) || "World Federation";
+                    if (country.includes("Pakistan") || country.includes("North Korea")) return;
+                    if (label && !modernCat.games.some(x => x.name.toLowerCase() === label.toLowerCase())) {
+                        modernCat.games.unshift({ name: label, origin: country, era: "Live Search → Free Play", engine: ["snake", "brick", "runner", "memory"][idx % 4] });
+                    }
+                });
+                renderKvGamesList(activeKvCatId);
+            }).catch(() => { kvIsFetching = false; });
+        }
+        let kvLoop = null, kvDir = "RIGHT", kvScore = 0, kvEngine = "snake";
+        let snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }], food = { x: 10, y: 10 }, paddleX = 130, ball = { x: 170, y: 200, dx: 3, dy: -3 }, runnerY = 170;
+
+        function launchKvGame(title, engine, originCountry) {
+            playAppSound();
+            kvEngine = engine;
+            kvScore = 0;
+            document.getElementById("kvActiveGameTitle").innerText = title;
+            document.getElementById("kvActiveGameOrigin").innerText = "🏳️ Created in: " + (originCountry || "Global Federation");
+            document.getElementById("kvScoreBadge").innerText = "Score: 0";
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+            document.getElementById("kvDeviceHint").innerText = isMobile ? "Touch Pad / Swipe Active • Free" : "Keyboard Arrows / WASD / Mouse • Free";
+
+            const modal = document.getElementById("kvGamePlayerModal");
+            const canvas = document.getElementById("kvGameCanvas");
+            const board = document.getElementById("kvBoardContainer");
+            const pad = document.getElementById("kvMobileTouchControls");
+            modal.classList.add("open");
+            pushAppState("kvGamePlayerModal");
+
+            if (kvLoop) clearInterval(kvLoop);
+
+            if (engine === "tictactoe") {
+                canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block";
+                startTicTacToeBoard(board);
+                return;
+            }
+            if (engine === "memory") {
+                canvas.style.display = "none"; pad.style.display = "none"; board.style.display = "block";
+                startMemoryGridBoard(board);
+                return;
+            }
+
+            board.style.display = "none"; canvas.style.display = "block"; pad.style.display = "grid";
+
+            if (engine === "snake") {
+                snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }];
+                kvDir = "RIGHT";
+                food = { x: 12, y: 8 };
+                kvLoop = setInterval(stepSnakeGame, 145);
+            } else if (engine === "brick") {
+                paddleX = 130;
+                ball = { x: 170, y: 220, dx: 3.5, dy: -3.5 };
+                kvLoop = setInterval(stepBrickPongGame, 20);
+            } else {
+                runnerY = 170;
+                food = { x: 320, y: 150 };
+                kvLoop = setInterval(stepRunnerGame, 25);
+            }
+        }
+
+        function closeKvGamePlayer() {
+            if (kvLoop) clearInterval(kvLoop);
+            document.getElementById("kvGamePlayerModal").classList.remove("open");
+        }
+
+        function sendGameInput(dir) {
+            if (kvEngine === "snake") {
+                if (dir === "UP" && kvDir !== "DOWN") kvDir = "UP";
+                if (dir === "DOWN" && kvDir !== "UP") kvDir = "DOWN";
+                if (dir === "LEFT" && kvDir !== "RIGHT") kvDir = "LEFT";
+                if (dir === "RIGHT" && kvDir !== "LEFT") kvDir = "RIGHT";
+            } else if (kvEngine === "brick") {
+                if (dir === "LEFT") paddleX = Math.max(0, paddleX - 34);
+                if (dir === "RIGHT") paddleX = Math.min(260, paddleX + 34);
+            } else if (kvEngine === "runner") {
+                if (dir === "UP") runnerY = Math.max(20, runnerY - 35);
+                if (dir === "DOWN") runnerY = Math.min(310, runnerY + 35);
+            }
+        }
+
+        window.addEventListener("keydown", function(e) {
+            if (!document.getElementById("kvGamePlayerModal").classList.contains("open")) return;
+            if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") sendGameInput("UP");
+            if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") sendGameInput("DOWN");
+            if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") sendGameInput("LEFT");
+            if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") sendGameInput("RIGHT");
+        });
+
+        let kvTouchX = 0, kvTouchY = 0;
+        const kvCan = document.getElementById("kvGameCanvas");
+        if (kvCan) {
+            kvCan.addEventListener("touchstart", e => { kvTouchX = e.changedTouches[0].screenX; kvTouchY = e.changedTouches[0].screenY; }, { passive: true });
+            kvCan.addEventListener("touchend", e => {
+                const dx = e.changedTouches[0].screenX - kvTouchX;
+                const dy = e.changedTouches[0].screenY - kvTouchY;
+                if (Math.abs(dx) > Math.abs(dy)) sendGameInput(dx > 0 ? "RIGHT" : "LEFT");
+                else sendGameInput(dy > 0 ? "DOWN" : "UP");
+            }, { passive: true });
+            kvCan.addEventListener("mousemove", e => {
+                if (kvEngine === "brick") {
+                    const rect = kvCan.getBoundingClientRect();
+                    paddleX = Math.max(0, Math.min(260, (e.clientX - rect.left) - 40));
+                }
+            });
+        }
+
+        function stepSnakeGame() {
+            const c = document.getElementById("kvGameCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            const box = 17;
+            let head = { x: snake[0].x, y: snake[0].y };
+            if (kvDir === "UP") head.y--;
+            if (kvDir === "DOWN") head.y++;
+            if (kvDir === "LEFT") head.x--;
+            if (kvDir === "RIGHT") head.x++;
+
+            if (head.x < 0 || head.y < 0 || head.x >= 20 || head.y >= 20 || snake.some(s => s.x === head.x && s.y === head.y)) {
+                snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }];
+                kvDir = "RIGHT";
+                kvScore = 0;
+            } else {
+                snake.unshift(head);
+                if (head.x === food.x && head.y === food.y) {
+                    kvScore += 10;
+                    playAppSound();
+                    food = { x: Math.floor(Math.random() * 19), y: Math.floor(Math.random() * 19) };
+                } else {
+                    snake.pop();
+                }
+            }
+            document.getElementById("kvScoreBadge").innerText = "Score: " + kvScore;
+            ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#ff1744"; ctx.fillRect(food.x * box, food.y * box, box - 2, box - 2);
+            snake.forEach((s, i) => {
+                ctx.fillStyle = i === 0 ? "#38bdf8" : "#10b981";
+                ctx.fillRect(s.x * box, s.y * box, box - 2, box - 2);
+            });
+        }
+
+        function stepBrickPongGame() {
+            const c = document.getElementById("kvGameCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            ball.x += ball.dx; ball.y += ball.dy;
+            if (ball.x < 8 || ball.x > 332) ball.dx = -ball.dx;
+            if (ball.y < 8) { ball.dy = -ball.dy; kvScore += 5; playAppSound(); }
+            if (ball.y > 312 && ball.x > paddleX && ball.x < paddleX + 80) { ball.dy = -Math.abs(ball.dy); kvScore += 10; }
+            if (ball.y > 340) { ball = { x: 170, y: 180, dx: 3.5, dy: -3.5 }; kvScore = 0; }
+
+            document.getElementById("kvScoreBadge").innerText = "Score: " + kvScore;
+            ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#facc15"; ctx.beginPath(); ctx.arc(ball.x, ball.y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#38bdf8"; ctx.fillRect(paddleX, 320, 80, 10);
+        }
+
+        function stepRunnerGame() {
+            const c = document.getElementById("kvGameCanvas");
+            if (!c) return;
+            const ctx = c.getContext("2d");
+            food.x -= 5;
+            if (food.x < 0) { food.x = 340; food.y = 30 + Math.random() * 270; kvScore += 10; }
+            if (Math.abs(food.x - 50) < 22 && Math.abs(food.y - runnerY) < 22) { kvScore = 0; food.x = 340; }
+
+            document.getElementById("kvScoreBadge").innerText = "Score: " + kvScore;
+            ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, 340, 340);
+            ctx.fillStyle = "#10b981"; ctx.fillRect(40, runnerY - 12, 24, 24);
+            ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(food.x, food.y, 12, 0, Math.PI * 2); ctx.fill();
+        }
+
+        function startTicTacToeBoard(board) {
+            let cells = Array(9).fill("");
+            function draw() {
+                board.innerHTML = '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
+                    cells.map((v, i) => '<button onclick="playTttCell(' + i + ')" style="height:88px;background:#0f172a;border:2px solid #38bdf8;border-radius:14px;color:#fff;font-size:2rem;font-weight:900;cursor:pointer;">' + v + '</button>').join("") +
+                    '</div>';
+            }
+            window.playTttCell = function(i) {
+                if (cells[i]) return;
+                cells[i] = "X"; playAppSound();
+                const empty = cells.map((v, idx) => v === "" ? idx : null).filter(v => v !== null);
+                if (empty.length > 0) {
+                    const ai = empty[Math.floor(Math.random() * empty.length)];
+                    cells[ai] = "O";
+                }
+                kvScore += 10;
+                document.getElementById("kvScoreBadge").innerText = "Score: " + kvScore;
+                draw();
+            };
+            draw();
+        }
+
+        function startMemoryGridBoard(board) {
+            const icons = ["🏏", "⚽", "♟️", "🎯", "🏸", "🏀", "🏏", "⚽", "♟️", "🎯", "🏸", "🏀"].sort(() => Math.random() - 0.5);
+            let revealed = Array(12).fill(false), first = null;
+            function draw() {
+                board.innerHTML = '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">' +
+                    icons.map((ic, i) => '<button onclick="flipMemCard(' + i + ')" style="height:74px;background:#0f172a;border:1.5px solid #38bdf8;border-radius:12px;font-size:1.6rem;cursor:pointer;">' + (revealed[i] ? ic : "❓") + '</button>').join("") +
+                    '</div>';
+            }
+            window.flipMemCard = function(i) {
+                if (revealed[i]) return;
+                revealed[i] = true; playAppSound(); draw();
+                if (first === null) { first = i; }
+                else {
+                    if (icons[first] === icons[i]) { kvScore += 20; first = null; }
+                    else { const prev = first; first = null; setTimeout(() => { revealed[prev] = false; revealed[i] = false; draw(); }, 500); }
+                    document.getElementById("kvScoreBadge").innerText = "Score: " + kvScore;
+                }
+            };
+            draw();
+        }
+        
         function updateSmartFooterButtons() {
             const backBtn = document.getElementById("footerBackBtn");
             const nextBtn = document.getElementById("footerNextBtn");
@@ -1687,61 +2122,7 @@
             if (isSubPageOpen) openSubApp(next); else scrollToSlide(next);
         }
 
-        let activeKvCategory = "Traditional & Ancient";
-        let kvAutoFetched = false;
-
-        function renderKhelVerseHub(container) {
-            const cats = Object.keys(khelVerseGamesDB);
-            let html = '<div class="kv-container">' +
-                '<div style="font-size:0.82rem; color:#7dd3fc; font-weight:700; margin-bottom:8px;">🏆 Legal Global Games (Ancient → Modern • Auto-Updated)</div>' +
-                '<div class="kv-cat-row">' +
-                cats.map(c => '<button class="kv-cat-btn ' + (c === activeKvCategory ? 'active' : '') + '" onclick="switchKvCategory(\'' + c + '\')">' + c + '</button>').join("") +
-                '</div><div id="kvGamesList"></div></div>';
-            container.innerHTML = html;
-            renderKvCategoryGames(activeKvCategory);
-            if (!kvAutoFetched) autoFetchLatestLegalGames();
-        }
-
-        function switchKvCategory(cat) {
-            playAppSound();
-            activeKvCategory = cat;
-            const customBox = document.getElementById("subAppCustomContent");
-            if (customBox) renderKhelVerseHub(customBox);
-        }
-
-        function renderKvCategoryGames(cat) {
-            const listBox = document.getElementById("kvGamesList");
-            if (!listBox) return;
-            const games = khelVerseGamesDB[cat] || [];
-            listBox.innerHTML = games.map((g, i) =>
-                '<div class="kv-game-card">' +
-                '<div><div style="font-weight:800; font-size:0.9rem; color:#fff;">' + (i + 1) + '. ' + g.name + '</div>' +
-                '<div style="font-size:0.74rem; color:#94a3b8;">Origin: ' + g.origin + '</div></div>' +
-                '<span class="kv-era-badge">' + g.era + '</span></div>'
-            ).join("");
-        }
-
-        // Free Automatic New Legal Games Feed (Wikidata SPARQL API - Zero Cost)
-        function autoFetchLatestLegalGames() {
-            kvAutoFetched = true;
-            const sparql = "SELECT ?gameLabel WHERE { ?game wdt:P31 wd:Q349 . SERVICE wikibase:label { bd:serviceParam wikibase:language 'en'. } } LIMIT 8";
-            const url = "https://query." + "wikidata.org" + "/sparql?format=json&query=" + encodeURIComponent(sparql);
-            fetch(url).then(r => r.json()).then(data => {
-                const bindings = (data && data.results && data.results.bindings) ? data.results.bindings : [];
-                bindings.forEach(b => {
-                    const gName = b.gameLabel && b.gameLabel.value;
-                    if (gName && !gName.startsWith("Q")) {
-                        const exists = khelVerseGamesDB["Outdoor & Field"].some(x => x.name.toLowerCase() === gName.toLowerCase());
-                        if (!exists) {
-                            khelVerseGamesDB["Outdoor & Field"].push({ name: gName, origin: "🌐 Global Federation", era: "Auto-Synced" });
-                        }
-                    }
-                });
-                if (isSubPageOpen && subApps[currentSlide].id === "khelverse") {
-                    renderKvCategoryGames(activeKvCategory);
-                }
-            }).catch(() => {});
-        }
+        
 
         function getActiveCountryName() {
             return localStorage.getItem("qubix_saved_country") || "🇮🇳 India";
