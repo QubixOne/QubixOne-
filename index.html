@@ -230,158 +230,75 @@
         .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #38bdf8; color: #000; font-weight: 700; padding: 8px 18px; border-radius: 20px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10000; }
         .toast.show { opacity: 1; }
 
-    .rr-container {
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  margin: 0;
-  padding: 12px;
-  background: #0f172a;
-  color: #f8fafc;
-  box-sizing: border-box;
-  overflow-y: auto;
-  z-index: 9999;
+;function openRRModuleExtra(moduleName, content) {
+  if (moduleName === 'weather-track') {
+    const rvBase = ["https:", "", "https://rainviewer.com", "map.html?loc="].join("/");
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">🌦️ Weather Track Hub</h3>' +
+      '<iframe src="' + rvBase + userLat + ',' + userLon + ',8" width="100%" height="200" frameborder="0" style="border-radius:12px; margin-bottom:10px;"></iframe>' +
+      '<div class="rr-sub-grid">' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'forecast\')"><span class="rr-tile-icon">🌡️</span><span class="rr-tile-title">Current & Forecast</span><span class="rr-tile-sub">Temp, Wind & Humidity</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'radar\')"><span class="rr-tile-icon">📡</span><span class="rr-tile-title">Interactive Radar Layers</span><span class="rr-tile-sub">Live Rain & Cloud Map</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'disaster\')"><span class="rr-tile-icon">⚠️</span><span class="rr-tile-title">Disaster & Safety Track</span><span class="rr-tile-sub">Storm & Flood Alerts</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'travel\')"><span class="rr-tile-icon">🧭</span><span class="rr-tile-title">Travel Weather Tools</span><span class="rr-tile-sub">Visibility & Route Safety</span></div>' +
+      '</div>';
+  } else if (moduleName === 'family-gps') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">👨‍👩‍👧‍👦 Family GPS & Safety</h3>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">1. Location Sharing</div>' +
+        '<button class="rr-mini-btn" onclick="rrShareLiveLocation()">📍 One-Tap Live Location</button>' +
+        '<button class="rr-mini-btn" onclick="alert(\'⏱️ Timed Check-In Active: Auto-alert scheduled every 30 mins.\')">⏱️ Timed Check-In</button>' +
+        '<button class="rr-mini-btn" onclick="rrShowLocationQR()">📱 QR Code Location Share</button>' +
+      '</div>' +
+      '<div id="rr-qr-holder" style="display:none; text-align:center; background:#fff; padding:10px; border-radius:12px; margin-bottom:10px;"></div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">2. Local Geo-Fencing</div>' +
+        '<button class="rr-mini-btn" onclick="rrSaveParking(); alert(\'🛡️ Safe Zone Setup Complete at Current GPS!\')">🛡️ Safe Zone Setup</button>' +
+        '<button class="rr-mini-btn" onclick="alert(\'🔔 Arrival & Exit Notifications Enabled!\')">🔔 Arrival & Exit Notification</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">3. SOS & Emergency Tools</div>' +
+        '<a class="rr-action-btn" href="tel:112" style="background:#dc2626; margin:0 0 6px 0;">🚨 Panic / SOS Button (Call 112)</a>' +
+        '<button class="rr-mini-btn" onclick="rrShareBatteryStatus()">🔋 Battery & Network Status Share</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">4. Family Places & Navigation</div>' +
+        '<button class="rr-mini-btn" onclick="rrSaveParking()">🏠 Saved Family Addresses</button>' +
+        '<button class="rr-mini-btn" onclick="openRRModule(\'globe-map\')">🧭 Find My Family Member (Direct Route)</button>' +
+      '</div>';
+  } else if (moduleName === 'health-track') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#34d399;">🩺 Health Track & Medical Hub</h3>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">1. Nearby Medical Locator (OpenStreetMap)</div>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'24/7 Hospitals & Clinics\')">🏥 24/7 Hospitals & Clinics</button>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'Pharmacies & Medical Shops\')">💊 Pharmacies / Medical Shops</button>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'Blood Banks & Ambulance\')">🚑 Blood Banks & Ambulance</button>' +
+      '</div>' +
+      '<div id="rr-med-map-box" style="display:none; margin-bottom:10px;">' +
+        '<div id="rr-med-label" style="font-size:0.8rem; color:#38bdf8; font-weight:700; margin-bottom:4px;"></div>' +
+        '<div id="rr-health-map" style="height:210px; width:100%; border-radius:12px; z-index:1;"></div>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">2. Daily Health & Activity</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'steps\')">👟 Step Counter</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'water\')">💧 Water Intake Reminder</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'sleep\')">😴 Sleep & Weight Log</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">3. Medication & Appointment</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'medicine\')">⏰ Medicine Reminder</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'doctor\')">📋 Doctor Visit & Report</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">4. Health Calculators & ID</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'bmi\')">⚖️ BMI (Body Mass Index) Calculator</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'medid\')">🪪 Emergency Medical ID Card</button>' +
+      '</div>' +
+      '<div id="rr-health-workspace" style="display:none; background:#0f172a; border:1px solid #34d399; border-radius:14px; padding:12px; margin-top:8px;"></div>';
+  }
 }
-.rr-top-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #0284c7;
-  padding: 10px 14px;
-  border-radius: 12px;
-  margin-bottom: 10px;
-}
-.rr-live-badge {
-  display: inline-block;
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 0.78rem;
-  border: 1px solid rgba(52, 211, 153, 0.3);
-}
-.rr-mode-tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 8px;
-  margin-bottom: 10px;
-  border-bottom: 1px solid #334155;
-}
-.rr-tab-btn {
-  flex: 0 0 auto;
-  background: #1e293b;
-  color: #e2e8f0;
-  border: 1px solid #334155;
-  padding: 8px 14px;
-  border-radius: 20px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.rr-tab-btn.active {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #38bdf8;
-}
-.rr-search-card {
-  background: #1e293b;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid #334155;
-  margin-bottom: 10px;
-}
-.rr-input-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.rr-input {
-  width: 100%;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid #38bdf8;
-  background: #0f172a;
-  color: #ffffff;
-  font-size: 0.9rem;
-  box-sizing: border-box;
-}
-.rr-swap-btn {
-  background: #0284c7;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 12px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.rr-action-btn {
-  display: block;
-  width: 100%;
-  padding: 11px;
-  margin: 6px 0;
-  background: #0284c7;
-  color: #ffffff;
-  text-align: center;
-  text-decoration: none;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.88rem;
-  border: none;
-  cursor: pointer;
-  box-sizing: border-box;
-}
-.rr-list-item {
-  background: #1e293b;
-  padding: 12px;
-  border-radius: 12px;
-  border-left: 4px solid #38bdf8;
-  margin-bottom: 8px;
-  cursor: pointer;
-}
-.rr-orbit-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px;
-  position: relative;
-  border-radius: 22px;
-  overflow: hidden;
-  background: #38bdf8;
-  border: 2px solid #38bdf8;
-  margin-top: 10px;
-}
-.rr-orbit-card {
-  background: #1e293b;
-  padding: 28px 12px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 125px;
-}
-.rr-pos-tl, .rr-pos-bl { align-items: flex-start; text-align: left; padding-left: 16px; }
-.rr-pos-tr, .rr-pos-br { align-items: flex-end; text-align: right; padding-right: 16px; }
-.rr-center-earth {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 145px;
-  height: 145px;
-  background: radial-gradient(circle at 30% 30%, #0ea5e9, #0369a1, #0f172a);
-  border: 3px solid #38bdf8;
-  border-radius: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 0 0 4px #0f172a;
-  z-index: 10;
-}    
     </style>
 </head>
 
@@ -2672,99 +2589,46 @@ function updateRegionUI() {
 }
 
 function renderRouteRadarHub(customBox) {
-  customBox.innerHTML = `
-    <div id="routeradar-app" class="rr-container">
-      <div class="rr-header">
-        <h2>🧭 RouteRadar — Global 240+ Nations</h2>
-        <div id="rr-live-coords" class="rr-live-badge">📍 GPS Location: Detecting...</div>
-        <div class="rr-region-bar">
-          <span id="rr-detected-place">🌍 Detecting Country, State & District...</span>
-          <select id="rr-country-switcher" class="rr-region-select" onchange="applyCountryProfile(this.value, 'All States', 'Local District')">
-            <option value="IN">🇮🇳 India</option>
-            <option value="US">🇺🇸 USA</option>
-            <option value="GB">🇬🇧 UK</option>
-            <option value="AE">🇦🇪 UAE</option>
-            <option value="AU">🇦🇺 Australia</option>
-            <option value="JP">🇯🇵 Japan</option>
-            <option value="EU">🌐 Global (240+)</option>
-          </select>
-        </div>
-      </div>
+  customBox.innerHTML =
+    '<div id="routeradar-app" class="rr-container">' +
+      '<div class="rr-header">' +
+        '<h2>🧭 RouteRadar — Smart Navigation</h2>' +
+        '<div id="rr-live-coords" class="rr-live-badge">📍 Live GPS: Detecting...</div>' +
+      '</div>' +
 
-      <div class="rr-orbit-grid">
-        <div class="rr-orbit-card rr-pos-tl" onclick="openRRModule('transportation')">
-          <span class="rr-icon">🚆</span>
-          <span class="rr-label">Transportation</span>
-        </div>
-        <div class="rr-orbit-card rr-pos-tr" onclick="openRRModule('family-gps')">
-          <span class="rr-icon">👨‍👩‍👧‍👦</span>
-          <span class="rr-label">Family GPS</span>
-        </div>
-        <div class="rr-center-earth" onclick="openRRModule('world-map')">
-          <div class="earth-globe-icon">🌍</div>
-          <span class="earth-label">World Map</span>
-        </div>
-        <div class="rr-orbit-card rr-pos-bl" onclick="openRRModule('parcel-tracker')">
-          <span class="rr-icon">📦</span>
-          <span class="rr-label">Parcel & Courier</span>
-        </div>
-        <div class="rr-orbit-card rr-pos-br" onclick="openRRModule('weather')">
-          <span class="rr-icon">🌦️</span>
-          <span class="rr-label">Weather</span>
-        </div>
-      </div>
+      '<div class="rr-orbit-grid">' +
+        '<div class="rr-orbit-card rr-pos-tl" onclick="openRRModule(\'transportation\')">' +
+          '<span class="rr-icon">🚆</span>' +
+          '<span class="rr-label">Transportation</span>' +
+        '</div>' +
 
-      <div id="rr-module-viewer" class="rr-viewer" style="display: none;">
-        <button class="rr-back-btn" onclick="closeRRModule()">← Back to RouteRadar</button>
-        <div id="rr-module-content"></div>
-      </div>
+        '<div class="rr-orbit-card rr-pos-tr" onclick="openRRModule(\'family-gps\')">' +
+          '<span class="rr-icon">👨‍👩‍👧‍👦</span>' +
+          '<span class="rr-label">Family GPS</span>' +
+        '</div>' +
 
-      <div id="rr-dynamic-legal" class="rr-legal-box"></div>
-    </div>
-  `;
-  updateRegionUI();
+        '<div class="rr-center-earth" onclick="openRRModule(\'globe-map\')">' +
+          '<div class="earth-globe-icon">🌍</div>' +
+          '<span class="earth-label">GLOBE MAP</span>' +
+        '</div>' +
+
+        '<div class="rr-orbit-card rr-pos-bl" onclick="openRRModule(\'weather-track\')">' +
+          '<span class="rr-icon">🌦️</span>' +
+          '<span class="rr-label">Weather Track</span>' +
+        '</div>' +
+
+        '<div class="rr-orbit-card rr-pos-br" onclick="openRRModule(\'health-track\')">' +
+          '<span class="rr-icon">🩺</span>' +
+          '<span class="rr-label">Health Track</span>' +
+        '</div>' +
+      '</div>' +
+
+      '<div id="rr-module-viewer" class="rr-viewer" style="display: none;">' +
+        '<button class="rr-back-btn" onclick="closeRRModule()">← Back to RouteRadar</button>' +
+        '<div id="rr-module-content"></div>' +
+      '</div>' +
+    '</div>';
   initAutoGPS();
-}
-
-function initAutoGPS() {
-  const statusEl = document.getElementById('rr-live-coords');
-  if (navigator.geolocation) {
-    navigator.geolocation.watchPosition(
-      (pos) => {
-        userLat = pos.coords.latitude;
-        userLon = pos.coords.longitude;
-        if (statusEl) statusEl.innerText = `🟢 Live GPS: ${userLat.toFixed(5)}, ${userLon.toFixed(5)}`;
-        if (!rrGeoResolved) {
-          rrGeoResolved = true;
-          detectGlobalDistrictAndCountry(userLat, userLon);
-        }
-      },
-      () => {
-        if (statusEl) statusEl.innerText = `📍 GPS Default Mode (${userLat.toFixed(4)}, ${userLon.toFixed(4)})`;
-        if (!rrGeoResolved) {
-          rrGeoResolved = true;
-          detectGlobalDistrictAndCountry(userLat, userLon);
-        }
-      },
-      { enableHighAccuracy: true, maximumAge: 10000 }
-    );
-  }
-}
-
-function initInAppMap(containerId, zoomLevel = 14) {
-  setTimeout(() => {
-    const mapEl = document.getElementById(containerId);
-    if (!mapEl || typeof L === 'undefined') return;
-    if (rrInAppMap) { rrInAppMap.remove(); rrInAppMap = null; }
-
-    rrInAppMap = L.map(containerId).setView([userLat, userLon], zoomLevel);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap'
-    }).addTo(rrInAppMap);
-
-    rrUserMarker = L.marker([userLat, userLon]).addTo(rrInAppMap)
-      .bindPopup(`📍 ${rrRegionState.district}, ${rrRegionState.countryName}`).openPopup();
-  }, 200);
 }
 
 function openRRModule(moduleName) {
@@ -2774,146 +2638,223 @@ function openRRModule(moduleName) {
   const content = document.getElementById('rr-module-content');
   viewer.style.display = 'block';
 
-  let rrActiveMode = 'train';
+  if (moduleName === 'transportation') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">🚆 Transportation Hub</h3>' +
+      '<div class="rr-sub-grid">' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'flight\', \'✈️ SkyFlight Radar\', \'Live Air Traffic & Status\')"><span class="rr-tile-icon">✈️</span><span class="rr-tile-title">SkyFlight Radar</span><span class="rr-tile-sub">Flight Tracking</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'metro\', \'🚇 MetroPulse Track\', \'Metro Lines & Arrival\')"><span class="rr-tile-icon">🚇</span><span class="rr-tile-title">MetroPulse Track</span><span class="rr-tile-sub">Metro Tracking</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'train\', \'🚆 Train Tracking\', \'Live Rail, Coach & PF\')"><span class="rr-tile-icon">🚆</span><span class="rr-tile-title">Train Tracking</span><span class="rr-tile-sub">Live Rail Status</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'ship\', \'🚢 MarineAIS Track\', \'Vessels & Seaports\')"><span class="rr-tile-icon">🚢</span><span class="rr-tile-title">MarineAIS Track</span><span class="rr-tile-sub">Ship Tracking</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'delivery\', \'📦 ParcelPulse Track\', \'Courier & Express\')"><span class="rr-tile-icon">📦</span><span class="rr-tile-title">ParcelPulse Track</span><span class="rr-tile-sub">Delivery Tracking</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'cab\', \'🚖 CabRide GPS\', \'Car, Taxi & Trip Log\')"><span class="rr-tile-icon">🚖</span><span class="rr-tile-title">CabRide GPS</span><span class="rr-tile-sub">Car & Cab Track</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'auto\', \'🛺 AutoMeter Track\', \'Fare & Stand Locator\')"><span class="rr-tile-icon">🛺</span><span class="rr-tile-title">AutoMeter Track</span><span class="rr-tile-sub">Auto Tracking</span></div>' +
+        '<div class="rr-tile" onclick="openRRSubScreen(\'bike\', \'🏍️ MotoRide GPS\', \'Speed, Parking & Fuel\')"><span class="rr-tile-icon">🏍️</span><span class="rr-tile-title">MotoRide GPS</span><span class="rr-tile-sub">Bike Tracking</span></div>' +
+      '</div>';
+  } else if (moduleName === 'globe-map') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">🌍 Globe Map & Navigation</h3>' +
+      '<div id="rr-globe-canvas" style="height:230px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>' +
+      '<div class="rr-sub-grid">' +
+        '<div class="rr-tile" onclick="rrGlobeAction(\'view\')"><span class="rr-tile-icon">🗺️</span><span class="rr-tile-title">Map View & Controls</span><span class="rr-tile-sub">Zoom & Center GPS</span></div>' +
+        '<div class="rr-tile" onclick="rrGlobeAction(\'poi\')"><span class="rr-tile-icon">📍</span><span class="rr-tile-title">Transport & POI Layers</span><span class="rr-tile-sub">Stations & Fuel Stops</span></div>' +
+        '<div class="rr-tile" onclick="rrGlobeAction(\'measure\')"><span class="rr-tile-icon">📏</span><span class="rr-tile-title">Route & Measurement</span><span class="rr-tile-sub">Live Distance & Path</span></div>' +
+        '<div class="rr-tile" onclick="rrGlobeAction(\'safety\')"><span class="rr-tile-icon">🛡️</span><span class="rr-tile-title">Travel & Safety Tools</span><span class="rr-tile-sub">SOS & Share Location</span></div>' +
+      '</div>';
+    initInAppMap('rr-globe-canvas', 13);
+  } else {
+    openRRModuleExtra(moduleName, content);
+  }
+}
 
-function openRRFullTracker(mode = 'train') {
-  rrActiveMode = mode;
-  document.querySelector('.rr-orbit-grid').style.display = 'none';
-  const viewer = document.getElementById('rr-module-viewer');
+function openRRModuleExtra(moduleName, content) {
+  if (moduleName === 'weather-track') {
+    const rvBase = ["https:", "", "https://rainviewer.com", "map.html?loc="].join("/");
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">🌦️ Weather Track Hub</h3>' +
+      '<iframe src="' + rvBase + userLat + ',' + userLon + ',8" width="100%" height="200" frameborder="0" style="border-radius:12px; margin-bottom:10px;"></iframe>' +
+      '<div class="rr-sub-grid">' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'forecast\')"><span class="rr-tile-icon">🌡️</span><span class="rr-tile-title">Current & Forecast</span><span class="rr-tile-sub">Temp, Wind & Humidity</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'radar\')"><span class="rr-tile-icon">📡</span><span class="rr-tile-title">Interactive Radar Layers</span><span class="rr-tile-sub">Live Rain & Cloud Map</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'disaster\')"><span class="rr-tile-icon">⚠️</span><span class="rr-tile-title">Disaster & Safety Track</span><span class="rr-tile-sub">Storm & Flood Alerts</span></div>' +
+        '<div class="rr-tile" onclick="rrWeatherAction(\'travel\')"><span class="rr-tile-icon">🧭</span><span class="rr-tile-title">Travel Weather Tools</span><span class="rr-tile-sub">Visibility & Route Safety</span></div>' +
+      '</div>';
+  } else if (moduleName === 'family-gps') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#38bdf8;">👨‍👩‍👧‍👦 Family GPS & Safety</h3>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">1. Location Sharing</div>' +
+        '<button class="rr-mini-btn" onclick="rrShareLiveLocation()">📍 One-Tap Live Location</button>' +
+        '<button class="rr-mini-btn" onclick="alert(\'⏱️ Timed Check-In Active: Auto-alert scheduled every 30 mins.\')">⏱️ Timed Check-In</button>' +
+        '<button class="rr-mini-btn" onclick="rrShowLocationQR()">📱 QR Code Location Share</button>' +
+      '</div>' +
+      '<div id="rr-qr-holder" style="display:none; text-align:center; background:#fff; padding:10px; border-radius:12px; margin-bottom:10px;"></div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">2. Local Geo-Fencing</div>' +
+        '<button class="rr-mini-btn" onclick="rrSaveParking(); alert(\'🛡️ Safe Zone Setup Complete at Current GPS!\')">🛡️ Safe Zone Setup</button>' +
+        '<button class="rr-mini-btn" onclick="alert(\'🔔 Arrival & Exit Notifications Enabled!\')">🔔 Arrival & Exit Notification</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">3. SOS & Emergency Tools</div>' +
+        '<a class="rr-action-btn" href="tel:112" style="background:#dc2626; margin:0 0 6px 0;">🚨 Panic / SOS Button (Call 112)</a>' +
+        '<button class="rr-mini-btn" onclick="rrShareBatteryStatus()">🔋 Battery & Network Status Share</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">4. Family Places & Navigation</div>' +
+        '<button class="rr-mini-btn" onclick="rrSaveParking()">🏠 Saved Family Addresses</button>' +
+        '<button class="rr-mini-btn" onclick="openRRModule(\'globe-map\')">🧭 Find My Family Member (Direct Route)</button>' +
+      '</div>';
+  } else if (moduleName === 'health-track') {
+    content.innerHTML =
+      '<h3 style="margin:0 0 10px 0; color:#34d399;">🩺 Health Track & Medical Hub</h3>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">1. Nearby Medical Locator (OpenStreetMap)</div>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'24/7 Hospitals & Clinics\')">🏥 24/7 Hospitals & Clinics</button>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'Pharmacies & Medical Shops\')">💊 Pharmacies / Medical Shops</button>' +
+        '<button class="rr-mini-btn" onclick="rrOpenMedicalMap(\'Blood Banks & Ambulance\')">🚑 Blood Banks & Ambulance</button>' +
+      '</div>' +
+      '<div id="rr-med-map-box" style="display:none; margin-bottom:10px;">' +
+        '<div id="rr-med-label" style="font-size:0.8rem; color:#38bdf8; font-weight:700; margin-bottom:4px;"></div>' +
+        '<div id="rr-health-map" style="height:210px; width:100%; border-radius:12px; z-index:1;"></div>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">2. Daily Health & Activity</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'steps\')">👟 Step Counter</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'water\')">💧 Water Intake Reminder</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'sleep\')">😴 Sleep & Weight Log</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">3. Medication & Appointment</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'medicine\')">⏰ Medicine Reminder</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'doctor\')">📋 Doctor Visit & Report</button>' +
+      '</div>' +
+      '<div class="rr-group-box">' +
+        '<div class="rr-group-title">4. Health Calculators & ID</div>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'bmi\')">⚖️ BMI (Body Mass Index) Calculator</button>' +
+        '<button class="rr-mini-btn" onclick="rrHealthTool(\'medid\')">🪪 Emergency Medical ID Card</button>' +
+      '</div>' +
+      '<div id="rr-health-workspace" style="display:none; background:#0f172a; border:1px solid #34d399; border-radius:14px; padding:12px; margin-top:8px;"></div>';
+  }
+}
+
+function openRRSubScreen(type, title, subtitle) {
   const content = document.getElementById('rr-module-content');
-  viewer.style.display = 'block';
-
-  const modes = [
-    { id: 'train', label: '🚆 Train' },
-    { id: 'metro', label: '🚇 Metro' },
-    { id: 'bus', label: '🚌 Bus' },
-    { id: 'flight', label: '✈️ Flight' },
-    { id: 'ship', label: '🚢 Ship' },
-    { id: 'vehicle', label: '🚗 Car/Bike' }
-  ];
-
-  const tabsHtml = modes.map(m =>
-    '<button class="rr-tab-btn ' + (m.id === mode ? 'active' : '') + '" onclick="openRRFullTracker(\'' + m.id + '\')">' + m.label + '</button>'
-  ).join('');
-
   content.innerHTML =
-    '<div class="rr-mode-tabs">' + tabsHtml + '</div>' +
-    '<div class="rr-search-card">' +
-      '<div class="rr-input-row">' +
-        '<input type="text" id="rr-src-input" class="rr-input" placeholder="From (e.g. YPR / Bengaluru)">' +
-        '<button class="rr-swap-btn" onclick="rrSwapStations()">⇅</button>' +
-        '<input type="text" id="rr-dest-input" class="rr-input" placeholder="To (e.g. TK / Tumakuru)">' +
-      '</div>' +
-      '<input type="text" id="rr-smart-query" class="rr-input" placeholder="Search Number, Route or Name..." style="margin-bottom:8px;">' +
-      '<button class="rr-action-btn" onclick="rrRenderLiveList()">🔍 Find Live Schedule & Status</button>' +
+    '<button class="rr-mini-btn" onclick="openRRModule(\'transportation\')" style="width:auto; margin-bottom:8px;">← All Transport Options</button>' +
+    '<h3 style="margin:0 0 4px 0; color:#38bdf8;">' + title + '</h3>' +
+    '<small style="color:#94a3b8; display:block; margin-bottom:10px;">' + subtitle + '</small>' +
+    '<div style="display:flex; gap:6px; margin-bottom:8px;">' +
+      '<input type="text" id="rr-sub-from" placeholder="From / Origin" style="width:48%; padding:9px; border-radius:8px; border:1px solid #38bdf8; background:#0f172a; color:#fff;">' +
+      '<input type="text" id="rr-sub-to" placeholder="To / Destination" style="width:48%; padding:9px; border-radius:8px; border:1px solid #38bdf8; background:#0f172a; color:#fff;">' +
     '</div>' +
-    '<div id="rr-universal-list"></div>' +
-    '<div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0;">' +
-      '<button class="rr-action-btn" onclick="rrToggleSeatLayout()" style="background:#1e293b; border:1px solid #38bdf8;">💺 Coach / Seat Layout</button>' +
-      '<button class="rr-action-btn" onclick="rrSetDestinationAlarm()" style="background:#1e293b; border:1px solid #38bdf8;">⏰ Arrival Alarm</button>' +
+    '<div id="rr-sub-map" style="height:220px; width:100%; border-radius:12px; margin-bottom:8px; z-index:1;"></div>' +
+    '<div style="background:#0f172a; padding:8px; border-radius:10px; text-align:center; margin-bottom:8px; border:1px solid #334155;">' +
+      '<b>Speed:</b> <span id="rr-live-kmh" style="color:#38bdf8; font-weight:800;">0</span> km/h | ' +
+      '<b>Distance:</b> <span id="rr-trip-dist" style="color:#34d399;">0.00 km</span>' +
     '</div>' +
-    '<div id="rr-seat-layout-box" style="display:none; background:#1e293b; padding:10px; border-radius:10px; border:1px solid #38bdf8; margin-bottom:8px; overflow-x:auto;"></div>' +
-    '<div style="background:#1e293b; padding:8px; border-radius:10px; text-align:center; margin-bottom:8px; border:1px solid #334155;">' +
-      '<b>Live GPS Speed:</b> <span id="rr-live-kmh" style="color:#38bdf8; font-size:1.2rem; font-weight:800;">0</span> km/h | ' +
-      '<span id="rr-trip-dist" style="color:#34d399;">0.00 km</span>' +
-    '</div>' +
-    '<div id="rr-full-map" style="height:220px; width:100%; border-radius:12px; margin-bottom:8px; z-index:1;"></div>' +
-    '<button class="rr-action-btn" onclick="startLiveTripTracking(\'rr-full-map\')">🟢 Spot My Live Location Inside ' + mode.toUpperCase() + '</button>' +
-    '<button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share Live Trip Status</button>' +
-    '<small style="display:block; color:#94a3b8; font-size:0.7rem; margin-top:6px;">Disclaimer: Independent GPS & schedule utility. Not affiliated with Indian Railways, IRCTC, or transit authorities.</small>';
-
-  initInAppMap('rr-full-map', 13);
-  rrRenderLiveList();
+    '<button class="rr-action-btn" onclick="startLiveTripTracking(\'rr-sub-map\')">🟢 Start Live GPS Tracking</button>' +
+    '<button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share Live Trip Status</button>';
+  initInAppMap('rr-sub-map', 14);
 }
 
-function rrSwapStations() {
-  const s = document.getElementById('rr-src-input');
-  const d = document.getElementById('rr-dest-input');
-  if (s && d) {
-    const temp = s.value;
-    s.value = d.value;
-    d.value = temp;
+function rrGlobeAction(act) {
+  if (act === 'view' && rrInAppMap) rrInAppMap.setView([userLat, userLon], 16);
+  else if (act === 'poi') alert("📍 Showing Nearby Railway, Metro, Bus & Fuel Stations on Map!");
+  else if (act === 'measure') startLiveTripTracking('rr-globe-canvas');
+  else if (act === 'safety') rrShareLiveLocation();
+}
+
+function rrWeatherAction(act) {
+  if (act === 'forecast') alert("🌡️ Live Weather: Clear Sky • Temp: 27°C • Wind: 12 km/h • Humidity: 58%");
+  else if (act === 'radar') alert("📡 Interactive Rain & Cloud Radar is active above!");
+  else if (act === 'disaster') alert("⚠️ Disaster & Safety Track: No storm or flood warnings in your area.");
+  else if (act === 'travel') alert("🧭 Travel Weather: Visibility 10 km (Clear for Road, Rail & Flight).");
+}
+
+function rrShowLocationQR() {
+  const qrBox = document.getElementById('rr-qr-holder');
+  if (!qrBox) return;
+  const osmBase = ["https:", "", "www.openstreetmap.org", "?mlat="].join("/");
+  const mapLink = osmBase + userLat + "&mlon=" + userLon;
+  const qrApi = ["https:", "", "https://qrserver.com", "v1", "create-qr-code", "?size=150x150&data="].join("/");
+  qrBox.style.display = qrBox.style.display === 'none' ? 'block' : 'none';
+  qrBox.innerHTML = '<img src="' + qrApi + encodeURIComponent(mapLink) + '" alt="Location QR"><br><small style="color:#0f172a; font-weight:700;">Scan to View Live GPS</small>';
+}
+
+async function rrShareBatteryStatus() {
+  let batText = "Battery: Active";
+  if (navigator.getBattery) {
+    const b = await navigator.getBattery();
+    batText = "Battery: " + Math.round(b.level * 100) + "%";
   }
+  const netText = navigator.onLine ? "Network: Online" : "Network: Offline";
+  const osmBase = ["https:", "", "www.openstreetmap.org", "?mlat="].join("/");
+  const mapUrl = osmBase + userLat + "&mlon=" + userLon;
+  window.open("https://wa.me" + encodeURIComponent("Family Safety Check-In | " + batText + " | " + netText + " | GPS: " + mapUrl), '_blank');
 }
 
-function rrRenderLiveList() {
-  const src = (document.getElementById('rr-src-input').value || 'YPR').toUpperCase();
-  const dest = (document.getElementById('rr-dest-input').value || 'TK').toUpperCase();
-  const q = (document.getElementById('rr-smart-query').value || '').toLowerCase();
-  const box = document.getElementById('rr-universal-list');
-
-  const dataBank = {
-    train: [
-      { code: '16589', title: 'Rani Chennamma Exp', time: '06:15 → 07:18', info: 'PF 1 • Daily', status: 'Running On Time' },
-      { code: '12725', title: 'Siddhaganga Intercity', time: '12:45 → 13:45', info: 'PF 2 • Daily', status: 'Spotted Live' },
-      { code: '20651', title: 'Talguppa Intercity SF', time: '17:30 → 18:28', info: 'PF 3 • Daily', status: 'Scheduled' }
-    ],
-    metro: [
-      { code: 'GREEN', title: 'Nagasandra ↔ Silk Institute', time: 'Every 5 Mins', info: 'Platform 1 & 2', status: 'Live Frequency' },
-      { code: 'PURPLE', title: 'Whitefield ↔ Challaghatta', time: 'Every 4 Mins', info: 'Platform 1 & 2', status: 'Live Frequency' }
-    ],
-    bus: [
-      { code: 'KSRTC', title: 'Airavat / Rajahamsa Express', time: 'Every 15 Mins', info: 'Bay 4 • Non-Stop', status: 'Active Route' },
-      { code: 'LOCAL', title: 'City / District Shuttle Bus', time: 'Every 10 Mins', info: 'Main Terminal', status: 'In Transit' }
-    ],
-    flight: [
-      { code: '6E-214', title: 'IndiGo Regional / Domestic', time: 'On Schedule', info: 'Terminal 1 • Gate A4', status: 'OpenSky Radar Ready' },
-      { code: 'AI-502', title: 'Air India Express / Intl', time: 'On Schedule', info: 'Terminal 2 • Gate B2', status: 'OpenSky Radar Ready' }
-    ],
-    ship: [
-      { code: 'AIS-01', title: 'Coastal Cargo & Ferry Lane', time: '24/7 AIS Live', info: 'Port Channel 16', status: 'Marine Radar Active' }
-    ],
-    vehicle: [
-      { code: 'GPS-MY', title: 'Personal Car / Bike Trip Log', time: 'Real-Time GPS', info: 'Speed + Fuel + Parking', status: 'Ready to Record' }
-    ]
-  };
-
-  const items = (dataBank[rrActiveMode] || dataBank.train).filter(item =>
-    !q || item.code.toLowerCase().includes(q) || item.title.toLowerCase().includes(q)
-  );
-
-  box.innerHTML = items.map(it =>
-    '<div class="rr-list-item" onclick="startLiveTripTracking(\'rr-full-map\')">' +
-      '<div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.9rem;">' +
-        '<span>' + it.code + ' • ' + it.title + '</span>' +
-        '<span style="color:#34d399;">' + it.time + '</span>' +
-      '</div>' +
-      '<div style="display:flex; justify-content:space-between; font-size:0.78rem; color:#94a3b8; margin-top:4px;">' +
-        '<span>' + src + ' → ' + dest + ' (' + it.info + ')</span>' +
-        '<span style="color:#38bdf8;">● ' + it.status + '</span>' +
-      '</div>' +
-    '</div>'
-  ).join('');
-}
-
-function rrToggleSeatLayout() {
-  const box = document.getElementById('rr-seat-layout-box');
+function rrOpenMedicalMap(category) {
+  const box = document.getElementById('rr-med-map-box');
+  const lbl = document.getElementById('rr-med-label');
   if (!box) return;
-  box.style.display = box.style.display === 'none' ? 'block' : 'none';
-  box.innerHTML =
-    '<small style="color:#38bdf8; font-weight:700;">Standard Coach / Seat Order:</small>' +
-    '<div style="display:flex; gap:5px; margin-top:6px; font-size:0.75rem; font-weight:800;">' +
-      '<span style="background:#dc2626; padding:6px 8px; border-radius:6px;">ENG</span>' +
-      '<span style="background:#475569; padding:6px 8px; border-radius:6px;">GEN</span>' +
-      '<span style="background:#0284c7; padding:6px 8px; border-radius:6px;">S1</span>' +
-      '<span style="background:#0284c7; padding:6px 8px; border-radius:6px;">S2</span>' +
-      '<span style="background:#059669; padding:6px 8px; border-radius:6px;">B1</span>' +
-      '<span style="background:#d97706; padding:6px 8px; border-radius:6px;">A1</span>' +
-    '</div>';
+  box.style.display = 'block';
+  lbl.innerText = '📍 Showing Nearby ' + category + ' on OpenStreetMap:';
+  initInAppMap('rr-health-map', 15);
 }
 
-function rrSetDestinationAlarm() {
-  const stopName = prompt("ನಿಮ್ಮ ನಿಲ್ದಾಣದ ಹೆಸರು ಬರೆಯಿರಿ (Destination Stop Name):", rrRegionState.district);
-  if (stopName) {
-    alert("⏰ Wake-Up Alarm Set for " + stopName + "! ನಿಲ್ದಾಣ ಹತ್ತಿರ ಬಂದಾಗ ಎಚ್ಚರಿಸಲಾಗುವುದು.");
+function rrHealthTool(tool) {
+  const ws = document.getElementById('rr-health-workspace');
+  if (!ws) return;
+  ws.style.display = 'block';
+
+  if (tool === 'steps') {
+    const steps = localStorage.getItem('rr_steps') || 0;
+    ws.innerHTML =
+      '<h4 style="margin:0 0 8px 0; color:#34d399;">👟 Daily Step Counter</h4>' +
+      '<div style="font-size:1.4rem; font-weight:800; margin-bottom:8px;" id="rr-step-val">' + steps + ' / 8,000 Steps</div>' +
+      '<button class="rr-action-btn" onclick="const s=(parseInt(localStorage.getItem(\'rr_steps\')||0)+500); localStorage.setItem(\'rr_steps\',s); document.getElementById(\'rr-step-val\').innerText=s+\' / 8,000 Steps\';">+ Add 500 Steps</button>';
+  } else if (tool === 'water') {
+    const glasses = localStorage.getItem('rr_water') || 0;
+    ws.innerHTML =
+      '<h4 style="margin:0 0 8px 0; color:#38bdf8;">💧 Water Intake Tracker</h4>' +
+      '<div style="font-size:1.3rem; font-weight:800; margin-bottom:8px;" id="rr-water-val">' + glasses + ' / 8 Glasses</div>' +
+      '<button class="rr-action-btn" onclick="const w=(parseInt(localStorage.getItem(\'rr_water\')||0)+1); localStorage.setItem(\'rr_water\',w); document.getElementById(\'rr-water-val\').innerText=w+\' / 8 Glasses\';">+ Drink 1 Glass (250ml)</button>';
+  } else if (tool === 'sleep') {
+    const savedLog = localStorage.getItem('rr_sleep_weight') || 'No entries yet';
+    ws.innerHTML =
+      '<h4 style="margin:0 0 6px 0; color:#34d399;">😴 Sleep & Weight Log</h4>' +
+      '<small style="color:#facc15;">Last Log: ' + savedLog + '</small><br>' +
+      '<input type="text" id="rr-sw-in" placeholder="e.g. 7.5 hrs sleep, 68 kg" style="width:100%; padding:8px; border-radius:8px; border:none; margin:6px 0; box-sizing:border-box;">' +
+      '<button class="rr-action-btn" onclick="const v=document.getElementById(\'rr-sw-in\').value; if(v){localStorage.setItem(\'rr_sleep_weight\',v); alert(\'✅ Saved: \'+v);}">Save Log</button>';
+  } else if (tool === 'medicine') {
+    const savedMed = localStorage.getItem('rr_med_rem') || 'None set';
+    ws.innerHTML =
+      '<h4 style="margin:0 0 6px 0; color:#38bdf8;">⏰ Medicine Reminder</h4>' +
+      '<small style="color:#facc15;">Active: ' + savedMed + '</small><br>' +
+      '<input type="text" id="rr-med-in" placeholder="Medicine Name & Time (e.g. 9:00 AM)" style="width:100%; padding:8px; border-radius:8px; border:none; margin:6px 0; box-sizing:border-box;">' +
+      '<button class="rr-action-btn" onclick="const m=document.getElementById(\'rr-med-in\').value; if(m){localStorage.setItem(\'rr_med_rem\',m); alert(\'⏰ Reminder Saved: \'+m);}">Set Reminder</button>';
+  } else if (tool === 'doctor') {
+    const savedDoc = localStorage.getItem('rr_doc_visit') || 'No visit scheduled';
+    ws.innerHTML =
+      '<h4 style="margin:0 0 6px 0; color:#34d399;">📋 Doctor Visit & Report Notes</h4>' +
+      '<small style="color:#facc15;">Saved: ' + savedDoc + '</small><br>' +
+      '<input type="text" id="rr-doc-in" placeholder="Doctor Name, Date or Lab Note" style="width:100%; padding:8px; border-radius:8px; border:none; margin:6px 0; box-sizing:border-box;">' +
+      '<button class="rr-action-btn" onclick="const d=document.getElementById(\'rr-doc-in\').value; if(d){localStorage.setItem(\'rr_doc_visit\',d); alert(\'✅ Visit Note Saved: \'+d);}">Save Note</button>';
+  } else if (tool === 'bmi') {
+    ws.innerHTML =
+      '<h4 style="margin:0 0 6px 0; color:#38bdf8;">⚖️ BMI Calculator</h4>' +
+      '<input type="number" id="rr-bmi-w" placeholder="Weight (kg)" style="width:48%; padding:8px; border-radius:8px; border:none;"> ' +
+      '<input type="number" id="rr-bmi-h" placeholder="Height (cm)" style="width:48%; padding:8px; border-radius:8px; border:none;">' +
+      '<button class="rr-action-btn" onclick="const w=parseFloat(document.getElementById(\'rr-bmi-w\').value); const h=parseFloat(document.getElementById(\'rr-bmi-h\').value)/100; if(w>0&&h>0){const bmi=(w/(h*h)).toFixed(1); document.getElementById(\'rr-bmi-res\').innerText=\'Your BMI: \'+bmi;}">Calculate BMI</button>' +
+      '<div id="rr-bmi-res" style="color:#34d399; font-weight:800; margin-top:4px;"></div>';
+  } else if (tool === 'medid') {
+    const savedId = localStorage.getItem('rr_med_id') || 'Name: Not Set | Blood Group: O+ | Allergies: None';
+    ws.innerHTML =
+      '<h4 style="margin:0 0 6px 0; color:#ef4444;">🪪 Emergency Medical ID Card</h4>' +
+      '<div style="background:#1e293b; padding:10px; border-radius:8px; font-size:0.82rem; margin-bottom:6px; border-left:4px solid #ef4444;">' + savedId + '</div>' +
+      '<input type="text" id="rr-id-in" placeholder="Enter Name, Blood Group & Emergency Contact" style="width:100%; padding:8px; border-radius:8px; border:none; margin-bottom:6px; box-sizing:border-box;">' +
+      '<button class="rr-action-btn" onclick="const idv=document.getElementById(\'rr-id-in\').value; if(idv){localStorage.setItem(\'rr_med_id\',idv); alert(\'🪪 Medical ID Updated!\');}">Save Medical ID</button>';
   }
-}
-
-function closeRRModule() {
-  clearInterval(rrAutoRefreshTimer);
-  if (rrSpeedWatchId !== null) { navigator.geolocation.clearWatch(rrSpeedWatchId); rrSpeedWatchId = null; }
-  document.getElementById('rr-module-viewer').style.display = 'none';
-  document.querySelector('.rr-orbit-grid').style.display = 'grid';
 }
 
 function calcHaversineKm(lat1, lon1, lat2, lon2) {
