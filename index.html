@@ -2824,7 +2824,7 @@ function openRRModulePart2(moduleName, content) {
       <button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share My Exact Coordinates</button>`;
     initInAppMap('rr-world-map', moduleName === 'world-map' ? 5 : 15);
   } else if (moduleName === 'weather') {
-    const rvBase = ["https:", "", "rainviewer.com", "map.html?loc="].join("/");
+    const rvBase = ["https://rainviewer.com"", "map.html?loc="].join("/");
 content.innerHTML = `<h3>🌦️ Live Weather & Rain Radar (${rrRegionState.district})</h3><iframe src="${rvBase}${userLat},${userLon},8&oFa=0&oC=0&oU=0&oCS=1&oF=0&oAP=0&c=3&o=83&lm=1&layer=radar&sm=1&sn=1" width="100%" height="320" frameborder="0" style="border-radius:12px;"></iframe>`;
   } else if (moduleName === 'parcel-tracker') {
     content.innerHTML = `
