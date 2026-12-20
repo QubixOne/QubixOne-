@@ -2795,61 +2795,64 @@ function openRRModule(moduleName) {
 }
 
 function openRRModulePart2(moduleName, content) {
+function openRRModulePart2(moduleName, content) {
   if (moduleName === 'my-vehicles') {
     const savedDocDate = localStorage.getItem('rr_doc_reminder') || 'Not Set';
-    content.innerHTML = `
-      <h3>🚗 My Vehicle GPS (${rrRegionState.countryName})</h3>
-      <div style="background:#0f172a; padding:12px; border-radius:12px; text-align:center; margin-bottom:10px; border:1px solid #38bdf8;">
-        <span style="font-size:2rem; font-weight:800; color:#38bdf8;" id="rr-live-kmh">0</span> <small>km/h</small><br>
-        <small id="rr-trip-dist" style="color:#34d399;">Trip Distance: 0.00 km</small>
-      </div>
-      <div id="rr-vehicle-map" style="height:200px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
-      <button class="rr-action-btn" onclick="startLiveTripTracking('rr-vehicle-map')">▶️ Start Live Trip & Speed Tracker</button>
-      <button class="rr-action-btn" onclick="rrSaveParking()">🅿️ Save Parked Vehicle Location</button>
-      <button class="rr-action-btn" onclick="rrShowParkedOnMap()">🧭 Show Parked Vehicle on Map</button>
-      <div style="background:#0f172a; padding:10px; border-radius:10px; margin:10px 0;">
-        <h4 style="margin:0 0 6px 0;">⛽ Fuel Calculator (${rrRegionState.currency}${rrRegionState.fuelPrice}/Unit)</h4>
-        <input type="number" id="rr-km-input" placeholder="Distance (km)" style="width:45%; padding:8px; border-radius:6px; border:none;">
-        <input type="number" id="rr-mileage-input" placeholder="Mileage (km/l)" style="width:45%; padding:8px; border-radius:6px; border:none;">
-        <button class="rr-action-btn" onclick="rrCalcFuel()">Calculate Fuel Cost</button>
-        <p id="rr-fuel-output" style="color:#34d399; font-weight:600; margin:4px 0 0 0;"></p>
-      </div>
-      <div style="background:#0f172a; padding:10px; border-radius:10px; margin:10px 0;">
-        <h4 style="margin:0 0 6px 0;">📅 Insurance / Inspection Expiry Reminder</h4>
-        <small style="color:#facc15;">Saved Date: ${savedDocDate}</small><br>
-        <input type="date" id="rr-doc-date" style="padding:6px; border-radius:6px; border:none; margin-top:6px;">
-        <button class="rr-action-btn" onclick="rrSaveDocDate()">Save Reminder Date</button>
-      </div>
-      <a class="rr-action-btn" href="${rrRegionState.govPortalUrl}" target="_blank">${rrRegionState.govPortalName}</a>`;
+    content.innerHTML =
+      '<h3>🚗 My Vehicle GPS (' + rrRegionState.countryName + ')</h3>' +
+      '<div style="background:#0f172a; padding:12px; border-radius:12px; text-align:center; margin-bottom:10px; border:1px solid #38bdf8;">' +
+        '<span style="font-size:2rem; font-weight:800; color:#38bdf8;" id="rr-live-kmh">0</span> <small>km/h</small><br>' +
+        '<small id="rr-trip-dist" style="color:#34d399;">Trip Distance: 0.00 km</small>' +
+      '</div>' +
+      '<div id="rr-vehicle-map" style="height:200px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>' +
+      '<button class="rr-action-btn" onclick="startLiveTripTracking(\'rr-vehicle-map\')">▶️ Start Live Trip & Speed Tracker</button>' +
+      '<button class="rr-action-btn" onclick="rrSaveParking()">🅿️ Save Parked Vehicle Location</button>' +
+      '<button class="rr-action-btn" onclick="rrShowParkedOnMap()">🧭 Show Parked Vehicle on Map</button>' +
+      '<div style="background:#0f172a; padding:10px; border-radius:10px; margin:10px 0;">' +
+        '<h4 style="margin:0 0 6px 0;">⛽ Fuel Calculator (' + rrRegionState.currency + rrRegionState.fuelPrice + '/Unit)</h4>' +
+        '<input type="number" id="rr-km-input" placeholder="Distance (km)" style="width:45%; padding:8px; border-radius:6px; border:none;">' +
+        '<input type="number" id="rr-mileage-input" placeholder="Mileage (km/l)" style="width:45%; padding:8px; border-radius:6px; border:none;">' +
+        '<button class="rr-action-btn" onclick="rrCalcFuel()">Calculate Fuel Cost</button>' +
+        '<p id="rr-fuel-output" style="color:#34d399; font-weight:600; margin:4px 0 0 0;"></p>' +
+      '</div>' +
+      '<div style="background:#0f172a; padding:10px; border-radius:10px; margin:10px 0;">' +
+        '<h4 style="margin:0 0 6px 0;">📅 Insurance / Inspection Expiry Reminder</h4>' +
+        '<small style="color:#facc15;">Saved Date: ' + savedDocDate + '</small><br>' +
+        '<input type="date" id="rr-doc-date" style="padding:6px; border-radius:6px; border:none; margin-top:6px;">' +
+        '<button class="rr-action-btn" onclick="rrSaveDocDate()">Save Reminder Date</button>' +
+      '</div>' +
+      '<a class="rr-action-btn" href="' + rrRegionState.govPortalUrl + '" target="_blank">' + rrRegionState.govPortalName + '</a>';
     initInAppMap('rr-vehicle-map', 15);
   } else if (moduleName === 'emergency-hub') {
-    content.innerHTML = `
-      <h3>🆘 Local Emergency (${rrRegionState.district}, ${rrRegionState.countryName})</h3>
-      <a class="rr-action-btn" href="tel:${rrRegionState.police}" style="background:#dc2626;">🚓 Call Police Emergency (${rrRegionState.police})</a>
-      <a class="rr-action-btn" href="tel:${rrRegionState.ambulance}" style="background:#dc2626;">🚑 Call Ambulance / Medical (${rrRegionState.ambulance})</a>
-      <a class="rr-action-btn" href="tel:${rrRegionState.fire}" style="background:#b91c1c;">🚒 Call Fire Rescue (${rrRegionState.fire})</a>
-      <button class="rr-action-btn" onclick="rrShareLiveLocation()">📍 Share Emergency Live GPS via WhatsApp</button>`;
+    content.innerHTML =
+      '<h3>🆘 Local Emergency (' + rrRegionState.district + ', ' + rrRegionState.countryName + ')</h3>' +
+      '<a class="rr-action-btn" href="tel:' + rrRegionState.police + '" style="background:#dc2626;">🚓 Call Police Emergency (' + rrRegionState.police + ')</a>' +
+      '<a class="rr-action-btn" href="tel:' + rrRegionState.ambulance + '" style="background:#dc2626;">🚑 Call Ambulance / Medical (' + rrRegionState.ambulance + ')</a>' +
+      '<a class="rr-action-btn" href="tel:' + rrRegionState.fire + '" style="background:#b91c1c;">🚒 Call Fire Rescue (' + rrRegionState.fire + ')</a>' +
+      '<button class="rr-action-btn" onclick="rrShareLiveLocation()">📍 Share Emergency Live GPS via WhatsApp</button>';
   } else if (moduleName === 'world-map' || moduleName === 'nearby-transit') {
-    content.innerHTML = `
-      <h3>🌍 World Map (${rrRegionState.district}, ${rrRegionState.state})</h3>
-      <div id="rr-world-map" style="height:320px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
-      <button class="rr-action-btn" onclick="startLiveTripTracking('rr-world-map')">📍 Track My Live Movement on Map</button>
-      <button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share My Exact Coordinates</button>`;
+    content.innerHTML =
+      '<h3>🌍 World Map (' + rrRegionState.district + ', ' + rrRegionState.state + ')</h3>' +
+      '<div id="rr-world-map" style="height:320px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>' +
+      '<button class="rr-action-btn" onclick="startLiveTripTracking(\'rr-world-map\')">📍 Track My Live Movement on Map</button>' +
+      '<button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share My Exact Coordinates</button>';
     initInAppMap('rr-world-map', moduleName === 'world-map' ? 5 : 15);
   } else if (moduleName === 'weather') {
-    const rvBase = ["https:", "", "www.rainviewer.com", "map.html?loc="].join("/");
-content.innerHTML = '<h3>🌦️ Live Weather & Rain Radar</h3><iframe src="' + rvBase + userLat + ',' + userLon + ',8" width="100%" height="320" frameborder="0" style="border-radius:12px;"></iframe>';
-      <h3>📦 Global & Local Parcel Tracking</h3>
-      <a class="rr-action-btn" href="https://17track.net" target="_blank">🌐 17TRACK (240+ Countries Universal Courier)</a>
-      <a class="rr-action-btn" href="https://dhl.com" target="_blank">✈️ DHL Global Express Tracking</a>
-      <a class="rr-action-btn" href="https://fedex.com" target="_blank">📦 FedEx International Tracking</a>
-      <a class="rr-action-btn" href="https://indiapost.gov.in" target="_blank">📮 India Post Speed Post</a>`;
+    const rvBase = ["https:", "", "https://rainviewer.com", "map.html?loc="].join("/");
+    content.innerHTML = '<h3>🌦️ Live Weather & Rain Radar</h3><iframe src="' + rvBase + userLat + ',' + userLon + ',8" width="100%" height="320" frameborder="0" style="border-radius:12px;"></iframe>';
+  } else if (moduleName === 'parcel-tracker') {
+    content.innerHTML =
+      '<h3>📦 Global & Local Parcel Tracking</h3>' +
+      '<a class="rr-action-btn" href="https://17track.net" target="_blank">🌐 17TRACK (240+ Countries Universal Courier)</a>' +
+      '<a class="rr-action-btn" href="https://dhl.com" target="_blank">✈️ DHL Global Express Tracking</a>' +
+      '<a class="rr-action-btn" href="https://fedex.com" target="_blank">📦 FedEx International Tracking</a>' +
+      '<a class="rr-action-btn" href="https://indiapost.gov.in" target="_blank">📮 India Post Speed Post</a>';
   } else if (moduleName === 'family-gps') {
-    content.innerHTML = `
-      <h3>👨‍👩‍👧‍👦 Family GPS Live Tracker</h3>
-      <div id="rr-family-map" style="height:240px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
-      <button class="rr-action-btn" onclick="startLiveTripTracking('rr-family-map')">🟢 Activate Live Family Beacon</button>
-      <button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Send Live GPS Link to Family</button>`;
+    content.innerHTML =
+      '<h3>👨‍👩‍👧‍👦 Family GPS Live Tracker</h3>' +
+      '<div id="rr-family-map" style="height:240px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>' +
+      '<button class="rr-action-btn" onclick="startLiveTripTracking(\'rr-family-map\')">🟢 Activate Live Family Beacon</button>' +
+      '<button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Send Live GPS Link to Family</button>';
     initInAppMap('rr-family-map', 15);
   }
 }
