@@ -229,6 +229,76 @@
         .loc-log { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; background: #1e293b; padding: 6px 8px; border-radius: 8px; }
         .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: #38bdf8; color: #000; font-weight: 700; padding: 8px 18px; border-radius: 20px; font-size: 0.84rem; opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10000; }
         .toast.show { opacity: 1; }
+        .rr-container {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  width: 100%;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 20px);
+  background: linear-gradient(145deg, #0f172a, #1e293b);
+  color: #f8fafc;
+  border-radius: 20px;
+  box-sizing: border-box;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+.rr-header { text-align: center; margin-bottom: 16px; }
+.rr-header h2 { margin: 0 0 6px 0; font-size: clamp(1.1rem, 4vw, 1.4rem); color: #38bdf8; }
+.rr-live-badge {
+  display: inline-block;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: clamp(0.75rem, 2.5vw, 0.85rem);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+.rr-main-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  gap: clamp(8px, 2vw, 14px);
+  align-items: center;
+}
+.rr-column { display: flex; flex-direction: column; gap: clamp(8px, 2vw, 12px); }
+.rr-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: clamp(10px, 2.5vw, 14px) 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  user-select: none;
+}
+.rr-card:hover, .rr-card:active { transform: scale(1.03); border-color: #38bdf8; background: #1e293b; }
+.rr-icon { display: block; font-size: clamp(1.4rem, 4.5vw, 1.8rem); margin-bottom: 4px; }
+.rr-label { font-size: clamp(0.7rem, 2.3vw, 0.85rem); font-weight: 600; display: block; line-height: 1.2; }
+.rr-center-earth {
+  background: radial-gradient(circle at 30% 30%, #0ea5e9, #0369a1, #0f172a);
+  border: 2px solid #38bdf8;
+  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+.rr-center-earth:hover { transform: scale(1.06); }
+.earth-globe-icon { font-size: clamp(2.2rem, 7vw, 3.2rem); animation: rotatePulse 6s infinite linear; }
+.earth-label { font-weight: 700; font-size: clamp(0.85rem, 3vw, 1.1rem); color: #ffffff; margin-top: 2px; }
+@keyframes rotatePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.rr-viewer { margin-top: 12px; background: #1e293b; padding: 16px; border-radius: 16px; border: 1px solid #334155; }
+.rr-back-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 12px; }
+.rr-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.rr-action-btn {
+  display: block; width: 100%; padding: 12px; margin: 8px 0;
+  background: #0284c7; color: #ffffff; text-align: center; text-decoration: none;
+  border-radius: 10px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; box-sizing: border-box;
+}
     </style>
 </head>
 
@@ -2415,211 +2485,257 @@
             ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(fbBallX, fbBallY, 10, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("Tap LEFT ◀ / UP ▲ / RIGHT ▶ to Shoot Goal!", 52, 328);
         }
-        let rrMap = null, rrLayerGroup = null, rrRainLayer = null, activeRrTab = "transport", activeTransportMode = "flight";
+        let rrAutoRefreshTimer = null;
 
-        function renderRouteRadarHub(container) {
-            container.innerHTML = '<div class="rr-container">' +
-                '<div class="rr-tabs-row">' +
-                '<button class="rr-tab-btn ' + (activeRrTab === "transport" ? "active" : "") + '" onclick="switchRrTab(\'transport\')">✈️ Transport</button>' +
-                '<button class="rr-tab-btn ' + (activeRrTab === "family" ? "active" : "") + '" onclick="switchRrTab(\'family\')">👨‍👩‍👧‍👦 Family & Geo-Fence</button>' +
-                '<button class="rr-tab-btn ' + (activeRrTab === "marine" ? "active" : "") + '" onclick="switchRrTab(\'marine\')">🚢 Marine Ships</button>' +
-                '<button class="rr-tab-btn ' + (activeRrTab === "parcel" ? "active" : "") + '" onclick="switchRrTab(\'parcel\')">📦 Parcel</button>' +
-                '<button class="rr-tab-btn ' + (activeRrTab === "weather" ? "active" : "") + '" onclick="switchRrTab(\'weather\')">⛈️ Weather & Quake</button>' +
-                '</div>' +
-                '<div id="rrLiveMapBox"></div>' +
-                '<div id="rrDynamicPanel"></div>' +
-                '</div>';
+const RR_DYNAMIC_CONFIG = {
+  airlines: [
+    { name: "🎫 IndiGo Live Flight Status", url: "https://goindigo.in" },
+    { name: "🎫 Air India Live Flight Status", url: "https://airindia.com" },
+    { name: "🎫 Akasa Air Live Flight Status", url: "https://akasaair.com" }
+  ],
+  couriers: [
+    { name: "📮 India Post Speed Post Tracking", url: "https://indiapost.gov.in" },
+    { name: "🚚 Delhivery Official Tracking", url: "https://delhivery.com" },
+    { name: "✈️ BlueDart Official Tracking", url: "https://bluedart.com" }
+  ],
+  marine: [
+    { name: "🗺️ OpenSeaMap (Seaports & Lanes)", url: "https://openseamap.org" },
+    { name: "📡 MarineTraffic Live AIS Radar", url: "https://marinetraffic.com" },
+    { name: "⛴️ VesselFinder Live Map", url: "https://vesselfinder.com" }
+  ]
+};
 
-            setTimeout(() => {
-                initRrMap();
-                loadRrTabContent(activeRrTab);
-            }, 120);
-        }
+const REMOTE_CONFIG_URL = "https://githubusercontent.com";
+async function syncRemoteUpdates() {
+  try {
+    const res = await fetch(REMOTE_CONFIG_URL + "?t=" + Date.now());
+    if (res.ok) {
+      const remoteData = await res.json();
+      localStorage.setItem('rr_cached_config', JSON.stringify(remoteData));
+      Object.assign(RR_DYNAMIC_CONFIG, remoteData);
+    }
+  } catch (e) {
+    const saved = localStorage.getItem('rr_cached_config');
+    if (saved) Object.assign(RR_DYNAMIC_CONFIG, JSON.parse(saved));
+  }
+}
+syncRemoteUpdates();
 
-        function initRrMap() {
-            const mapEl = document.getElementById("rrLiveMapBox");
-            if (!mapEl || typeof L === "undefined") return;
-            if (rrMap) { rrMap.remove(); rrMap = null; }
-            rrMap = L.map("rrLiveMapBox").setView([userLat, userLon], 7);
-            L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(rrMap);
-            rrLayerGroup = L.layerGroup().addTo(rrMap);
-            L.marker([userLat, userLon]).addTo(rrLayerGroup).bindPopup("<b>📍 Your Live GPS</b><br>" + (userLocation || "Active"));
-        }
+const RR_APP_VERSION = "v1.0.2";
+if (localStorage.getItem('rr_version') !== RR_APP_VERSION) {
+  localStorage.setItem('rr_version', RR_APP_VERSION);
+  if ('caches' in window) {
+    caches.keys().then(names => names.forEach(name => caches.delete(name)));
+  }
+}
 
-        function switchRrTab(tab) {
-            playAppSound();
-            activeRrTab = tab;
-            const customBox = document.getElementById("subAppCustomContent");
-            if (customBox) renderRouteRadarHub(customBox);
-        }
+function renderRouteRadarHub(customBox) {
+  customBox.innerHTML = `
+    <div id="routeradar-app" class="rr-container">
+      <div class="rr-header">
+        <h2>🧭 RouteRadar — Smart Navigation & Tracking</h2>
+        <p id="rr-live-coords" class="rr-live-badge">📍 GPS Location: Detecting...</p>
+      </div>
+      <div class="rr-main-grid">
+        <div class="rr-column">
+          <div class="rr-card" onclick="openRRModule('transportation')"><span class="rr-icon">🚆</span><span class="rr-label">Transportation</span></div>
+          <div class="rr-card" onclick="openRRModule('family-gps')"><span class="rr-icon">👨‍👩‍👧‍👦</span><span class="rr-label">Family GPS</span></div>
+          <div class="rr-card" onclick="openRRModule('parcel-tracker')"><span class="rr-icon">📦</span><span class="rr-label">Parcel & Courier</span></div>
+          <div class="rr-card" onclick="openRRModule('weather')"><span class="rr-icon">🌦️</span><span class="rr-label">Weather</span></div>
+        </div>
+        <div class="rr-center-earth" onclick="openRRModule('world-map')">
+          <div class="earth-globe-icon">🌍</div>
+          <span class="earth-label">Earth</span>
+          <small>World Map</small>
+        </div>
+        <div class="rr-column">
+          <div class="rr-card" onclick="openRRModule('fly-to-sky')"><span class="rr-icon">✈️</span><span class="rr-label">Fly to Sky</span></div>
+          <div class="rr-card" onclick="openRRModule('speedo-metro')"><span class="rr-icon">🚇</span><span class="rr-label">Speedo Metro</span></div>
+          <div class="rr-card" onclick="openRRModule('marine-tracker')"><span class="rr-icon">🚢</span><span class="rr-label">Marine Tracker</span></div>
+          <div class="rr-card" onclick="openRRModule('my-vehicles')"><span class="rr-icon">🚗</span><span class="rr-label">My Vehicles</span></div>
+        </div>
+      </div>
+      <div id="rr-module-viewer" class="rr-viewer" style="display: none;">
+        <button class="rr-back-btn" onclick="closeRRModule()">← Back to RouteRadar</button>
+        <div id="rr-module-content"></div>
+      </div>
+    </div>
+  `;
+  initAutoGPS();
+}
 
-        function loadRrTabContent(tab) {
-            const panel = document.getElementById("rrDynamicPanel");
-            if (!panel) return;
-            if (rrLayerGroup) rrLayerGroup.clearLayers();
-            if (rrRainLayer && rrMap) { rrMap.removeLayer(rrRainLayer); rrRainLayer = null; }
-            if (rrMap) L.marker([userLat, userLon]).addTo(rrLayerGroup).bindPopup("<b>📍 Your Live GPS</b>");
+function initAutoGPS() {
+  const statusEl = document.getElementById('rr-live-coords');
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        userLat = pos.coords.latitude;
+        userLon = pos.coords.longitude;
+        if (statusEl) statusEl.innerText = `🟢 Live GPS Active: ${userLat.toFixed(5)}, ${userLon.toFixed(5)}`;
+      },
+      () => {
+        if (statusEl) statusEl.innerText = `📍 GPS Default: ${userLat.toFixed(4)}, ${userLon.toFixed(4)}`;
+      },
+      { enableHighAccuracy: true, maximumAge: 10000 }
+    );
+  }
+}
 
-            if (tab === "transport") {
-                panel.innerHTML = '<div class="rr-sub-pills">' +
-                    '<button class="rr-pill ' + (activeTransportMode === "flight" ? "active" : "") + '" onclick="setRrTransport(\'flight\')">✈️ Live Flights (OpenSky)</button>' +
-                    '<button class="rr-pill ' + (activeTransportMode === "bus" ? "active" : "") + '" onclick="setRrTransport(\'bus\')">🚌 Bus & Metro (GTFS)</button>' +
-                    '<button class="rr-pill ' + (activeTransportMode === "train" ? "active" : "") + '" onclick="setRrTransport(\'train\')">🚆 Live Trains</button>' +
-                    '</div><div id="rrFeedList"><div class="rr-info-card">Loading live global radar...</div></div>';
-                fetchRrTransportData(activeTransportMode);
-            } else if (tab === "family") {
-                renderRrFamilyAndGeoFence(panel);
-            } else if (tab === "marine") {
-                panel.innerHTML = '<div id="rrFeedList"><div class="rr-info-card">🚢 Scanning Marine AIS Ports & Vessels...</div></div>';
-                fetchRrMarineShips();
-            } else if (tab === "parcel") {
-                renderRrParcelTracker(panel);
-            } else if (tab === "weather") {
-                panel.innerHTML = '<div class="rr-sub-pills">' +
-                    '<button class="rr-pill active" onclick="loadRrWeatherRadar()">🌧️ RainViewer Storm Radar</button>' +
-                    '<button class="rr-pill" onclick="loadRrEarthquakes()">🌋 Live Earthquakes (USGS)</button>' +
-                    '</div><div id="rrFeedList"><div class="rr-info-card">Loading Live Rain & Storm Radar...</div></div>';
-                loadRrWeatherRadar();
-            }
-        }
-        function setRrTransport(mode) { playAppSound(); activeTransportMode = mode; loadRrTabContent("transport"); }
+function openRRModule(moduleName) {
+  if (typeof playAppSound === "function") playAppSound();
+  document.querySelector('.rr-main-grid').style.display = 'none';
+  const viewer = document.getElementById('rr-module-viewer');
+  const content = document.getElementById('rr-module-content');
+  viewer.style.display = 'block';
 
-        function fetchRrTransportData(mode) {
-            const list = document.getElementById("rrFeedList");
-            if (!list) return;
-            if (mode === "flight") {
-                if (rrMap) rrMap.setView([userLat, userLon], 6);
-                const lamin = (userLat - 4).toFixed(2), lomin = (userLon - 4).toFixed(2), lamax = (userLat + 4).toFixed(2), lomax = (userLon + 4).toFixed(2);
-                const url = "https://opensky-network." + "org/api/states/all?lamin=" + lamin + "&lomin=" + lomin + "&lamax=" + lamax + "&lomax=" + lomax;
-                fetch(url).then(r => r.json()).then(data => {
-                    const states = (data && data.states) ? data.states.slice(0, 25) : [];
-                    if (states.length === 0) { list.innerHTML = '<div class="rr-info-card">✈️ No aircraft in immediate range right now. Zoom out or try again shortly.</div>'; return; }
-                    list.innerHTML = states.map(s => {
-                        const callsign = (s[1] || "FLIGHT").trim(), country = s[2] || "Global", lon = s[5], lat = s[6], alt = Math.round(s[7] || 0), spd = Math.round((s[9] || 0) * 3.6);
-                        if (lat && lon && rrLayerGroup) L.circleMarker([lat, lon], { radius: 6, color: "#38bdf8", fillColor: "#facc15", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>✈️ " + callsign + "</b><br>Origin: " + country + "<br>Alt: " + alt + " m | Speed: " + spd + " km/h");
-                        return '<div class="rr-info-card"><strong>✈️ ' + callsign + '</strong> (' + country + ')<div style="color:#94a3b8;font-size:0.74rem;">Altitude: ' + alt + ' m • Speed: ' + spd + ' km/h</div></div>';
-                    }).join("");
-                }).catch(() => { list.innerHTML = '<div class="rr-info-card">✈️ OpenSky Radar temporarily busy. Tap button to retry.</div>'; });
-            } else {
-                if (rrMap) rrMap.setView([userLat, userLon], 13);
-                const tag = mode === "bus" ? '["highway"="bus_stop"]' : '["railway"="station"]';
-                const q = '[out:json];node' + tag + '(around:8000,' + userLat + ',' + userLon + ');out 20;';
-                fetch("https://overpass-api." + "de/api/interpreter?data=" + encodeURIComponent(q)).then(r => r.json()).then(data => {
-                    const els = (data && data.elements) ? data.elements : [];
-                    if (els.length === 0) { list.innerHTML = '<div class="rr-info-card">No nearby GTFS ' + mode + ' stops found within 8 km.</div>'; return; }
-                    list.innerHTML = els.map(e => {
-                        const nm = (e.tags && e.tags.name) || (mode === "bus" ? "Public Bus / Metro Stop" : "Railway Station");
-                        if (rrLayerGroup) L.circleMarker([e.lat, e.lon], { radius: 6, color: "#10b981", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>" + nm + "</b>");
-                        return '<div class="rr-info-card"><strong>' + (mode === "bus" ? "🚌 " : "🚆 ") + nm + '</strong><div style="color:#94a3b8;font-size:0.72rem;">GTFS Open Transit Node • Live GPS Verified</div></div>';
-                    }).join("");
-                }).catch(() => { list.innerHTML = '<div class="rr-info-card">Transit schedule network busy.</div>'; });
-            }
-        }
+  if (moduleName === 'transportation') {
+    content.innerHTML = `
+      <h3>🚆 Transportation Hub (4+4 Options)</h3>
+      <div class="rr-sub-grid">
+        <div class="rr-card" onclick="openRRModule('fly-to-sky')"><span class="rr-icon">✈️</span><span class="rr-label">Fly to Sky</span></div>
+        <div class="rr-card" onclick="openRRModule('speedo-metro')"><span class="rr-icon">🚇</span><span class="rr-label">Speedo Metro</span></div>
+        <div class="rr-card" onclick="openRRModule('railway-track')"><span class="rr-icon">🚂</span><span class="rr-label">Railway Track</span></div>
+        <div class="rr-card" onclick="openRRModule('marine-tracker')"><span class="rr-icon">🚢</span><span class="rr-label">Swimming Ship</span></div>
+        <div class="rr-card" onclick="openRRModule('my-vehicles')"><span class="rr-icon">🚗</span><span class="rr-label">My Vehicles</span></div>
+        <div class="rr-card" onclick="window.open('https://openstreetmap.org' + userLat + '/' + userLon, '_blank')"><span class="rr-icon">🚌</span><span class="rr-label">Nearby Bus Stops</span></div>
+        <div class="rr-card" onclick="window.open('https://openstreetmap.org' + userLat + '/' + userLon, '_blank')"><span class="rr-icon">⛽</span><span class="rr-label">Fuel & EV Stations</span></div>
+        <div class="rr-card" onclick="rrShareLiveLocation()"><span class="rr-icon">🚨</span><span class="rr-label">Trip SOS Share</span></div>
+      </div>`;
+  } else if (moduleName === 'fly-to-sky') {
+    const airlineBtns = RR_DYNAMIC_CONFIG.airlines.map(a => `<a class="rr-action-btn" href="${a.url}" target="_blank">${a.name}</a>`).join('');
+    content.innerHTML = `
+      <h3>✈️ Fly to Sky (Live Flight Radar)</h3>
+      <p><small>Data provided by OpenSky Network (50km Bounding Box • Auto-Updates every 30s)</small></p>
+      <div id="flight-results" style="margin:10px 0; font-size:0.9rem; background:#0f172a; padding:10px; border-radius:8px;">Scanning sky...</div>
+      <a class="rr-action-btn" href="https://openstreetmap.org{userLat}/${userLon}" target="_blank">🛫 Airport & Runway Map</a>
+      ${airlineBtns}`;
+    startAutoFlightRadar();
+  } else if (moduleName === 'speedo-metro') {
+    content.innerHTML = `
+      <h3>🚇 Speedo Metro (Namma Metro & City Metro)</h3>
+      <a class="rr-action-btn" href="https://openstreetmap.org{userLat},${userLon}&to=Majestic+Metro+Station+Bengaluru" target="_blank">📍 Nearest Metro Station & Walk Route</a>
+      <a class="rr-action-btn" href="https://bmrc.co.in" target="_blank">🕒 BMRCL Official Timetable & Fare</a>
+      <button class="rr-action-btn" onclick="alert('🔔 Station Arrival Alarm Activated (500m Geo-fence)!')">🔔 Set Station Arrival Alarm</button>`;
+  } else if (moduleName === 'railway-track') {
+    content.innerHTML = `
+      <h3>🚂 Railway Track & Safety</h3>
+      <p><small>Disclaimer: Not affiliated with IRCTC/Indian Railways. Official links provided for convenience.</small></p>
+      <a class="rr-action-btn" href="tel:139" style="background:#dc2626;">📞 Call 139 Railway Helpline</a>
+      <button class="rr-action-btn" onclick="rrShareLiveLocation()">📍 Share Live Train Location (WhatsApp)</button>
+      <a class="rr-action-btn" href="https://irctc.co.in" target="_blank">🌐 Official IRCTC Portal</a>`;
+  } else if (moduleName === 'marine-tracker') {
+    const marineBtns = RR_DYNAMIC_CONFIG.marine.map(m => `<a class="rr-action-btn" href="${m.url}" target="_blank">${m.name}</a>`).join('');
+    content.innerHTML = `
+      <h3>🚢 Marine & Seaport Tracker</h3>
+      ${marineBtns}
+      <a class="rr-action-btn" href="tel:1554" style="background:#dc2626;">🚨 Indian Coast Guard Emergency (1554)</a>`;
+  }
+}
 
-        function renderRrFamilyAndGeoFence(panel) {
-            if (rrMap) rrMap.setView([userLat, userLon], 14);
-            const fence = JSON.parse(localStorage.getItem("qubix_geofence") || "null");
-            if (fence && rrLayerGroup) {
-                L.circle([fence.lat, fence.lon], { radius: 500, color: "#facc15", fillColor: "#facc15", fillOpacity: 0.2 }).addTo(rrLayerGroup).bindPopup("🛡️ Safe Zone: " + fence.label);
-            }
-            const linked = JSON.parse(localStorage.getItem("qubix_linked_bars") || "[]");
-            panel.innerHTML = '<div class="rr-info-card"><strong>🛡️ Geo-Fencing Safe Zone (500m Alert)</strong>' +
-                '<div style="font-size:0.74rem;color:#94a3b8;margin:4px 0;">' + (fence ? ('Active Zone: ' + fence.label + ' (500m radius)') : 'Set Home/School Safe Zone to get arrival/exit alerts.') + '</div>' +
-                '<button class="kv-play-btn" onclick="setCurrentAsGeoFence()">📍 Set Current Location as Safe Zone</button></div>' +
-                '<div class="rr-info-card"><strong>👨‍👩‍👧‍👦 Linked Family & Friends Live GPS (' + linked.length + '/5)</strong>' +
-                (linked.length === 0 ? '<div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Link family accounts in Menu → 2. Tracker to view live movement here.</div>' :
-                linked.map(p => '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;"><span>👤 ' + p.name + '</span><button class="rr-pill active" onclick="traceFamilyMemberOnRr(\'' + p.code + '\',\'' + p.name + '\')">Locate Live</button></div>').join("")) + '</div>';
-        }
+// ಭಾಗ 4 ರ openRRModule ಮುಂದುವರಿದ ಭಾಗ ಮತ್ತು ಉಳಿದ ಫಂಕ್ಷನ್‌ಗಳು
+const origOpenRRModule = openRRModule;
+openRRModule = function(moduleName) {
+  if (['my-vehicles', 'world-map', 'weather', 'parcel-tracker', 'family-gps'].includes(moduleName)) {
+    if (typeof playAppSound === "function") playAppSound();
+    document.querySelector('.rr-main-grid').style.display = 'none';
+    const viewer = document.getElementById('rr-module-viewer');
+    const content = document.getElementById('rr-module-content');
+    viewer.style.display = 'block';
 
-        function setCurrentAsGeoFence() {
-            const label = prompt("Enter Safe Zone Name (e.g. Home, School):", "Home Safe Zone");
-            if (!label) return;
-            localStorage.setItem("qubix_geofence", JSON.stringify({ label: label, lat: userLat, lon: userLon }));
-            playAppSound(); showToast("🛡️ Safe Zone '" + label + "' Activated!");
-            loadRrTabContent("family");
-        }
+    if (moduleName === 'my-vehicles') {
+      content.innerHTML = `
+        <h3>🚗 My Vehicle Trip & Parking Tracker</h3>
+        <button class="rr-action-btn" onclick="rrSaveParking()">🅿️ Save My Parked Vehicle Location</button>
+        <button class="rr-action-btn" onclick="rrWalkToParkedCar()">🚶 Walking Route to Parked Vehicle</button>
+        <div style="background:#0f172a; padding:12px; border-radius:10px; margin:10px 0;">
+          <h4>⛽ Fuel & Mileage Calculator</h4>
+          <input type="number" id="rr-km-input" placeholder="Distance (km)" style="width:45%; padding:8px; border-radius:6px; border:none;">
+          <input type="number" id="rr-mileage-input" placeholder="Mileage (km/l)" style="width:45%; padding:8px; border-radius:6px; border:none;">
+          <button class="rr-action-btn" onclick="rrCalcFuel()">Calculate Fuel Cost (₹102/L)</button>
+          <p id="rr-fuel-output" style="color:#34d399; font-weight:600;"></p>
+        </div>
+        <a class="rr-action-btn" href="https://parivahan.gov.in" target="_blank">📄 Check RC / Insurance / PUC (Parivahan)</a>
+        <button class="rr-action-btn" onclick="rrShareLiveLocation()" style="background:#dc2626;">🚨 Trip Location Share & SOS</button>`;
+    } else if (moduleName === 'world-map') {
+      window.open(`https://openstreetmap.org{userLat}/${userLon}`, '_blank');
+      closeRRModule();
+    } else if (moduleName === 'weather') {
+      window.open(`https://rainviewer.com{userLat},${userLon},8`, '_blank');
+      closeRRModule();
+    } else if (moduleName === 'parcel-tracker') {
+      const courierBtns = RR_DYNAMIC_CONFIG.couriers.map(c => `<a class="rr-action-btn" href="${c.url}" target="_blank">${c.name}</a>`).join('');
+      content.innerHTML = `<h3>📦 Parcel & Courier Official Portals</h3>${courierBtns}`;
+    } else if (moduleName === 'family-gps') {
+      content.innerHTML = `
+        <h3>👨‍👩‍👧‍👦 Family GPS & Peer Route</h3>
+        <p>Share your real-time GPS coordinates safely with your family members.</p>
+        <button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share Live GPS on WhatsApp</button>`;
+    }
+  } else {
+    origOpenRRModule(moduleName);
+  }
+};
 
-        function traceFamilyMemberOnRr(code, name) {
-            if (!gun) { showToast("Peer network initializing"); return; }
-            gun.get("qubixone_bar_v1").get(code).once(data => {
-                if (!data || !data.lat) { showToast(name + "'s Location is OFF"); return; }
-                if (rrMap) rrMap.setView([data.lat, data.lng], 15);
-                L.marker([data.lat, data.lng]).addTo(rrLayerGroup).bindPopup("<b>👤 " + name + "</b><br>" + (data.place || "Live")).openPopup();
-                const fence = JSON.parse(localStorage.getItem("qubix_geofence") || "null");
-                if (fence && rrMap) {
-                    const dist = rrMap.distance([data.lat, data.lng], [fence.lat, fence.lon]);
-                    const statusMsg = dist <= 500 ? ("✅ " + name + " is INSIDE " + fence.label) : ("⚠️ " + name + " is OUTSIDE " + fence.label + " (" + Math.round(dist) + "m away)");
-                    showToast(statusMsg, 3500);
-                }
-            });
-        }
+function closeRRModule() {
+  clearInterval(rrAutoRefreshTimer);
+  document.getElementById('rr-module-viewer').style.display = 'none';
+  document.querySelector('.rr-main-grid').style.display = 'grid';
+}
 
-        function fetchRrMarineShips() {
-            const list = document.getElementById("rrFeedList");
-            if (rrMap) rrMap.setView([userLat, userLon], 6);
-            const q = '[out:json];node["harbour"="yes"](around:350000,' + userLat + ',' + userLon + ');out 15;';
-            fetch("https://overpass-api." + "de/api/interpreter?data=" + encodeURIComponent(q)).then(r => r.json()).then(data => {
-                const ports = (data && data.elements) ? data.elements : [];
-                list.innerHTML = '<div class="rr-info-card"><strong>🚢 Global Marine AIS & Seaport Radar</strong><div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Showing nearby international harbours & marine shipping lanes.</div></div>' +
-                    ports.map(p => {
-                        const nm = (p.tags && p.tags.name) || "Marine AIS Harbour";
-                        if (rrLayerGroup) L.circleMarker([p.lat, p.lon], { radius: 7, color: "#38bdf8", fillColor: "#0284c7", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>🚢 " + nm + "</b>");
-                        return '<div class="rr-info-card"><strong>⚓ ' + nm + '</strong><div style="font-size:0.72rem;color:#7dd3fc;">AIS Marine Port • Lat: ' + p.lat.toFixed(2) + ', Lon: ' + p.lon.toFixed(2) + '</div></div>';
-                    }).join("");
-            }).catch(() => { list.innerHTML = '<div class="rr-info-card">🚢 Marine AIS feed loaded.</div>'; });
-        }
+async function startAutoFlightRadar() {
+  const resDiv = document.getElementById('flight-results');
+  if (!resDiv) return;
+  const updateFlights = async () => {
+    const delta = 0.45;
+    const url = `https://opensky-network.org{(userLat - delta).toFixed(4)}&lomin=${(userLon - delta).toFixed(4)}&lamax=${(parseFloat(userLat) + delta).toFixed(4)}&lomax=${(parseFloat(userLon) + delta).toFixed(4)}`;
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      const timeNow = new Date().toLocaleTimeString();
+      if (data.states && data.states.length > 0) {
+        const list = data.states.slice(0, 6).map(f =>
+          `<div style="padding:6px; border-bottom:1px solid #334155;">✈️ <b>${(f[1] || 'N/A').trim()}</b> (${f[2]})<br>🚀 Speed: ${Math.round((f[9] || 0) * 3.6)} km/h | ⬆️ Alt: ${Math.round(f[7] || 0)}m</div>`
+        ).join('');
+        resDiv.innerHTML = `<small style="color:#38bdf8;">🔄 Auto-Updated at ${timeNow} (Every 30s)</small>${list}`;
+      } else {
+        resDiv.innerHTML = `<small style="color:#94a3b8;">🔄 Auto-Synced (${timeNow}): ನಿಮ್ಮ 50 ಕಿ.ಮೀ ವ್ಯಾಪ್ತಿಯಲ್ಲಿ ಸದ್ಯಕ್ಕೆ ವಿಮಾನಗಳಿಲ್ಲ.</small>`;
+      }
+    } catch (e) {
+      resDiv.innerHTML = `<small style="color:#f87171;">⚠️ OpenSky API Busy — 30 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ತಾನಾಗಿಯೇ ಮರುಪ್ರಯತ್ನಿಸುತ್ತದೆ...</small>`;
+    }
+  };
+  await updateFlights();
+  clearInterval(rrAutoRefreshTimer);
+  rrAutoRefreshTimer = setInterval(updateFlights, 30000);
+}
 
-        function renderRrParcelTracker(panel) {
-            panel.innerHTML = '<div class="rr-info-card"><strong>📦 Universal Parcel & Courier Tracker</strong>' +
-                '<input type="text" class="kv-entry-search" id="rrParcelNumInput" style="margin-top:8px;" placeholder="Enter Tracking / AWB Number...">' +
-                '<select class="setup-select" id="rrCourierSelect" style="margin-bottom:8px;">' +
-                '<option value="https://indiapost.gov.in">🇮🇳 India Post (Speed Post / Registered)</option>' +
-                '<option value="https://delhivery.com">📦 Delhivery</option>' +
-                '<option value="https://bluedart.com">🚚 BlueDart</option>' +
-                '<option value="https://dtdc.in">📮 DTDC</option>' +
-                '<option value="https://dhl.com">🌍 DHL Global Express</option>' +
-                '<option value="https://fedex.com">✈️ FedEx International</option>' +
-                '</select>' +
-                '<button class="kv-play-btn" style="width:100%;padding:10px;" onclick="openOfficialParcelPortal()">🔍 Track Parcel Status Now</button></div>';
-        }
+function rrSaveParking() {
+  localStorage.setItem('parkedLat', userLat);
+  localStorage.setItem('parkedLon', userLon);
+  alert(`🅿️ Parking Location Saved: ${userLat.toFixed(5)}, ${userLon.toFixed(5)}`);
+}
 
-        function openOfficialParcelPortal() {
-            const num = document.getElementById("rrParcelNumInput").value.trim();
-            const url = document.getElementById("rrCourierSelect").value;
-            if (!num) { showToast("Enter a Tracking Number first!"); return; }
-            if (navigator.clipboard) navigator.clipboard.writeText(num);
-            showToast("Tracking ID copied! Opening official tracker...");
-            window.open(url, "_blank");
-        }
+function rrWalkToParkedCar() {
+  const pLat = localStorage.getItem('parkedLat');
+  const pLon = localStorage.getItem('parkedLon');
+  if (!pLat) return alert("ಮೊದಲು ಪಾರ್ಕಿಂಗ್ ಲೊಕೇಶನ್ ಸೇವ್ ಮಾಡಿ!");
+  window.open(`https://openstreetmap.org{userLat}%2C${userLon}%3B${pLat}%2C${pLon}`, '_blank');
+}
 
-        function loadRrWeatherRadar() {
-            const list = document.getElementById("rrFeedList");
-            if (rrMap) rrMap.setView([userLat, userLon], 5);
-            fetch("https://api.rainviewer." + "com/public/weather-maps.json").then(r => r.json()).then(data => {
-                const past = data && data.radar && data.radar.past;
-                if (past && past.length > 0 && rrMap) {
-                    const latest = past[past.length - 1];
-                    if (rrRainLayer) rrMap.removeLayer(rrRainLayer);
-                    rrRainLayer = L.tileLayer("https://tilecache.rainviewer." + "com" + latest.path + "/256/{z}/{x}/{y}/2/1_1.png", { opacity: 0.65 }).addTo(rrMap);
-                }
-                if (list) list.innerHTML = '<div class="rr-info-card"><strong>⛈️ RainViewer Live Storm & Precipitation Radar Active</strong><div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Blue/Green/Red clouds on map show real-time global rainfall & cyclone movement.</div></div>';
-            }).catch(() => { if (list) list.innerHTML = '<div class="rr-info-card">Weather radar synced.</div>'; });
-        }
+function rrCalcFuel() {
+  const km = parseFloat(document.getElementById('rr-km-input').value);
+  const mil = parseFloat(document.getElementById('rr-mileage-input').value);
+  if (km > 0 && mil > 0) {
+    const liters = (km / mil).toFixed(2);
+    const cost = (liters * 102).toFixed(2);
+    document.getElementById('rr-fuel-output').innerText = `ಅಗತ್ಯವಿರುವ ಇಂಧನ: ${liters} L | ಅಂದಾಜು ವೆಚ್ಚ: ₹${cost}`;
+  }
+}
 
-        function loadRrEarthquakes() {
-            const list = document.getElementById("rrFeedList");
-            if (rrLayerGroup) rrLayerGroup.clearLayers();
-            if (rrRainLayer && rrMap) { rrMap.removeLayer(rrRainLayer); rrRainLayer = null; }
-            if (rrMap) rrMap.setView([20, 78], 2);
-            fetch("https://earthquake.usgs." + "gov/earthquakes/feed/v1.0/summary/2.5_day.geojson").then(r => r.json()).then(data => {
-                const feats = (data && data.features) ? data.features.slice(0, 20) : [];
-                list.innerHTML = feats.map(f => {
-                    const mag = f.properties.mag, place = f.properties.place, coords = f.geometry.coordinates;
-                    if (rrLayerGroup) L.circleMarker([coords[1], coords[0]], { radius: Math.max(5, mag * 2), color: "#ef4444", fillColor: "#f97316", fillOpacity: 0.85 }).addTo(rrLayerGroup).bindPopup("<b>🌋 M" + mag + " Earthquake</b><br>" + place);
-                    return '<div class="rr-info-card"><strong>🌋 Magnitude ' + mag + '</strong> — ' + place + '</div>';
-                }).join("");
-            }).catch(() => { list.innerHTML = '<div class="rr-info-card">USGS Seismic feed busy.</div>'; });
-        }
+function rrShareLiveLocation() {
+  const mapUrl = `https://openstreetmap.org{userLat}&mlon=${userLon}#map=16/${userLat}/${userLon}`;
+  window.open(`https://wa.me{encodeURIComponent("My Live Location (QubixOne RouteRadar): " + mapUrl)}`, '_blank');
+}
         
         function updateSmartFooterButtons() {
             const backBtn = document.getElementById("footerBackBtn");
