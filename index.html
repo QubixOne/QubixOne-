@@ -2600,7 +2600,7 @@ function applyCountryProfile(code, customState = '', customDistrict = '') {
 
 async function detectGlobalDistrictAndCountry(lat, lon) {
   try {
-    const res = await fetch(`https://openstreetmap.org{lat}&lon=${lon}&zoom=10`);
+    const res = await fetch("https://openstreetmap.org" + lat + "&lon=" + lon + "&zoom=10");
     const data = await res.json();
     if (data && data.address) {
       const cCode = (data.address.country_code || 'EU').toUpperCase();
@@ -2749,7 +2749,7 @@ function openRRModule(moduleName) {
       <h3>✈️ Fly to Sky — Global Live Flight Radar</h3>
       <div id="rr-flight-map" style="height:220px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
       <div id="flight-results" style="margin:8px 0; font-size:0.85rem; background:#0f172a; padding:10px; border-radius:8px;">Scanning 50km sky radius...</div>
-      <a class="rr-action-btn" href="https://flightradar24.com{userLat.toFixed(2)},${userLon.toFixed(2)}/8" target="_blank">🌐 Global Flight Status & Airport Board</a>`;
+      <a class="rr-action-btn" href="https://flightradar24.com" target="_blank">🌐 Global Flight Status & Airport Board</a>
     initInAppMap('rr-flight-map', 10);
     startAutoFlightRadar();
   } else if (moduleName === 'speedo-metro') {
