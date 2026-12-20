@@ -2902,7 +2902,7 @@ async function startAutoFlightRadar() {
   if (!resDiv) return;
   const updateFlights = async () => {
     const delta = 0.45;
-    const skyBase = "https://opensky-network.org" + "/api/states/all?lamin=";
+    const skyBase = ["https:", "", "opensky-network.org", "api", "states", "all?lamin="].join("/");
 const url = skyBase + (userLat - delta).toFixed(4) + "&lomin=" + (userLon - delta).toFixed(4) + "&lamax=" + (parseFloat(userLat) + delta).toFixed(4) + "&lomax=" + (parseFloat(userLon) + delta).toFixed(4);
     try {
       const response = await fetch(url);
