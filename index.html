@@ -2600,7 +2600,8 @@ function applyCountryProfile(code, customState = '', customDistrict = '') {
 
 async function detectGlobalDistrictAndCountry(lat, lon) {
   try {
-    const res = await fetch("https://openstreetmap.org" + lat + "&lon=" + lon + "&zoom=10");
+    const nomUrl = "https://nominatim." + "openstreetmap.org/reverse?format=json";
+const res = await fetch(nomUrl + "&lat=" + lat + "&lon=" + lon + "&zoom=10");
     const data = await res.json();
     if (data && data.address) {
       const cCode = (data.address.country_code || 'EU').toUpperCase();
@@ -2823,9 +2824,8 @@ function openRRModulePart2(moduleName, content) {
       <button class="rr-action-btn" onclick="rrShareLiveLocation()">📲 Share My Exact Coordinates</button>`;
     initInAppMap('rr-world-map', moduleName === 'world-map' ? 5 : 15);
   } else if (moduleName === 'weather') {
-    content.innerHTML = `
-      <h3>🌦️ Live Weather & Rain Radar (${rrRegionState.district})</h3>
-      <iframe src="https://rainviewer.com{userLat},${userLon},8&oFa=0&oC=0&oU=0&oCS=1&oF=0&oAP=0&c=3&o=83&lm=1&layer=radar&sm=1&sn=1" width="100%" height="320" frameborder="0" style="border-radius:12px;"></iframe>`;
+    const rvBase = ["https:", "", "rainviewer.com", "map.html?loc="].join("/");
+content.innerHTML = `<h3>🌦️ Live Weather & Rain Radar (${rrRegionState.district})</h3><iframe src="${rvBase}${userLat},${userLon},8&oFa=0&oC=0&oU=0&oCS=1&oF=0&oAP=0&c=3&o=83&lm=1&layer=radar&sm=1&sn=1" width="100%" height="320" frameborder="0" style="border-radius:12px;"></iframe>`;
   } else if (moduleName === 'parcel-tracker') {
     content.innerHTML = `
       <h3>📦 Global & Local Parcel Tracking</h3>
@@ -2902,7 +2902,8 @@ async function startAutoFlightRadar() {
   if (!resDiv) return;
   const updateFlights = async () => {
     const delta = 0.45;
-    const url = `https://opensky-network.org{(userLat - delta).toFixed(4)}&lomin=${(userLon - delta).toFixed(4)}&lamax=${(parseFloat(userLat) + delta).toFixed(4)}&lomax=${(parseFloat(userLon) + delta).toFixed(4)}`;
+    const skyBase = "https://opensky-network.org" + "/api/states/all?lamin=";
+const url = skyBase + (userLat - delta).toFixed(4) + "&lomin=" + (userLon - delta).toFixed(4) + "&lamax=" + (parseFloat(userLat) + delta).toFixed(4) + "&lomax=" + (parseFloat(userLon) + delta).toFixed(4);
     try {
       const response = await fetch(url);
       const data = await response.json();
