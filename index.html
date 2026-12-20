@@ -2963,9 +2963,10 @@ function rrCalcFuel() {
   }
 }
 
-const osmBase = "https://www." + "openstreetmap.org/?mlat=";
-const mapUrl = osmBase + userLat + "&mlon=" + userLon + "#map=16/" + userLat + "/" + userLon;
-window.open("https://wa.me" + "?text=" + encodeURIComponent("My Live Location (" + rrRegionState.district + ", " + rrRegionState.countryName + "): " + mapUrl), '_blank');
+function rrShareLiveLocation() {
+  const osmBase = ["https:", "", "www.openstreetmap.org", "?mlat="].join("/");
+  const mapUrl = osmBase + userLat + "&mlon=" + userLon + "#map=16/" + userLat + "/" + userLon;
+  window.open("https://wa.me" + "?text=" + encodeURIComponent("My Live Location (" + rrRegionState.district + ", " + rrRegionState.countryName + "): " + mapUrl), '_blank');
 }
   
         
