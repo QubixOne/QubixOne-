@@ -2764,9 +2764,9 @@ function openRRModule(moduleName) {
       <div id="rr-flight-map" style="height:220px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
       <div id="flight-results" style="margin:8px 0; font-size:0.85rem; background:#0f172a; padding:10px; border-radius:8px;">Scanning 50km sky radius...</div>
       <a class="rr-action-btn" href="https://flightradar24.com" target="_blank">🌐 Global Flight Status & Airport Board</a>
+    `;
     initInAppMap('rr-flight-map', 10);
     startAutoFlightRadar();
-  } else if (moduleName === 'speedo-metro') {
     content.innerHTML = `
       <h3>🚇 Speedo Metro — ${rrRegionState.district} Live Tracker</h3>
       <div id="rr-metro-map" style="height:210px; width:100%; border-radius:12px; margin-bottom:10px; z-index:1;"></div>
