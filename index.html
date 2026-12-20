@@ -232,17 +232,17 @@
         .rr-container {
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   width: 100%;
-  max-width: 540px;
+  max-width: 500px;
   margin: 0 auto;
-  padding: clamp(12px, 3vw, 20px);
+  padding: clamp(12px, 3vw, 18px);
   background: linear-gradient(145deg, #0f172a, #1e293b);
   color: #f8fafc;
   border-radius: 20px;
   box-sizing: border-box;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
-.rr-header { text-align: center; margin-bottom: 16px; }
-.rr-header h2 { margin: 0 0 6px 0; font-size: clamp(1.1rem, 4vw, 1.4rem); color: #38bdf8; }
+.rr-header { text-align: center; margin-bottom: 12px; }
+.rr-header h2 { margin: 0 0 6px 0; font-size: clamp(1.1rem, 4vw, 1.35rem); color: #38bdf8; }
 .rr-live-badge {
   display: inline-block;
   background: rgba(16, 185, 129, 0.15);
@@ -252,53 +252,104 @@
   font-size: clamp(0.75rem, 2.5vw, 0.85rem);
   border: 1px solid rgba(52, 211, 153, 0.3);
 }
-.rr-main-grid {
+
+/* No-Gap 4 Options Surrounding Big Central World Map */
+.rr-orbit-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  gap: clamp(8px, 2vw, 14px);
-  align-items: center;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #38bdf8;
+  border: 2px solid #38bdf8;
 }
-.rr-column { display: flex; flex-direction: column; gap: clamp(8px, 2vw, 12px); }
-.rr-card {
-  background: rgba(30, 41, 59, 0.9);
-  border: 1px solid #334155;
-  border-radius: 14px;
-  padding: clamp(10px, 2.5vw, 14px) 6px;
+
+.rr-orbit-card {
+  background: #1e293b;
+  padding: clamp(22px, 6vw, 32px) 10px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background 0.2s ease;
   user-select: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 115px;
 }
-.rr-card:hover, .rr-card:active { transform: scale(1.03); border-color: #38bdf8; background: #1e293b; }
-.rr-icon { display: block; font-size: clamp(1.4rem, 4.5vw, 1.8rem); margin-bottom: 4px; }
-.rr-label { font-size: clamp(0.7rem, 2.3vw, 0.85rem); font-weight: 600; display: block; line-height: 1.2; }
+
+.rr-orbit-card:hover, .rr-orbit-card:active {
+  background: #0f172a;
+}
+
+/* Align text away from the center globe so nothing overlaps */
+.rr-pos-tl { align-items: flex-start; text-align: left; padding-left: 16px; }
+.rr-pos-tr { align-items: flex-end; text-align: right; padding-right: 16px; }
+.rr-pos-bl { align-items: flex-start; text-align: left; padding-left: 16px; }
+.rr-pos-br { align-items: flex-end; text-align: right; padding-right: 16px; }
+
+.rr-icon { display: block; font-size: clamp(1.7rem, 5vw, 2.1rem); margin-bottom: 4px; }
+.rr-label { font-size: clamp(0.8rem, 2.6vw, 0.95rem); font-weight: 700; line-height: 1.2; color: #f8fafc; }
+
+/* Big Center Globe (World Map) with Zero Gap */
 .rr-center-earth {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(135px, 36vw, 165px);
+  height: clamp(135px, 36vw, 165px);
   background: radial-gradient(circle at 30% 30%, #0ea5e9, #0369a1, #0f172a);
-  border: 2px solid #38bdf8;
+  border: 3px solid #38bdf8;
   border-radius: 50%;
-  width: 100%;
-  aspect-ratio: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
+  box-shadow: 0 0 0 4px #0f172a, 0 0 25px rgba(56, 189, 248, 0.6);
   text-align: center;
-  transition: transform 0.3s ease;
+  z-index: 10;
+  transition: transform 0.25s ease;
 }
-.rr-center-earth:hover { transform: scale(1.06); }
-.earth-globe-icon { font-size: clamp(2.2rem, 7vw, 3.2rem); animation: rotatePulse 6s infinite linear; }
-.earth-label { font-weight: 700; font-size: clamp(0.85rem, 3vw, 1.1rem); color: #ffffff; margin-top: 2px; }
-@keyframes rotatePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+.rr-center-earth:hover, .rr-center-earth:active {
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.earth-globe-icon {
+  font-size: clamp(3rem, 9vw, 4rem);
+  line-height: 1;
+  animation: rotatePulse 6s infinite linear;
+}
+
+.earth-label {
+  font-weight: 800;
+  font-size: clamp(0.85rem, 2.8vw, 1rem);
+  color: #ffffff;
+  margin-top: 4px;
+  letter-spacing: 0.3px;
+}
+
+@keyframes rotatePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
 .rr-viewer { margin-top: 12px; background: #1e293b; padding: 16px; border-radius: 16px; border: 1px solid #334155; }
 .rr-back-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 12px; }
 .rr-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.rr-card {
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+}
 .rr-action-btn {
   display: block; width: 100%; padding: 12px; margin: 8px 0;
   background: #0284c7; color: #ffffff; text-align: center; text-decoration: none;
   border-radius: 10px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; box-sizing: border-box;
 }
+        
     </style>
 </head>
 
@@ -2536,25 +2587,39 @@ function renderRouteRadarHub(customBox) {
         <h2>🧭 RouteRadar — Smart Navigation & Tracking</h2>
         <p id="rr-live-coords" class="rr-live-badge">📍 GPS Location: Detecting...</p>
       </div>
-      <div class="rr-main-grid">
-        <div class="rr-column">
-          <div class="rr-card" onclick="openRRModule('transportation')"><span class="rr-icon">🚆</span><span class="rr-label">Transportation</span></div>
-          <div class="rr-card" onclick="openRRModule('family-gps')"><span class="rr-icon">👨‍👩‍👧‍👦</span><span class="rr-label">Family GPS</span></div>
-          <div class="rr-card" onclick="openRRModule('parcel-tracker')"><span class="rr-icon">📦</span><span class="rr-label">Parcel & Courier</span></div>
-          <div class="rr-card" onclick="openRRModule('weather')"><span class="rr-icon">🌦️</span><span class="rr-label">Weather</span></div>
+
+      <div class="rr-orbit-grid">
+        <!-- Top Left -->
+        <div class="rr-orbit-card rr-pos-tl" onclick="openRRModule('transportation')">
+          <span class="rr-icon">🚆</span>
+          <span class="rr-label">Transportation</span>
         </div>
+
+        <!-- Top Right -->
+        <div class="rr-orbit-card rr-pos-tr" onclick="openRRModule('family-gps')">
+          <span class="rr-icon">👨‍👩‍👧‍👦</span>
+          <span class="rr-label">Family GPS</span>
+        </div>
+
+        <!-- Big Center Globe: World Map Only -->
         <div class="rr-center-earth" onclick="openRRModule('world-map')">
           <div class="earth-globe-icon">🌍</div>
-          <span class="earth-label">Earth</span>
-          <small>World Map</small>
+          <span class="earth-label">World Map</span>
         </div>
-        <div class="rr-column">
-          <div class="rr-card" onclick="openRRModule('fly-to-sky')"><span class="rr-icon">✈️</span><span class="rr-label">Fly to Sky</span></div>
-          <div class="rr-card" onclick="openRRModule('speedo-metro')"><span class="rr-icon">🚇</span><span class="rr-label">Speedo Metro</span></div>
-          <div class="rr-card" onclick="openRRModule('marine-tracker')"><span class="rr-icon">🚢</span><span class="rr-label">Marine Tracker</span></div>
-          <div class="rr-card" onclick="openRRModule('my-vehicles')"><span class="rr-icon">🚗</span><span class="rr-label">My Vehicles</span></div>
+
+        <!-- Bottom Left -->
+        <div class="rr-orbit-card rr-pos-bl" onclick="openRRModule('parcel-tracker')">
+          <span class="rr-icon">📦</span>
+          <span class="rr-label">Parcel & Courier</span>
+        </div>
+
+        <!-- Bottom Right -->
+        <div class="rr-orbit-card rr-pos-br" onclick="openRRModule('weather')">
+          <span class="rr-icon">🌦️</span>
+          <span class="rr-label">Weather</span>
         </div>
       </div>
+
       <div id="rr-module-viewer" class="rr-viewer" style="display: none;">
         <button class="rr-back-btn" onclick="closeRRModule()">← Back to RouteRadar</button>
         <div id="rr-module-content"></div>
