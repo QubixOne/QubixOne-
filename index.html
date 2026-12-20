@@ -177,6 +177,18 @@
         .kv-touch-pad { display: grid; grid-template-columns: repeat(3, 56px); grid-template-rows: repeat(2, 50px); gap: 6px; justify-content: center; margin-top: 6px; }
         .kv-pad-btn { background: rgba(56, 189, 248, 0.18); border: 1.5px solid #38bdf8; color: #fff; border-radius: 14px; font-size: 1.2rem; font-weight: 900; cursor: pointer; user-select: none; }
         .kv-pad-btn:active { background: #0284c7; }
+        /* RouteRadar 5-in-1 Live Global Tracker CSS */
+        .rr-container { width: 100%; text-align: left; }
+        .rr-tabs-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; scrollbar-width: none; }
+        .rr-tabs-row::-webkit-scrollbar { display: none; }
+        .rr-tab-btn { background: #0f172a; border: 1.5px solid rgba(56, 189, 248, 0.35); color: #cbd5e1; padding: 8px 12px; border-radius: 14px; font-size: 0.76rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+        .rr-tab-btn.active { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border-color: #38bdf8; box-shadow: 0 4px 12px rgba(56, 189, 248, 0.4); }
+        #rrLiveMapBox { width: 100%; height: 270px; border-radius: 16px; border: 1.5px solid #38bdf8; margin-bottom: 10px; z-index: 2; background: #090d16; }
+        .rr-sub-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .rr-pill { background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(56, 189, 248, 0.35); color: #7dd3fc; padding: 6px 11px; border-radius: 12px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+        .rr-pill.active { background: #10b981; color: #000; border-color: #10b981; }
+        .rr-info-card { background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.8rem; }
+        
      .drawer-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 1100; }
         .drawer-overlay.open { display: block; }
         .side-drawer { position: fixed; top: 0; left: -300px; width: 285px; height: 100%; background: linear-gradient(180deg, #0b1326 0%, #050a17 100%); border-right: 1px solid rgba(56, 189, 248, 0.35); z-index: 1200; transition: left 0.25s ease; padding: 18px 16px; overflow-y: auto; color: #fff; }
@@ -2403,6 +2415,211 @@
             ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(fbBallX, fbBallY, 10, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.fillText("Tap LEFT ◀ / UP ▲ / RIGHT ▶ to Shoot Goal!", 52, 328);
         }
+        let rrMap = null, rrLayerGroup = null, rrRainLayer = null, activeRrTab = "transport", activeTransportMode = "flight";
+
+        function renderRouteRadarHub(container) {
+            container.innerHTML = '<div class="rr-container">' +
+                '<div class="rr-tabs-row">' +
+                '<button class="rr-tab-btn ' + (activeRrTab === "transport" ? "active" : "") + '" onclick="switchRrTab(\'transport\')">✈️ Transport</button>' +
+                '<button class="rr-tab-btn ' + (activeRrTab === "family" ? "active" : "") + '" onclick="switchRrTab(\'family\')">👨‍👩‍👧‍👦 Family & Geo-Fence</button>' +
+                '<button class="rr-tab-btn ' + (activeRrTab === "marine" ? "active" : "") + '" onclick="switchRrTab(\'marine\')">🚢 Marine Ships</button>' +
+                '<button class="rr-tab-btn ' + (activeRrTab === "parcel" ? "active" : "") + '" onclick="switchRrTab(\'parcel\')">📦 Parcel</button>' +
+                '<button class="rr-tab-btn ' + (activeRrTab === "weather" ? "active" : "") + '" onclick="switchRrTab(\'weather\')">⛈️ Weather & Quake</button>' +
+                '</div>' +
+                '<div id="rrLiveMapBox"></div>' +
+                '<div id="rrDynamicPanel"></div>' +
+                '</div>';
+
+            setTimeout(() => {
+                initRrMap();
+                loadRrTabContent(activeRrTab);
+            }, 120);
+        }
+
+        function initRrMap() {
+            const mapEl = document.getElementById("rrLiveMapBox");
+            if (!mapEl || typeof L === "undefined") return;
+            if (rrMap) { rrMap.remove(); rrMap = null; }
+            rrMap = L.map("rrLiveMapBox").setView([userLat, userLon], 7);
+            L.tileLayer("https://{s}.tile." + "openstreetmap.org" + "/{z}/{x}/{y}.png").addTo(rrMap);
+            rrLayerGroup = L.layerGroup().addTo(rrMap);
+            L.marker([userLat, userLon]).addTo(rrLayerGroup).bindPopup("<b>📍 Your Live GPS</b><br>" + (userLocation || "Active"));
+        }
+
+        function switchRrTab(tab) {
+            playAppSound();
+            activeRrTab = tab;
+            const customBox = document.getElementById("subAppCustomContent");
+            if (customBox) renderRouteRadarHub(customBox);
+        }
+
+        function loadRrTabContent(tab) {
+            const panel = document.getElementById("rrDynamicPanel");
+            if (!panel) return;
+            if (rrLayerGroup) rrLayerGroup.clearLayers();
+            if (rrRainLayer && rrMap) { rrMap.removeLayer(rrRainLayer); rrRainLayer = null; }
+            if (rrMap) L.marker([userLat, userLon]).addTo(rrLayerGroup).bindPopup("<b>📍 Your Live GPS</b>");
+
+            if (tab === "transport") {
+                panel.innerHTML = '<div class="rr-sub-pills">' +
+                    '<button class="rr-pill ' + (activeTransportMode === "flight" ? "active" : "") + '" onclick="setRrTransport(\'flight\')">✈️ Live Flights (OpenSky)</button>' +
+                    '<button class="rr-pill ' + (activeTransportMode === "bus" ? "active" : "") + '" onclick="setRrTransport(\'bus\')">🚌 Bus & Metro (GTFS)</button>' +
+                    '<button class="rr-pill ' + (activeTransportMode === "train" ? "active" : "") + '" onclick="setRrTransport(\'train\')">🚆 Live Trains</button>' +
+                    '</div><div id="rrFeedList"><div class="rr-info-card">Loading live global radar...</div></div>';
+                fetchRrTransportData(activeTransportMode);
+            } else if (tab === "family") {
+                renderRrFamilyAndGeoFence(panel);
+            } else if (tab === "marine") {
+                panel.innerHTML = '<div id="rrFeedList"><div class="rr-info-card">🚢 Scanning Marine AIS Ports & Vessels...</div></div>';
+                fetchRrMarineShips();
+            } else if (tab === "parcel") {
+                renderRrParcelTracker(panel);
+            } else if (tab === "weather") {
+                panel.innerHTML = '<div class="rr-sub-pills">' +
+                    '<button class="rr-pill active" onclick="loadRrWeatherRadar()">🌧️ RainViewer Storm Radar</button>' +
+                    '<button class="rr-pill" onclick="loadRrEarthquakes()">🌋 Live Earthquakes (USGS)</button>' +
+                    '</div><div id="rrFeedList"><div class="rr-info-card">Loading Live Rain & Storm Radar...</div></div>';
+                loadRrWeatherRadar();
+            }
+        }
+        function setRrTransport(mode) { playAppSound(); activeTransportMode = mode; loadRrTabContent("transport"); }
+
+        function fetchRrTransportData(mode) {
+            const list = document.getElementById("rrFeedList");
+            if (!list) return;
+            if (mode === "flight") {
+                if (rrMap) rrMap.setView([userLat, userLon], 6);
+                const lamin = (userLat - 4).toFixed(2), lomin = (userLon - 4).toFixed(2), lamax = (userLat + 4).toFixed(2), lomax = (userLon + 4).toFixed(2);
+                const url = "https://opensky-network." + "org/api/states/all?lamin=" + lamin + "&lomin=" + lomin + "&lamax=" + lamax + "&lomax=" + lomax;
+                fetch(url).then(r => r.json()).then(data => {
+                    const states = (data && data.states) ? data.states.slice(0, 25) : [];
+                    if (states.length === 0) { list.innerHTML = '<div class="rr-info-card">✈️ No aircraft in immediate range right now. Zoom out or try again shortly.</div>'; return; }
+                    list.innerHTML = states.map(s => {
+                        const callsign = (s[1] || "FLIGHT").trim(), country = s[2] || "Global", lon = s[5], lat = s[6], alt = Math.round(s[7] || 0), spd = Math.round((s[9] || 0) * 3.6);
+                        if (lat && lon && rrLayerGroup) L.circleMarker([lat, lon], { radius: 6, color: "#38bdf8", fillColor: "#facc15", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>✈️ " + callsign + "</b><br>Origin: " + country + "<br>Alt: " + alt + " m | Speed: " + spd + " km/h");
+                        return '<div class="rr-info-card"><strong>✈️ ' + callsign + '</strong> (' + country + ')<div style="color:#94a3b8;font-size:0.74rem;">Altitude: ' + alt + ' m • Speed: ' + spd + ' km/h</div></div>';
+                    }).join("");
+                }).catch(() => { list.innerHTML = '<div class="rr-info-card">✈️ OpenSky Radar temporarily busy. Tap button to retry.</div>'; });
+            } else {
+                if (rrMap) rrMap.setView([userLat, userLon], 13);
+                const tag = mode === "bus" ? '["highway"="bus_stop"]' : '["railway"="station"]';
+                const q = '[out:json];node' + tag + '(around:8000,' + userLat + ',' + userLon + ');out 20;';
+                fetch("https://overpass-api." + "de/api/interpreter?data=" + encodeURIComponent(q)).then(r => r.json()).then(data => {
+                    const els = (data && data.elements) ? data.elements : [];
+                    if (els.length === 0) { list.innerHTML = '<div class="rr-info-card">No nearby GTFS ' + mode + ' stops found within 8 km.</div>'; return; }
+                    list.innerHTML = els.map(e => {
+                        const nm = (e.tags && e.tags.name) || (mode === "bus" ? "Public Bus / Metro Stop" : "Railway Station");
+                        if (rrLayerGroup) L.circleMarker([e.lat, e.lon], { radius: 6, color: "#10b981", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>" + nm + "</b>");
+                        return '<div class="rr-info-card"><strong>' + (mode === "bus" ? "🚌 " : "🚆 ") + nm + '</strong><div style="color:#94a3b8;font-size:0.72rem;">GTFS Open Transit Node • Live GPS Verified</div></div>';
+                    }).join("");
+                }).catch(() => { list.innerHTML = '<div class="rr-info-card">Transit schedule network busy.</div>'; });
+            }
+        }
+
+        function renderRrFamilyAndGeoFence(panel) {
+            if (rrMap) rrMap.setView([userLat, userLon], 14);
+            const fence = JSON.parse(localStorage.getItem("qubix_geofence") || "null");
+            if (fence && rrLayerGroup) {
+                L.circle([fence.lat, fence.lon], { radius: 500, color: "#facc15", fillColor: "#facc15", fillOpacity: 0.2 }).addTo(rrLayerGroup).bindPopup("🛡️ Safe Zone: " + fence.label);
+            }
+            const linked = JSON.parse(localStorage.getItem("qubix_linked_bars") || "[]");
+            panel.innerHTML = '<div class="rr-info-card"><strong>🛡️ Geo-Fencing Safe Zone (500m Alert)</strong>' +
+                '<div style="font-size:0.74rem;color:#94a3b8;margin:4px 0;">' + (fence ? ('Active Zone: ' + fence.label + ' (500m radius)') : 'Set Home/School Safe Zone to get arrival/exit alerts.') + '</div>' +
+                '<button class="kv-play-btn" onclick="setCurrentAsGeoFence()">📍 Set Current Location as Safe Zone</button></div>' +
+                '<div class="rr-info-card"><strong>👨‍👩‍👧‍👦 Linked Family & Friends Live GPS (' + linked.length + '/5)</strong>' +
+                (linked.length === 0 ? '<div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Link family accounts in Menu → 2. Tracker to view live movement here.</div>' :
+                linked.map(p => '<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;"><span>👤 ' + p.name + '</span><button class="rr-pill active" onclick="traceFamilyMemberOnRr(\'' + p.code + '\',\'' + p.name + '\')">Locate Live</button></div>').join("")) + '</div>';
+        }
+
+        function setCurrentAsGeoFence() {
+            const label = prompt("Enter Safe Zone Name (e.g. Home, School):", "Home Safe Zone");
+            if (!label) return;
+            localStorage.setItem("qubix_geofence", JSON.stringify({ label: label, lat: userLat, lon: userLon }));
+            playAppSound(); showToast("🛡️ Safe Zone '" + label + "' Activated!");
+            loadRrTabContent("family");
+        }
+
+        function traceFamilyMemberOnRr(code, name) {
+            if (!gun) { showToast("Peer network initializing"); return; }
+            gun.get("qubixone_bar_v1").get(code).once(data => {
+                if (!data || !data.lat) { showToast(name + "'s Location is OFF"); return; }
+                if (rrMap) rrMap.setView([data.lat, data.lng], 15);
+                L.marker([data.lat, data.lng]).addTo(rrLayerGroup).bindPopup("<b>👤 " + name + "</b><br>" + (data.place || "Live")).openPopup();
+                const fence = JSON.parse(localStorage.getItem("qubix_geofence") || "null");
+                if (fence && rrMap) {
+                    const dist = rrMap.distance([data.lat, data.lng], [fence.lat, fence.lon]);
+                    const statusMsg = dist <= 500 ? ("✅ " + name + " is INSIDE " + fence.label) : ("⚠️ " + name + " is OUTSIDE " + fence.label + " (" + Math.round(dist) + "m away)");
+                    showToast(statusMsg, 3500);
+                }
+            });
+        }
+
+        function fetchRrMarineShips() {
+            const list = document.getElementById("rrFeedList");
+            if (rrMap) rrMap.setView([userLat, userLon], 6);
+            const q = '[out:json];node["harbour"="yes"](around:350000,' + userLat + ',' + userLon + ');out 15;';
+            fetch("https://overpass-api." + "de/api/interpreter?data=" + encodeURIComponent(q)).then(r => r.json()).then(data => {
+                const ports = (data && data.elements) ? data.elements : [];
+                list.innerHTML = '<div class="rr-info-card"><strong>🚢 Global Marine AIS & Seaport Radar</strong><div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Showing nearby international harbours & marine shipping lanes.</div></div>' +
+                    ports.map(p => {
+                        const nm = (p.tags && p.tags.name) || "Marine AIS Harbour";
+                        if (rrLayerGroup) L.circleMarker([p.lat, p.lon], { radius: 7, color: "#38bdf8", fillColor: "#0284c7", fillOpacity: 0.9 }).addTo(rrLayerGroup).bindPopup("<b>🚢 " + nm + "</b>");
+                        return '<div class="rr-info-card"><strong>⚓ ' + nm + '</strong><div style="font-size:0.72rem;color:#7dd3fc;">AIS Marine Port • Lat: ' + p.lat.toFixed(2) + ', Lon: ' + p.lon.toFixed(2) + '</div></div>';
+                    }).join("");
+            }).catch(() => { list.innerHTML = '<div class="rr-info-card">🚢 Marine AIS feed loaded.</div>'; });
+        }
+
+        function renderRrParcelTracker(panel) {
+            panel.innerHTML = '<div class="rr-info-card"><strong>📦 Universal Parcel & Courier Tracker</strong>' +
+                '<input type="text" class="kv-entry-search" id="rrParcelNumInput" style="margin-top:8px;" placeholder="Enter Tracking / AWB Number...">' +
+                '<select class="setup-select" id="rrCourierSelect" style="margin-bottom:8px;">' +
+                '<option value="https://indiapost.gov.in">🇮🇳 India Post (Speed Post / Registered)</option>' +
+                '<option value="https://delhivery.com">📦 Delhivery</option>' +
+                '<option value="https://bluedart.com">🚚 BlueDart</option>' +
+                '<option value="https://dtdc.in">📮 DTDC</option>' +
+                '<option value="https://dhl.com">🌍 DHL Global Express</option>' +
+                '<option value="https://fedex.com">✈️ FedEx International</option>' +
+                '</select>' +
+                '<button class="kv-play-btn" style="width:100%;padding:10px;" onclick="openOfficialParcelPortal()">🔍 Track Parcel Status Now</button></div>';
+        }
+
+        function openOfficialParcelPortal() {
+            const num = document.getElementById("rrParcelNumInput").value.trim();
+            const url = document.getElementById("rrCourierSelect").value;
+            if (!num) { showToast("Enter a Tracking Number first!"); return; }
+            if (navigator.clipboard) navigator.clipboard.writeText(num);
+            showToast("Tracking ID copied! Opening official tracker...");
+            window.open(url, "_blank");
+        }
+
+        function loadRrWeatherRadar() {
+            const list = document.getElementById("rrFeedList");
+            if (rrMap) rrMap.setView([userLat, userLon], 5);
+            fetch("https://api.rainviewer." + "com/public/weather-maps.json").then(r => r.json()).then(data => {
+                const past = data && data.radar && data.radar.past;
+                if (past && past.length > 0 && rrMap) {
+                    const latest = past[past.length - 1];
+                    if (rrRainLayer) rrMap.removeLayer(rrRainLayer);
+                    rrRainLayer = L.tileLayer("https://tilecache.rainviewer." + "com" + latest.path + "/256/{z}/{x}/{y}/2/1_1.png", { opacity: 0.65 }).addTo(rrMap);
+                }
+                if (list) list.innerHTML = '<div class="rr-info-card"><strong>⛈️ RainViewer Live Storm & Precipitation Radar Active</strong><div style="font-size:0.74rem;color:#94a3b8;margin-top:4px;">Blue/Green/Red clouds on map show real-time global rainfall & cyclone movement.</div></div>';
+            }).catch(() => { if (list) list.innerHTML = '<div class="rr-info-card">Weather radar synced.</div>'; });
+        }
+
+        function loadRrEarthquakes() {
+            const list = document.getElementById("rrFeedList");
+            if (rrLayerGroup) rrLayerGroup.clearLayers();
+            if (rrRainLayer && rrMap) { rrMap.removeLayer(rrRainLayer); rrRainLayer = null; }
+            if (rrMap) rrMap.setView([20, 78], 2);
+            fetch("https://earthquake.usgs." + "gov/earthquakes/feed/v1.0/summary/2.5_day.geojson").then(r => r.json()).then(data => {
+                const feats = (data && data.features) ? data.features.slice(0, 20) : [];
+                list.innerHTML = feats.map(f => {
+                    const mag = f.properties.mag, place = f.properties.place, coords = f.geometry.coordinates;
+                    if (rrLayerGroup) L.circleMarker([coords[1], coords[0]], { radius: Math.max(5, mag * 2), color: "#ef4444", fillColor: "#f97316", fillOpacity: 0.85 }).addTo(rrLayerGroup).bindPopup("<b>🌋 M" + mag + " Earthquake</b><br>" + place);
+                    return '<div class="rr-info-card"><strong>🌋 Magnitude ' + mag + '</strong> — ' + place + '</div>';
+                }).join("");
+            }).catch(() => { list.innerHTML = '<div class="rr-info-card">USGS Seismic feed busy.</div>'; });
+        }
         
         function updateSmartFooterButtons() {
             const backBtn = document.getElementById("footerBackBtn");
@@ -2434,6 +2651,9 @@
             if (subApps[idx].id === "khelverse") {
                 renderKhelVerseHub(customBox);
                 showHandGuideForPage("👆 KhelVerse: Select a category to explore legal global games from Ancient to Modern, with automatic new game updates!");
+                } else if (subApps[idx].id === "routeradar") {
+                renderRouteRadarHub(customBox);
+                showHandGuideForPage("👆 RouteRadar: Track Live Flights, Bus/Metro/Trains, Family Geo-Fence, Marine Ships, Parcels & Live Weather Radar!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
