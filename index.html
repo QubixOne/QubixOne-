@@ -358,6 +358,19 @@
 
 
 <body>
+    <script>
+window.onerror = function(msg, url, lineNo, columnNo, error) {
+  let errBox = document.getElementById('rr-debug-box');
+  if (!errBox) {
+    errBox = document.createElement('div');
+    errBox.id = 'rr-debug-box';
+    errBox.style = 'position:fixed; top:10px; left:10px; right:10px; background:#dc2626; color:#fff; padding:14px; z-index:999999; border-radius:10px; font-family:monospace; font-size:13px; box-shadow:0 4px 15px rgba(0,0,0,0.6);';
+    document.body.prepend(errBox);
+  }
+  errBox.innerHTML += '<b>⚠️ ERROR FOUND:</b> ' + msg + '<br><b>Line Number:</b> ' + lineNo + '<hr style="border-color:#fca5a5;">';
+  return false;
+};
+</script>
     <div class="toast" id="toast"></div>
 
     <div id="handGuideBox">
