@@ -3603,6 +3603,33 @@ function rrShareLiveLocation() {
             setTimeout(function() { t.classList.remove("show"); }, duration || 2500);
         }
         window.refreshProfileAndDrawerUI = window.refreshProfileAndDrawerUI || function() { if (typeof refreshSettingsUI === "function") refreshSettingsUI(); };
+        function initAutoGPS() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                userLat = pos.coords.latitude;
+                userLon = pos.coords.longitude;
+                const badge = document.getElementById("rr-live-coords");
+                if (badge) badge.innerText = "📍 Live GPS: " + userLat.toFixed(4) + ", " + userLon.toFixed(4);
+                if (typeof detectGlobalDistrictAndCountry === "function") detectGlobalDistrictAndCountry(userLat, userLon);
+            }, function() {
+                const badge = document.getElementById("rr-live-coords");
+                if (badge) badge.innerText = "📍 Live GPS: Active (" + userLat.toFixed(4) + ", " + userLon.toFixed(4) + ")";
+            }, { enableHighAccuracy: true });
+        }
+
+        function initInAppMap(containerId, zoomLevel) {
+            setTimeout(function() {
+                const el = document.getElementById(containerId);
+                if (!el || typeof L === "undefined") return;
+                if (rrInAppMap) { try { rrInAppMap.remove(); } catch(e) {} }
+                rrInAppMap = L.map(containerId).setView([userLat, userLon], zoomLevel || 13);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    attribution: "© OpenStreetMap"
+                }).addTo(rrInAppMap);
+                rrUserMarker = L.marker([userLat, userLon]).addTo(rrInAppMap).bindPopup("📍 You are here").openPopup();
+                rrInAppMap.invalidateSize();
+            }, 150);
+        }
     </script>
 </body>
 </html>
