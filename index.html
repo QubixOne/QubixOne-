@@ -2883,32 +2883,35 @@ function startLiveTripTracking(mapId) {
   }
   alert("🟢 Live GPS Tracking Active!");
 
-  if (rrSpeedWatchId !== null) navigator.geolocation.clearWatch(rrSpeedWatchId);
-  rrSpeedWatchId = navigator.geolocation.watchPosition((pos) => {
-    const newLat = pos.coords.latitude;
-    const newLon = pos.coords.longitude;
-    const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
+  if (rrSpeedWatchId !== null) clearInterval(rrSpeedWatchId);
+  rrSpeedWatchId = setInterval(() => {
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const newLat = pos.coords.latitude;
+      const newLon = pos.coords.longitude;
+      const speedKmh = pos.coords.speed ? Math.round(pos.coords.speed * 3.6) : 0;
 
-    if (rrTripCoords.length > 0) {
-      const lastPt = rrTripCoords[rrTripCoords.length - 1];
-      rrTotalDistanceKm += calcHaversineKm(lastPt[0], lastPt[1], newLat, newLon);
-    }
-    userLat = newLat;
-    userLon = newLon;
+      if (rrTripCoords.length > 0) {
+        const lastPt = rrTripCoords[rrTripCoords.length - 1];
+        rrTotalDistanceKm += calcHaversineKm(lastPt[0], lastPt[1], newLat, newLon);
+      }
+      userLat = newLat;
+      userLon = newLon;
 
-    const speedEl = document.getElementById('rr-live-kmh');
-    if (speedEl) speedEl.innerText = speedKmh;
-    const distEl = document.getElementById('rr-trip-dist');
-    if (distEl) distEl.innerText = `Trip Distance: ${rrTotalDistanceKm.toFixed(2)} km`;
+      const speedEl = document.getElementById('rr-live-kmh');
+      if (speedEl) speedEl.innerText = speedKmh;
+      const distEl = document.getElementById('rr-trip-dist');
+      if (distEl) distEl.innerText = 'Trip Distance: ' + rrTotalDistanceKm.toFixed(2) + ' km';
 
-    rrTripCoords.push([userLat, userLon]);
-    if (rrInAppMap && rrUserMarker) {
-      rrUserMarker.setLatLng([userLat, userLon]);
-      rrInAppMap.panTo([userLat, userLon]);
-      if (rrTripPolyline) rrTripPolyline.setLatLngs(rrTripCoords);
-  }, null, { enableHighAccuracy: true });
+      rrTripCoords.push([userLat, userLon]);
+      if (rrInAppMap && rrUserMarker) {
+        rrUserMarker.setLatLng([userLat, userLon]);
+        rrInAppMap.panTo([userLat, userLon]);
+        if (rrTripPolyline) rrTripPolyline.setLatLngs(rrTripCoords);
+      }
+    });
+  }, 3000);
 }
-
+    
 async function startAutoFlightRadar() {
   const resDiv = document.getElementById('flight-results');
   if (!resDiv) return;
