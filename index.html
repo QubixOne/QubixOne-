@@ -2669,10 +2669,10 @@ function openRRModule(moduleName) {
 
 function openRRModuleExtra(moduleName, content) {
   if (moduleName === 'weather-track') {
-    const rvBase = ["https:", "", "https://rainviewer.com", "map.html?loc="].join("/");
+    const rvBase = "https://rainviewer.com";
     content.innerHTML =
       '<h3 style="margin:0 0 10px 0; color:#38bdf8;">🌦️ Weather Track Hub</h3>' +
-      '<iframe src="' + rvBase + userLat + ',' + userLon + ',8" width="100%" height="200" frameborder="0" style="border-radius:12px; margin-bottom:10px;"></iframe>' +
+      '<iframe src="' + rvBase + '/map.html?loc=' + userLat + ',' + userLon + ',8" width="100%" height="200" frameborder="0" style="border-radius:12px; margin-bottom:10px;"></iframe>' +
       '<div class="rr-sub-grid">' +
         '<div class="rr-tile" onclick="rrWeatherAction(\'forecast\')"><span class="rr-tile-icon">🌡️</span><span class="rr-tile-title">Current & Forecast</span><span class="rr-tile-sub">Temp, Wind & Humidity</span></div>' +
         '<div class="rr-tile" onclick="rrWeatherAction(\'radar\')"><span class="rr-tile-icon">📡</span><span class="rr-tile-title">Interactive Radar Layers</span><span class="rr-tile-sub">Live Rain & Cloud Map</span></div>' +
