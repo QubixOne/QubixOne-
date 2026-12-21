@@ -1777,32 +1777,34 @@ function updateDots() {
             const btn = document.getElementById("footerNextBtn");
             if (btn && subApps[currentSlide]) btn.title = "Open " + subApps[currentSlide].name;
         }
+        function triggerPermanentEmergencySOS() {
+            const nums = JSON.parse(localStorage.getItem("qubix_sos_numbers") || "[]");
+            if (typeof showToast === "function") showToast("🚨 Emergency SOS Activated! Sending Live GPS...");
+            const loc = (typeof userLat !== "undefined" && typeof userLon !== "undefined") ? ("https://google.com" + userLat + "," + userLon) : "Live GPS";
+            if (nums.length > 0) {
+                window.open("https://wa.me" + nums[0].replace(/\D/g, "") + "?text=" + encodeURIComponent("🚨 EMERGENCY SOS! My Live Location: " + loc), "_blank");
+            }
+        }
         function openSubApp(idx) {
             currentSlide = idx;
             const app = subApps[idx];
             if (!app) return;
             if (typeof playAppSound === "function") playAppSound();
+            const modal = document.getElementById("subAppModal") || document.getElementById("appViewerModal") || document.querySelector(".modal-overlay");
             const titleEl = document.getElementById("subAppTitle") || document.getElementById("modalAppTitle");
+            const box = document.getElementById("subAppContent") || document.getElementById("modalAppBody") || document.getElementById("subAppBody");
             if (titleEl) titleEl.innerText = app.name;
-            const box = document.getElementById("subAppContent") || document.getElementById("modalAppBody");
             if (box) {
-                if (app.name.toLowerCase().includes("routeradar") && typeof renderRouteRadarHub === "function") {
+                if (app.name.toLowerCase().replace(/\s+/g, "").includes("routeradar") && typeof renderRouteRadarHub === "function") {
                     renderRouteRadarHub(box);
                 } else {
                     box.innerHTML = '<div style="padding:18px;text-align:center;"><h3>' + app.name + '</h3><p>Welcome to ' + app.name + ' Smart Hub!</p></div>';
                 }
             }
-            const modal = document.getElementById("subAppModal") || document.getElementById("appViewerModal");
-            if (modal) modal.classList.add("open");
-        }
-        function updateActionUI() {
-            const st = appStats[currentSlide] || { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
-            const likeEl = document.getElementById("likeCount") || document.getElementById("btnLikeCount");
-            if (likeEl) likeEl.innerText = st.likes || 0;
-            const folEl = document.getElementById("followCount") || document.getElementById("btnFollowCount");
-            if (folEl) folEl.innerText = st.follows || 0;
-            const rateEl = document.getElementById("rateCount") || document.getElementById("btnRateCount");
-            if (rateEl) rateEl.innerText = st.starVotes || 0;
+            if (modal) {
+                modal.classList.add("open");
+                modal.style.display = "flex";
+            }
         }
         const kvInstructionsMap = {
             chess: "♟️ ಮೊಬೈಲ್/PC: ಬಿಳಿ ಕಾಯಿಯ ಮೇಲೆ ಟ್ಯಾಪ್/ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ ಅದು ಹೋಗಬೇಕಾದ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
