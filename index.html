@@ -2906,7 +2906,7 @@ function startLiveTripTracking(mapId) {
       rrUserMarker.setLatLng([userLat, userLon]);
       rrInAppMap.panTo([userLat, userLon]);
       if (rrTripPolyline) rrTripPolyline.setLatLngs(rrTripCoords);
-        }, null, { enableHighAccuracy: true });
+  }, null, { enableHighAccuracy: true });
 }
 
 async function startAutoFlightRadar() {
