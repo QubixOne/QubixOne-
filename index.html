@@ -3639,5 +3639,29 @@ function rrShareLiveLocation() {
             if (overlay) overlay.classList.toggle("open");
         }
     </script>
+    <style>
+  .rr-container { background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); border: 1.5px solid #38bdf8; border-radius: 20px; padding: 16px; color: #f8fafc; box-shadow: 0 0 25px rgba(56, 189, 248, 0.25); margin-top: 10px; }
+  .rr-header { text-align: center; margin-bottom: 16px; }
+  .rr-header h2 { margin: 0 0 6px 0; font-size: 1.15rem; color: #38bdf8; text-shadow: 0 0 10px rgba(56, 189, 248, 0.5); }
+  .rr-live-badge { display: inline-block; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #34d399; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+  .rr-orbit-grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 16px; padding: 14px 4px; align-items: center; justify-items: center; }
+  .rr-orbit-card { width: 100%; max-width: 145px; background: linear-gradient(145deg, #1e293b, #0f172a); border: 1.5px solid rgba(56, 189, 248, 0.45); border-radius: 16px; padding: 16px 8px; text-align: center; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+  .rr-orbit-card:active { transform: scale(0.95); border-color: #facc15; }
+  .rr-icon { display: block; font-size: 1.8rem; margin-bottom: 6px; }
+  .rr-label { display: block; font-size: 0.82rem; font-weight: 800; color: #e2e8f0; }
+  .rr-center-earth { grid-column: 1 / -1; width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7, #0f172a); border: 3px solid #7dd3fc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 0 25px rgba(56, 189, 248, 0.6); margin: -12px 0; z-index: 2; }
+  .earth-globe-icon { font-size: 2.3rem; animation: pulseGlobe 3s infinite ease-in-out; }
+  .earth-label { font-size: 0.72rem; font-weight: 900; color: #fff; letter-spacing: 0.5px; margin-top: 2px; }
+  @keyframes pulseGlobe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  .rr-sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .rr-tile { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; }
+  .rr-tile-icon { display: block; font-size: 1.5rem; margin-bottom: 4px; }
+  .rr-tile-title { display: block; font-size: 0.82rem; font-weight: 700; color: #f8fafc; }
+  .rr-tile-sub { display: block; font-size: 0.7rem; color: #94a3b8; }
+  .rr-back-btn { background: #334155; color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; cursor: pointer; }
+  .rr-group-box { background: #1e293b; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #334155; }
+  .rr-group-title { font-size: 0.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
+  .rr-mini-btn, .rr-action-btn { display: block; width: 100%; background: #0284c7; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: 700; margin-bottom: 6px; text-align: center; text-decoration: none; cursor: pointer; font-size: 0.82rem; }
+</style>
 </body>
 </html>
