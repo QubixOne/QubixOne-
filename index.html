@@ -1795,6 +1795,15 @@ function updateDots() {
             const modal = document.getElementById("subAppModal") || document.getElementById("appViewerModal");
             if (modal) modal.classList.add("open");
         }
+        function updateActionUI() {
+            const st = appStats[currentSlide] || { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
+            const likeEl = document.getElementById("likeCount") || document.getElementById("btnLikeCount");
+            if (likeEl) likeEl.innerText = st.likes || 0;
+            const folEl = document.getElementById("followCount") || document.getElementById("btnFollowCount");
+            if (folEl) folEl.innerText = st.follows || 0;
+            const rateEl = document.getElementById("rateCount") || document.getElementById("btnRateCount");
+            if (rateEl) rateEl.innerText = st.starVotes || 0;
+        }
         const kvInstructionsMap = {
             chess: "♟️ ಮೊಬೈಲ್/PC: ಬಿಳಿ ಕಾಯಿಯ ಮೇಲೆ ಟ್ಯಾಪ್/ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ ಅದು ಹೋಗಬೇಕಾದ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
             ludo: "🎲 ದಾಳ ಉರುಳಿಸಲು 'Roll Dice Now' ಒತ್ತಿ. 6 ಬಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಅಂಕ ಸಿಗುತ್ತದೆ; 30 ಹೆಜ್ಜೆ ಮೊದಲು ತಲುಪಿ!",
