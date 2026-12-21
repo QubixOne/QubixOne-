@@ -3630,6 +3630,14 @@ function rrShareLiveLocation() {
                 rrInAppMap.invalidateSize();
             }, 150);
         }
+        function toggleMenu() {
+            if (typeof playAppSound === "function") playAppSound();
+            if (typeof refreshProfileAndDrawerUI === "function") refreshProfileAndDrawerUI();
+            const drawer = document.getElementById("sideDrawer") || document.querySelector(".side-drawer");
+            const overlay = document.getElementById("drawerOverlay") || document.querySelector(".drawer-overlay");
+            if (drawer) drawer.classList.toggle("open");
+            if (overlay) overlay.classList.toggle("open");
+        }
     </script>
 </body>
 </html>
