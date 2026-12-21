@@ -2856,7 +2856,15 @@ function rrHealthTool(tool) {
       '<button class="rr-action-btn" onclick="const idv=document.getElementById(\'rr-id-in\').value; if(idv){localStorage.setItem(\'rr_med_id\',idv); alert(\'🪪 Medical ID Updated!\');}">Save Medical ID</button>';
   }
 }
+}
 
+function closeRRModule() {
+  clearInterval(rrAutoRefreshTimer);
+  if (rrSpeedWatchId !== null) { navigator.geolocation.clearWatch(rrSpeedWatchId); rrSpeedWatchId = null; }
+  document.getElementById('rr-module-viewer').style.display = 'none';
+  document.querySelector('.rr-orbit-grid').style.display = 'grid';
+}
+        
 function calcHaversineKm(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
