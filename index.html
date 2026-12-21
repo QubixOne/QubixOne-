@@ -1766,7 +1766,35 @@ window.onerror = function(msg, url, lineNo, columnNo, error) {
             updateSmartFooterButtons();
             fetchNextGlobalGamesBatch();
         }
-
+function updateDots() {
+            document.querySelectorAll("#dotsContainer .dot").forEach((d, i) => d.classList.toggle("active", i === currentSlide));
+        }
+        function scrollToSlide(idx) {
+            const s = document.getElementById("appsSlider");
+            if (s) s.scrollTo({ left: idx * s.clientWidth, behavior: "smooth" });
+        }
+        function updateSmartFooterButtons() {
+            const btn = document.getElementById("footerNextBtn");
+            if (btn && subApps[currentSlide]) btn.title = "Open " + subApps[currentSlide].name;
+        }
+        function openSubApp(idx) {
+            currentSlide = idx;
+            const app = subApps[idx];
+            if (!app) return;
+            if (typeof playAppSound === "function") playAppSound();
+            const titleEl = document.getElementById("subAppTitle") || document.getElementById("modalAppTitle");
+            if (titleEl) titleEl.innerText = app.name;
+            const box = document.getElementById("subAppContent") || document.getElementById("modalAppBody");
+            if (box) {
+                if (app.name.toLowerCase().includes("routeradar") && typeof renderRouteRadarHub === "function") {
+                    renderRouteRadarHub(box);
+                } else {
+                    box.innerHTML = '<div style="padding:18px;text-align:center;"><h3>' + app.name + '</h3><p>Welcome to ' + app.name + ' Smart Hub!</p></div>';
+                }
+            }
+            const modal = document.getElementById("subAppModal") || document.getElementById("appViewerModal");
+            if (modal) modal.classList.add("open");
+        }
         const kvInstructionsMap = {
             chess: "♟️ ಮೊಬೈಲ್/PC: ಬಿಳಿ ಕಾಯಿಯ ಮೇಲೆ ಟ್ಯಾಪ್/ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ ಅದು ಹೋಗಬೇಕಾದ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
             ludo: "🎲 ದಾಳ ಉರುಳಿಸಲು 'Roll Dice Now' ಒತ್ತಿ. 6 ಬಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಅಂಕ ಸಿಗುತ್ತದೆ; 30 ಹೆಜ್ಜೆ ಮೊದಲು ತಲುಪಿ!",
