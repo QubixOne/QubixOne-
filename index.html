@@ -1815,6 +1815,39 @@ function updateDots() {
             const rateEl = document.getElementById("rateCount") || document.getElementById("btnRateCount");
             if (rateEl) rateEl.innerText = st.starVotes || 0;
         }
+        function goNext() {
+            if (typeof playAppSound === "function") playAppSound();
+            const nextIdx = (currentSlide + 1) % subApps.length;
+            scrollToSlide(nextIdx);
+        }
+        function goHome() {
+            if (typeof playAppSound === "function") playAppSound();
+            document.querySelectorAll(".modal-overlay, .open").forEach(el => {
+                if (el.id !== "mainApp") { el.classList.remove("open"); el.style.display = ""; }
+            });
+            scrollToSlide(0);
+        }
+        function toggleFollowApp() {
+            if (typeof playAppSound === "function") playAppSound();
+            if (!appStats[currentSlide]) appStats[currentSlide] = { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
+            appStats[currentSlide].isFollowing = !appStats[currentSlide].isFollowing;
+            appStats[currentSlide].follows += appStats[currentSlide].isFollowing ? 1 : -1;
+            updateActionUI();
+            if (typeof showToast === "function") showToast(appStats[currentSlide].isFollowing ? "Following " + subApps[currentSlide].name : "Unfollowed");
+        }
+        function sendLike() {
+            if (typeof playAppSound === "function") playAppSound();
+            if (!appStats[currentSlide]) appStats[currentSlide] = { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
+            appStats[currentSlide].likes = (appStats[currentSlide].likes || 0) + 1;
+            updateActionUI();
+        }
+        function selectStar(n) {
+            if (typeof playAppSound === "function") playAppSound();
+            if (!appStats[currentSlide]) appStats[currentSlide] = { likes: 0, follows: 0, isFollowing: false, starVotes: 0 };
+            appStats[currentSlide].starVotes = n;
+            updateActionUI();
+            if (typeof showToast === "function") showToast("Rated " + n + " Stars!");
+        }
         const kvInstructionsMap = {
             chess: "♟️ ಮೊಬೈಲ್/PC: ಬಿಳಿ ಕಾಯಿಯ ಮೇಲೆ ಟ್ಯಾಪ್/ಕ್ಲಿಕ್ ಮಾಡಿ, ನಂತರ ಅದು ಹೋಗಬೇಕಾದ ಚೌಕದ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
             ludo: "🎲 ದಾಳ ಉರುಳಿಸಲು 'Roll Dice Now' ಒತ್ತಿ. 6 ಬಿದ್ದರೆ ಹೆಚ್ಚುವರಿ ಅಂಕ ಸಿಗುತ್ತದೆ; 30 ಹೆಜ್ಜೆ ಮೊದಲು ತಲುಪಿ!",
