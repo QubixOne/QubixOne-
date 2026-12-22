@@ -5261,5 +5261,37 @@ function rrShareLiveLocation() {
     setTimeout(mountTrue3DBallGlobe, 400);
   });
 </script>
+    <script src="https://unpkg.com"></script>
+<style>
+  #qxTrue3DBallWrap {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 380px !important;
+    position: relative !important;
+    z-index: 20 !important;
+  }
+  #qxTrue3DBallGlobe {
+    width: 320px !important;
+    height: 320px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 35%, rgba(56,189,248,0.25), rgba(2,6,23,0.85)), url('Globe.png') center/cover no-repeat !important;
+    box-shadow: inset -22px -22px 40px rgba(0,0,0,0.75), inset 12px 12px 28px rgba(255,255,255,0.4), 0 0 40px rgba(56,189,248,0.75) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+<script>
+  window.addEventListener("load", function() {
+    setTimeout(function() {
+      if (typeof mountTrue3DBallGlobe === "function") mountTrue3DBallGlobe();
+      const wrap = document.getElementById("qxTrue3DBallWrap");
+      if (wrap) wrap.style.display = "flex";
+    }, 250);
+  });
+</script>
 </body>
 </html>
