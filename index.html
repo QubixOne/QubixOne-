@@ -300,6 +300,74 @@
   }
 }
     </style>
+    <style>
+  #splashScreen, .splash-container {
+    width: 100vw !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #splashScreen img, .splash-logo {
+    width: 190px !important;
+    height: 190px !important;
+    max-width: 55vw !important;
+    max-height: 55vw !important;
+    object-fit: contain !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+</style>
+<script src="https://unpkg.com"></script>
+<script>
+  function forceShow3DBallGlobe() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen) return;
+    gScreen.style.display = "flex";
+    gScreen.classList.add("active-globe-only");
+
+    if (typeof launchReal3DGlobePage === "function") {
+      launchReal3DGlobePage();
+    }
+
+    setTimeout(function() {
+      const box = document.getElementById("qxTrue3DBallGlobe");
+      if (!box) return;
+      if (typeof Globe !== "undefined") {
+        startGlobePng3DEngine();
+      } else {
+        box.innerHTML =
+          '<div style="position:relative;width:310px;height:310px;border-radius:50%;overflow:hidden;box-shadow:inset -20px -20px 35px rgba(0,0,0,0.75),0 0 35px #38bdf8;">' +
+            '<img src="Globe.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">' +
+            '<div style="position:absolute;top:48%;left:52%;width:14px;height:14px;background:#ef4444;border:2px solid #fff;border-radius:50%;box-shadow:0 0 15px #ef4444;"></div>' +
+          '</div>';
+      }
+    }, 300);
+  }
+
+  const _prevCompleteSetup = window.completeSetupAndEnterHome;
+  window.completeSetupAndEnterHome = function() {
+    if (typeof _prevCompleteSetup === "function") _prevCompleteSetup();
+    forceShow3DBallGlobe();
+  };
+</script>
+<style>
+  #splashScreen, #splashScreen *,
+  .splash-container, .splash-container *,
+  #splashLogo, .splash-logo, img[src*="logo"] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+</style>
 </head>
 
 
