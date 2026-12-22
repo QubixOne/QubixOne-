@@ -1334,7 +1334,7 @@
 
   async function initStep3WorldData() {
     try {
-      const res = await fetch("https://restcountries.com");
+      
       let list = await res.json();
       list = list.filter(c => c.name && c.name.common && c.name.common !== "Pakistan")
                  .map(c => ({
@@ -1378,7 +1378,7 @@
     mapBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:68px;height:68px;stroke:#38bdf8;fill:rgba(56,189,248,0.25);stroke-width:2;"><path d="M20,15 L55,10 L85,30 L78,65 L52,92 L25,75 L12,45 Z"/><text x="50" y="55" font-size="14" fill="#fde047" text-anchor="middle">' + cObj.code.toUpperCase() + ' MAP</text></svg>';
 
     try {
-      const r = await fetch("https://countriesnow.space", {
+      const r = await fetch(["htt,ps:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ country: cObj.name })
       });
@@ -1415,7 +1415,7 @@
       qxDistsData = karnatakaAll31Districts;
     } else {
       try {
-        const r = await fetch("https://countriesnow.space", {
+        
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ country: selCountryObj.name, state: stName })
         });
