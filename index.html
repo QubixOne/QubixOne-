@@ -4732,5 +4732,242 @@ function rrShareLiveLocation() {
     setTimeout(enhanceGlobeScreenWithPngAndDrilldown, 350);
   });
 </script>
+    <style>
+  /* ಗ್ಲೋಬ್ ಪೇಜ್‌ನಲ್ಲಿದ್ದ ಹಳೆಯ ID/Password Route Track ಬಾಕ್ಸ್ ತೆಗೆದುಹಾಕುವುದು */
+  #globeScreen input[type="password"],
+  #globeScreen input[placeholder*="ID"],
+  #globeScreen input[placeholder*="Track"],
+  #globeRouteTrackBox, .globe-route-track { display: none !important; }
+
+  /* ಹೊತ್ತು ಹೊತ್ತಿಗೆ ಬದಲಾಗುವ 3D ಆಕಾಶದ ಹಿನ್ನೆಲೆ */
+  #globeScreen.sky-day {
+    background: radial-gradient(circle at 50% 25%, #38bdf8 0%, #0284c7 55%, #0369a1 100%) !important;
+  }
+  #globeScreen.sky-evening {
+    background: radial-gradient(circle at 50% 25%, #f97316 0%, #7c2d12 50%, #0f172a 100%) !important;
+  }
+  #globeScreen.sky-night {
+    background: radial-gradient(circle at 50% 25%, #0f172a 0%, #020617 65%, #000000 100%) !important;
+  }
+
+  /* ಸೂರ್ಯ, ಚಂದ್ರ, ನಕ್ಷತ್ರ ಮತ್ತು ತೇಲುವ ಮೋಡಗಳ ವೇದಿಕೆ */
+  .qx-3d-cosmos {
+    position: relative; width: 100%; height: 225px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 18px; margin: 6px 0 10px 0;
+  }
+  .qx-celestial-body {
+    position: absolute; top: 14px; right: 22px; font-size: 2.3rem;
+    filter: drop-shadow(0 0 16px rgba(250, 204, 21, 0.9));
+    animation: floatCelestial 4s ease-in-out infinite; z-index: 1;
+  }
+  .qx-cloud {
+    position: absolute; font-size: 2.1rem; opacity: 0.85; z-index: 3;
+    pointer-events: none; animation: driftCloud 18s linear infinite;
+  }
+  .qx-star {
+    position: absolute; color: #fef08a; font-size: 0.8rem; z-index: 1;
+    animation: twinkleStar 2.2s infinite alternate;
+  }
+
+  /* ಸೆಂಟರ್‌ನಲ್ಲಿರುವ ಪ್ರಕಾಶಮಾನವಾದ 3D Globe.png */
+  .qx-3d-globe-wrap {
+    position: relative; z-index: 2; width: 175px; height: 175px;
+    border-radius: 50%; cursor: grab; touch-action: none;
+    box-shadow: inset -18px -18px 32px rgba(0,0,0,0.65),
+                inset 10px 10px 24px rgba(255,255,255,0.45),
+                0 0 35px rgba(56, 189, 248, 0.75);
+    transition: transform 0.12s ease-out;
+  }
+  .qx-3d-globe-wrap img {
+    width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+    filter: brightness(1.12) contrast(1.08); pointer-events: none;
+  }
+
+  @keyframes driftCloud { 0% { transform: translateX(-140px); } 100% { transform: translateX(340px); } }
+  @keyframes floatCelestial { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes twinkleStar { 0% { opacity: 0.25; } 100% { opacity: 1; } }
+
+  /* ಇಂಟರ್ಯಾಕ್ಟಿವ್ ಝೂಮ್ & ಟಚ್ ಜಿಲ್ಲಾ ನಕ್ಷೆ ಬಾಕ್ಸ್ */
+  #qxInteractiveWorldMap {
+    width: 100%; height: 265px; border-radius: 16px;
+    border: 2px solid #38bdf8; box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    z-index: 5;
+  }
+</style>
+<style>
+  /* ನಾವು ಇರುವ ಲೊಕೇಶನ್‌ನಲ್ಲಿ ಮಿನುಗುವ ಕೆಂಪು ಲೈಟ್ (Pulsing Red GPS Beacon) */
+  .qx-red-beacon {
+    position: absolute; top: 48%; left: 52%; transform: translate(-50%, -50%);
+    width: 14px; height: 14px; background: #ef4444; border: 2px solid #fff;
+    border-radius: 50%; z-index: 4; cursor: pointer;
+    box-shadow: 0 0 12px #ef4444, 0 0 24px #dc2626;
+    animation: pulseRedBeacon 1.2s infinite ease-out;
+  }
+  .qx-red-beacon-label {
+    position: absolute; top: 34%; left: 52%; transform: translateX(-50%);
+    background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 0.65rem;
+    font-weight: 900; padding: 2px 7px; border-radius: 10px; z-index: 4;
+    white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+  @keyframes pulseRedBeacon {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.9); transform: translate(-50%, -50%) scale(1); }
+    70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: translate(-50%, -50%) scale(1.15); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: translate(-50%, -50%) scale(1); }
+  }
+</style>
+
+<script>
+  function buildDynamic3DGlobeStage() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen) return;
+
+    // 1. ಹೊತ್ತು ಹೊತ್ತಿಗೆ ತಕ್ಕ ಆಕಾಶ ನಿರ್ಧರಿಸುವುದು (ಹಗಲು / ಸಂಜೆ / ರಾತ್ರಿ)
+    const hr = new Date().getHours();
+    gScreen.classList.remove("sky-day", "sky-evening", "sky-night");
+    let skyItemsHtml = "";
+
+    if (hr >= 6 && hr < 17) {
+      // ಹಗಲು: ತಿಳಿ ನೀಲಿ ಆಕಾಶ + ಸೂರ್ಯ + ಮೋಡಗಳು
+      gScreen.classList.add("sky-day");
+      skyItemsHtml =
+        '<div class="qx-celestial-body">☀️</div>' +
+        '<div class="qx-cloud" style="top:18px;left:10%;animation-duration:22s;">☁️</div>' +
+        '<div class="qx-cloud" style="bottom:20px;left:5%;animation-duration:28s;">☁️</div>';
+    } else if (hr >= 17 && hr < 19) {
+      // ಸಂಜೆ: ಸಂಧ್ಯಾಕಾಶ + ಸೂರ್ಯಾಸ್ತ + ಮೋಡಗಳು
+      gScreen.classList.add("sky-evening");
+      skyItemsHtml =
+        '<div class="qx-celestial-body">🌇</div>' +
+        '<div class="qx-cloud" style="top:22px;left:15%;animation-duration:24s;">☁️</div>';
+    } else {
+      // ರಾತ್ರಿ: ಕಪ್ಪು ನೀಲಿ ಆಕಾಶ + ಚಂದ್ರ + ಮಿನುಗುವ ನಕ್ಷತ್ರಗಳು + ಮೋಡಗಳು
+      gScreen.classList.add("sky-night");
+      skyItemsHtml =
+        '<div class="qx-celestial-body">🌙</div>' +
+        '<div class="qx-star" style="top:15px;left:14%;">✨</div>' +
+        '<div class="qx-star" style="top:38px;left:28%;">⭐</div>' +
+        '<div class="qx-star" style="top:20px;right:32%;">✨</div>' +
+        '<div class="qx-star" style="bottom:28px;left:18%;">⭐</div>' +
+        '<div class="qx-star" style="bottom:22px;right:20%;">✨</div>' +
+        '<div class="qx-cloud" style="top:30px;left:8%;opacity:0.45;animation-duration:26s;">☁️</div>';
+    }
+
+    // 2. ಸೆಂಟರ್‌ನಲ್ಲಿ 360° ತಿರುಗುವ Globe.png + ಮಿನುಗುವ ಕೆಂಪು ಲೈಟ್ (Red Beacon)
+    let oldBox = document.getElementById("qxGlobeDrillBox");
+    if (oldBox) oldBox.remove();
+
+    const oldCanvas = gScreen.querySelector("canvas, .globe-container, #globeCanvas");
+    if (oldCanvas) oldCanvas.style.display = "none";
+
+    let stage = document.getElementById("qx3DCosmosStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "qx3DCosmosStage";
+      gScreen.insertBefore(stage, gScreen.children[1] || gScreen.firstChild);
+    }
+
+    stage.innerHTML =
+      '<div class="qx-3d-cosmos">' +
+        skyItemsHtml +
+        '<div class="qx-3d-globe-wrap" id="qxRotatableGlobe">' +
+          '<img src="Globe.png" alt="3D Earth">' +
+          '<div class="qx-red-beacon-label" onclick="openQubixFullScreenMap(\'MY_LIVE_GPS\', 14, \'ನಾನು ಇರುವ ಸ್ಥಳ (Live Location)\')">🔴 ನಾನು ಇರುವ ಸ್ಥಳ</div>' +
+          '<div class="qx-red-beacon" onclick="openQubixFullScreenMap(\'MY_LIVE_GPS\', 14, \'ನಾನು ಇರುವ ಸ್ಥಳ (Live Location)\')" title="Tap for Full Screen Map"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:center;font-size:0.74rem;color:#fde047;font-weight:800;margin-bottom:6px;">👆 ಗ್ಲೋಬ್ ತಿರುಗಿಸಿ | ಕೆಳಗಿನ ನಕ್ಷೆಯನ್ನು ಎರಡು ಬೆರಳಿನಿಂದ ಅಗಲ (Zoom) ಮಾಡಿ ಜಿಲ್ಲೆ ಮುಟ್ಟಿ</div>' +
+      '<div id="qxInteractiveWorldMap"></div>';
+
+    // 3. ಕೈಬೆರಳಿನಿಂದ Globe.png ತಿರುಗಿಸುವ (Touch/Drag Rotate) ಸೌಲಭ್ಯ
+    const globeEl = document.getElementById("qxRotatableGlobe");
+    let rotAngle = 0, isDragging = false, startX = 0;
+    globeEl.addEventListener("pointerdown", e => { isDragging = true; startX = e.clientX; });
+    window.addEventListener("pointermove", e => {
+      if (!isDragging) return;
+      rotAngle += (e.clientX - startX) * 0.6;
+      startX = e.clientX;
+      globeEl.style.transform = "rotate(" + rotAngle + "deg)";
+    });
+    window.addEventListener("pointerup", () => { isDragging = false; });
+  }
+</script>
+<script>
+  let qxWorldZoomMap = null;
+
+  function initInteractivePinchDistrictMap() {
+    const mapBox = document.getElementById("qxInteractiveWorldMap");
+    if (!mapBox || typeof L === "undefined") return;
+
+    if (qxWorldZoomMap) { try { qxWorldZoomMap.remove(); } catch(e) {} }
+
+    const startLat = (typeof userLat !== "undefined" && userLat) ? userLat : 13.3392;
+    const startLon = (typeof userLon !== "undefined" && userLon) ? userLon : 77.1140;
+
+    // 1. ಎರಡು ಬೆರಳಿನಿಂದ ಅಗಲ (Pinch-Zoom) ಮಾಡುವಾಗ Country -> State -> District ಹೆಸರುಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಿಸುವ ನಕ್ಷೆ
+    qxWorldZoomMap = L.map("qxInteractiveWorldMap", {
+      zoomControl: true,
+      touchZoom: true,
+      scrollWheelZoom: true
+    }).setView([startLat, startLon], 4);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap Contributors"
+    }).addTo(qxWorldZoomMap);
+
+    // 2. ನಾವು ಇರುವ ಲೊಕೇಶನ್‌ನಲ್ಲಿ ಮಿನುಗುವ ಕೆಂಪು ಲೈಟ್ (Red Blinking Marker)
+    const redPulseIcon = L.divIcon({
+      className: "qx-map-red-dot",
+      html: '<div style="width:16px;height:16px;background:#ef4444;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 14px #ef4444,0 0 24px #dc2626;"></div>',
+      iconSize: [16, 16]
+    });
+
+    const myMarker = L.marker([startLat, startLon], { icon: redPulseIcon }).addTo(qxWorldZoomMap);
+    myMarker.bindPopup("🔴 <b>ನಾನು ಇರುವ ಸ್ಥಳ</b><br>ಫುಲ್ ಸ್ಕ್ರೀನ್ ಮ್ಯಾಪ್‌ಗಾಗಿ ಟಚ್ ಮಾಡಿ").openPopup();
+    myMarker.on("click", function() {
+      openQubixFullScreenMap("MY_LIVE_GPS", 14, "ನಾನು ಇರುವ ಸ್ಥಳ (Live Full Screen Map)");
+    });
+
+    // 3. ಯಾವುದೇ ದೇಶ, ರಾಜ್ಯ ಅಥವಾ ಜಿಲ್ಲೆಯ ಮೇಲೆ ಕೈಬೆರಳು ಇಟ್ಟು ಟಚ್ (Tap) ಮಾಡಿದ ತಕ್ಷಣ ಆ ಜಿಲ್ಲೆಯ ಪೂರ್ತಿ ನಕ್ಷೆ Full Screen ಬರುವುದು
+    qxWorldZoomMap.on("click", function(e) {
+      const clickLat = e.latlng.lat;
+      const clickLon = e.latlng.lng;
+      const geoUrl = ["https:", "", "nominatim.openstreetmap.org", "reverse?format=json&zoom=10&lat="].join("/") + clickLat + "&lon=" + clickLon;
+
+      fetch(geoUrl)
+        .then(r => r.json())
+        .then(data => {
+          const addr = data.address || {};
+          const districtName = addr.state_district || addr.county || addr.city || addr.state || addr.country || "Selected District";
+          const stateName = addr.state || "";
+          const countryName = addr.country || "";
+          const fullTitle = [districtName, stateName, countryName].filter(Boolean).join(", ");
+
+          // ಆ ಜಿಲ್ಲೆಯ ಪೂರ್ತಿ ನಕ್ಷೆಯನ್ನು ಇಡೀ ಸ್ಕ್ರೀನ್ ತುಂಬಾ (Full Screen) ತೆರೆಯುವುದು
+          openQubixFullScreenMap(fullTitle, 11, fullTitle + " — Full District Map");
+        })
+        .catch(() => {
+          openQubixFullScreenMap(clickLat + "," + clickLon, 11, "Selected District Full Map");
+        });
+    });
+
+    setTimeout(() => { qxWorldZoomMap.invalidateSize(); }, 200);
+  }
+
+  // ಗ್ಲೋಬ್ ಸ್ಕ್ರೀನ್ ತೆರೆದಾಗಲೆಲ್ಲಾ 3D ಆಕಾಶ ಮತ್ತು ಇಂಟರ್ಯಾಕ್ಟಿವ್ ಜಿಲ್ಲಾ ನಕ್ಷೆಯನ್ನು ಚಾಲನೆಗೊಳಿಸುವುದು
+  const _origShowGlobeScreen = window.showGlobeScreen;
+  window.showGlobeScreen = function() {
+    if (typeof _origShowGlobeScreen === "function") _origShowGlobeScreen();
+    buildDynamic3DGlobeStage();
+    setTimeout(initInteractivePinchDistrictMap, 150);
+  };
+
+  window.addEventListener("load", function() {
+    setTimeout(() => {
+      buildDynamic3DGlobeStage();
+      initInteractivePinchDistrictMap();
+    }, 300);
+  });
+</script>
 </body>
 </html>
