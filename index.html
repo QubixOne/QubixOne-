@@ -3017,6 +3017,9 @@ function rrShareLiveLocation() {
                 } else if (subApps[idx].id === "routeradar") {
                 renderRouteRadarHub(customBox);
                 showHandGuideForPage("👆 RouteRadar: Track Live Flights, Bus/Metro/Trains, Family Geo-Fence, Marine Ships, Parcels & Live Weather Radar!");
+            } else if (subApps[idx].id === "litvibe") {
+                renderLitVibeHub(customBox);
+                showHandGuideForPage("👆 LitVibe: Pure Literature Hub for Poems, Stories, Quotes & Lit Videos!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
@@ -3637,6 +3640,269 @@ function rrShareLiveLocation() {
             const overlay = document.getElementById("drawerOverlay") || document.querySelector(".drawer-overlay");
             if (drawer) drawer.classList.toggle("open");
             if (overlay) overlay.classList.toggle("open");
+        }
+        let lvLang = localStorage.getItem("qubix_saved_lang") || "kn";
+        let lvMood = "all";
+        let lvSavedPosts = JSON.parse(localStorage.getItem("lv_saved_posts") || "[]");
+
+        const lvTranslations = {
+            kn: {
+                appTitle: "LitVibe — ಶುದ್ಧ ಸಾಹಿತ್ಯ ಲೋಕ",
+                searchPh: "ಕವನ, ಕಥೆ, ಕವಿಗಳನ್ನು ಹುಡುಕಿ...",
+                savedBtn: "ಸೇವ್",
+                dailyTitle: "✨ ದಿನದ ವಿಶೇಷ (Daily Highlight)",
+                dailyQuote: "“ಮರಳಿ ಯತ್ನವ ಮಾಡು, ಮರಳಿ ಯತ್ನವ ಮಾಡು; ಸೋಲೇ ಗೆಲುವಿನ ಮೊದಲ ಮೆಟ್ಟಿಲು.”",
+                moodTitle: "🎭 ನಿಮ್ಮ ಮನಸ್ಥಿತಿ ಆಯ್ಕೆಮಾಡಿ (Select Your Vibe)",
+                mAll: "ಎಲ್ಲಾ", mHappy: "😊 ಸಂತೋಷ", mEmot: "💔 ಬೇಸರ/ವಿರಹ", mMotiv: "🔥 ಸ್ಫೂರ್ತಿ", mCalm: "🌿 ಶಾಂತಿ",
+                catTitle: "📚 5 ಪ್ರಮುಖ ಸಾಹಿತ್ಯ ವಿಭಾಗಗಳು",
+                c1: "1. ಕವನ ಲೋಕ (Poetry & Shayari)", c1Sub: "ಪ್ರೇಮ, ವಿರಹ, ಸ್ಫೂರ್ತಿ, ಹನಿಗವನ & ಪ್ರಕೃತಿ",
+                c2: "2. ಕಥಾ ಸಂಗಮ (Stories & Fiction)", c2Sub: "2-ನಿಮಿಷದ ಕಥೆ, ನೀತಿ, ಪತ್ತೇದಾರಿ & ಧಾರಾವಾಹಿ",
+                c3: "3. ಸಾಹಿತ್ಯ ವಿಡಿಯೋಗಳು (Lit Videos)", c3Sub: "ಸಿನಿಮಾ/ಹಾಡು ರಹಿತ ಕವನ ವಾಚನ & ವಿಮರ್ಶೆ",
+                c4: "4. ನುಡಿಮುತ್ತು & ಪುಸ್ತಕ ಸಾರಾಂಶ", c4Sub: "ಸ್ಟೇಟಸ್ ಕಾರ್ಡ್, ವಚನ, ಕಗ್ಗ & 5-ನಿಮಿಷದ ಪುಸ್ತಕ",
+                c5: "5. ಓದುಗರ ವೇದಿಕೆ & ಸಾಹಿತ್ಯ ಆಟ", c5Sub: "ನಿಮ್ಮ ಬರಹ - ನಿಮ್ಮ ಧ್ವನಿ & ಸಾಹಿತ್ಯ ರಸಪ್ರಶ್ನೆ",
+                menuInfo: "ℹ️ ಪರಿಚಯ ಮತ್ತು ನಿಯಮ (Info & Rules)",
+                ruleHead: "📜 LitVibe ಉದ್ದೇಶ ಮತ್ತು ಕಟ್ಟುನಿಟ್ಟಿನ ನಿಯಮ",
+                ruleText: "• ಮುಖ್ಯ ಉದ್ದೇಶ: ಕವನ, ಕಥೆ, ಪುಸ್ತಕ ಸಾರಾಂಶ, ನುಡಿಮುತ್ತು ಮತ್ತು ಸಾಹಿತ್ಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಕಿರು ವಿಡಿಯೋಗಳನ್ನು ಒಂದೇ ಕಡೆ ಒದಗಿಸುವ ಶುದ್ಧ ಸಾಹಿತ್ಯ ವೇದಿಕೆ.\n• ಕಟ್ಟುನಿಟ್ಟಿನ ನಿಯಮ: ಇದರಲ್ಲಿ ಯಾವುದೇ ಸಿನಿಮಾ ದೃಶ್ಯಗಳು, ಸಿನಿಮಾ ಹಾಡುಗಳು ಅಥವಾ ಅಶ್ಲೀಲ ಕಂಟೆಂಟ್ ಇರುವುದಿಲ್ಲ. ಕೇವಲ ಓದುವ ಸಾಹಿತ್ಯ ಮತ್ತು ಸಾಹಿತ್ಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ವಿಡಿಯೋಗಳು ಮಾತ್ರ ಇರುತ್ತವೆ.",
+                menuMood: "🎭 ಮೂಡ್ ಆಯ್ಕೆ (Mood Filter)",
+                menuLang: "🌐 ಭಾಷೆ ಬದಲಾಯಿಸಿ (All App Languages)"
+            },
+            en: {
+                appTitle: "LitVibe — Pure Literature Hub",
+                searchPh: "Search poems, stories, authors...",
+                savedBtn: "Saved",
+                dailyTitle: "✨ Daily Highlight",
+                dailyQuote: "“Where the mind is without fear and the head is held high, into that heaven of freedom, let my country awake.”",
+                moodTitle: "🎭 Select Your Vibe",
+                mAll: "All", mHappy: "😊 Happy", mEmot: "💔 Emotional", mMotiv: "🔥 Motivation", mCalm: "🌿 Calm/Nature",
+                catTitle: "📚 5 Main Literature Categories",
+                c1: "1. Poetry & Shayari (Reading)", c1Sub: "Love, Emotional, Motivation, Short Poems & Nature",
+                c2: "2. Stories & Fiction (Reading)", c2Sub: "2-Min Micro, Moral, Suspense & Mini Series",
+                c3: "3. Lit Videos (No Movies/Songs)", c3Sub: "Poetry Recitation, Visual Status & Book Reviews",
+                c4: "4. Quotes & Book Bites", c4Sub: "Status Cards, Vachanas & 5-Min Book Summaries",
+                c5: "5. Community & Lit Games", c5Sub: "Your Writing - Your Voice & Literature Quiz",
+                menuInfo: "ℹ️ Concept & Strict Rules (Info)",
+                ruleHead: "📜 LitVibe Concept & Strict Rules",
+                ruleText: "• Main Purpose: A pure literature platform providing poems, stories, book summaries, quotes, and literary short videos in one place.\n• Strict Rule: No movie scenes, film songs, or adult content allowed. Only pure reading literature and literary videos.",
+                menuMood: "🎭 Select Your Vibe (Mood)",
+                menuLang: "🌐 Select Language (All App Languages)"
+            }
+        };
+
+        function getLvText(key) {
+            const pack = lvTranslations[lvLang] || lvTranslations["en"];
+            return pack[key] || lvTranslations["en"][key] || key;
+        }
+
+        function renderLitVibeHub(customBox) {
+            const langsList = (typeof worldLanguages !== "undefined" && worldLanguages.length) ? worldLanguages : [
+                { code: "kn", label: "ಕನ್ನಡ (Kannada)" }, { code: "en", label: "English" }, { code: "hi", label: "हिन्दी (Hindi)" }
+            ];
+            const langOptionsHtml = langsList.map(l => '<option value="' + l.code + '" ' + (l.code === lvLang ? 'selected' : '') + '>' + l.label + '</option>').join("");
+
+            customBox.innerHTML =
+                '<div id="litvibe-app" style="background:#0f172a;border:1.5px solid #f59e0b;border-radius:18px;padding:12px;color:#f8fafc;margin-top:8px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;border-bottom:1px solid #334155;padding-bottom:8px;">' +
+                        '<button onclick="toggleLvMenu()" style="background:#1e293b;border:1px solid #f59e0b;color:#facc15;border-radius:10px;padding:6px 10px;font-size:1rem;cursor:pointer;">☰</button>' +
+                        '<div style="font-weight:900;font-size:0.95rem;color:#fbbf24;">📖 ' + getLvText("appTitle") + '</div>' +
+                        '<button onclick="openLvSaved()" style="background:#1e293b;border:1px solid #38bdf8;color:#38bdf8;border-radius:10px;padding:6px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;">🔖 ' + getLvText("savedBtn") + ' (' + lvSavedPosts.length + ')</button>' +
+                    '</div>' +
+
+                    '<div id="lv-side-menu" style="display:none;background:#1e293b;border:1.5px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+                            '<strong style="color:#fbbf24;">' + getLvText("menuInfo") + '</strong>' +
+                            '<button onclick="toggleLvMenu()" style="background:none;border:none;color:#f87171;font-weight:900;font-size:1.1rem;">✕</button>' +
+                        '</div>' +
+                        '<div style="background:#0f172a;padding:10px;border-radius:10px;font-size:0.78rem;line-height:1.5;color:#e2e8f0;margin-bottom:10px;border-left:3px solid #f59e0b;white-space:pre-line;">' +
+                            '<strong>' + getLvText("ruleHead") + '</strong>\n' + getLvText("ruleText") +
+                        '</div>' +
+                        '<div style="margin-bottom:10px;">' +
+                            '<div style="font-size:0.78rem;font-weight:800;color:#38bdf8;margin-bottom:4px;">' + getLvText("menuMood") + '</div>' +
+                            '<div style="display:flex;flex-wrap:wrap;gap:5px;">' +
+                                '<button onclick="setLvMood(\'happy\')" style="background:#0284c7;border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.75rem;">' + getLvText("mHappy") + '</button>' +
+                                '<button onclick="setLvMood(\'emotional\')" style="background:#0284c7;border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.75rem;">' + getLvText("mEmot") + '</button>' +
+                                '<button onclick="setLvMood(\'motivation\')" style="background:#0284c7;border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.75rem;">' + getLvText("mMotiv") + '</button>' +
+                                '<button onclick="setLvMood(\'calm\')" style="background:#0284c7;border:none;color:#fff;padding:5px 9px;border-radius:8px;font-size:0.75rem;">' + getLvText("mCalm") + '</button>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div>' +
+                            '<div style="font-size:0.78rem;font-weight:800;color:#34d399;margin-bottom:4px;">' + getLvText("menuLang") + '</div>' +
+                            '<select onchange="changeLvLanguage(this.value)" style="width:100%;padding:8px;border-radius:8px;background:#0f172a;color:#fff;border:1px solid #34d399;">' + langOptionsHtml + '</select>' +
+                        '</div>' +
+                    '</div>' +
+
+                    '<input type="text" id="lv-search-input" onkeyup="searchLvContent(this.value)" placeholder="🔍 ' + getLvText("searchPh") + '" style="width:100%;padding:9px 12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;box-sizing:border-box;margin-bottom:10px;">' +
+
+                    '<div style="background:linear-gradient(135deg,#78350f,#451a03);border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px;">' +
+                        '<div style="font-size:0.78rem;font-weight:800;color:#fde047;margin-bottom:4px;">' + getLvText("dailyTitle") + '</div>' +
+                        '<div style="font-size:0.86rem;font-style:italic;color:#fff;line-height:1.45;">' + getLvText("dailyQuote") + '</div>' +
+                    '</div>' +
+
+                    '<div style="margin-bottom:12px;">' +
+                        '<div style="font-size:0.8rem;font-weight:800;color:#38bdf8;margin-bottom:6px;">' + getLvText("moodTitle") + '</div>' +
+                        '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">' +
+                            '<button onclick="setLvMood(\'all\')" style="background:' + (lvMood==='all'?'#f59e0b':'#1e293b') + ';color:#fff;border:1px solid #f59e0b;border-radius:20px;padding:6px 12px;font-size:0.75rem;white-space:nowrap;">' + getLvText("mAll") + '</button>' +
+                            '<button onclick="setLvMood(\'happy\')" style="background:' + (lvMood==='happy'?'#f59e0b':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 12px;font-size:0.75rem;white-space:nowrap;">' + getLvText("mHappy") + '</button>' +
+                            '<button onclick="setLvMood(\'emotional\')" style="background:' + (lvMood==='emotional'?'#f59e0b':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 12px;font-size:0.75rem;white-space:nowrap;">' + getLvText("mEmot") + '</button>' +
+                            '<button onclick="setLvMood(\'motivation\')" style="background:' + (lvMood==='motivation'?'#f59e0b':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 12px;font-size:0.75rem;white-space:nowrap;">' + getLvText("mMotiv") + '</button>' +
+                            '<button onclick="setLvMood(\'calm\')" style="background:' + (lvMood==='calm'?'#f59e0b':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 12px;font-size:0.75rem;white-space:nowrap;">' + getLvText("mCalm") + '</button>' +
+                        '</div>' +
+                    '</div>' +
+
+                    '<div id="lv-main-workspace">' +
+                        '<div style="font-size:0.84rem;font-weight:800;color:#fbbf24;margin-bottom:8px;">' + getLvText("catTitle") + '</div>' +
+                        '<div onclick="openLvCategory(1)" style="background:#1e293b;border-left:4px solid #ec4899;border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;"><div style="font-weight:800;font-size:0.9rem;">✍️ ' + getLvText("c1") + '</div><div style="font-size:0.75rem;color:#94a3b8;">' + getLvText("c1Sub") + '</div></div>' +
+                        '<div onclick="openLvCategory(2)" style="background:#1e293b;border-left:4px solid #38bdf8;border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;"><div style="font-weight:800;font-size:0.9rem;">📚 ' + getLvText("c2") + '</div><div style="font-size:0.75rem;color:#94a3b8;">' + getLvText("c2Sub") + '</div></div>' +
+                        '<div onclick="openLvCategory(3)" style="background:#1e293b;border-left:4px solid #ef4444;border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;"><div style="font-weight:800;font-size:0.9rem;">🎬 ' + getLvText("c3") + '</div><div style="font-size:0.75rem;color:#94a3b8;">' + getLvText("c3Sub") + '</div></div>' +
+                        '<div onclick="openLvCategory(4)" style="background:#1e293b;border-left:4px solid #f59e0b;border-radius:12px;padding:11px;margin-bottom:8px;cursor:pointer;"><div style="font-weight:800;font-size:0.9rem;">💡 ' + getLvText("c4") + '</div><div style="font-size:0.75rem;color:#94a3b8;">' + getLvText("c4Sub") + '</div></div>' +
+                        '<div onclick="openLvCategory(5)" style="background:#1e293b;border-left:4px solid #10b981;border-radius:12px;padding:11px;cursor:pointer;"><div style="font-weight:800;font-size:0.9rem;">🎙️ ' + getLvText("c5") + '</div><div style="font-size:0.75rem;color:#94a3b8;">' + getLvText("c5Sub") + '</div></div>' +
+                    '</div>' +
+                '</div>';
+        }
+
+        function toggleLvMenu() {
+            const m = document.getElementById("lv-side-menu");
+            if (m) m.style.display = (m.style.display === "none") ? "block" : "none";
+        }
+        function changeLvLanguage(code) {
+            lvLang = code;
+            const box = document.getElementById("subAppCustomContent");
+            if (box) renderLitVibeHub(box);
+        }
+        function setLvMood(m) {
+            lvMood = m;
+            const box = document.getElementById("subAppCustomContent");
+            if (box) renderLitVibeHub(box);
+        }
+        const lvLiteratureData = {
+            poetry: [
+                { sub: "ಪ್ರೇಮ ಮತ್ತು ವಿರಹ ಕವನಗಳು", mood: "emotional", title: "ಮೌನದ ಮಾತು", author: "ಕಾವ್ಯಪ್ರಿಯ", text: "ಕಣ್ಣಂಚಿನ ಹನಿಯೊಂದು ಕೇಳಿತು ನಿನ್ನ ಹೆಸರ,\nಮೌನದಲ್ಲೇ ಉತ್ತರಿಸಿತು ನನ್ನೀ ಹೃದಯದ ಉಸಿರ.\nದೂರವಿದ್ದರೂ ನೀನು ನನ್ನ ನೆನಪಿನ ಅಂಗಳದಲ್ಲಿ,\nನಿತ್ಯವೂ ಹಸಿರಾಗಿರುವೆ ನನ್ನೀ ಕವಿತೆಯ ಸಾಲುಗಳಲ್ಲಿ." },
+                { sub: "ಸ್ಫೂರ್ತಿದಾಯಕ ಕವನಗಳು", mood: "motivation", title: "ಮುನ್ನುಗ್ಗು ನೀ ಗೆಲ್ಲುವೆ", author: "ಚೇತನ", text: "ಕತ್ತಲೆಯ ಕಂಡು ಹೆದರಬೇಡ ಓ ಮನವೇ,\nಪ್ರತಿ ರಾತ್ರಿಯ ನಂತರವೂ ಬೆಳಕಿನ ಹಬ್ಬವಿದೆ.\nಬಿದ್ದರೆ ಏಳು, ಸೋತರೆ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸು,\nನಿನ್ನ ಛಲದ ಮುಂದೆ ಆಕಾಶವೂ ತಲೆಬಾಗುವುದು!" },
+                { sub: "ಹನಿಗವನಗಳು (Short Poems)", mood: "happy", title: "ನಗುವಿನ ಹನಿ", author: "ಚುಟುಕು ಕವಿ", text: "ಬದುಕೊಂದು ಪುಟ್ಟ ದೋಣಿ,\nನಗುವೇ ಅದರ ಹುಟ್ಟು;\nಪ್ರೀತಿಯಿಂದ ಸಾಗಿದರೆ,\nಸ್ವರ್ಗವೇ ನಮ್ಮ ಕೈಗೆಟ್ಟು!" },
+                { sub: "ಪ್ರಕೃತಿ ಮತ್ತು ಹಳ್ಳಿ ಸೊಗಡು", mood: "calm", title: "ಮಣ್ಣಿನ ಘಮ", author: "ಗ್ರಾಮೀಣ ಕವಿ", text: "ಮುಂಜಾನೆ ಮಂಜಿನಲಿ ಹಸಿರು ಪೈರಿನ ನಗು,\nರೈತನ ಬೆವರಿನಲಿ ಅಡಗಿದೆ ನಾಡಿನ ಸೊಬಗು.\nತಂಗಾಳಿ ಬೀಸಲು ತೂಗುವ ತೆನೆಯ ಹಾಡು,\nಇದೇ ನಮ್ಮ ಸುಂದರ ಹಳ್ಳಿಯ ಬೀಡು." }
+            ],
+            stories: [
+                { sub: "2 ನಿಮಿಷದ ಮೈಕ್ರೋ ಕಥೆಗಳು", mood: "motivation", title: "ಅರ್ಧ ಲೋಟ ನೀರು", author: "ಸಣ್ಣ ಕಥೆಗಾರ", text: "ಒಬ್ಬ ಗುರು ತನ್ನ ಶಿಷ್ಯನ ಕೈಗೆ ನೀರಿನ ಲೋಟ ಕೊಟ್ಟು 'ಇದರ ತೂಕ ಎಷ್ಟು?' ಎಂದು ಕೇಳಿದರು. 'ಸುಮಾರು 200 ಗ್ರಾಂ' ಎಂದ ಶಿಷ್ಯ. 'ಇದನ್ನು ಒಂದು ನಿಮಿಷ ಹಿಡಿದರೆ ಏನಾಗುವುದಿಲ್ಲ, ಒಂದು ಗಂಟೆ ಹಿಡಿದರೆ ಕೈ ನೋಯುತ್ತದೆ, ಇಡೀ ದಿನ ಹಿಡಿದರೆ ಕೈ ಮರಗಟ್ಟುತ್ತದೆ. ನಮ್ಮ ಚಿಂತೆಗಳೂ ಹಾಗೆಯೇ; ಅವುಗಳನ್ನು ಬೇಗ ಕೆಳಗಿಟ್ಟು ಮುಂದೆ ಸಾಗಬೇಕು' ಎಂದರು ಗುರು." },
+                { sub: "ನೀತಿ ಮತ್ತು ಜಾನಪದ ಕಥೆಗಳು", mood: "calm", title: "ಬುದ್ಧಿವಂತ ರೈತ ಮತ್ತು ಬಂಗಾರದ ನಾಣ್ಯ", author: "ಜಾನಪದ ಲೋಕ", text: "ಹಿಂದೆ ಒಂದು ಹಳ್ಳಿಯಲ್ಲಿ ಪ್ರಾಮಾಣಿಕ ರೈತನಿದ್ದನು. ಹೊಲ ಉಳುವಾಗ ಅವನಿಗೆ ಬಂಗಾರದ ನಾಣ್ಯಗಳ ಮಡಕೆ ಸಿಕ್ಕಿತು. ಅದನ್ನು ರಾಜನಿಗೆ ಒಪ್ಪಿಸಿದಾಗ, ರಾಜನು ರೈತನ ಪ್ರಾಮಾಣಿಕತೆಗೆ ಮೆಚ್ಚಿ ಆ ಹಳ್ಳಿಯನ್ನೇ ಅವನಿಗೆ ಉಡುಗೊರೆಯಾಗಿ ನೀಡಿದನು. ಸತ್ಯಕ್ಕೆ ಎಂದಿಗೂ ಜಯವಿದೆ." },
+                { sub: "ರೋಚಕ ಮತ್ತು ಪತ್ತೇದಾರಿ ಕಥೆಗಳು", mood: "emotional", title: "ಮಧ್ಯರಾತ್ರಿಯ ರಹಸ್ಯ ಪತ್ರ", author: "ಪತ್ತೇದಾರಿ", text: "ಗಡಿಯಾರ ಸರಿಯಾಗಿ 12 ಹೊಡೆದಾಗ ಬಾಗಿಲ ಸಂದಿಯಿಂದ ಒಂದು ಕೆಂಪು ಲಕೋಟೆ ಒಳಗೆ ಬಿತ್ತು. ಅದರಲ್ಲಿ 'ನಾಳೆ ಬೆಳಿಗ್ಗೆ ಹಳೆಯ ರೈಲು ನಿಲ್ದಾಣಕ್ಕೆ ಬಾ, ಸತ್ಯ ತಿಳಿಯುತ್ತದೆ' ಎಂದು ಬರೆದಿತ್ತು. ಪತ್ತೇದಾರ ಅರುಣ್ ತನ್ನ ಟಾರ್ಚ್ ಹಿಡಿದು ರಹಸ್ಯ ಭೇದಿಸಲು ಹೊರಟನು..." },
+                { sub: "ಧಾರಾವಾಹಿ ಕಥೆಗಳು (Mini Series)", mood: "happy", title: "ಮಲೆನಾಡಿನ ಮಳೆಹನಿ — ಭಾಗ 1", author: "ಧಾರಾವಾಹಿ", text: "ಸಂಜೆ 5 ಗಂಟೆ, ಆಗುಂಬೆಯ ಘಾಟಿಯಲ್ಲಿ ದಟ್ಟ ಮಂಜು ಆವರಿಸಿತ್ತು. ಬಸ್ಸಿನ ಕಿಟಕಿಯ ಪಕ್ಕ ಕುಳಿತಿದ್ದ ಅನನ್ಯಳಿಗೆ ತನ್ನ ಹಳೆಯ ಡೈರಿಯ ಪುಟಗಳು ನೆನಪಾದವು. ಮುಂದಿನ ನಿಲ್ದಾಣದಲ್ಲಿ ಅವಳ ಬದುಕನ್ನು ಬದಲಿಸುವ ವ್ಯಕ್ತಿ ಕಾಯುತ್ತಿದ್ದ..." }
+            ]
+        };
+
+        function openLvCategory(cat) {
+            const ws = document.getElementById("lv-main-workspace") || document.getElementById("lv-main-view");
+            if (!ws) return;
+            if (cat === 1 || cat === "poetry") {
+                const list = lvLiteratureData.poetry.filter(p => lvMood === "all" || p.mood === lvMood);
+                ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                    '<h3 style="color:#ec4899;margin:0 0 8px 0;">✍️ ಕವನ ಲೋಕ (Poetry & Shayari)</h3>' +
+                    list.map((p, idx) => '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:3px solid #ec4899;">' +
+                        '<div style="font-size:0.72rem;color:#38bdf8;font-weight:700;">' + p.sub + '</div>' +
+                        '<div style="font-size:0.95rem;font-weight:800;color:#fbbf24;margin:3px 0;">' + p.title + ' — <small style="color:#94a3b8;">' + p.author + '</small></div>' +
+                        '<div style="font-size:0.84rem;white-space:pre-line;line-height:1.5;color:#f8fafc;margin:6px 0;">' + p.text + '</div>' +
+                        '<button onclick="saveLvItem(\'' + p.title.replace(/'/g, "") + '\', \'' + p.author + '\')" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:0.75rem;">🔖 Save</button>' +
+                    '</div>').join("");
+            } else if (cat === 2 || cat === "stories") {
+                const list = lvLiteratureData.stories.filter(s => lvMood === "all" || s.mood === lvMood);
+                ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                    '<h3 style="color:#38bdf8;margin:0 0 8px 0;">📚 ಕಥಾ ಸಂಗಮ (Stories & Fiction)</h3>' +
+                    list.map(s => '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:3px solid #38bdf8;">' +
+                        '<div style="font-size:0.72rem;color:#34d399;font-weight:700;">' + s.sub + '</div>' +
+                        '<div style="font-size:0.95rem;font-weight:800;color:#fbbf24;margin:3px 0;">' + s.title + ' — <small style="color:#94a3b8;">' + s.author + '</small></div>' +
+                        '<div style="font-size:0.84rem;line-height:1.55;color:#e2e8f0;margin:6px 0;">' + s.text + '</div>' +
+                        '<button onclick="saveLvItem(\'' + s.title.replace(/'/g, "") + '\', \'' + s.author + '\')" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:0.75rem;">🔖 Save</button>' +
+                    '</div>').join("");
+            } else {
+                openLvCategoryPart3(cat, ws);
+            }
+        }
+
+        function saveLvItem(title, author) {
+            if (!lvSavedPosts.some(x => x.title === title)) {
+                lvSavedPosts.push({ title, author });
+                localStorage.setItem("lv_saved_posts", JSON.stringify(lvSavedPosts));
+                if (typeof showToast === "function") showToast("🔖 Saved: " + title);
+            }
+        }
+
+        function openLvSaved() {
+            const ws = document.getElementById("lv-main-workspace") || document.getElementById("lv-main-view");
+            if (!ws) return;
+            ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                '<h3 style="color:#38bdf8;margin:0 0 8px 0;">🔖 ಸೇವ್ ಮಾಡಿದ ಸಾಹಿತ್ಯ (' + lvSavedPosts.length + ')</h3>' +
+                (lvSavedPosts.length ? lvSavedPosts.map(x => '<div style="background:#1e293b;padding:10px;border-radius:10px;margin-bottom:6px;"><strong>' + x.title + '</strong> — <small>' + x.author + '</small></div>').join("") : '<p style="color:#94a3b8;font-size:0.85rem;">ಇನ್ನೂ ಯಾವುದನ್ನೂ ಸೇವ್ ಮಾಡಿಲ್ಲ.</p>');
+        }
+
+        function searchLvContent(q) {
+            if (!q || q.trim().length < 2) return;
+            const ws = document.getElementById("lv-main-workspace") || document.getElementById("lv-main-view");
+            const all = [...lvLiteratureData.poetry, ...lvLiteratureData.stories].filter(x => (x.title + x.text + x.author).toLowerCase().includes(q.toLowerCase()));
+            ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                '<div style="font-size:0.82rem;color:#fbbf24;margin-bottom:8px;">🔍 ಹುಡುಕಾಟದ ಫಲಿತಾಂಶ (' + all.length + '):</div>' +
+                all.map(x => '<div style="background:#1e293b;padding:10px;border-radius:10px;margin-bottom:8px;"><strong>' + x.title + '</strong><p style="font-size:0.8rem;color:#cbd5e1;">' + x.text + '</p></div>').join("");
+        }
+
+        function openLvCategoryPart3(cat, ws) {
+            if (cat === 3 || cat === "videos") {
+                ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                    '<h3 style="color:#ef4444;margin:0 0 8px 0;">🎬 ಸಾಹಿತ್ಯ ವಿಡಿಯೋಗಳು (ಹಾಡು/ಸಿನಿಮಾ ರಹಿತ)</h3>' +
+                    '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px;border-left:3px solid #ef4444;">' +
+                        '<strong>🎙️ ಕವನ ವಾಚನ (Poetry Recitation • 45 ಸೆಕೆಂಡ್)</strong><p style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">“ಬಾರಿಸು ಕನ್ನಡ ಡಿಂಡಿಮವ” — ಕವಿಗಳ ಭಾವಪೂರ್ಣ ವಾಚನ (ಸಿನಿಮಾ ಸಂಗೀತ ರಹಿತ).</p>' +
+                        '<button onclick="alert(\'▶️ ಕವನ ವಾಚನ ಆಡಿಯೋ/ವಿಡಿಯೋ ಪ್ಲೇ ಆಗುತ್ತಿದೆ...\')" style="background:#ef4444;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:0.78rem;">▶️ ವಾಚನ ಕೇಳಿ / ನೋಡಿ</button>' +
+                    '</div>' +
+                    '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px;border-left:3px solid #38bdf8;">' +
+                        '<strong>🌧️ ವಿಶುವಲ್ ಸ್ಟೇಟಸ್ ವಿಡಿಯೋ (ಪ್ರಕೃತಿ & ಮಳೆ)</strong><p style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">ಮಲೆನಾಡಿನ ಮಳೆಯ ದೃಶ್ಯಗಳ ಮೇಲೆ ಮೂಡಿಬರುವ ಹನಿಗವನದ ಸಾಲುಗಳು.</p>' +
+                        '<button onclick="alert(\'🌧️ ವಿಶುವಲ್ ಸ್ಟೇಟಸ್ ಪ್ರಿವ್ಯೂ ತೆರೆಯುತ್ತಿದೆ...\')" style="background:#0284c7;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:0.78rem;">▶️ ಸ್ಟೇಟಸ್ ವಿಡಿಯೋ ನೋಡಿ</button>' +
+                    '</div>' +
+                    '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:8px;border-left:3px solid #34d399;">' +
+                        '<strong>📖 ಕಥೆ ಹೇಳುವ ವಿಡಿಯೋಗಳು & ಕವಿಗಳ ಪರಿಚಯ (2-5 ನಿಮಿಷ)</strong><p style="font-size:0.8rem;color:#cbd5e1;margin:4px 0;">ಕುವೆಂಪು, ದ.ರಾ. ಬೇಂದ್ರೆ, ಪೂರ್ಣಚಂದ್ರ ತೇಜಸ್ವಿ ಅವರ ಜೀವನ ಚರಿತ್ರೆ ಮತ್ತು ಕೃತಿಗಳ ಪರಿಚಯ.</p>' +
+                        '<button onclick="alert(\'📚 ಕವಿಗಳ ಪರಿಚಯ & ಪುಸ್ತಕ ವಿಮರ್ಶೆ ಪ್ರಾರಂಭವಾಗಿದೆ...\')" style="background:#059669;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:0.78rem;">▶️ ವಿಮರ್ಶೆ ನೋಡಿ</button>' +
+                    '</div>';
+            } else if (cat === 4 || cat === "quotes") {
+                const quoteText = "“ಹುಲ್ಲಾಗು ಬೆಟ್ಟದಡಿ, ಮನೆಗೆ ಮಲ್ಲಿಗೆಯಾಗು; ಕಲ್ಲಾಗು ಕಷ್ಟಗಳ ಮಳೆಯ ವಿಧಿ ಸುರಿಯೆ — ಮಂಕುತಿಮ್ಮ”";
+                ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                    '<h3 style="color:#f59e0b;margin:0 0 8px 0;">💡 ನುಡಿಮುತ್ತುಗಳು & ಪುಸ್ತಕ ಸಾರಾಂಶ</h3>' +
+                    '<div style="background:linear-gradient(135deg,#1e3a8a,#312e81);border:1.5px solid #60a5fa;border-radius:14px;padding:14px;margin-bottom:10px;text-align:center;">' +
+                        '<div style="font-size:0.75rem;color:#93c5fd;margin-bottom:4px;">🖼️ ಸ್ಟೇಟಸ್ ಕಾರ್ಡ್ (ಮಂಕುತಿಮ್ಮನ ಕಗ್ಗ)</div>' +
+                        '<div style="font-size:0.9rem;font-weight:700;color:#fff;margin-bottom:8px;">' + quoteText + '</div>' +
+                        '<div style="font-size:0.76rem;color:#fde047;margin-bottom:8px;">ಸರಳ ಅರ್ಥ: ಕಷ್ಟಗಳು ಎದುರಾದಾಗ ಬಂಡೆಯಂತೆ ಗಟ್ಟಿಯಾಗಿ ನಿಲ್ಲು, ಆದರೆ ಕುಟುಂಬ ಮತ್ತು ಸಮಾಜಕ್ಕೆ ಮಲ್ಲಿಗೆಯಂತೆ ಸಂತೋಷ ನೀಡು.</div>' +
+                        '<button onclick="window.open(\'https://wa.me\' + encodeURIComponent(\'' + quoteText + ' — LitVibe\'), \'_blank\')" style="background:#16a34a;color:#fff;border:none;padding:7px 14px;border-radius:10px;font-size:0.8rem;font-weight:700;">📲 WhatsApp ಸ್ಟೇಟಸ್‌ಗೆ ಶೇರ್ ಮಾಡಿ</button>' +
+                    '</div>' +
+                    '<div style="background:#1e293b;border-radius:12px;padding:12px;border-left:3px solid #f59e0b;">' +
+                        '<strong>📘 5-ನಿಮಿಷದ ಪುಸ್ತಕ ಪರಿಚಯ: ಮಲೆಗಳಲ್ಲಿ ಮದುಮಗಳು (ಕುವೆಂಪು)</strong>' +
+                        '<p style="font-size:0.8rem;color:#cbd5e1;margin:5px 0;">ಮಲೆನಾಡಿನ ದಟ್ಟ ಕಾಡು, ಪ್ರಕೃತಿ ಸೌಂದರ್ಯ, ಅಲ್ಲಿನ ಜನಜೀವನ, ಪ್ರೇಮ ಮತ್ತು ಸಾಮಾಜಿಕ ಮೌಲ್ಯಗಳನ್ನು ಅದ್ಭುತವಾಗಿ ಚಿತ್ರಿಸುವ ಮಹಾಕಾದಂಬರಿಯ ಮುಖ್ಯ ಸಾರಾಂಶ.</p>' +
+                    '</div>';
+            } else {
+                openLvCategoryPart4(ws);
+            }
+        }
+        function openLvCategoryPart4(ws) {
+            let userPosts = JSON.parse(localStorage.getItem("lv_user_posts") || "[]");
+            ws.innerHTML = '<button onclick="renderLitVibeHub(document.getElementById(\'subAppCustomContent\'))" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-bottom:10px;">← ಹಿಂದಕ್ಕೆ</button>' +
+                '<h3 style="color:#10b981;margin:0 0 8px 0;">🎙️ ಓದುಗರ ವೇದಿಕೆ ಮತ್ತು ಸಾಹಿತ್ಯ ಆಟ</h3>' +
+                '<div style="background:#1e293b;border-radius:12px;padding:12px;margin-bottom:10px;border-left:3px solid #10b981;">' +
+                    '<strong>✍️ ನಿಮ್ಮ ಬರಹ - ನಿಮ್ಮ ಧ್ವನಿ (ಸಿನಿಮಾ/ಅಶ್ಲೀಲ ಕಂಟೆಂಟ್ ನಿಷೇಧ)</strong>' +
+                    '<input type="text" id="lv-post-title" placeholder="ಕವನ ಅಥವಾ ಕಥೆಯ ಶೀರ್ಷಿಕೆ..." style="width:100%;padding:8px;border-radius:8px;border:none;margin:6px 0;box-sizing:border-box;">' +
+                    '<textarea id="lv-post-body" rows="3" placeholder="ನಿಮ್ಮ ಸ್ವಂತ ಕವನ, ಕಥೆ ಅಥವಾ ವಾಚನದ ವಿವರ ಬರೆಯಿರಿ..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;"></textarea>' +
+                    '<button onclick="submitLvUserPost()" style="background:#10b981;color:#fff;border:none;padding:8px 14px;border-radius:8px;font-weight:700;">📤 ಸಾಹಿತ್ಯ ಪೋಸ್ಟ್ ಮಾಡಿ</button>' +
+                    '<div id="lv-user-feed" style="margin-top:10px;">' + userPosts.map(p => '<div style="background:#0f172a;padding:8px;border-radius:8px;margin-top:6px;font-size:0.8rem;"><strong>' + p.title + '</strong><p style="margin:3px 0;color:#cbd5e1;">' + p.body + '</p></div>').join("") + '</div>' +
+                '</div>' +
+                '<div style="background:#1e293b;border-radius:12px;padding:12px;border-left:3px solid #facc15;">' +
+                    '<strong>🧠 ಸಾಹಿತ್ಯ ರಸಪ್ರಶ್ನೆ (Lit Quiz)</strong>' +
+                    '<p style="font-size:0.84rem;color:#f8fafc;margin:6px 0;">ಪ್ರಶ್ನೆ: “ಶ್ರೀ ರಾಮಾಯಣ ದರ್ಶನಂ” ಮಹಾಕಾವ್ಯವನ್ನು ಬರೆದ ಜ್ಞಾನಪೀಠ ಪ್ರಶಸ್ತಿ ವಿಜೇತ ಕವಿ ಯಾರು?</p>' +
+                    '<button onclick="document.getElementById(\'lv-quiz-ans\').innerText=\'✅ ಸರಿ ಉತ್ತರ! ಕುವೆಂಪು (ಕೆ.ವಿ. ಪುಟ್ಟಪ್ಪ).\'" style="background:#0284c7;color:#fff;border:none;padding:6px 12px;border-radius:8px;margin-right:6px;">ಕುವೆಂಪು</button>' +
+                    '<button onclick="document.getElementById(\'lv-quiz-ans\').innerText=\'❌ ತಪ್ಪು ಉತ್ತರ, ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ!\'" style="background:#334155;color:#fff;border:none;padding:6px 12px;border-radius:8px;">ದ.ರಾ. ಬೇಂದ್ರೆ</button>' +
+                    '<div id="lv-quiz-ans" style="margin-top:8px;font-weight:800;color:#34d399;font-size:0.85rem;"></div>' +
+                '</div>';
+        }
+
+        function submitLvUserPost() {
+            const t = document.getElementById("lv-post-title").value.trim();
+            const b = document.getElementById("lv-post-body").value.trim();
+            if (!t || !b) return alert("ದಯವಿಟ್ಟು ಶೀರ್ಷಿಕೆ ಮತ್ತು ಬರಹವನ್ನು ನಮೂದಿಸಿ!");
+            let posts = JSON.parse(localStorage.getItem("lv_user_posts") || "[]");
+            posts.unshift({ title: t, body: b });
+            localStorage.setItem("lv_user_posts", JSON.stringify(posts));
+            openLvCategoryPart4(document.getElementById("lv-main-workspace") || document.getElementById("lv-main-view"));
         }
     </script>
     <style>
