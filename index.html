@@ -3020,6 +3020,9 @@ function rrShareLiveLocation() {
             } else if (subApps[idx].id === "litvibe") {
                 renderLitVibeHub(customBox);
                 showHandGuideForPage("👆 LitVibe: Pure Literature Hub for Poems, Stories, Quotes & Lit Videos!");
+                } else if (subApps[idx].id === "kathaaflix") {
+                renderKathaaFlixHub(customBox);
+                showHandGuideForPage("👆 KathaaFlix: Watch Official Short Films, Trailers & Submit Your Own YouTube Short Films!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
@@ -3903,6 +3906,97 @@ function rrShareLiveLocation() {
             posts.unshift({ title: t, body: b });
             localStorage.setItem("lv_user_posts", JSON.stringify(posts));
             openLvCategoryPart4(document.getElementById("lv-main-workspace") || document.getElementById("lv-main-view"));
+        }
+        let kfCategory = "all";
+        let kfCustomVideos = JSON.parse(localStorage.getItem("kf_custom_videos") || "[]");
+
+        const kfOfficialCatalog = [
+            { id: "aqz-KE-bpKQ", cat: "short", title: "Big Buck Bunny (Official 4K Creative Commons Short Film)", channel: "Blender Foundation (Official CC)" },
+            { id: "eRsGyueVLvQ", cat: "short", title: "Sintel — Award Winning Fantasy Short Film (CC)", channel: "Blender Studio (Official)" },
+            { id: "mN0zPOpADL4", cat: "trailer", title: "Agent 327: Operation Barbershop (Official Animation Teaser)", channel: "Blender Animation Studio" },
+            { id: "YE7VzlLtp-4", cat: "recap", title: "Cinema Storytelling & Visual Breakdown (Educational)", channel: "Official Film Archive" }
+        ];
+
+        function renderKathaaFlixHub(customBox) {
+            const allVideos = [...kfCustomVideos, ...kfOfficialCatalog];
+            const filtered = kfCategory === "all" ? allVideos : allVideos.filter(v => v.cat === kfCategory);
+            const activeVid = filtered[0] || kfOfficialCatalog[0];
+
+            customBox.innerHTML =
+                '<div id="kathaaflix-app" style="background:#090d16;border:1.5px solid #e11d48;border-radius:18px;padding:12px;color:#f8fafc;margin-top:8px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
+                        '<div style="font-weight:900;font-size:1.05rem;color:#fb7185;">🎬 KathaaFlix <span style="font-size:0.7rem;background:#16a34a;color:#fff;padding:2px 6px;border-radius:6px;">100% Legal & Official</span></div>' +
+                        '<button onclick="openKfSubmitModal()" style="background:#e11d48;color:#fff;border:none;border-radius:10px;padding:6px 10px;font-size:0.75rem;font-weight:700;cursor:pointer;">+ ಕಿರುಚಿತ್ರ ಸೇರಿಸಿ</button>' +
+                    '</div>' +
+
+                    '<div style="background:#000;border-radius:14px;overflow:hidden;border:1.5px solid #334155;margin-bottom:8px;">' +
+                        '<iframe id="kf-yt-player" width="100%" height="205" src="https://youtube-nocookie.com' + activeVid.id + '?rel=0&modestbranding=1" title="Official YouTube Player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>' +
+                    '</div>' +
+                    '<div id="kf-now-playing" style="background:#1e293b;padding:8px 12px;border-radius:10px;margin-bottom:10px;border-left:3px solid #e11d48;">' +
+                        '<div style="font-size:0.86rem;font-weight:800;color:#fff;">▶️ ' + activeVid.title + '</div>' +
+                        '<div style="font-size:0.72rem;color:#38bdf8;">✅ ' + activeVid.channel + ' • Official YouTube Embed</div>' +
+                    '</div>' +
+                    '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px;">' +
+                        '<button onclick="setKfCategory(\'all\')" style="background:' + (kfCategory==='all'?'#e11d48':'#1e293b') + ';color:#fff;border:1px solid #e11d48;border-radius:20px;padding:5px 12px;font-size:0.75rem;white-space:nowrap;">🎬 ಎಲ್ಲಾ ವಿಡಿಯೋಗಳು</button>' +
+                        '<button onclick="setKfCategory(\'short\')" style="background:' + (kfCategory==='short'?'#e11d48':'#1e293b') + ';color:#fff;border:1px solid #334155;border-radius:20px;padding:5px 12px;font-size:0.75rem;white-space:nowrap;">🏆 ಅಧಿಕೃತ ಕಿರುಚಿತ್ರಗಳು</button>' +
+                        '<button onclick="setKfCategory(\'trailer\')" style="background:' + (kfCategory==='trailer'?'#e11d48':'#1e293b') + ';color:#fff;border:1px solid #334155;border-radius:20px;padding:5px 12px;font-size:0.75rem;white-space:nowrap;">🎞️ ಟ್ರೈಲರ್‌ಗಳು</button>' +
+                        '<button onclick="setKfCategory(\'recap\')" style="background:' + (kfCategory==='recap'?'#e11d48':'#1e293b') + ';color:#fff;border:1px solid #334155;border-radius:20px;padding:5px 12px;font-size:0.75rem;white-space:nowrap;">📖 ಸಿನಿಮಾ ಸಾರಾಂಶ</button>' +
+                    '</div>' +
+
+                    '<div id="kf-submit-box" style="display:none;background:#1e293b;border:1.5px solid #e11d48;border-radius:14px;padding:12px;margin-bottom:10px;">' +
+                        '<div style="font-weight:800;color:#fb7185;font-size:0.85rem;margin-bottom:6px;">🎥 ನಿಮ್ಮದೇ ಚಾನೆಲ್ / ಹೊಸ ಪ್ರತಿಭೆಗಳ ಕಿರುಚಿತ್ರ ಸೇರಿಸಿ</div>' +
+                        '<div style="font-size:0.72rem;color:#cbd5e1;margin-bottom:6px;">ನಿಯಮ: ಕೇವಲ ಅಧಿಕೃತ YouTube ವಿಡಿಯೋ ಲಿಂಕ್ ಅಥವಾ 11-ಅಕ್ಷರಗಳ YouTube Video ID ಮಾತ್ರ ಹಾಕಿ (ಪೈರಸಿ ನಿಷೇಧ).</div>' +
+                        '<input type="text" id="kf-in-title" placeholder="ಕಿರುಚಿತ್ರದ ಹೆಸರು (Title)..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;">' +
+                        '<input type="text" id="kf-in-yt" placeholder="YouTube Video ID ಅಥವಾ ಲಿಂಕ್ (ಉದಾ: aqz-KE-bpKQ)" style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;">' +
+                        '<input type="text" id="kf-in-creator" placeholder="ನಿರ್ದೇಶಕರು / ಚಾನೆಲ್ ಹೆಸರು" style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:8px;box-sizing:border-box;">' +
+                        '<div style="display:flex;gap:8px;">' +
+                            '<button onclick="addKfCreatorVideo()" style="flex:1;background:#16a34a;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;">✅ ಆ್ಯಪ್‌ಗೆ ಸೇರಿಸಿ</button>' +
+                            '<button onclick="openKfSubmitModal()" style="background:#475569;color:#fff;border:none;padding:8px 12px;border-radius:8px;">ರದ್ದು</button>' +
+                        '</div>' +
+                    '</div>' +
+
+                    '<div style="max-height:240px;overflow-y:auto;">' +
+                        filtered.map(v =>
+                            '<div onclick="playKfVideo(\'' + v.id + '\', \'' + v.title.replace(/'/g, "") + '\', \'' + v.channel.replace(/'/g, "") + '\')" style="display:flex;align-items:center;gap:10px;background:#1e293b;border-radius:12px;padding:8px;margin-bottom:8px;cursor:pointer;border:1px solid #334155;">' +
+                                '<img src="https://youtube.com' + v.id + '/mqdefault.jpg" style="width:92px;height:54px;border-radius:8px;object-fit:cover;">' +
+                                '<div style="flex:1;">' +
+                                    '<div style="font-size:0.82rem;font-weight:800;color:#f8fafc;line-height:1.3;">' + v.title + '</div>' +
+                                    '<div style="font-size:0.7rem;color:#38bdf8;margin-top:2px;">📺 ' + v.channel + '</div>' +
+                                '</div>' +
+                            '</div>'
+                        ).join("") +
+                    '</div>' +
+                '</div>';
+        }
+
+        function setKfCategory(cat) {
+            kfCategory = cat;
+            const box = document.getElementById("subAppCustomContent");
+            if (box) renderKathaaFlixHub(box);
+        }
+
+        function playKfVideo(vidId, title, channel) {
+            const iframe = document.getElementById("kf-yt-player");
+            if (iframe) iframe.src = "https://youtube-nocookie.com" + vidId + "?autoplay=1&rel=0&modestbranding=1";
+            const info = document.getElementById("kf-now-playing");
+            if (info) info.innerHTML = '<div style="font-size:0.86rem;font-weight:800;color:#fff;">▶️ ' + title + '</div><div style="font-size:0.72rem;color:#38bdf8;">✅ ' + channel + ' • Official YouTube Embed</div>';
+        }
+
+        function openKfSubmitModal() {
+            const box = document.getElementById("kf-submit-box");
+            if (box) box.style.display = (box.style.display === "none") ? "block" : "none";
+        }
+
+        function addKfCreatorVideo() {
+            const title = document.getElementById("kf-in-title").value.trim();
+            let rawYt = document.getElementById("kf-in-yt").value.trim();
+            const creator = document.getElementById("kf-in-creator").value.trim() || "QubixOne Creator Channel";
+            if (!title || !rawYt) return alert("ದಯವಿಟ್ಟು ಕಿರುಚಿತ್ರದ ಹೆಸರು ಮತ್ತು YouTube ID/ಲಿಂಕ್ ನಮೂದಿಸಿ!");
+            const match = rawYt.match(/(?:v=|\/embed\/|\.be\/)([a-zA-Z0-9_-]{11})/);
+            const cleanId = match ? match[1] : rawYt.slice(0, 11);
+            kfCustomVideos.unshift({ id: cleanId, cat: "short", title: title, channel: creator });
+            localStorage.setItem("kf_custom_videos", JSON.stringify(kfCustomVideos));
+            renderKathaaFlixHub(document.getElementById("subAppCustomContent"));
         }
     </script>
     <style>
