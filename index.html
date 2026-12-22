@@ -5809,5 +5809,24 @@ function rrShareLiveLocation() {
 
   setTimeout(window.masterFixGlobeScreenNow, 2500);
 </script>
+    <script>
+  function showMainAppsNow() {
+    document.querySelectorAll("#splashScreen, .splash-container, #globeScreen").forEach(function(el) {
+      el.style.setProperty("display", "none", "important");
+    });
+
+    const mainApp = document.getElementById("mainApp");
+    if (mainApp) mainApp.style.setProperty("display", "flex", "important");
+
+    const home = document.getElementById("homeSliderView");
+    if (home && !document.body.classList.contains("in-subapp")) {
+      home.style.setProperty("display", "flex", "important");
+    }
+    if (typeof setupQubixMainHeader === "function") setupQubixMainHeader();
+  }
+
+  setTimeout(showMainAppsNow, 2100);
+  setTimeout(showMainAppsNow, 3000);
+</script>
 </body>
 </html>
