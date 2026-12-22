@@ -5135,5 +5135,131 @@ function rrShareLiveLocation() {
     setTimeout(renderBigInteractive3DGlobe, 350);
   });
 </script>
+    <script src="https://unpkg.com"></script>
+<style>
+  /* 1. ಮೊದಲಿದ್ದ ಎಲ್ಲಾ ಹಳೆಯ ಚಿಕ್ಕ ಭೂಗೋಳ ಮತ್ತು ಬಾಕ್ಸ್‌ಗಳನ್ನು ಸಂಪೂರ್ಣ ತೆಗೆಯುವುದು */
+  #globeScreen canvas:not(.scene-container canvas),
+  #globeScreen .globe-container, #globeCanvas, #qxBigGlobeArena, #qx3DCosmosStage { display: none !important; }
+
+  /* 2. ಸ್ಕ್ರೀನ್‌ನ ಮಧ್ಯಭಾಗದಲ್ಲಿ ದೊಡ್ಡ 3D ಚೆಂಡಿನ (Ball) ವೇದಿಕೆ */
+  #globeScreen {
+    display: flex !important; flex-direction: column !important;
+    align-items: center !important; justify-content: center !important;
+    min-height: 100dvh !important; overflow: hidden !important; position: relative !important;
+  }
+  #qxTrue3DBallGlobe {
+    width: 340px; height: 340px; margin: auto;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%; position: relative; z-index: 5;
+  }
+</style>
+<script>
+  let qxGlobe3DInstance = null;
+
+  function mountTrue3DBallGlobe() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen) return;
+
+    // 1. ಹೊತ್ತು ಹೊತ್ತಿಗೆ ತಕ್ಕ 3D ಆಕಾಶ (ಹಗಲು / ಸಂಜೆ / ರಾತ್ರಿ)
+    const hr = new Date().getHours();
+    gScreen.classList.remove("sky-day", "sky-evening", "sky-night");
+    let skyDecor = "";
+    if (hr >= 6 && hr < 17) {
+      gScreen.classList.add("sky-day");
+      skyDecor = '<div style="position:absolute;top:14px;right:18px;font-size:2.4rem;pointer-events:none;">☀️</div>' +
+                 '<div style="position:absolute;top:26px;left:12%;font-size:2.1rem;opacity:0.85;pointer-events:none;">☁️</div>';
+    } else if (hr >= 17 && hr < 19) {
+      gScreen.classList.add("sky-evening");
+      skyDecor = '<div style="position:absolute;top:14px;right:18px;font-size:2.3rem;pointer-events:none;">🌇</div>';
+    } else {
+      gScreen.classList.add("sky-night");
+      skyDecor = '<div style="position:absolute;top:14px;right:20px;font-size:2.2rem;pointer-events:none;">🌙</div>' +
+                 '<div style="position:absolute;top:24px;left:16%;font-size:0.9rem;color:#fef08a;pointer-events:none;">✨</div>' +
+                 '<div style="position:absolute;bottom:40px;left:14%;font-size:0.85rem;color:#fff;pointer-events:none;">⭐</div>';
+    }
+
+    // 2. ಹಳೆಯ ಚಿಕ್ಕ ಗ್ಲೋಬ್ ಅಂಶಗಳನ್ನು ಮರೆಮಾಡಿ ಸೆಂಟರ್‌ನಲ್ಲಿ ದೊಡ್ಡ 3D ಚೆಂಡು ಹಾಕುವುದು
+    Array.from(gScreen.children).forEach(ch => {
+      if (ch.id !== "qxTrue3DBallWrap" && ch.tagName !== "HEADER") ch.style.display = "none";
+    });
+
+    let wrap = document.getElementById("qxTrue3DBallWrap");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "qxTrue3DBallWrap";
+      wrap.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;margin:auto;";
+      gScreen.appendChild(wrap);
+    }
+
+    wrap.innerHTML =
+      skyDecor +
+      '<div id="qxTrue3DBallGlobe"></div>' +
+      '<div style="text-align:center;font-size:0.76rem;color:#fde047;font-weight:800;margin-top:8px;padding:0 12px;">' +
+        '🌍 ಚೆಂಡಿನಂತೆ ಎಲ್ಲಾ ಕಡೆ ತಿರುಗಿಸಿ & Zoom ಮಾಡಿ • ದೇಶ, ರಾಜ್ಯ, ಊರು ನೋಡಲು ಭೂಗೋಳ ಮುಟ್ಟಿ!' +
+      '</div>';
+
+    initGlobeGlEngine();
+  }
+</script>
+<script>
+  function initGlobeGlEngine() {
+    const container = document.getElementById("qxTrue3DBallGlobe");
+    if (!container || typeof Globe === "undefined") return;
+
+    const myLat = (typeof userLat !== "undefined" && userLat) ? userLat : 13.3392;
+    const myLon = (typeof userLon !== "undefined" && userLon) ? userLon : 77.1140;
+
+    // 1. ನಿಜವಾದ 3D ಚೆಂಡಿನಂತೆ (Ball) ಎಲ್ಲಾ ದಿಕ್ಕಿಗೂ ತಿರುಗುವ & Pinch-Zoom ಆಗುವ ಭೂಗೋಳ
+    qxGlobe3DInstance = Globe()(container)
+      .width(340)
+      .height(340)
+      .backgroundColor("rgba(0,0,0,0)")
+      .globeImageUrl("https://unpkg.com")
+      .bumpImageUrl("https://unpkg.com")
+      .showAtmosphere(true)
+      .atmosphereColor("#38bdf8")
+      .atmosphereAltitude(0.18)
+      // 2. ನಾವು ಇರುವ ಲೊಕೇಶನ್‌ನಲ್ಲಿ ಮಿನುಗುವ ಕೆಂಪು ಲೈಟ್ (Pulsing Red Ring)
+      .ringsData([{ lat: myLat, lng: myLon, maxR: 6, propagationSpeed: 2.5, repeatPeriod: 800 }])
+      .ringColor(() => "#ef4444")
+      .ringMaxRadius("maxR")
+      .ringPropagationSpeed("propagationSpeed")
+      .ringRepeatPeriod("repeatPeriod")
+      // 3. ಭೂಗೋಳದ ಮೇಲೆ ಯಾವುದೇ ದೇಶ/ರಾಜ್ಯ/ಊರಿನ ಮೇಲೆ ಟಚ್ (Click/Tap) ಮಾಡಿದ ತಕ್ಷಣ Full Screen ನಕ್ಷೆ ತೆರೆಯುವುದು
+      .onGlobeClick(({ lat, lng }) => {
+        const revUrl = ["https:", "", "nominatim.openstreetmap.org", "reverse?format=json&zoom=10&lat="].join("/") + lat + "&lon=" + lng;
+        fetch(revUrl).then(r => r.json()).then(d => {
+          const a = d.address || {};
+          const place = a.state_district || a.county || a.city || a.town || a.state || a.country || "Selected Area";
+          const title = [place, a.state, a.country].filter(Boolean).join(", ");
+          openQubixFullScreenMap(title, 11, title + " — Full Screen Map");
+        }).catch(() => {
+          openQubixFullScreenMap(lat + "," + lng, 11, "Selected Location Full Screen Map");
+        });
+      });
+
+    // ಕ್ಯಾಮೆರಾವನ್ನು ನಾವು ಇರುವ ಸ್ಥಳದ ಕಡೆಗೆ ತಿರುಗಿಸುವುದು
+    qxGlobe3DInstance.pointOfView({ lat: myLat, lng: myLon, altitude: 2.1 }, 800);
+
+    // 4. ಭೂಗೋಳವನ್ನು ಹೆಚ್ಚು Zoom (ಹತ್ತಿರಕ್ಕೆ) ಮಾಡಿದ ತಕ್ಷಣ ಊರು/ರಾಜ್ಯ/ಜಿಲ್ಲೆಗಳ ಸ್ಪಷ್ಟ ನಕ್ಷೆ ತೆರೆಯುವುದು
+    const ctrl = qxGlobe3DInstance.controls();
+    ctrl.enableDamping = true;
+    ctrl.dampingFactor = 0.08;
+    ctrl.minDistance = 125;
+    ctrl.maxDistance = 420;
+    ctrl.addEventListener("change", () => {
+      const pov = qxGlobe3DInstance.pointOfView();
+      if (pov && pov.altitude < 0.45 && !window._qxAutoZoomTriggered) {
+        window._qxAutoZoomTriggered = true;
+        openQubixFullScreenMap("MY_LIVE_GPS", 12, "ನಾನು ಇರುವ ಊರು / ಜಿಲ್ಲೆ — Full Screen Map");
+        setTimeout(() => { window._qxAutoZoomTriggered = false; }, 2500);
+      }
+    });
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(mountTrue3DBallGlobe, 400);
+  });
+</script>
 </body>
 </html>
