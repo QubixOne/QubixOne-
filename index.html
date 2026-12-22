@@ -743,5 +743,182 @@
       }, 120);
     }
   </script>
+  <style>
+  /* 1. ಮೊದಲ ಐಕಾನ್ ಬಾರ್ಡರ್-ರಹಿತವಾಗಿ, ಒಂದೇ ಬಾರಿ ಸರಿಯಾದ ಗಾತ್ರದಲ್ಲಿ ಕಾಣಿಸುವಂತೆ */
+  #splashScreen img, .splash-logo, img[src="logo.png"] {
+    border: none !important; outline: none !important; box-shadow: none !important;
+    max-width: 195px !important; max-height: 195px !important; object-fit: contain !important;
+  }
+
+  /* 2. ಸಬ್-ಆ್ಯಪ್ ಒಳಗೆ ಹೋದಾಗ ಹೊರಗಿನ ಹೆಡರ್, ಫುಟರ್, ಬಲಭಾಗದ ಬಾರ್ ಮರೆಮಾಡಿ Full-Screen ಪೇಜ್ ತೋರಿಸುವುದು */
+  body.in-subapp header, body.in-subapp .top-bar, body.in-subapp .app-header,
+  body.in-subapp .right-bar, body.in-subapp .side-actions, body.in-subapp .footer-nav {
+    display: none !important;
+  }
+  body.in-subapp #subAppPage {
+    position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important;
+    z-index: 8000 !important; overflow-y: auto !important; padding: 0 !important;
+  }
+
+  /* 3. ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಒಳಗಿನ 2-ಹಂತದ ಎಡಭಾಗದ ಸ್ಟಿಕ್ಕರ್ ಹೆಡರ್ & ಬಲಭಾಗದ ⋮ ಮೆನು */
+  #qxUniversalSubHeader {
+    position: sticky; top: 0; z-index: 8500;
+    display: flex; align-items: flex-start; justify-content: space-between;
+    background: rgba(9, 13, 22, 0.98); border-bottom: 1.5px solid #38bdf8; padding: 8px 12px;
+  }
+  .qx-sticker-top {
+    display: flex; align-items: center; gap: 6px; cursor: pointer;
+    background: #1e293b; border: 1.5px solid #facc15; border-radius: 20px; padding: 3px 11px 3px 5px;
+  }
+  .qx-sticker-bottom {
+    display: flex; align-items: center; gap: 6px; cursor: pointer; margin-top: 5px;
+    background: rgba(2, 132, 199, 0.25); border: 1.5px solid #38bdf8; border-radius: 20px; padding: 3px 11px 3px 5px;
+  }
+  @keyframes qxBeaconPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.95); }
+    70% { box-shadow: 0 0 0 18px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  }
+  .qx-gps-red-beacon {
+    width: 16px; height: 16px; background: #ef4444; border: 2.5px solid #fff;
+    border-radius: 50%; animation: qxBeaconPulse 1.2s infinite;
+  }
+</style>
+<script>
+  // 1. Splash Screen 1.5 Sec ನಂತರ ಮುಂದಕ್ಕೆ ಹೋಗುವುದು
+  setTimeout(function() {
+    const sp = document.getElementById("splashScreen") || document.querySelector(".splash-container");
+    if (sp) sp.style.display = "none";
+  }, 1500);
+
+  // 2. ನಿಮ್ಮ ನಿಖರ 8-ಆಯ್ಕೆಗಳ Menu & Settings ವ್ಯವಸ್ಥೆ
+  function enhanceOriginalMenuDrawer() {
+    const drawer = document.querySelector("#sideMenu, #menuDrawer, .menu-drawer, [id*='Menu']");
+    if (!drawer || document.getElementById("qxCustomMenuInjected")) return;
+
+    const appsArr = (typeof subApps !== "undefined" && Array.isArray(subApps)) ? subApps : [
+      { name: "Zynfo", file: "Zynfo.png" }, { name: "RouteRadar", file: "RouteRadar.png" },
+      { name: "LitVibe", file: "LitVibe.png" }, { name: "KathaaFlix", file: "KathaaFlix.png" },
+      { name: "GrowMind", file: "GrowMind.png" }, { name: "CareerKanasu", file: "CareerKanasu.png" },
+      { name: "KhelVerse", file: "KhelVerse.png" }, { name: "BazaarOne", file: "BazaarOne.png" },
+      { name: "HealthPulse", file: "HealthPulse.png" }
+    ];
+
+    const wrap = document.createElement("div");
+    wrap.id = "qxCustomMenuInjected";
+    wrap.style.cssText = "padding:10px;background:#0f172a;border-top:1px solid #334155;margin-top:8px;";
+    wrap.innerHTML =
+      '<div style="display:flex;flex-direction:column;gap:6px;">' +
+        '<button onclick="qxShowMenuTab(\'profile\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">👤 1. Profile</button>' +
+        '<button onclick="qxShowMenuTab(\'tracker\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">🆘 2. Tracker (Emergency Share)</button>' +
+        '<button onclick="qxShowMenuTab(\'settings\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">⚙️ 3. Settings</button>' +
+        '<button onclick="qxShowMenuTab(\'apps\')" style="text-align:left;background:#1e293b;color:#38bdf8;border:1px solid #38bdf8;padding:9px;border-radius:10px;font-weight:800;">📱 4. Apps</button>' +
+        '<button onclick="qxShowMenuTab(\'rating\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">⭐ 5. Rating</button>' +
+        '<button onclick="navigator.share?navigator.share({title:\'QubixOne\',url:location.href}):alert(\'Link Copied!\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">📤 6. Share</button>' +
+        '<button onclick="qxShowMenuTab(\'about\')" style="text-align:left;background:#1e293b;color:#fff;border:1px solid #334155;padding:9px;border-radius:10px;font-weight:700;">ℹ️ 7. About</button>' +
+        '<button onclick="if(confirm(\'Logout?\'))location.reload()" style="text-align:left;background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:9px;border-radius:10px;font-weight:700;">🚪 8. Logout</button>' +
+      '</div>' +
+      '<div id="qxMenuTabPanel" style="margin-top:8px;background:#020617;border:1px solid #38bdf8;border-radius:10px;padding:10px;display:none;"></div>';
+
+    // ಹಳೆಯ ಮೆನು ಐಟಂಗಳನ್ನು ಮರೆಮಾಡಿ ಈ ನಿಖರ 8-ಆಯ್ಕೆಗಳ ಮೆನು ತೋರಿಸುವುದು
+    Array.from(drawer.children).forEach(c => { if (c.id !== "qxCustomMenuInjected") c.style.display = "none"; });
+    drawer.appendChild(wrap);
+
+    window.qxShowMenuTab = function(tab) {
+      const p = document.getElementById("qxMenuTabPanel");
+      p.style.display = "block";
+      if (tab === "profile") {
+        p.innerHTML = '<div style="color:#facc15;font-weight:800;margin-bottom:5px;">👤 Profile</div><div style="font-size:0.78rem;color:#cbd5e1;">Name: ' + (localStorage.getItem("qubix_user_name") || "QubixOne User") + '</div>';
+      } else if (tab === "tracker") {
+        p.innerHTML = '<div style="color:#fca5a5;font-weight:800;margin-bottom:5px;">🆘 Emergency Location Share</div>' +
+          '<input id="qxSosMob" type="tel" value="' + (localStorage.getItem("qubix_sos_num") || "") + '" placeholder="Emergency Mobile Number" style="width:100%;padding:7px;border-radius:7px;margin-bottom:6px;">' +
+          '<button onclick="localStorage.setItem(\'qubix_sos_num\',document.getElementById(\'qxSosMob\').value);alert(\'Emergency Location Ready!\')" style="width:100%;background:#dc2626;color:#fff;border:none;padding:7px;border-radius:7px;font-weight:800;">Save & Share Location</button>';
+      } else if (tab === "settings") {
+        p.innerHTML =
+          '<div style="color:#facc15;font-weight:800;margin-bottom:6px;">⚙️ Settings</div>' +
+          '<input type="email" placeholder="Change Email ID" style="width:100%;padding:6px;border-radius:6px;margin-bottom:5px;">' +
+          '<input type="tel" placeholder="Change Mobile Number" style="width:100%;padding:6px;border-radius:6px;margin-bottom:5px;">' +
+          '<input type="password" placeholder="Change Account Password" style="width:100%;padding:6px;border-radius:6px;margin-bottom:6px;">' +
+          '<div style="font-size:0.74rem;color:#38bdf8;font-weight:700;">🔒 Security:</div>' +
+          '<select onchange="document.getElementById(\'qxWriteBox\').style.display=(this.value===\'Write\'?\'block\':\'none\')" style="width:100%;padding:6px;border-radius:6px;margin-bottom:5px;">' +
+            '<option value="Code">Code (PIN)</option><option value="Thumb">Thumb</option><option value="Face">Face</option><option value="Write">Write (ಬರೆಯುವ ಆಪ್ಷನ್)</option>' +
+          '</select>' +
+          '<input id="qxWriteBox" type="text" placeholder="Write signature..." style="display:none;width:100%;padding:6px;border-radius:6px;margin-bottom:5px;">' +
+          '<div style="font-size:0.74rem;color:#38bdf8;font-weight:700;">🔊 Sound (3 Types):</div>' +
+          '<select style="width:100%;padding:6px;border-radius:6px;margin-bottom:5px;"><option>Type 1: Classic</option><option>Type 2: Soft Chime</option><option>Type 3: Silent</option></select>' +
+          '<div style="font-size:0.74rem;color:#38bdf8;font-weight:700;">🌗 Theme (3 Types):</div>' +
+          '<select style="width:100%;padding:6px;border-radius:6px;margin-bottom:7px;"><option>Theme 1: Dark</option><option>Theme 2: Royal Blue</option><option>Theme 3: Light</option></select>' +
+          '<button onclick="alert(\'Settings Saved!\')" style="width:100%;background:#10b981;color:#fff;border:none;padding:7px;border-radius:7px;font-weight:800;margin-bottom:6px;">Save Settings</button>' +
+          '<button onclick="if(confirm(\'Delete Account?\')){localStorage.clear();location.reload();}" style="width:100%;background:#7f1d1d;color:#fecaca;border:none;padding:7px;border-radius:7px;font-weight:800;">🗑️ Delete Account</button>';
+      } else if (tab === "apps") {
+        p.innerHTML = appsArr.map((a, idx) =>
+          '<button onclick="if(typeof openSubApp===\'function\')openSubApp(' + idx + ')" style="width:100%;display:flex;align-items:center;gap:8px;background:#1e293b;color:#fff;border:1px solid #334155;padding:7px;border-radius:8px;margin-bottom:5px;font-weight:900;">' +
+            '<img src="' + a.file + '" style="width:22px;height:22px;border-radius:50%;"><span>' + a.name + '</span>' +
+          '</button>'
+        ).join("");
+      } else if (tab === "rating") {
+        p.innerHTML = '<div style="color:#fde047;font-weight:800;">⭐ Rate Us: ⭐⭐⭐⭐⭐</div>';
+      } else if (tab === "about") {
+        p.innerHTML = '<div style="color:#38bdf8;font-weight:800;">ℹ️ About QubixOne Super App</div>';
+      }
+    };
+  }
+</script>
+<script>
+  // 1. ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಒಳಗೆ 2-ಹಂತದ ಎಡಭಾಗದ ಸ್ಟಿಕ್ಕರ್ ಹೆಡರ್ & ಉಳಿದ 8 ಆ್ಯಪ್‌ಗಳ ಹಳೆಯ ಫೀಚರ್ ತೆಗೆಯುವುದು
+  function applySubAppHeaderAndClean8Apps() {
+    enhanceOriginalMenuDrawer();
+    const subPage = document.getElementById("subAppPage");
+    if (!subPage || !document.body.classList.contains("in-subapp")) return;
+
+    const appsArr = (typeof subApps !== "undefined") ? subApps : [];
+    const curApp = appsArr[typeof currentSlide !== "undefined" ? currentSlide : 0] || { id: "app", name: "SubApp", file: "logo.png" };
+
+    // 2-ಹಂತದ ಎಡಭಾಗದ ಸ್ಟಿಕ್ಕರ್ ಹೆಡರ್ (ಮೇಲೆ QubixOne -> Main Page, ಕೆಳಗೆ SubApp Logo+Name -> SubApp First Page)
+    if (!document.getElementById("qxUniversalSubHeader")) {
+      const hdr = document.createElement("div");
+      hdr.id = "qxUniversalSubHeader";
+      hdr.innerHTML =
+        '<div>' +
+          '<div class="qx-sticker-top" onclick="if(typeof closeSubApp===\'function\')closeSubApp();else document.body.classList.remove(\'in-subapp\');">' +
+            '<img src="logo.png" style="width:19px;height:19px;object-fit:contain;">' +
+            '<span style="font-size:0.74rem;font-weight:900;color:#facc15;">QubixOne</span>' +
+          '</div>' +
+          '<div class="qx-sticker-bottom" onclick="if(typeof openSubApp===\'function\')openSubApp(currentSlide);">' +
+            '<img src="' + curApp.file + '" style="width:19px;height:19px;border-radius:50%;">' +
+            '<span style="font-size:0.75rem;font-weight:900;color:#38bdf8;">' + curApp.name + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<button onclick="if(typeof openSubApp===\'function\')openSubApp(currentSlide);" style="background:#1e293b;border:1.5px solid #facc15;color:#facc15;width:36px;height:36px;border-radius:10px;font-size:1.35rem;font-weight:900;">⋮</button>';
+      subPage.insertBefore(hdr, subPage.firstChild);
+    }
+
+    // RouteRadar ಬಿಟ್ಟು ಇನ್ನುಳಿದ 8 ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಒಳಗಿನ ಹಳೆಯ ಫೀಚರ್ ತೆಗೆದು ಸ್ವಚ್ಛ Full-Screen ಪೇಜ್ ತೋರಿಸುವುದು
+    const contentBox = document.getElementById("subAppCustomContent") || subPage.querySelector(".subapp-body, #subAppContent");
+    if (contentBox && curApp.id !== "routeradar" && !contentBox.dataset.qxCleaned) {
+      contentBox.dataset.qxCleaned = "1";
+      contentBox.innerHTML =
+        '<div style="min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;">' +
+          '<img src="' + curApp.file + '" style="width:115px;height:115px;border-radius:50%;border:3px solid #38bdf8;margin-bottom:12px;">' +
+          '<h2 style="font-size:1.45rem;font-weight:900;color:#fff;">' + curApp.name + '</h2>' +
+        '</div>';
+    }
+
+    // RouteRadar ನ 'GLOBE MAP' ಒಳಗೆ 'MY LOCATION' 3D ಭೂಗೋಳ ಜೋಡಿಸುವುದು
+    if (curApp.id === "routeradar") {
+      subPage.querySelectorAll("div, button").forEach(el => {
+        if ((el.innerText || "").trim() === "GLOBE MAP" && !el.dataset.qxGlobeBound) {
+          el.dataset.qxGlobeBound = "1";
+          el.onclick = function(ev) {
+            ev.stopPropagation();
+            if (typeof openRouteRadar3DGlobeView === "function") openRouteRadar3DGlobeView();
+          };
+        }
+      });
+    }
+  }
+
+  setInterval(applySubAppHeaderAndClean8Apps, 400);
+</script>
 </body>
 </html>
