@@ -4969,5 +4969,171 @@ function rrShareLiveLocation() {
     }, 300);
   });
 </script>
+    <style>
+  /* 1. ಮೊದಲ ಲೋಗೋ ಪೇಜ್ ಎಲ್ಲಾ ಸ್ಕ್ರೀನ್‌ಗಳಲ್ಲೂ ಆಚೆ-ಈಚೆ ಹೋಗದೆ ಪರ್ಫೆಕ್ಟ್ ಅಡ್ಜಸ್ಟ್ ಆಗುವಂತೆ */
+  #splashScreen, #loginScreen, .splash-container {
+    width: 100vw !important; max-width: 100% !important;
+    min-height: 100dvh !important; box-sizing: border-box !important;
+    overflow-x: hidden !important; margin: 0 auto !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #splashScreen img, .splash-logo {
+    max-width: 72vw !important; max-height: 36vh !important;
+    width: auto !important; height: auto !important; object-fit: contain !important;
+  }
+
+  /* 2. Free Peer ನೆಟ್‌ವರ್ಕ್ ಸರ್ಚ್, ID/Password ಬಾಕ್ಸ್ ಮತ್ತು ಕೆಳಗಿನ ಮ್ಯಾಪ್ ತೆಗೆಯುವುದು */
+  #globeScreen input, #globeScreen .peer-search, #globeScreen [id*="peer"],
+  #globeScreen [class*="peer"], #qxInteractiveWorldMap, #qxGlobeDrillBox { display: none !important; }
+
+  /* 3. ಹೊತ್ತು ಹೊತ್ತಿಗೆ ಬದಲಾಗುವ 3D ಆಕಾಶ (ಹಗಲು / ಸಂಜೆ / ರಾತ್ರಿ) */
+  #globeScreen.sky-day { background: radial-gradient(circle at 50% 35%, #38bdf8 0%, #0284c7 55%, #0369a1 100%) !important; }
+  #globeScreen.sky-evening { background: radial-gradient(circle at 50% 35%, #f97316 0%, #7c2d12 50%, #0f172a 100%) !important; }
+  #globeScreen.sky-night { background: radial-gradient(circle at 50% 35%, #0f172a 0%, #020617 65%, #000000 100%) !important; }
+</style>
+<style>
+  .qx-big-globe-arena {
+    position: relative; width: 100%; min-height: 365px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin: 8px 0;
+  }
+  .qx-big-3d-sphere {
+    position: relative; width: 305px; height: 305px; border-radius: 50%;
+    overflow: hidden; z-index: 2; touch-action: none;
+    box-shadow: inset -24px -24px 45px rgba(0,0,0,0.7),
+                inset 14px 14px 32px rgba(255,255,255,0.45),
+                0 0 45px rgba(56, 189, 248, 0.85);
+    border: 2.5px solid rgba(125, 211, 252, 0.75);
+  }
+  #qxSphereInnerMap { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; z-index: 1; }
+  #qxSpherePngOverlay {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border-radius: 50%; object-fit: cover; z-index: 2;
+    pointer-events: none; opacity: 0.88; transition: opacity 0.35s ease;
+    filter: brightness(1.14) contrast(1.08);
+  }
+  .qx-big-3d-sphere.zoomed-in #qxSpherePngOverlay { opacity: 0.12; }
+  .qx-center-red-dot {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 15px; height: 15px; background: #ef4444; border: 2.5px solid #fff;
+    border-radius: 50%; z-index: 4; pointer-events: none;
+    box-shadow: 0 0 14px #ef4444, 0 0 28px #dc2626; animation: qxRedPulse 1.2s infinite;
+  }
+  @keyframes qxRedPulse {
+    0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.9); }
+    70% { box-shadow: 0 0 0 22px rgba(239,68,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+  }
+</style>
+<script>
+  let qxSphereMapInst = null;
+
+  function renderBigInteractive3DGlobe() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen) return;
+
+    const hr = new Date().getHours();
+    gScreen.classList.remove("sky-day", "sky-evening", "sky-night");
+    let skyItems = "";
+
+    if (hr >= 6 && hr < 17) {
+      gScreen.classList.add("sky-day");
+      skyItems = '<div style="position:absolute;top:12px;right:20px;font-size:2.4rem;filter:drop-shadow(0 0 18px #facc15);">☀️</div>' +
+                 '<div style="position:absolute;top:24px;left:12%;font-size:2.1rem;opacity:0.85;">☁️</div>' +
+                 '<div style="position:absolute;bottom:18px;right:14%;font-size:2rem;opacity:0.8;">☁️</div>';
+    } else if (hr >= 17 && hr < 19) {
+      gScreen.classList.add("sky-evening");
+      skyItems = '<div style="position:absolute;top:14px;right:20px;font-size:2.3rem;">🌇</div>' +
+                 '<div style="position:absolute;top:28px;left:15%;font-size:2rem;opacity:0.7;">☁️</div>';
+    } else {
+      gScreen.classList.add("sky-night");
+      skyItems = '<div style="position:absolute;top:12px;right:22px;font-size:2.2rem;filter:drop-shadow(0 0 14px #fef08a);">🌙</div>' +
+                 '<div style="position:absolute;top:20px;left:18%;font-size:0.9rem;color:#fef08a;">✨</div>' +
+                 '<div style="position:absolute;top:52px;left:10%;font-size:0.8rem;color:#fff;">⭐</div>' +
+                 '<div style="position:absolute;bottom:32px;left:16%;font-size:0.9rem;color:#fef08a;">✨</div>' +
+                 '<div style="position:absolute;bottom:25px;right:18%;font-size:0.85rem;color:#fff;">⭐</div>' +
+                 '<div style="position:absolute;top:35px;left:8%;font-size:1.9rem;opacity:0.38;">☁️</div>';
+    }
+    let oldStage = document.getElementById("qx3DCosmosStage");
+    if (oldStage) oldStage.remove();
+
+    let arena = document.getElementById("qxBigGlobeArena");
+    if (!arena) {
+      arena = document.createElement("div");
+      arena.id = "qxBigGlobeArena";
+      gScreen.insertBefore(arena, gScreen.children[1] || gScreen.firstChild);
+    }
+
+    arena.innerHTML =
+      '<div class="qx-big-globe-arena">' +
+        skyItems +
+        '<div class="qx-big-3d-sphere" id="qxSphereContainer">' +
+          '<div id="qxSphereInnerMap"></div>' +
+          '<img id="qxSpherePngOverlay" src="Globe.png" alt="3D Earth">' +
+          '<div class="qx-center-red-dot"></div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="text-align:center;font-size:0.75rem;color:#fde047;font-weight:800;margin-bottom:8px;">' +
+        '🌍 ಭೂಗೋಳ ತಿರುಗಿಸಿ & ಎರಡು ಬೆರಳಿನಿಂದ ಅಗಲ (Zoom) ಮಾಡಿ — ಯಾವುದೇ ಜಿಲ್ಲೆ ಮುಟ್ಟಿದರೆ Full Screen ನಕ್ಷೆ ಬರುತ್ತದೆ!' +
+      '</div>';
+
+    initBigSphereZoomMap();
+  }
+  function initBigSphereZoomMap() {
+    setTimeout(() => {
+      if (typeof L === "undefined") return;
+      if (qxSphereMapInst) { try { qxSphereMapInst.remove(); } catch(e) {} }
+
+      const lat = (typeof userLat !== "undefined" && userLat) ? userLat : 13.3392;
+      const lon = (typeof userLon !== "undefined" && userLon) ? userLon : 77.1140;
+
+      qxSphereMapInst = L.map("qxSphereInnerMap", {
+        zoomControl: false,
+        attributionControl: false,
+        touchZoom: true
+      }).setView([lat, lon], 3);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(qxSphereMapInst);
+
+      const myRedPin = L.divIcon({
+        className: "qx-live-red-pin",
+        html: '<div style="width:15px;height:15px;background:#ef4444;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 14px #ef4444;"></div>',
+        iconSize: [15, 15]
+      });
+      L.marker([lat, lon], { icon: myRedPin }).addTo(qxSphereMapInst);
+
+      const sphereBox = document.getElementById("qxSphereContainer");
+      qxSphereMapInst.on("zoomend", function() {
+        if (qxSphereMapInst.getZoom() >= 4) sphereBox.classList.add("zoomed-in");
+        else sphereBox.classList.remove("zoomed-in");
+      });
+      qxSphereMapInst.on("click", function(e) {
+        const cLat = e.latlng.lat, cLon = e.latlng.lng;
+        const revUrl = ["https:", "", "nominatim.openstreetmap.org", "reverse?format=json&zoom=10&lat="].join("/") + cLat + "&lon=" + cLon;
+        fetch(revUrl).then(r => r.json()).then(data => {
+          const a = data.address || {};
+          const dist = a.state_district || a.county || a.city || a.state || a.country || "Selected Area";
+          const fullName = [dist, a.state, a.country].filter(Boolean).join(", ");
+          openQubixFullScreenMap(fullName, 11, fullName + " — Full Screen District Map");
+        }).catch(() => {
+          openQubixFullScreenMap(cLat + "," + cLon, 11, "Selected District Full Screen Map");
+        });
+      });
+
+      qxSphereMapInst.invalidateSize();
+    }, 150);
+  }
+
+  const _origCompleteLogin = window.completeSetupAndEnterHome;
+  window.completeSetupAndEnterHome = function() {
+    if (typeof _origCompleteLogin === "function") _origCompleteLogin();
+    if (typeof showGlobeScreen === "function") showGlobeScreen();
+    renderBigInteractive3DGlobe();
+  };
+
+  window.addEventListener("load", function() {
+    setTimeout(renderBigInteractive3DGlobe, 350);
+  });
+</script>
 </body>
 </html>
