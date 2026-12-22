@@ -3029,6 +3029,9 @@ function rrShareLiveLocation() {
                 } else if (subApps[idx].id === "careerkanasu") {
                 renderCareerKanasuHub(customBox);
                 showHandGuideForPage("👆 CareerKanasu: Filter jobs by Qualification & District, or create your AI Resume!");
+                } else if (subApps[idx].id === "zynfo") {
+                renderZynfoHub(customBox);
+                showHandGuideForPage("👆 Zynfo: AI Assistant, Daily Utility Tools, Legal Rights & Official Citizen Portals!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
@@ -4282,6 +4285,166 @@ function rrShareLiveLocation() {
                     "ಮಾನ್ಯರೇ,\nನಾನು " + name + " (" + dist + "), " + qual + " ವಿದ್ಯಾರ್ಹತೆಯನ್ನು ಹೊಂದಿದ್ದೇನೆ. ತಮ್ಮ ಸಂಸ್ಥೆಯಲ್ಲಿ ಖಾಲಿ ಇರುವ '" + role + "' ಹುದ್ದೆಗೆ ನನ್ನ ಅರ್ಜಿಯನ್ನು ಸಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ. ನನಗೆ ಒಂದು ಅವಕಾಶ ನೀಡಿದರೆ ಪ್ರಾಮಾಣಿಕವಾಗಿ ಮತ್ತು ದಕ್ಷತೆಯಿಂದ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತೇನೆ.\n\n" +
                     "ಧನ್ಯವಾದಗಳೊಂದಿಗೆ,\n" + name;
             }
+        }
+        let zynfoTab = "ai";
+        let zynfoNotes = JSON.parse(localStorage.getItem("zynfo_notes") || "[]");
+
+        function renderZynfoHub(customBox) {
+            const zynfoLogoSvg = '<svg width="36" height="36" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#0ea5e9"/><path d="M11 13H29L15 27H29" stroke="#facc15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+            customBox.innerHTML =
+                '<div id="zynfo-app" style="background:#060d1f;border:1.5px solid #38bdf8;border-radius:18px;padding:12px;color:#f8fafc;margin-top:8px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
+                        '<div style="display:flex;align-items:center;gap:8px;">' + zynfoLogoSvg +
+                            '<div><div style="font-weight:900;font-size:1.05rem;color:#38bdf8;">Zynfo <span style="font-size:0.65rem;background:#10b981;color:#000;padding:2px 6px;border-radius:6px;font-weight:800;">PRO</span></div><div style="font-size:0.68rem;color:#94a3b8;">AI, Legal Rights & Smart Utilities</div></div>' +
+                        '</div>' +
+                        '<span style="font-size:0.7rem;background:#1e293b;color:#fde047;padding:4px 8px;border-radius:8px;border:1px solid #f59e0b;">₹0 Free Hub</span>' +
+                    '</div>' +
+
+                    '<div style="background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:6px 9px;font-size:0.68rem;color:#bae6fd;margin-bottom:10px;line-height:1.35;">' +
+                        'ℹ️ <b>ಸೂಚನೆ (Policy Notice):</b> Zynfo ಒಂದು ಖಾಸಗಿ ಮಾಹಿತಿ ಮತ್ತು ಸ್ಮಾರ್ಟ್ ಟೂಲ್ ವೇದಿಕೆಯಾಗಿದೆ. ಸರ್ಕಾರಿ ಮತ್ತು ಕಾನೂನು ಮಾಹಿತಿಗಾಗಿ ಅಧಿಕೃತ <b>.gov.in</b> ಮೂಲಗಳನ್ನು ನೀಡಲಾಗಿದೆ.' +
+                    '</div>' +
+
+                    '<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;">' +
+                        '<button onclick="setZynfoTab(\'ai\')" style="background:' + (zynfoTab==='ai'?'#0284c7':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 11px;font-size:0.74rem;font-weight:700;white-space:nowrap;">🤖 AI & ಸಾರಾಂಶ</button>' +
+                        '<button onclick="setZynfoTab(\'tools\')" style="background:' + (zynfoTab==='tools'?'#0284c7':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 11px;font-size:0.74rem;font-weight:700;white-space:nowrap;">🧮 ಸ್ಮಾರ್ಟ್ ಟೂಲ್ಸ್</button>' +
+                        '<button onclick="setZynfoTab(\'legal\')" style="background:' + (zynfoTab==='legal'?'#0284c7':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 11px;font-size:0.74rem;font-weight:700;white-space:nowrap;">⚖️ ಕಾನೂನು ಅರಿವು</button>' +
+                        '<button onclick="setZynfoTab(\'gov\')" style="background:' + (zynfoTab==='gov'?'#0284c7':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 11px;font-size:0.74rem;font-weight:700;white-space:nowrap;">🏛️ ನಾಗರಿಕ ಸೇವೆ</button>' +
+                    '</div>' +
+                    '<div id="zynfo-body"></div>' +
+                '</div>';
+            renderZynfoTabBody();
+        }
+
+        function setZynfoTab(t) {
+            zynfoTab = t;
+            renderZynfoHub(document.getElementById("subAppCustomContent"));
+        }
+
+        function renderZynfoTabBody() {
+            const body = document.getElementById("zynfo-body");
+            if (!body) return;
+
+            if (zynfoTab === "ai") {
+                body.innerHTML =
+                    '<div style="background:#0f172a;border-radius:12px;padding:11px;border-left:3px solid #38bdf8;margin-bottom:10px;">' +
+                        '<strong style="color:#38bdf8;font-size:0.86rem;">🤖 Zynfo AI ಸಹಾಯಕ & ತ್ವರಿತ ಸಾರಾಂಶ (Summarizer)</strong>' +
+                        '<textarea id="zynfo-ai-in" rows="3" placeholder="ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ ಅಥವಾ ದೊಡ್ಡ ಲೇಖನವನ್ನು ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ ಸಾರಾಂಶ ಪಡೆಯಿರಿ..." style="width:100%;padding:8px;border-radius:8px;border:none;margin:6px 0;box-sizing:border-box;"></textarea>' +
+                        '<div style="display:flex;gap:6px;">' +
+                            '<button onclick="runZynfoAi(\'ask\')" style="flex:1;background:#0284c7;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;font-size:0.76rem;">💡 ಉತ್ತರ ಪಡೆಯಿರಿ</button>' +
+                            '<button onclick="runZynfoAi(\'sum\')" style="flex:1;background:#10b981;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:700;font-size:0.76rem;">📝 3 ಪಾಯಿಂಟ್ ಸಾರಾಂಶ</button>' +
+                        '</div>' +
+                        '<div id="zynfo-ai-out" style="display:none;background:#1e293b;padding:9px;border-radius:8px;margin-top:8px;font-size:0.8rem;color:#e2e8f0;line-height:1.45;"></div>' +
+                    '</div>' +
+                    '<div style="background:#0f172a;border-radius:12px;padding:11px;border-left:3px solid #facc15;">' +
+                        '<strong style="color:#fde047;font-size:0.84rem;">🌟 ಇಂದಿನ ವಿಶೇಷ ಜ್ಞಾನ (Did You Know?)</strong>' +
+                        '<p style="font-size:0.78rem;color:#cbd5e1;margin:5px 0 0 0;">• ಭಾರತದ ಸಂವಿಧಾನವು ವಿಶ್ವದ ಅತಿ ದೊಡ್ಡ ಲಿಖಿತ ಸಂವಿಧಾನವಾಗಿದೆ.<br>• ಸೈಬರ್ ವಂಚನೆ ನಡೆದ ತಕ್ಷಣ <b>1930</b> ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿದರೆ ಹಣವನ್ನು ಬ್ಯಾಂಕ್ ಖಾತೆಯಲ್ಲೇ ತಡೆಹಿಡಿಯಬಹುದು.</p>' +
+                    '</div>';
+            } else if (zynfoTab === "tools") {
+                body.innerHTML =
+                    '<div style="background:#0f172a;border-radius:12px;padding:10px;margin-bottom:8px;border-left:3px solid #10b981;">' +
+                        '<strong style="color:#34d399;font-size:0.84rem;">💰 ಸ್ಮಾರ್ಟ್ EMI ಕ್ಯಾಲ್ಕುಲೇಟರ್</strong>' +
+                        '<div style="display:flex;gap:5px;margin:6px 0;">' +
+                            '<input type="number" id="z-emi-p" placeholder="ಸಾಲದ ಮೊತ್ತ (₹)" style="width:34%;padding:7px;border-radius:7px;border:none;">' +
+                            '<input type="number" id="z-emi-r" placeholder="ಬಡ್ಡಿ (%)" style="width:32%;padding:7px;border-radius:7px;border:none;">' +
+                            '<input type="number" id="z-emi-m" placeholder="ತಿಂಗಳು" style="width:34%;padding:7px;border-radius:7px;border:none;">' +
+                        '</div>' +
+                        '<button onclick="calcZynfoEmi()" style="width:100%;background:#10b981;color:#fff;border:none;padding:7px;border-radius:8px;font-weight:700;font-size:0.76rem;">ಲೆಕ್ಕ ಹಾಕಿ (Calculate EMI)</button>' +
+                        '<div id="z-emi-res" style="color:#fde047;font-weight:800;font-size:0.82rem;margin-top:5px;"></div>' +
+                    '</div>' +
+                    '<div style="background:#0f172a;border-radius:12px;padding:10px;margin-bottom:8px;border-left:3px solid #38bdf8;">' +
+                        '<strong style="color:#38bdf8;font-size:0.84rem;">📱 ತ್ವರಿತ QR ಕೋಡ್ ಜನರೇಟರ್ (Instant QR)</strong>' +
+                        '<input type="text" id="z-qr-txt" placeholder="ಲಿಂಕ್, ಹೆಸರು ಅಥವಾ ಫೋನ್ ನಂಬರ್ ಹಾಕಿ..." style="width:100%;padding:7px;border-radius:7px;border:none;margin:6px 0;box-sizing:border-box;">' +
+                        '<button onclick="makeZynfoQr()" style="width:100%;background:#0284c7;color:#fff;border:none;padding:7px;border-radius:8px;font-weight:700;font-size:0.76rem;">QR ಕೋಡ್ ರಚಿಸಿ</button>' +
+                        '<div id="z-qr-box" style="text-align:center;margin-top:8px;"></div>' +
+                    '</div>' +
+                    '<div style="background:#0f172a;border-radius:12px;padding:10px;border-left:3px solid #f59e0b;">' +
+                        '<strong style="color:#fbbf24;font-size:0.84rem;">🗒️ ತ್ವರಿತ ನೋಟ್ಸ್ (Quick Notes)</strong>' +
+                        '<div style="display:flex;gap:5px;margin:6px 0;">' +
+                            '<input type="text" id="z-note-in" placeholder="ಹೊಸ ನೋಟ್ ಬರೆಯಿರಿ..." style="flex:1;padding:7px;border-radius:7px;border:none;">' +
+                            '<button onclick="addZynfoNote()" style="background:#f59e0b;color:#000;border:none;padding:7px 12px;border-radius:7px;font-weight:800;">Save</button>' +
+                        '</div>' +
+                        zynfoNotes.map((n, i) => '<div style="background:#1e293b;padding:6px 8px;border-radius:6px;font-size:0.76rem;margin-top:4px;display:flex;justify-content:space-between;"><span>• ' + n + '</span><span onclick="delZynfoNote(' + i + ')" style="color:#f87171;cursor:pointer;">✕</span></div>').join("") +
+                    '</div>';
+            } else {
+                renderZynfoLegalAndGov(body);
+            }
+        }
+
+        function renderZynfoLegalAndGov(body) {
+            if (zynfoTab === "legal") {
+                body.innerHTML =
+                    '<div style="font-size:0.82rem;font-weight:800;color:#fde047;margin-bottom:6px;">⚖️ ನಾಗರಿಕ ಕಾನೂನು ಅರಿವು ಮತ್ತು ಸಹಾಯವಾಣಿಗಳು (Legal Awareness)</div>' +
+                    '<div style="background:#0f172a;border-radius:10px;padding:10px;margin-bottom:7px;border-left:3px solid #ef4444;">' +
+                        '<strong>🛡️ ಸೈಬರ್ ಕ್ರೈಮ್ ಸುರಕ್ಷತೆ (National Cyber Crime)</strong><div style="font-size:0.75rem;color:#cbd5e1;margin:3px 0;">ಆನ್‌ಲೈನ್ ವಂಚನೆ, UPI ಫ್ರಾಡ್ ಆದರೆ ತಕ್ಷಣ <b>1930</b> ಗೆ ಕರೆ ಮಾಡಿ.</div>' +
+                        '<a href="https://cybercrime.gov.in" target="_blank" style="color:#38bdf8;font-size:0.74rem;font-weight:700;">🔗 cybercrime.gov.in (Official)</a>' +
+                    '</div>' +
+                    '<div style="background:#0f172a;border-radius:10px;padding:10px;margin-bottom:7px;border-left:3px solid #10b981;">' +
+                        '<strong>🛒 ಗ್ರಾಹಕರ ಹಕ್ಕುಗಳು (Consumer Protection Act)</strong><div style="font-size:0.75rem;color:#cbd5e1;margin:3px 0;">ಕಳಪೆ ವಸ್ತು ಅಥವಾ ಮೋಸದ ಸೇವೆಯ ವಿರುದ್ಧ <b>1915</b> ಸಹಾಯವಾಣಿಗೆ ದೂರು ನೀಡಬಹುದು.</div>' +
+                        '<a href="https://consumerhelpline.gov.in" target="_blank" style="color:#38bdf8;font-size:0.74rem;font-weight:700;">🔗 consumerhelpline.gov.in (Official)</a>' +
+                    '</div>' +
+                    '<div style="background:#0f172a;border-radius:10px;padding:10px;border-left:3px solid #38bdf8;">' +
+                        '<strong>📜 ಮಾಹಿತಿ ಹಕ್ಕು ಕಾಯ್ದೆ (RTI Online)</strong><div style="font-size:0.75rem;color:#cbd5e1;margin:3px 0;">ಸರ್ಕಾರಿ ಕಚೇರಿಗಳಿಂದ ಅಧಿಕೃತ ಮಾಹಿತಿ ಪಡೆಯುವ ನಾಗರಿಕರ ಮೂಲಭೂತ ಹಕ್ಕು.</div>' +
+                        '<a href="https://rtionline.gov.in" target="_blank" style="color:#38bdf8;font-size:0.74rem;font-weight:700;">🔗 rtionline.gov.in (Official)</a>' +
+                    '</div>';
+            } else if (zynfoTab === "gov") {
+                const portals = [
+                    { name: "ಸೇವಾ ಸಿಂಧು ಕರ್ನಾಟಕ (Seva Sindhu)", desc: "ಜಾತಿ, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ & ಗ್ಯಾರಂಟಿ ಯೋಜನೆಗಳು", url: "https://karnataka.gov.in" },
+                    { name: "ಭೂಮಿ ಆನ್‌ಲೈನ್ (Bhoomi RTC)", desc: "ಪಹಣಿ (RTC), ಮ್ಯುಟೇಶನ್ ಮತ್ತು ಭೂ ದಾಖಲೆಗಳು", url: "https://karnataka.gov.in" },
+                    { name: "ಆಧಾರ್ ಸೇವೆಗಳು (UIDAI Official)", desc: "ಆಧಾರ್ ಡೌನ್‌ಲೋಡ್ ಮತ್ತು ವಿಳಾಸ ಬದಲಾವಣೆ", url: "https://uidai.gov.in" },
+                    { name: "ಡಿಜಿಲಾಕರ್ (DigiLocker)", desc: "DL, RC, ಅಂಕಪಟ್ಟಿಗಳ ಅಧಿಕೃತ ಡಿಜಿಟಲ್ ದಾಖಲೆ", url: "https://digilocker.gov.in" }
+                ];
+                body.innerHTML = portals.map(p =>
+                    '<div style="background:#0f172a;border-radius:10px;padding:10px;margin-bottom:7px;border-left:3px solid #34d399;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                        '<div><div style="font-weight:800;font-size:0.84rem;">' + p.name + '</div><div style="font-size:0.72rem;color:#94a3b8;">' + p.desc + '</div></div>' +
+                        '<a href="' + p.url + '" target="_blank" style="background:#0284c7;color:#fff;padding:6px 10px;border-radius:8px;font-size:0.72rem;font-weight:700;text-decoration:none;white-space:nowrap;">ತೆರೆಯಿರಿ ↗</a>' +
+                    '</div>'
+                ).join("");
+            }
+        }
+
+        function runZynfoAi(mode) {
+            const txt = document.getElementById("zynfo-ai-in").value.trim();
+            const out = document.getElementById("zynfo-ai-out");
+            if (!txt) return alert("ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆ ಅಥವಾ ಪಠ್ಯವನ್ನು ನಮೂದಿಸಿ!");
+            out.style.display = "block";
+            if (mode === "sum") {
+                const sents = txt.split(/[.!?।]+/).filter(x => x.trim().length > 3).slice(0, 3);
+                out.innerHTML = "<b>📝 3 ಮುಖ್ಯ ಪಾಯಿಂಟ್ ಸಾರಾಂಶ:</b><br>" + (sents.length ? sents.map((s, i) => (i + 1) + ". " + s.trim()).join("<br>") : "• " + txt.slice(0, 120));
+            } else {
+                out.innerHTML = "<b>🤖 Zynfo AI ವಿಶ್ಲೇಷಣೆ:</b><br>ನಿಮ್ಮ ವಿಷಯ: <i>\"" + txt + "\"</i><br>• ಈ ವಿಷಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಅಧಿಕೃತ ಮಾಹಿತಿಗಾಗಿ ಮೇಲಿನ <b>ಕಾನೂನು ಅರಿವು</b> ಅಥವಾ <b>ನಾಗರಿಕ ಸೇವೆ</b> ವಿಭಾಗದಲ್ಲಿರುವ <code>.gov.in</code> ಪೋರ್ಟಲ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಬಹುದು.";
+            }
+        }
+
+        function calcZynfoEmi() {
+            const p = parseFloat(document.getElementById("z-emi-p").value);
+            const r = parseFloat(document.getElementById("z-emi-r").value) / 12 / 100;
+            const n = parseFloat(document.getElementById("z-emi-m").value);
+            if (p > 0 && r > 0 && n > 0) {
+                const emi = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                document.getElementById("z-emi-res").innerText = "ತಿಂಗಳ EMI: ₹" + emi.toFixed(2) + " | ಒಟ್ಟು ಪಾವತಿ: ₹" + (emi * n).toFixed(2);
+            }
+        }
+
+        function makeZynfoQr() {
+            const val = document.getElementById("z-qr-txt").value.trim();
+            if (!val) return;
+            const qrApi = "https://qrserver.com" + encodeURIComponent(val);
+            document.getElementById("z-qr-box").innerHTML = '<img src="' + qrApi + '" style="background:#fff;padding:6px;border-radius:10px;" alt="QR Code">';
+        }
+
+        function addZynfoNote() {
+            const v = document.getElementById("z-note-in").value.trim();
+            if (!v) return;
+            zynfoNotes.unshift(v);
+            localStorage.setItem("zynfo_notes", JSON.stringify(zynfoNotes));
+            renderZynfoTabBody();
+        }
+
+        function delZynfoNote(i) {
+            zynfoNotes.splice(i, 1);
+            localStorage.setItem("zynfo_notes", JSON.stringify(zynfoNotes));
+            renderZynfoTabBody();
         }
     </script>
     <style>
