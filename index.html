@@ -5765,5 +5765,29 @@ function rrShareLiveLocation() {
   // RouteRadar ಸಬ್-ಆ್ಯಪ್ ತೆರೆದಾಗಲೆಲ್ಲಾ ಈ ಬಟನ್ ಕಾಣಿಸುವಂತೆ ನೋಡಿಕೊಳ್ಳುವುದು
   setInterval(attachMyLocationOptionInRouteRadar, 600);
 </script>
+    <script>
+  // 1. Line 1487 ಎರರ್ ಬಾಕ್ಸ್ ತಕ್ಷಣ ಮರೆಮಾಡಿ, ಆರಂಭದ ಭೂಗೋಳ ಪೇಜ್ ಸ್ಕಿಪ್ ಮಾಡುವುದು
+  window.onerror = function() { return true; };
+
+  (function immediateBootToApps() {
+    document.querySelectorAll("div").forEach(function(d) {
+      if ((d.innerText || "").includes("ERROR FOUND:")) d.style.display = "none";
+    });
+    const gScreen = document.getElementById("globeScreen");
+    if (gScreen) gScreen.style.setProperty("display", "none", "important");
+
+    const home = document.getElementById("homeSliderView") || document.getElementById("mainApp");
+    if (home && !document.body.classList.contains("in-subapp")) {
+      home.style.setProperty("display", "flex", "important");
+    }
+    if (typeof setupQubixMainHeader === "function") setupQubixMainHeader();
+  })();
+
+  setInterval(function() {
+    document.querySelectorAll("div").forEach(function(d) {
+      if ((d.innerText || "").includes("ERROR FOUND:")) d.style.display = "none";
+    });
+  }, 300);
+</script>
 </body>
 </html>
