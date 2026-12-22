@@ -5724,5 +5724,46 @@ function rrShareLiveLocation() {
 
   setTimeout(masterFixGlobeScreenNow, 2200);
 </script>
+    <script>
+  // RouteRadar (Globe App) ತೆರೆದಾಗ ಲೋಗೋ ಜೊತೆಗೆ 'MY LOCATION' ಆಪ್ಷನ್ ಬಟನ್ ಸೇರಿಸುವುದು
+  function attachMyLocationOptionInRouteRadar() {
+    const target = document.getElementById("subAppCustomContent");
+    if (!target || !document.body.classList.contains("in-subapp")) return;
+
+    const activeApp = (typeof subApps !== "undefined" && subApps[currentSlide]) ? subApps[currentSlide] : null;
+    if (!activeApp || activeApp.id !== "routeradar") return;
+
+    if (document.getElementById("rrMyLocationOptionCard")) return;
+
+    const btnCard = document.createElement("div");
+    btnCard.id = "rrMyLocationOptionCard";
+    btnCard.onclick = function() {
+      if (typeof openRouteRadar3DGlobeView === "function") openRouteRadar3DGlobeView();
+    };
+    btnCard.style.cssText =
+      "display:flex;align-items:center;justify-content:space-between;gap:10px;" +
+      "background:linear-gradient(135deg,#0f172a,#1e3a8a);border:1.5px solid #38bdf8;" +
+      "border-radius:14px;padding:11px 14px;margin-bottom:10px;cursor:pointer;" +
+      "box-shadow:0 4px 15px rgba(56,189,248,0.28);";
+
+    btnCard.innerHTML =
+      '<div style="display:flex;align-items:center;gap:10px;">' +
+        '<div style="position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;border:1.5px solid #7dd3fc;">' +
+          '<img src="Globe.png" alt="Logo" style="width:100%;height:100%;object-fit:cover;">' +
+          '<span style="position:absolute;top:45%;left:48%;width:8px;height:8px;background:#ef4444;border:1.5px solid #fff;border-radius:50%;"></span>' +
+        '</div>' +
+        '<div>' +
+          '<div style="font-weight:900;font-size:0.92rem;color:#f8fafc;letter-spacing:0.4px;">📍 MY LOCATION</div>' +
+          '<div style="font-size:0.72rem;color:#93c5fd;">3D ಭೂಗೋಳ • ದೇಶ → ರಾಜ್ಯ → ಜಿಲ್ಲೆ Full Screen Map</div>' +
+        '</div>' +
+      '</div>' +
+      '<span style="background:#ef4444;color:#fff;font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:12px;">LIVE 🔴</span>';
+
+    target.insertBefore(btnCard, target.firstChild);
+  }
+
+  // RouteRadar ಸಬ್-ಆ್ಯಪ್ ತೆರೆದಾಗಲೆಲ್ಲಾ ಈ ಬಟನ್ ಕಾಣಿಸುವಂತೆ ನೋಡಿಕೊಳ್ಳುವುದು
+  setInterval(attachMyLocationOptionInRouteRadar, 600);
+</script>
 </body>
 </html>
