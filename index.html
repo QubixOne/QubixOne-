@@ -5930,5 +5930,78 @@ function rrShareLiveLocation() {
   setTimeout(bringBackAll9SubAppCards, 1800);
   setTimeout(bringBackAll9SubAppCards, 2800);
 </script>
+    <style>
+  /* 1. ಹೊರಗಿನ ಮುಖ್ಯ ಸ್ಲೈಡರ್ ಪೇಜ್‌ನಲ್ಲಿ ಡಬಲ್ ಹೆಡರ್ ತೆಗೆದು, ಮೂಲ ಹೆಡರ್ ತೋರಿಸುವುದು */
+  #qxCustomMainHeader { display: none !important; }
+
+  /* 2. ಸಬ್-ಆ್ಯಪ್ ಒಳಗೆ ಹೋದಾಗ ಹೊರಗಿನ ಹೆಡರ್, ಬಲಭಾಗದ ರೇಟಿಂಗ್ ಬಾರ್ ಮತ್ತು ಕೆಳಗಿನ ಫುಟರ್ ಸಂಪೂರ್ಣ ಮರೆಮಾಡುವುದು */
+  body.in-subapp header,
+  body.in-subapp .top-bar,
+  body.in-subapp .app-header,
+  body.in-subapp .side-actions,
+  body.in-subapp .right-bar,
+  body.in-subapp [class*="rating"],
+  body.in-subapp [class*="social"],
+  body.in-subapp .footer-nav,
+  body.in-subapp #footerBackBtn,
+  body.in-subapp #footerHomeBtn,
+  body.in-subapp #footerNextBtn {
+    display: none !important;
+  }
+
+  /* ಸಬ್-ಆ್ಯಪ್ ಒಳಗಿನ ಒಂದೇ ಒಂದು ಪ್ರತ್ಯೇಕ ಹೆಡರ್ ಮಾತ್ರ ಕಾಣಿಸುವಂತೆ */
+  body.in-subapp #subAppCustomHeader {
+    display: flex !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9999 !important;
+    margin: 0 0 10px 0 !important;
+  }
+  body.in-subapp #subAppPage {
+    padding-top: 0 !important;
+    z-index: 9500 !important;
+  }
+</style>
+
+<script>
+  // 1. ಹೊರಗಿನ ಹೆಡರ್‌ನಲ್ಲಿ ☰ ಬದಲು ⋮ (3 ಚುಕ್ಕೆ) ಇರಿಸುವುದು & ಡಬಲ್ ಹೆಡರ್ ತೆಗೆಯುವುದು
+  setInterval(function() {
+    const dup = document.getElementById("qxCustomMainHeader");
+    if (dup) dup.remove();
+
+    if (!document.body.classList.contains("in-subapp")) {
+      document.querySelectorAll("#mainApp header button, .top-bar button").forEach(function(b) {
+        if (b.innerText.includes("☰") || (b.getAttribute("onclick") || "").includes("toggleMenu")) {
+          b.innerHTML = "⋮";
+          b.style.fontSize = "1.4rem";
+        }
+      });
+    } else {
+      // ಸಬ್-ಆ್ಯಪ್ ಒಳಗೆ ಬಲಭಾಗದ ರೇಟಿಂಗ್/ಲೈಕ್ ಸ್ಟ್ರಿಪ್ ಮರೆಮಾಡುವುದು
+      document.querySelectorAll("#mainApp > div").forEach(function(el) {
+        if (el.id !== "subAppPage" && (el.innerText || "").includes("RATE")) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    }
+
+    // 2. RouteRadar ಒಳಗಿರುವ ಹೆಚ್ಚುವರಿ ಮೇಲಿನ ಕಾರ್ಡ್ ತೆಗೆದು, ಮಧ್ಯದ GLOBE MAP ಬಟನ್ ಅನ್ನು MY LOCATION ಆಗಿ ಬದಲಾಯಿಸುವುದು
+    const extraCard = document.getElementById("rrMyLocationOptionCard");
+    if (extraCard) extraCard.remove();
+
+    const subPage = document.getElementById("subAppPage");
+    if (subPage && document.body.classList.contains("in-subapp")) {
+      subPage.querySelectorAll("button, div").forEach(function(el) {
+        if (el.children.length <= 2 && (el.innerText || "").trim() === "GLOBE MAP") {
+          el.innerHTML = '<img src="Globe.png" style="width:28px;height:28px;border-radius:50%;vertical-align:middle;margin-right:6px;border:1.5px solid #fff;"> <span>MY LOCATION</span>';
+          el.onclick = function(ev) {
+            ev.stopPropagation();
+            if (typeof openRouteRadar3DGlobeView === "function") openRouteRadar3DGlobeView();
+          };
+        }
+      });
+    }
+  }, 400);
+</script>
 </body>
 </html>
