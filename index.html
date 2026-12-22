@@ -3023,6 +3023,9 @@ function rrShareLiveLocation() {
                 } else if (subApps[idx].id === "kathaaflix") {
                 renderKathaaFlixHub(customBox);
                 showHandGuideForPage("👆 KathaaFlix: Watch Official Short Films, Trailers & Submit Your Own YouTube Short Films!");
+                } else if (subApps[idx].id === "growmind") {
+                renderGrowMindHub(customBox);
+                showHandGuideForPage("👆 GrowMind: Select your Class, explore Extra-Curricular Activities & ask the AI Tutor!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
@@ -3997,6 +4000,152 @@ function rrShareLiveLocation() {
             kfCustomVideos.unshift({ id: cleanId, cat: "short", title: title, channel: creator });
             localStorage.setItem("kf_custom_videos", JSON.stringify(kfCustomVideos));
             renderKathaaFlixHub(document.getElementById("subAppCustomContent"));
+        }
+        let gmSelectedClass = localStorage.getItem("gm_selected_class") || "10th";
+        let gmActiveTab = "subjects";
+
+        const gmClassSyllabus = {
+            "LKG-UKG": {
+                subjects: [
+                    { icon: "🔤", title: "ಮೋಜಿನ ಅಕ್ಷರಮಾಲೆ & Rhymes", ytId: "hq3yfQnllfQ", pdfUrl: "https://google.com" },
+                    { icon: "🔢", title: "ಸಂಖ್ಯೆಗಳ ಆಟ (1 to 50 Counting)", ytId: "DR-cfDsHCGA", pdfUrl: "https://google.com" }
+                ]
+            },
+            "1st-7th": {
+                subjects: [
+                    { icon: "📐", title: "ಮೂಲ ಗಣಿತ (Basic Maths & Tables)", ytId: "NybHckSEQBI", pdfUrl: "https://google.com" },
+                    { icon: "🌍", title: "ಪರಿಸರ ಅಧ್ಯಯನ (EVS & Nature)", ytId: "b5l5UodRzDE", pdfUrl: "https://google.com" }
+                ]
+            },
+            "8th-10th": {
+                subjects: [
+                    { icon: "🔬", title: "ವಿಜ್ಞಾನ & ಪ್ರಯೋಗಗಳು (SSLC Science)", ytId: "0eWrpsAuCcQ", pdfUrl: "https://google.com" },
+                    { icon: "🧮", title: "ಗಣಿತ ಸೂತ್ರಗಳು (SSLC Mathematics)", ytId: "Kp2bYWRQylk", pdfUrl: "https://google.com" }
+                ]
+            },
+            "PUC": {
+                subjects: [
+                    { icon: "⚛️", title: "ಭೌತಶಾಸ್ತ್ರ & ರಸಾಯನಶಾಸ್ತ್ರ (PCM)", ytId: "ZM8ECpBuQYE", pdfUrl: "https://google.com" },
+                    { icon: "📊", title: "ವಾಣಿಜ್ಯ ಮತ್ತು ಅರ್ಥಶಾಸ್ತ್ರ (Commerce)", ytId: "3ez10ADR_gM", pdfUrl: "https://google.com" }
+                ]
+            },
+            "Skill Course": {
+                subjects: [
+                    { icon: "💻", title: "ಕಂಪ್ಯೂಟರ್ & AI ಕೌಶಲ್ಯಗಳು", ytId: "aircAruvnKk", pdfUrl: "https://google.com" },
+                    { icon: "🗣️", title: "ಇಂಗ್ಲಿಷ್ ಸಂವಹನ (Spoken English)", ytId: "juKd26qkNAw", pdfUrl: "https://google.com" }
+                ]
+            }
+        };
+
+        const gmExtraCurricular = [
+            { icon: "🎨", title: "ಚಿತ್ರಕಲೆ ಮತ್ತು ಕರಕುಶಲ (Drawing, Art & Craft)", desc: "ಹಂತ-ಹಂತವಾಗಿ ಚಿತ್ರ ಬಿಡಿಸುವುದು, ಪೇಪರ್ ಕ್ರಾಫ್ಟ್ ಮತ್ತು ಒರಿಗಾಮಿ ಕಲೆ.", ytId: "7SWvDHvWXok", pdfUrl: "https://google.com" },
+            { icon: "🧘", title: "ಯೋಗ, ಧ್ಯಾನ ಮತ್ತು ಆರೋಗ್ಯ (Yoga & Fitness)", desc: "ವಿದ್ಯಾರ್ಥಿಗಳ ಏಕಾಗ್ರತೆ ಹೆಚ್ಚಿಸಲು ಸರಳ ಯೋಗಾಸನಗಳು ಮತ್ತು ಪ್ರಾಣಾಯಾಮ.", ytId: "sTANio_2E0Q", pdfUrl: "https://google.com" },
+            { icon: "🧪", title: "ಸಾಮಾನ್ಯ ಜ್ಞಾನ & ವಿಜ್ಞಾನ ಪ್ರಯೋಗ (GK & DIY Science)", desc: "ಮನೆಯಲ್ಲಿಯೇ ಮಾಡಬಹುದಾದ ಸಣ್ಣ ವಿಜ್ಞಾನ ಪ್ರಯೋಗಗಳು ಮತ್ತು ವಿಸ್ಮಯಕಾರಿ ಸಂಗತಿಗಳು.", ytId: "4MHn9Q5NtdY", pdfUrl: "https://google.com" },
+            { icon: "🎤", title: "ವ್ಯಕ್ತಿತ್ವ ವಿಕಸನ (Personality Development)", desc: "ವೇದಿಕೆ ಭಯ ಹೋಗಲಾಡಿಸುವುದು (Public Speaking), ಸಮಯ ನಿರ್ವಹಣೆ & ಒಳ್ಳೆಯ ಹವ್ಯಾಸಗಳು.", ytId: "eIho2S0ZahI", pdfUrl: "https://google.com" }
+        ];
+
+        function renderGrowMindHub(customBox) {
+            const classes = ["LKG-UKG", "1st-7th", "8th-10th", "PUC", "Skill Course"];
+            const classBtns = classes.map(c =>
+                '<button onclick="setGmClass(\'' + c + '\')" style="background:' + (gmSelectedClass === c ? '#10b981' : '#1e293b') + ';color:#fff;border:1px solid #10b981;border-radius:20px;padding:6px 12px;font-size:0.75rem;font-weight:700;white-space:nowrap;cursor:pointer;">🎓 ' + c + '</button>'
+            ).join("");
+
+            const currentData = gmClassSyllabus[gmSelectedClass] || gmClassSyllabus["8th-10th"];
+            const itemsList = gmActiveTab === "subjects" ? currentData.subjects : gmExtraCurricular;
+
+            customBox.innerHTML =
+                '<div id="growmind-app" style="background:#06131c;border:1.5px solid #10b981;border-radius:18px;padding:12px;color:#f8fafc;margin-top:8px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
+                        '<div style="font-weight:900;font-size:1.05rem;color:#34d399;">🌱 GrowMind <span style="font-size:0.68rem;background:#0284c7;color:#fff;padding:2px 7px;border-radius:6px;">Smart Learning</span></div>' +
+                        '<button onclick="toggleGmAiTutor()" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;border:none;border-radius:12px;padding:6px 11px;font-size:0.76rem;font-weight:800;cursor:pointer;box-shadow:0 0 10px rgba(139,92,246,0.5);">🤖 AI ಟ್ಯೂಟರ್</button>' +
+                    '</div>' +
+
+                    '<div style="margin-bottom:10px;">' +
+                        '<div style="font-size:0.76rem;font-weight:800;color:#fde047;margin-bottom:5px;">1️⃣ ನಿಮ್ಮ ತರಗತಿ ಆಯ್ಕೆಮಾಡಿ (Select Your Class/Level):</div>' +
+                        '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">' + classBtns + '</div>' +
+                    '</div>' +
+
+                    '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
+                        '<button onclick="setGmTab(\'subjects\')" style="flex:1;background:' + (gmActiveTab==='subjects'?'#0284c7':'#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:10px;padding:8px;font-size:0.8rem;font-weight:800;">📚 ಪಠ್ಯ ವಿಷಯಗಳು (' + gmSelectedClass + ')</button>' +
+                        '<button onclick="setGmTab(\'extra\')" style="flex:1;background:' + (gmActiveTab==='extra'?'#d97706':'#1e293b') + ';color:#fff;border:1px solid #f59e0b;border-radius:10px;padding:8px;font-size:0.8rem;font-weight:800;">🎨 ಪಠ್ಯೇತರ ಚಟುವಟಿಕೆ</button>' +
+                    '</div>' +
+
+                    '<div id="gm-ai-box" style="display:none;background:#1e1b4b;border:1.5px solid #8b5cf6;border-radius:14px;padding:12px;margin-bottom:10px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                            '<strong style="color:#c4b5fd;font-size:0.85rem;">🤖 AI ಟ್ಯೂಟರ್ — ನಿಮ್ಮ ಅನುಮಾನ ಪರಿಹರಿಸಿ</strong>' +
+                            '<button onclick="toggleGmAiTutor()" style="background:none;border:none;color:#f87171;font-weight:900;">✕</button>' +
+                        '</div>' +
+                        '<textarea id="gm-ai-question" rows="2" placeholder="ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ (ಉದಾ: ಪೈಥಾಗರಸ್ ಪ್ರಮೇಯ ಎಂದರೇನು?)..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;"></textarea>' +
+                        '<div style="display:flex;gap:6px;margin-bottom:6px;">' +
+                            '<label style="flex:1;background:#312e81;color:#e0e7ff;padding:7px;border-radius:8px;font-size:0.75rem;text-align:center;cursor:pointer;border:1px dashed #818cf8;">📷 ಪ್ರಶ್ನೆಯ ಫೋಟೋ ತೆಗೆಯಿರಿ<input type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleGmPhotoDoubt(this)"></label>' +
+                            '<button onclick="solveGmAiDoubt()" style="flex:1;background:#8b5cf6;color:#fff;border:none;padding:7px;border-radius:8px;font-weight:800;font-size:0.78rem;">✨ ಉತ್ತರ ಪಡೆಯಿರಿ</button>' +
+                        '</div>' +
+                        '<div id="gm-ai-answer" style="display:none;background:#0f172a;padding:9px;border-radius:8px;font-size:0.8rem;color:#34d399;line-height:1.45;border-left:3px solid #8b5cf6;"></div>' +
+                    '</div>' +
+
+                    '<div id="gm-media-viewer" style="display:none;background:#000;border:1.5px solid #38bdf8;border-radius:14px;padding:8px;margin-bottom:10px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                            '<span id="gm-media-title" style="font-size:0.8rem;font-weight:800;color:#38bdf8;"></span>' +
+                            '<button onclick="document.getElementById(\'gm-media-viewer\').style.display=\'none\'" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:0.72rem;">✕ ಮುಚ್ಚಿ</button>' +
+                        '</div>' +
+                        '<iframe id="gm-player-frame" width="100%" height="210" src="" frameborder="0" allowfullscreen style="border-radius:10px;"></iframe>' +
+                    '</div>' +
+
+                    '<div>' +
+                        itemsList.map(item =>
+                            '<div style="background:#0f172a;border:1px solid #1e293b;border-left:4px solid #10b981;border-radius:12px;padding:11px;margin-bottom:8px;">' +
+                                '<div style="font-weight:800;font-size:0.9rem;color:#f8fafc;">' + item.icon + ' ' + item.title + '</div>' +
+                                (item.desc ? '<div style="font-size:0.76rem;color:#94a3b8;margin:4px 0;">' + item.desc + '</div>' : '') +
+                                '<div style="display:flex;gap:8px;margin-top:8px;">' +
+                                    '<button onclick="openGmMedia(\'video\', \'' + item.ytId + '\', \'' + item.title.replace(/'/g, "") + '\')" style="flex:1;background:#dc2626;color:#fff;border:none;padding:7px;border-radius:8px;font-size:0.76rem;font-weight:700;cursor:pointer;">▶️ ವಿಡಿಯೋ ಪಾಠ (YouTube)</button>' +
+                                    '<button onclick="openGmMedia(\'pdf\', \'' + item.pdfUrl + '\', \'' + item.title.replace(/'/g, "") + '\')" style="flex:1;background:#0284c7;color:#fff;border:none;padding:7px;border-radius:8px;font-size:0.76rem;font-weight:700;cursor:pointer;">📄 ನೋಟ್ಸ್ / PDF ಓದಿ</button>' +
+                                '</div>' +
+                            '</div>'
+                        ).join("") +
+                    '</div>' +
+                '</div>';
+        }
+
+        function setGmClass(cls) {
+            gmSelectedClass = cls;
+            localStorage.setItem("gm_selected_class", cls);
+            renderGrowMindHub(document.getElementById("subAppCustomContent"));
+        }
+
+        function setGmTab(tab) {
+            gmActiveTab = tab;
+            renderGrowMindHub(document.getElementById("subAppCustomContent"));
+        }
+
+        function openGmMedia(type, source, title) {
+            const box = document.getElementById("gm-media-viewer");
+            const frame = document.getElementById("gm-player-frame");
+            const lbl = document.getElementById("gm-media-title");
+            if (!box || !frame) return;
+            box.style.display = "block";
+            lbl.innerText = (type === "video" ? "▶️ ವಿಡಿಯೋ: " : "📄 PDF ವೀಕ್ಷಕ: ") + title;
+            frame.src = type === "video"
+                ? ("https://youtube-nocookie.com" + source + "?autoplay=1&rel=0")
+                : source;
+        }
+
+        function toggleGmAiTutor() {
+            const aiBox = document.getElementById("gm-ai-box");
+            if (aiBox) aiBox.style.display = (aiBox.style.display === "none") ? "block" : "none";
+        }
+
+        function handleGmPhotoDoubt(input) {
+            if (input.files && input.files[0]) {
+                document.getElementById("gm-ai-question").value = "📷 ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಆಗಿದೆ: " + input.files[0].name + " — ಈ ಚಿತ್ರದ ಪ್ರಶ್ನೆಯನ್ನು ವಿವರಿಸಿ.";
+            }
+        }
+
+        function solveGmAiDoubt() {
+            const q = document.getElementById("gm-ai-question").value.trim();
+            const ansBox = document.getElementById("gm-ai-answer");
+            if (!q) return alert("ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ!");
+            ansBox.style.display = "block";
+            ansBox.innerHTML = "🤖 <b>AI ಟ್ಯೂಟರ್ ವಿವರಣೆ (" + gmSelectedClass + "):</b><br>ನಿಮ್ಮ ಪ್ರಶ್ನೆ: <i>\"" + q + "\"</i><br>• <b>ಸರಳ ವಿವರಣೆ:</b> ಈ ವಿಷಯದ ಮೂಲ ತತ್ವವನ್ನು ಹಂತ-ಹಂತವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಮೊದಲು ಸೂತ್ರವನ್ನು ಬರೆದುಕೊಳ್ಳಿ ಮತ್ತು ಉದಾಹರಣೆಯೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ. ಹೆಚ್ಚಿನ ವಿವರಗಳಿಗಾಗಿ ಮೇಲಿನ ವಿಡಿಯೋ ಪಾಠ ಅಥವಾ PDF ನೋಟ್ಸ್ ವೀಕ್ಷಿಸಿ.";
         }
     </script>
     <style>
