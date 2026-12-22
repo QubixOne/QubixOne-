@@ -5528,5 +5528,28 @@ function rrShareLiveLocation() {
     }
   }, 2500);
 </script>
+    <style>
+  /* ಹಿಂದಿನ !important ಲಾಕ್ ಅನ್ನು ತೆಗೆದು ಸ್ಪ್ಲಾಶ್ ಸ್ಕ್ರೀನ್ ಮುಚ್ಚಲು ಅವಕಾಶ ನೀಡುವುದು */
+  #splashScreen.hide-now, .splash-container.hide-now {
+    display: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+</style>
+<script>
+  setTimeout(function() {
+    document.querySelectorAll("#splashScreen, .splash-container, #logoScreen").forEach(function(el) {
+      el.classList.add("hide-now");
+      el.style.setProperty("display", "none", "important");
+    });
+    const setup = document.getElementById("setupModal") || document.getElementById("loginScreen");
+    const home = document.getElementById("homeSliderView") || document.getElementById("mainApp");
+    if (setup && !localStorage.getItem("qubix_user_name")) {
+      setup.style.setProperty("display", "flex", "important");
+    } else if (home) {
+      home.style.setProperty("display", "flex", "important");
+    }
+  }, 2000);
+</script>
 </body>
 </html>
