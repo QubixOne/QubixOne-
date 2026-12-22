@@ -1,5 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
+  <style>
+  #splashScreen, .splash-container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  #splashScreen *, .splash-container * {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  #splashScreen img, .splash-logo, img[src="logo.png"] {
+    width: min(65vw, 65vh, 320px) !important;
+    height: min(65vw, 65vh, 320px) !important;
+    max-width: 90vw !important;
+    max-height: 90dvh !important;
+    object-fit: contain !important;
+    background: transparent !important;
+  }
+</style>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -919,6 +948,547 @@
   }
 
   setInterval(applySubAppHeaderAndClean8Apps, 400);
+</script>
+  <script>
+  setTimeout(function() {
+    const splash = document.getElementById("splashScreen") || document.querySelector(".splash-container");
+    if (splash) {
+      splash.style.setProperty("display", "none", "important");
+    }
+  }, 1500);
+</script>
+<style>
+  #qxProAuthOverlay {
+    position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9995;
+    background: radial-gradient(circle at 50% 15%, #0c2444 0%, #050b18 65%, #02040a 100%);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; overflow-y: auto; box-sizing: border-box;
+  }
+  .qx-auth-card {
+    width: 100%; max-width: 385px; margin: auto;
+    background: linear-gradient(165deg, rgba(15, 28, 52, 0.96), rgba(7, 14, 28, 0.98));
+    border: 1.5px solid rgba(56, 189, 248, 0.55); border-radius: 26px;
+    padding: 22px 20px; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.85), 0 0 28px rgba(56, 189, 248, 0.18);
+  }
+  .qx-auth-tabs {
+    display: flex; background: #091224; border-radius: 14px; padding: 4px;
+    border: 1px solid #1e3a5f; margin-bottom: 14px;
+  }
+  .qx-auth-tab {
+    flex: 1; padding: 8px; border: none; border-radius: 10px; background: transparent;
+    color: #94a3b8; font-weight: 800; font-size: 0.85rem; cursor: pointer; transition: 0.2s;
+  }
+  .qx-auth-tab.active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+  }
+  .qx-field-wrap { position: relative; margin-bottom: 10px; }
+  .qx-auth-inp {
+    width: 100%; padding: 11px 38px 11px 13px; border-radius: 12px;
+    background: #0d192e; color: #f8fafc; border: 1.5px solid #1e3a5f;
+    font-size: 0.86rem; outline: none; box-sizing: border-box;
+  }
+  .qx-auth-inp:focus { border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); }
+  .qx-eye-btn {
+    position: absolute; right: 11px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: #94a3b8; font-size: 1rem; cursor: pointer;
+  }
+  .qx-primary-btn {
+    width: 100%; padding: 12px; border: none; border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #d97706); color: #050b18;
+    font-weight: 900; font-size: 0.94rem; cursor: pointer;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35); margin-top: 4px;
+  }
+  .qx-social-row { display: flex; justify-content: center; gap: 14px; margin-top: 12px; }
+  .qx-soc-btn {
+    width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #26436b;
+    background: #0d192e; color: #fff; font-weight: 900; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+</style>
+
+<div id="qxProAuthOverlay">
+  <div class="qx-auth-card">
+    <div style="text-align:center;margin-bottom:14px;">
+      <img src="logo.png" alt="QubixOne" style="width:68px;height:68px;object-fit:contain;border:none;box-shadow:none;margin-bottom:4px;">
+      <div style="font-size:1.35rem;font-weight:900;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:0.5px;">QubixOne</div>
+    </div>
+
+    <div class="qx-auth-tabs" id="qxAuthTabBar">
+      <button class="qx-auth-tab active" id="tabBtnSignIn" onclick="switchQxAuthMode('signin')">Sign In</button>
+      <button class="qx-auth-tab" id="tabBtnSignUp" onclick="switchQxAuthMode('signup')">Sign Up</button>
+    </div>
+
+    <div id="qxSignInBox">
+      <div class="qx-field-wrap">
+        <input type="text" id="qxLoginId" class="qx-auth-inp" placeholder="Email ID or Mobile Number" autocomplete="username">
+      </div>
+      <div class="qx-field-wrap">
+        <input type="password" id="qxLoginPass" class="qx-auth-inp" placeholder="Password" autocomplete="current-password">
+        <button type="button" class="qx-eye-btn" onclick="toggleQxPass('qxLoginPass', this)">👁️</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.76rem;color:#cbd5e1;margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="qxRememberMe" checked style="accent-color:#38bdf8;"> Save ID & Password
+        </label>
+        <span onclick="switchQxAuthMode('forgot')" style="color:#38bdf8;font-weight:700;cursor:pointer;">Forgot Password?</span>
+      </div>
+      <button class="qx-primary-btn" onclick="handleQxSignIn()">Sign In →</button>
+    </div>
+
+    <div id="qxSignUpBox" style="display:none;">
+      <div class="qx-field-wrap"><input type="text" id="qxRegName" class="qx-auth-inp" placeholder="User Name"></div>
+      <div class="qx-field-wrap"><input type="tel" id="qxRegMobile" class="qx-auth-inp" placeholder="Mobile Number"></div>
+      <div class="qx-field-wrap"><input type="email" id="qxRegEmail" class="qx-auth-inp" placeholder="Email ID"></div>
+      <div class="qx-field-wrap">
+        <input type="password" id="qxRegPass" class="qx-auth-inp" placeholder="Password">
+        <button type="button" class="qx-eye-btn" onclick="toggleQxPass('qxRegPass', this)">👁️</button>
+      </div>
+      <div class="qx-field-wrap">
+        <input type="password" id="qxRegConfirmPass" class="qx-auth-inp" placeholder="Confirm Password">
+        <button type="button" class="qx-eye-btn" onclick="toggleQxPass('qxRegConfirmPass', this)">👁️</button>
+      </div>
+      <button class="qx-primary-btn" onclick="handleQxSignUp()">Create Account (Sign Up) →</button>
+    </div>
+
+    <div id="qxForgotBox" style="display:none;">
+      <div style="font-size:0.82rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">🔑 Reset Password</div>
+      <div class="qx-field-wrap"><input type="text" id="qxForgotId" class="qx-auth-inp" placeholder="Registered Email or Mobile Number"></div>
+      <div class="qx-field-wrap">
+        <input type="password" id="qxForgotNewPass" class="qx-auth-inp" placeholder="New Password">
+        <button type="button" class="qx-eye-btn" onclick="toggleQxPass('qxForgotNewPass', this)">👁️</button>
+      </div>
+      <button class="qx-primary-btn" onclick="handleQxForgotReset()">Reset & Sign In →</button>
+      <div onclick="switchQxAuthMode('signin')" style="text-align:center;color:#38bdf8;font-size:0.78rem;margin-top:10px;cursor:pointer;">← Back to Sign In</div>
+    </div>
+
+    <div id="qxSocialWrap">
+      <div style="text-align:center;font-size:0.72rem;color:#64748b;margin-top:14px;">— Or continue with —</div>
+      <div class="qx-social-row">
+        <button type="button" class="qx-soc-btn" onclick="handleQxSocialLogin('Google')" title="Google" style="color:#ea4335;">G</button>
+        <button type="button" class="qx-soc-btn" onclick="handleQxSocialLogin('Apple')" title="Apple" style="color:#f8fafc;"></button>
+        <button type="button" class="qx-soc-btn" onclick="handleQxSocialLogin('Facebook')" title="Facebook" style="color:#3b82f6;">f</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  function toggleQxPass(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp) return;
+    inp.type = (inp.type === "password") ? "text" : "password";
+    btn.innerText = (inp.type === "password") ? "👁️" : "🙈";
+  }
+
+  function switchQxAuthMode(mode) {
+    document.getElementById("qxSignInBox").style.display = (mode === "signin") ? "block" : "none";
+    document.getElementById("qxSignUpBox").style.display = (mode === "signup") ? "block" : "none";
+    document.getElementById("qxForgotBox").style.display = (mode === "forgot") ? "block" : "none";
+    document.getElementById("qxAuthTabBar").style.display = (mode === "forgot") ? "none" : "flex";
+    document.getElementById("qxSocialWrap").style.display = (mode === "forgot") ? "none" : "block";
+    document.getElementById("tabBtnSignIn").classList.toggle("active", mode === "signin");
+    document.getElementById("tabBtnSignUp").classList.toggle("active", mode === "signup");
+  }
+
+  function finishAuthAndEnterApp(userName) {
+    localStorage.setItem("qubix_user_name", userName || "QubixOne User");
+    document.getElementById("qxProAuthOverlay").style.display = "none";
+    if (typeof completeSetupAndEnterHome === "function") {
+      completeSetupAndEnterHome();
+    } else if (typeof enterMainSliderApp === "function") {
+      enterMainSliderApp();
+    }
+  }
+
+  function handleQxSignIn() {
+    const id = document.getElementById("qxLoginId").value.trim();
+    const pass = document.getElementById("qxLoginPass").value.trim();
+    if (!id || !pass) return alert("Please enter ID and Password!");
+    if (document.getElementById("qxRememberMe").checked) {
+      localStorage.setItem("qx_saved_id", id);
+      localStorage.setItem("qx_saved_pass", pass);
+    }
+    finishAuthAndEnterApp(localStorage.getItem("qubix_user_name") || id.split("@")[0]);
+  }
+
+  function handleQxSignUp() {
+    const name = document.getElementById("qxRegName").value.trim();
+    const mob = document.getElementById("qxRegMobile").value.trim();
+    const email = document.getElementById("qxRegEmail").value.trim();
+    const p1 = document.getElementById("qxRegPass").value;
+    const p2 = document.getElementById("qxRegConfirmPass").value;
+    if (!name || !mob || !email || !p1) return alert("Please fill all fields!");
+    if (p1 !== p2) return alert("Password and Confirm Password do not match!");
+    localStorage.setItem("qx_saved_id", email);
+    localStorage.setItem("qx_saved_pass", p1);
+    localStorage.setItem("qubix_mobile", mob);
+    localStorage.setItem("qubix_email", email);
+    finishAuthAndEnterApp(name);
+  }
+
+  function handleQxForgotReset() {
+    const id = document.getElementById("qxForgotId").value.trim();
+    const np = document.getElementById("qxForgotNewPass").value.trim();
+    if (!id || !np) return alert("Enter Email/Mobile and New Password!");
+    localStorage.setItem("qx_saved_id", id);
+    localStorage.setItem("qx_saved_pass", np);
+    alert("✅ Password Updated Successfully!");
+    switchQxAuthMode("signin");
+    document.getElementById("qxLoginId").value = id;
+    document.getElementById("qxLoginPass").value = np;
+  }
+
+  function handleQxSocialLogin(provider) {
+    finishAuthAndEnterApp(provider + " User");
+  }
+
+  // 1.5 Sec Splash ಮುಗಿದ ತಕ್ಷಣ 2ನೇ ಪುಟವಾಗಿ ಈ Login Page ತೆರೆಯುವುದು
+  setTimeout(function() {
+    const authBox = document.getElementById("qxProAuthOverlay");
+    if (!authBox) return;
+    const oldSetup = document.getElementById("loginSetupScreen") || document.getElementById("setupModal");
+    if (oldSetup) oldSetup.style.display = "none";
+    document.getElementById("qxLoginId").value = localStorage.getItem("qx_saved_id") || "";
+    document.getElementById("qxLoginPass").value = localStorage.getItem("qx_saved_pass") || "";
+    authBox.style.display = "flex";
+  }, 1520);
+</script>
+<style>
+  #qxLocationLangPage {
+    position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9996;
+    background: radial-gradient(circle at 50% 10%, #0b2545 0%, #050d1d 65%, #02050c 100%);
+    display: none; align-items: center; justify-content: center;
+    padding: 14px; overflow-y: auto; box-sizing: border-box;
+  }
+  .qx-loc-card {
+    width: 100%; max-width: 410px; margin: auto;
+    background: linear-gradient(170deg, rgba(13, 27, 50, 0.97), rgba(6, 13, 27, 0.99));
+    border: 1.5px solid #38bdf8; border-radius: 24px; padding: 18px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.88), 0 0 25px rgba(56, 189, 248, 0.2);
+  }
+  .qx-dict-box {
+    position: relative; background: #0a162b; border: 1.5px solid #1e3a5f;
+    border-radius: 14px; padding: 10px; margin-bottom: 11px; overflow: hidden;
+  }
+  .qx-bg-watermark {
+    position: absolute; right: 8px; bottom: 4px; width: 72px; height: 72px;
+    opacity: 0.22; pointer-events: none; z-index: 1; display: flex;
+    align-items: center; justify-content: center; font-size: 3.4rem;
+  }
+  .qx-dict-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.8rem; font-weight: 900; color: #38bdf8; margin-bottom: 6px; position: relative; z-index: 2;
+  }
+  .qx-count-badge {
+    background: #0284c7; color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 0.72rem;
+  }
+  .qx-dict-search {
+    width: 100%; padding: 8px 10px; border-radius: 9px; background: #050c1a;
+    color: #fff; border: 1px solid #2b4c7e; font-size: 0.82rem; margin-bottom: 6px;
+    position: relative; z-index: 2; outline: none; box-sizing: border-box;
+  }
+  .qx-dict-list {
+    max-height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+    position: relative; z-index: 2;
+  }
+  .qx-dict-item {
+    padding: 7px 10px; border-radius: 8px; background: rgba(15, 29, 54, 0.85);
+    color: #e2e8f0; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between; border: 1px solid transparent;
+  }
+  .qx-dict-item:hover, .qx-dict-item.selected {
+    background: rgba(2, 132, 199, 0.32); border-color: #38bdf8; color: #fff;
+  }
+  .qx-dict-item.highlight-cap {
+    background: linear-gradient(90deg, rgba(245, 158, 11, 0.28), rgba(2, 132, 199, 0.25));
+    border: 1.5px solid #facc15; color: #fde047; font-weight: 900;
+  }
+</style>
+<div id="qxLocationLangPage">
+  <div class="qx-loc-card">
+    <div style="text-align:center;margin-bottom:12px;">
+      <img src="logo.png" alt="QubixOne" style="width:52px;height:52px;object-fit:contain;border:none;">
+      <div style="font-size:1.08rem;font-weight:900;color:#facc15;">Select Country, State, District & Language</div>
+      <div style="font-size:0.72rem;color:#94a3b8;">Type any letter to search like a dictionary</div>
+    </div>
+
+    <div class="qx-dict-box">
+      <div class="qx-bg-watermark">🌍</div>
+      <div class="qx-dict-head">
+        <span>1. Country</span>
+        <span class="qx-count-badge" id="qxCountryCount">240</span>
+      </div>
+      <input type="text" id="qxSearchCountry" class="qx-dict-search" placeholder="🔍 Search Country (e.g. I, U, J)..." oninput="filterQxDict('country', this.value)">
+      <div class="qx-dict-list" id="qxListCountry"></div>
+    </div>
+
+    <div class="qx-dict-box">
+      <div class="qx-bg-watermark" id="qxCountryMapBg">🗺️</div>
+      <div class="qx-dict-head">
+        <span>2. State / Province</span>
+        <span class="qx-count-badge" id="qxStateCount">0</span>
+      </div>
+      <input type="text" id="qxSearchState" class="qx-dict-search" placeholder="🔍 Search State..." oninput="filterQxDict('state', this.value)">
+      <div class="qx-dict-list" id="qxListState"></div>
+    </div>
+
+    <div class="qx-dict-box">
+      <div class="qx-bg-watermark">📍</div>
+      <div class="qx-dict-head">
+        <span>3. District / City</span>
+        <span class="qx-count-badge" id="qxDistCount">0</span>
+      </div>
+      <input type="text" id="qxSearchDist" class="qx-dict-search" placeholder="🔍 Search District..." oninput="filterQxDict('dist', this.value)">
+      <div class="qx-dict-list" id="qxListDist"></div>
+    </div>
+
+    <div class="qx-dict-box">
+      <div class="qx-bg-watermark" id="qxStateMapBg">🧭</div>
+      <div class="qx-dict-head">
+        <span>4. Language</span>
+        <span class="qx-count-badge" id="qxLangCount">0</span>
+      </div>
+      <input type="text" id="qxSearchLang" class="qx-dict-search" placeholder="🔍 Search Language..." oninput="filterQxDict('lang', this.value)">
+      <div class="qx-dict-list" id="qxListLang"></div>
+    </div>
+
+    <button onclick="completeStep3SetupAndEnter()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.92rem;cursor:pointer;box-shadow:0 6px 18px rgba(16,185,129,0.35);">Save & Continue to QubixOne →</button>
+  </div>
+</div>
+<script>
+  let qxCountriesData = [];
+  let qxStatesData = [];
+  let qxDistsData = [];
+  let selCountryObj = { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" };
+  let selStateName = "Karnataka";
+  let selDistName = "Tumakuru";
+  let selLangCode = "en";
+
+  const stateCapitalMap = {
+    "Karnataka": "Bengaluru", "Maharashtra": "Mumbai", "Tamil Nadu": "Chennai",
+    "Kerala": "Thiruvananthapuram", "Andhra Pradesh": "Amaravati", "Telangana": "Hyderabad",
+    "Gujarat": "Gandhinagar", "Rajasthan": "Jaipur", "Uttar Pradesh": "Lucknow",
+    "West Bengal": "Kolkata", "Bihar": "Patna", "Madhya Pradesh": "Bhopal",
+    "Punjab": "Chandigarh", "Haryana": "Chandigarh", "Odisha": "Bhubaneswar",
+    "Assam": "Dispur", "Goa": "Panaji", "California": "Sacramento", "Texas": "Austin"
+  };
+
+  const stateMotherTongueMap = {
+    "Karnataka": "kn", "Maharashtra": "mr", "Tamil Nadu": "ta", "Kerala": "ml",
+    "Andhra Pradesh": "te", "Telangana": "te", "Gujarat": "gu", "West Bengal": "bn",
+    "Punjab": "pa", "Odisha": "or", "Assam": "as", "Uttar Pradesh": "hi",
+    "Madhya Pradesh": "hi", "Rajasthan": "hi", "Bihar": "hi", "Delhi": "hi"
+  };
+
+  const karnatakaAll31Districts = [
+    "Bengaluru Urban", "Tumakuru", "Mysuru", "Belagavi", "Dakshina Kannada", "Udupi",
+    "Hubballi-Dharwad", "Kalaburagi", "Shivamogga", "Ballari", "Vijayanagara", "Mandya",
+    "Hassan", "Chikkamagaluru", "Kodagu", "Uttara Kannada", "Haveri", "Gadag",
+    "Bagalkot", "Vijayapura", "Bidar", "Raichur", "Koppal", "Yadgir", "Chitradurga",
+    "Davanagere", "Kolar", "Chikkaballapur", "Ramanagara", "Bengaluru Rural", "Chamarajanagar"
+  ];
+
+  const globalLanguagesList = [
+    { code: "en", name: "English (Global)", sym: "🌐" },
+    { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
+    { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" },
+    { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
+    { code: "te", name: "తెలుగు (Telugu)", sym: "అ" },
+    { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
+    { code: "mr", name: "मराठी (Marathi)", sym: "म" },
+    { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
+    { code: "bn", name: "বাংলা (Bengali)", sym: "অ" },
+    { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
+    { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" },
+    { code: "as", name: "অসমীয়া (Assamese)", sym: "অ" },
+    { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
+    { code: "es", name: "Español (Spanish)", sym: "Ñ" },
+    { code: "fr", name: "Français (French)", sym: "Ç" },
+    { code: "de", name: "Deutsch (German)", sym: "Ü" },
+    { code: "ja", name: "日本語 (Japanese)", sym: "あ" },
+    { code: "ko", name: "한국어 (Korean)", sym: "가" },
+    { code: "ru", name: "Русский (Russian)", sym: "Я" },
+    { code: "ar", name: "العربية (Arabic)", sym: "ع" },
+    { code: "pt", name: "Português (Portuguese)", sym: "Ã" },
+    { code: "it", name: "Italiano (Italian)", sym: "Ì" }
+  ];
+
+  window.handleQxSignUp = function() {
+    const name = document.getElementById("qxRegName").value.trim();
+    const mob = document.getElementById("qxRegMobile").value.trim();
+    const email = document.getElementById("qxRegEmail").value.trim();
+    const p1 = document.getElementById("qxRegPass").value;
+    const p2 = document.getElementById("qxRegConfirmPass").value;
+    if (!name || !mob || !email || !p1) return alert("Please fill all fields!");
+    if (p1 !== p2) return alert("Password and Confirm Password do not match!");
+    localStorage.setItem("qubix_user_name", name);
+    localStorage.setItem("qx_saved_id", email);
+    localStorage.setItem("qx_saved_pass", p1);
+    localStorage.setItem("qubix_mobile", mob);
+    localStorage.setItem("qubix_email", email);
+
+    document.getElementById("qxProAuthOverlay").style.display = "none";
+    document.getElementById("qxLocationLangPage").style.display = "flex";
+    initStep3WorldData();
+  };
+
+  async function initStep3WorldData() {
+    try {
+      const res = await fetch("https://restcountries.com");
+      let list = await res.json();
+      list = list.filter(c => c.name && c.name.common && c.name.common !== "Pakistan")
+                 .map(c => ({
+                   name: c.name.common,
+                   flag: c.flag || "🏳️",
+                   capital: (c.capital && c.capital[0]) ? c.capital[0] : "",
+                   code: (c.cca2 || "in").toLowerCase()
+                 }))
+                 .sort((a, b) => a.name.localeCompare(b.name))
+                 .slice(0, 240);
+      qxCountriesData = list;
+    } catch (e) {
+      qxCountriesData = [
+        { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" },
+        { name: "United States", flag: "🇺🇸", capital: "Washington, D.C.", code: "us" },
+        { name: "United Kingdom", flag: "🇬🇧", capital: "London", code: "gb" },
+        { name: "Japan", flag: "🇯🇵", capital: "Tokyo", code: "jp" },
+        { name: "United Arab Emirates", flag: "🇦🇪", capital: "Abu Dhabi", code: "ae" }
+      ];
+    }
+    document.getElementById("qxCountryCount").innerText = qxCountriesData.length;
+    renderCountryList(qxCountriesData);
+    selectQxCountry(qxCountriesData.find(x => x.name === "India") || qxCountriesData[0]);
+  }
+
+  function renderCountryList(arr) {
+    const box = document.getElementById("qxListCountry");
+    box.innerHTML = arr.map(c =>
+      '<div class="qx-dict-item ' + (c.name === selCountryObj.name ? 'selected' : '') + '" onclick=\'selectQxCountry(' + JSON.stringify(c).replace(/'/g, "&apos;") + ')\'>' +
+        '<span>' + c.flag + ' ' + c.name + '</span>' +
+        '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
+      '</div>'
+    ).join("");
+  }
+
+  async function selectQxCountry(cObj) {
+    selCountryObj = cObj;
+    renderCountryList(qxCountriesData);
+
+    const mapBg = document.getElementById("qxCountryMapBg");
+    mapBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:68px;height:68px;stroke:#38bdf8;fill:rgba(56,189,248,0.25);stroke-width:2;"><path d="M20,15 L55,10 L85,30 L78,65 L52,92 L25,75 L12,45 Z"/><text x="50" y="55" font-size="14" fill="#fde047" text-anchor="middle">' + cObj.code.toUpperCase() + ' MAP</text></svg>';
+
+    try {
+      const r = await fetch("https://countriesnow.space", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ country: cObj.name })
+      });
+      const j = await r.json();
+      qxStatesData = (j.data && j.data.states && j.data.states.length) ? j.data.states.map(s => s.name) : ["Karnataka", "Maharashtra", "Tamil Nadu", "Delhi"];
+    } catch (e) {
+      qxStatesData = ["Karnataka", "Maharashtra", "Tamil Nadu", "Kerala", "Delhi"];
+    }
+    document.getElementById("qxStateCount").innerText = qxStatesData.length;
+    renderStateList(qxStatesData);
+    selectQxState(qxStatesData.includes("Karnataka") ? "Karnataka" : qxStatesData[0]);
+  }
+
+  function renderStateList(arr) {
+    const cap = (selCountryObj.capital || "").toLowerCase();
+    const box = document.getElementById("qxListState");
+    box.innerHTML = arr.map(st => {
+      const isCountryCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
+      return '<div class="qx-dict-item ' + (isCountryCap ? 'highlight-cap ' : '') + (st === selStateName ? 'selected' : '') + '" onclick="selectQxState(\'' + st.replace(/'/g, "\\'") + '\')">' +
+        '<span>🗺️ ' + st + '</span>' +
+        (isCountryCap ? '<span style="font-size:0.68rem;">👑 Country Capital</span>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  async function selectQxState(stName) {
+    selStateName = stName;
+    renderStateList(qxStatesData);
+
+    const stMapBg = document.getElementById("qxStateMapBg");
+    stMapBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:68px;height:68px;stroke:#facc15;fill:rgba(250,204,21,0.22);stroke-width:2;"><path d="M30,10 L70,18 L82,52 L60,88 L22,78 L18,40 Z"/><text x="50" y="54" font-size="11" fill="#38bdf8" text-anchor="middle">' + stName.slice(0, 6).toUpperCase() + '</text></svg>';
+
+    if (stName === "Karnataka") {
+      qxDistsData = karnatakaAll31Districts;
+    } else {
+      try {
+        const r = await fetch("https://countriesnow.space", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ country: selCountryObj.name, state: stName })
+        });
+        const j = await r.json();
+        qxDistsData = (j.data && j.data.length) ? j.data : [stateCapitalMap[stName] || stName + " Central"];
+      } catch (e) {
+        qxDistsData = [stateCapitalMap[stName] || stName + " Central"];
+      }
+    }
+    document.getElementById("qxDistCount").innerText = qxDistsData.length;
+    renderDistList(qxDistsData);
+    selDistName = qxDistsData[0] || "";
+
+    const nativeCode = stateMotherTongueMap[stName] || "en";
+    selLangCode = nativeCode;
+    document.getElementById("qxLangCount").innerText = globalLanguagesList.length;
+    renderLangList(globalLanguagesList, nativeCode);
+  }
+
+  function renderDistList(arr) {
+    const stCap = (stateCapitalMap[selStateName] || "").toLowerCase();
+    const box = document.getElementById("qxListDist");
+    box.innerHTML = arr.map(dt => {
+      const isStateCap = stCap && dt.toLowerCase().includes(stCap);
+      return '<div class="qx-dict-item ' + (isStateCap ? 'highlight-cap ' : '') + (dt === selDistName ? 'selected' : '') + '" onclick="selDistName=\'' + dt.replace(/'/g, "\\'") + '\';renderDistList(qxDistsData);">' +
+        '<span>📍 ' + dt + '</span>' +
+        (isStateCap ? '<span style="font-size:0.68rem;">👑 State Capital</span>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  function renderLangList(arr, nativeCode) {
+    const box = document.getElementById("qxListLang");
+    box.innerHTML = arr.map(lg => {
+      const isNative = (lg.code === nativeCode);
+      return '<div class="qx-dict-item ' + (isNative ? 'highlight-cap ' : '') + (lg.code === selLangCode ? 'selected' : '') + '" onclick="selLangCode=\'' + lg.code + '\';renderLangList(globalLanguagesList, \'' + nativeCode + '\');">' +
+        '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' +
+        (isNative ? '<span style="font-size:0.68rem;">⭐ Mother Tongue</span>' : '') +
+      '</div>';
+    }).join("");
+  }
+
+  function filterQxDict(type, q) {
+    const query = q.trim().toLowerCase();
+    const dictSort = (arr, getStr) => {
+      if (!query) return arr;
+      const starts = arr.filter(x => getStr(x).toLowerCase().startsWith(query));
+      const includes = arr.filter(x => !getStr(x).toLowerCase().startsWith(query) && getStr(x).toLowerCase().includes(query));
+      return starts.concat(includes);
+    };
+
+    if (type === "country") renderCountryList(dictSort(qxCountriesData, x => x.name));
+    if (type === "state") renderStateList(dictSort(qxStatesData, x => x));
+    if (type === "dist") renderDistList(dictSort(qxDistsData, x => x));
+    if (type === "lang") renderLangList(dictSort(globalLanguagesList, x => x.name), stateMotherTongueMap[selStateName] || "en");
+  }
+
+  function completeStep3SetupAndEnter() {
+    localStorage.setItem("qubix_country", selCountryObj.name);
+    localStorage.setItem("qubix_state", selStateName);
+    localStorage.setItem("qubix_district", selDistName);
+    localStorage.setItem("qubix_lang", selLangCode);
+    document.documentElement.lang = selLangCode;
+
+    if (typeof applySelectedLanguage === "function") applySelectedLanguage(selLangCode);
+    document.getElementById("qxLocationLangPage").style.display = "none";
+
+    if (typeof completeSetupAndEnterHome === "function") {
+      completeSetupAndEnterHome();
+    } else if (typeof enterMainSliderApp === "function") {
+      enterMainSliderApp();
+    }
+  }
 </script>
 </body>
 </html>
