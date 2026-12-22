@@ -4471,5 +4471,266 @@ function rrShareLiveLocation() {
   .rr-group-title { font-size: 0.8rem; font-weight: 800; color: #38bdf8; margin-bottom: 8px; }
   .rr-mini-btn, .rr-action-btn { display: block; width: 100%; background: #0284c7; color: #fff; border: none; padding: 9px; border-radius: 8px; font-weight: 700; margin-bottom: 6px; text-align: center; text-decoration: none; cursor: pointer; font-size: 0.82rem; }
 </style>
+    <style>
+  /* ಸಬ್-ಆ್ಯಪ್ ಒಳಗೆ ಹಳೆಯ ದೊಡ್ಡ ಲೋಗೋ ಮರೆಮಾಡುವುದು */
+  #subAppPage #subAppImg { display: none !important; }
+
+  /* ಸಬ್-ಆ್ಯಪ್ ತೆರೆದಾಗ ಮುಖ್ಯ ಹೆಡರ್ ಮತ್ತು Back/Home/Next ಬಟನ್ ಮರೆಮಾಡುವುದು */
+  body.in-subapp #mainApp > header,
+  body.in-subapp .top-bar,
+  body.in-subapp .app-header,
+  body.in-subapp .footer-nav,
+  body.in-subapp #footerBackBtn,
+  body.in-subapp #footerHomeBtn,
+  body.in-subapp #footerNextBtn { display: none !important; }
+
+  /* ಸಬ್-ಆ್ಯಪ್ ಒಳಗಿನ ಪ್ರತ್ಯೇಕ ಹೆಡರ್: ಎಡಭಾಗ Main Icon + Sub-App Sticker, ಬಲಭಾಗ Option (⋮) */
+  #subAppCustomHeader {
+    position: sticky; top: 0; z-index: 9998;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(9, 13, 22, 0.97); backdrop-filter: blur(8px);
+    border-bottom: 1.5px solid #38bdf8; padding: 8px 12px;
+    margin: -10px -10px 10px -10px;
+  }
+  .sa-left-brand {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    background: #1e293b; border: 1.5px solid #38bdf8;
+    border-radius: 24px; padding: 4px 12px 4px 6px;
+  }
+  .sa-right-opt {
+    background: #1e293b; border: 1.5px solid #facc15; color: #facc15;
+    width: 35px; height: 35px; border-radius: 10px; font-size: 1.25rem;
+    font-weight: 900; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .sa-right-dropdown {
+    position: absolute; top: 44px; right: 0; width: 230px; z-index: 9999;
+    background: #0f172a; border: 1.5px solid #facc15; border-radius: 14px;
+    padding: 12px; color: #f8fafc; box-shadow: 0 8px 25px rgba(0,0,0,0.85);
+    display: none;
+  }
+
+  /* ಫುಲ್ ಸ್ಕ್ರೀನ್ ಮ್ಯಾಪ್ ವೀಕ್ಷಕ */
+  #qubixFullMapOverlay {
+    position: fixed; inset: 0; z-index: 10000; background: #020617;
+    display: none; flex-direction: column;
+  }
+  #qubixFullMapCanvas { flex: 1; width: 100%; height: 100%; }
+</style>
+<script>
+  // 1. ಹೊರಗಿನ ಮುಖ್ಯ ಸ್ಲೈಡರ್ ಹೆಡರ್ ಅಪ್‌ಡೇಟ್ (ಎಡಭಾಗ QubixOne + Sub-App, ಬಲಭಾಗ ⋮ ಮೆನು)
+  function setupQubixMainHeader() {
+    const hdr = document.querySelector("#mainApp header, .top-bar, .app-header");
+    if (!hdr) return;
+
+    hdr.querySelectorAll("button").forEach(btn => {
+      if (btn.innerText.includes("☰") || (btn.getAttribute("onclick") || "").includes("toggleMenu")) {
+        btn.innerHTML = "⋮";
+        btn.style.fontSize = "1.4rem";
+        btn.style.fontWeight = "900";
+      }
+    });
+
+    const leftArea = hdr.firstElementChild;
+    const activeApp = (typeof subApps !== "undefined" && subApps[currentSlide]) ? subApps[currentSlide] : { name: "Zynfo", file: "logo.png" };
+    if (leftArea) {
+      leftArea.innerHTML =
+        '<div style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;">' +
+          '<div style="display:flex;align-items:center;gap:5px;">' +
+            '<img src="logo.png" style="width:20px;height:20px;border-radius:5px;object-fit:cover;">' +
+            '<span style="font-weight:900;font-size:0.86rem;color:#facc15;">QubixOne</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:4px;margin-top:2px;background:rgba(56,189,248,0.16);padding:1px 7px;border-radius:8px;border:1px solid rgba(56,189,248,0.4);">' +
+            '<img src="' + activeApp.file + '" style="width:12px;height:12px;border-radius:50%;">' +
+            '<span style="font-size:0.66rem;font-weight:800;color:#38bdf8;">✦ ' + activeApp.name + '</span>' +
+          '</div>' +
+        '</div>';
+    }
+  }
+
+  // 2. ಸಬ್-ಆ್ಯಪ್ ಒಳಗಿನ ಪ್ರತ್ಯೇಕ ಹೆಡರ್ (ಎಡಭಾಗ Main Icon + Sub-App Sticker, ಬಲಭಾಗ ⋮ Option)
+  function renderSubAppHeader(idx) {
+    document.body.classList.add("in-subapp");
+    const app = (typeof subApps !== "undefined" && subApps[idx]) ? subApps[idx] : { id: "zynfo", name: "Zynfo", file: "logo.png" };
+    const subPage = document.getElementById("subAppPage");
+    if (!subPage) return;
+
+    let hdr = document.getElementById("subAppCustomHeader");
+    if (!hdr) {
+      hdr = document.createElement("div");
+      hdr.id = "subAppCustomHeader";
+      subPage.insertBefore(hdr, subPage.firstChild);
+    }
+
+    hdr.innerHTML =
+      '<div class="sa-left-brand" onclick="goToActiveSubAppHome(' + idx + ')" title="Tap to open ' + app.name + ' Home">' +
+        '<img src="logo.png" style="width:20px;height:20px;border-radius:5px;object-fit:cover;">' +
+        '<span style="color:#64748b;font-weight:900;">|</span>' +
+        '<img src="' + app.file + '" style="width:22px;height:22px;border-radius:50%;object-fit:cover;">' +
+        '<span style="font-size:0.78rem;font-weight:900;color:#f8fafc;">✦ ' + app.name + '</span>' +
+      '</div>' +
+      '<div style="position:relative;">' +
+        '<button class="sa-right-opt" onclick="toggleSubAppRightMenu()">⋮</button>' +
+        '<div id="sa-right-dropdown" class="sa-right-dropdown">' +
+          '<div style="font-weight:900;color:#facc15;font-size:0.82rem;margin-bottom:6px;">✦ ' + app.name + ' Options</div>' +
+          '<button onclick="goToActiveSubAppHome(' + idx + ');toggleSubAppRightMenu();" style="width:100%;text-align:left;background:#1e293b;color:#fff;border:none;padding:7px;border-radius:8px;margin-bottom:5px;font-size:0.76rem;">🏠 ' + app.name + ' Home</button>' +
+          '<button onclick="openNotifModal();toggleSubAppRightMenu();" style="width:100%;text-align:left;background:#1e293b;color:#38bdf8;border:none;padding:7px;border-radius:8px;margin-bottom:5px;font-size:0.76rem;">🔔 Notifications</button>' +
+          '<button onclick="exitSubAppToMainSlider()" style="width:100%;text-align:left;background:#7f1d1d;color:#fecaca;border:none;padding:7px;border-radius:8px;font-size:0.76rem;">🚪 Exit ' + app.name + '</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function toggleSubAppRightMenu() {
+    const d = document.getElementById("sa-right-dropdown");
+    if (d) d.style.display = (d.style.display === "block") ? "none" : "block";
+  }
+
+  function goToActiveSubAppHome(idx) {
+    if (typeof openSubApp === "function") openSubApp(idx);
+  }
+
+  function exitSubAppToMainSlider() {
+    document.body.classList.remove("in-subapp");
+    isSubPageOpen = false;
+    const subPage = document.getElementById("subAppPage");
+    if (subPage) subPage.classList.remove("active");
+    const homeView = document.getElementById("homeSliderView");
+    if (homeView) homeView.style.display = "flex";
+    setupQubixMainHeader();
+  }
+</script>
+
+<script>
+  // 1. ಸ್ಲೈಡ್ ಬದಲಾದಾಗ ಮುಖ್ಯ ಹೆಡರ್ ಅಪ್‌ಡೇಟ್ ಮಾಡುವುದು
+  const _origUpdateSmartFooter = window.updateSmartFooterButtons;
+  window.updateSmartFooterButtons = function() {
+    if (typeof _origUpdateSmartFooter === "function") _origUpdateSmartFooter();
+    setupQubixMainHeader();
+  };
+
+  // 2. ಯಾವುದೇ ಸಬ್-ಆ್ಯಪ್ ತೆರೆದಾಗ ಪ್ರತ್ಯೇಕ ಹೆಡರ್ (ಎಡಭಾಗ Main Icon + Sticker, ಬಲಭಾಗ ⋮) ತೋರಿಸುವುದು
+  const _origOpenSubApp = window.openSubApp;
+  window.openSubApp = function(idx) {
+    if (typeof _origOpenSubApp === "function") _origOpenSubApp(idx);
+    renderSubAppHeader(idx);
+    history.pushState({ qubixView: "subapp", idx: idx, step: Date.now() }, "");
+  };
+
+  // 3. ಸಬ್-ಆ್ಯಪ್ ಒಳಗಿನ ಯಾವುದೇ ಬಟನ್ ಒತ್ತಿದಾಗ ಹಿಂದಿನ ಪೇಜ್‌ಗೆ (Previous Page) ಬರಲು History ಸೇವ್ ಮಾಡುವುದು
+  document.addEventListener("click", function(e) {
+    if (!document.body.classList.contains("in-subapp")) return;
+    const btn = e.target.closest("button, [onclick]");
+    if (btn && !btn.closest("#subAppCustomHeader")) {
+      const customBox = document.getElementById("subAppCustomContent");
+      if (customBox) {
+        const snap = customBox.innerHTML;
+        setTimeout(() => {
+          if (customBox.innerHTML !== snap) {
+            window._subAppPrevHtml = window._subAppPrevHtml || [];
+            window._subAppPrevHtml.push(snap);
+            history.pushState({ qubixView: "subapp-inner", step: window._subAppPrevHtml.length }, "");
+          }
+        }, 80);
+      }
+    }
+  }, true);
+
+  // 4. ಮೊಬೈಲ್ Back ಬಟನ್ ಒತ್ತಿದಾಗ ನೇರವಾಗಿ ಹೊರಬರದೆ ಹಿಂದಿನ ಪೇಜ್‌ಗೆ (Previous Page) ಕರೆದೊಯ್ಯುವುದು
+  window.addEventListener("popstate", function(e) {
+    const fullMap = document.getElementById("qubixFullMapOverlay");
+    if (fullMap && fullMap.style.display === "flex") {
+      fullMap.style.display = "none";
+      return;
+    }
+    if (document.body.classList.contains("in-subapp")) {
+      if (window._subAppPrevHtml && window._subAppPrevHtml.length > 0) {
+        const customBox = document.getElementById("subAppCustomContent");
+        if (customBox) customBox.innerHTML = window._subAppPrevHtml.pop();
+        return;
+      }
+      exitSubAppToMainSlider();
+    }
+  });
+
+  window.addEventListener("load", function() {
+    setTimeout(setupQubixMainHeader, 400);
+  });
+</script>
+<div id="qubixFullMapOverlay">
+  <div style="display:flex;align-items:center;justify-content:space-between;background:#0f172a;padding:10px 14px;border-bottom:1.5px solid #38bdf8;">
+    <div id="qubixFullMapTitle" style="font-weight:900;color:#38bdf8;font-size:0.9rem;">🗺️ Full Screen Map</div>
+    <button onclick="document.getElementById('qubixFullMapOverlay').style.display='none'" style="background:#ef4444;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:800;font-size:0.78rem;">✕ Close Map</button>
+  </div>
+  <div id="qubixFullMapCanvas"></div>
+</div>
+
+<script>
+  let qxFullMapInst = null;
+
+  function openQubixFullScreenMap(placeQuery, zoomLvl, labelText) {
+    const ov = document.getElementById("qubixFullMapOverlay");
+    const ttl = document.getElementById("qubixFullMapTitle");
+    if (!ov) return;
+    ov.style.display = "flex";
+    ttl.innerText = "🗺️ " + (labelText || placeQuery);
+    history.pushState({ qubixView: "fullmap" }, "");
+
+    setTimeout(() => {
+      if (typeof L === "undefined") return;
+      if (qxFullMapInst) { try { qxFullMapInst.remove(); } catch(e) {} }
+      qxFullMapInst = L.map("qubixFullMapCanvas").setView([userLat || 13.3392, userLon || 77.1140], zoomLvl || 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(qxFullMapInst);
+
+      if (placeQuery === "MY_LIVE_GPS") {
+        navigator.geolocation.getCurrentPosition(pos => {
+          userLat = pos.coords.latitude; userLon = pos.coords.longitude;
+          qxFullMapInst.setView([userLat, userLon], 15);
+          L.marker([userLat, userLon]).addTo(qxFullMapInst).bindPopup("📍 ನಾನು ಇರುವ ಸ್ಥಳ (My Live Location)").openPopup();
+        });
+      } else {
+        fetch("https://openstreetmap.org" + encodeURIComponent(placeQuery))
+          .then(r => r.json()).then(res => {
+            if (res && res[0]) {
+              const lat = parseFloat(res[0].lat), lon = parseFloat(res[0].lon);
+              qxFullMapInst.setView([lat, lon], zoomLvl || 10);
+              L.marker([lat, lon]).addTo(qxFullMapInst).bindPopup("📍 " + labelText).openPopup();
+            }
+          });
+      }
+    }, 120);
+  }
+
+  // ಮೊದಲ ಪೇಜ್‌ನಲ್ಲಿ Globe.png ಹಾಕಿ Country -> State -> District -> Full Screen Map ಜೋಡಿಸುವುದು
+  function enhanceGlobeScreenWithPngAndDrilldown() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen || document.getElementById("qxGlobeDrillBox")) return;
+
+    const gVisual = gScreen.querySelector("canvas, .globe-container, #globeCanvas, img");
+    if (gVisual && gVisual.parentElement) {
+      gVisual.parentElement.innerHTML =
+        '<div style="text-align:center;margin:6px 0;">' +
+          '<img src="Globe.png" alt="World Globe" style="width:155px;height:155px;object-fit:contain;border-radius:50%;box-shadow:0 0 25px rgba(56,189,248,0.45);animation:spinGlobeSlow 28s linear infinite;">' +
+        '</div>' +
+        '<style>@keyframes spinGlobeSlow { 0%{transform:rotate(0deg);} 100%{transform:rotate(360deg);} }</style>';
+    }
+
+    const box = document.createElement("div");
+    box.id = "qxGlobeDrillBox";
+    box.style.cssText = "background:#0f172a;border:1.5px solid #38bdf8;border-radius:14px;padding:10px;margin:8px auto;max-width:360px;color:#fff;";
+    box.innerHTML =
+      '<div style="font-size:0.8rem;font-weight:900;color:#38bdf8;margin-bottom:6px;">🌍 Country → State → District Full Screen Map</div>' +
+      '<div style="display:flex;gap:5px;margin-bottom:6px;">' +
+        '<button onclick="openQubixFullScreenMap(\'India\', 5, \'🇮🇳 India Map\')" style="flex:1;background:#1e293b;color:#fff;border:1px solid #38bdf8;padding:6px;border-radius:8px;font-size:0.72rem;font-weight:700;">🇮🇳 India</button>' +
+        '<button onclick="openQubixFullScreenMap(\'Karnataka, India\', 7, \'Karnataka State Map\')" style="flex:1;background:#1e293b;color:#fff;border:1px solid #38bdf8;padding:6px;border-radius:8px;font-size:0.72rem;font-weight:700;">🗺️ State</button>' +
+        '<button onclick="openQubixFullScreenMap(\'Tumakuru District, Karnataka\', 11, \'Tumakuru District Full Map\')" style="flex:1;background:#1e293b;color:#fff;border:1px solid #38bdf8;padding:6px;border-radius:8px;font-size:0.72rem;font-weight:700;">📍 District</button>' +
+      '</div>' +
+      '<button onclick="openQubixFullScreenMap(\'MY_LIVE_GPS\', 15, \'ನಾನು ಇರುವ ಸ್ಥಳ (Live Location)\')" style="width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:8px;border-radius:9px;font-weight:800;font-size:0.78rem;">📍 ನಾನು ಇರುವ ಸ್ಥಳದ Full Screen Map</button>';
+
+    gScreen.insertBefore(box, gScreen.children[1] || null);
+  }
+
+  window.addEventListener("load", function() {
+    setTimeout(enhanceGlobeScreenWithPngAndDrilldown, 350);
+  });
+</script>
 </body>
 </html>
