@@ -5293,5 +5293,155 @@ function rrShareLiveLocation() {
     }, 250);
   });
 </script>
+    <style>
+  /* 1. ಮೊದಲ ಐಕಾನ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಐಕಾನ್ ಸುತ್ತ ಇರುವ ಬಾರ್ಡರ್ ಮತ್ತು ನೆರಳು ಸಂಪೂರ್ಣ ತೆಗೆಯುವುದು */
+  #splashScreen img, .splash-logo, img[src="logo.png"] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  /* 2. Globe Page ಕೇವಲ ಲಾಗಿನ್ ಆದ ನಂತರದ ಒಂದೇ ಪುಟದಲ್ಲಿ ಮಾತ್ರ ಇರುವಂತೆ */
+  #globeScreen {
+    display: none;
+    width: 100vw !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9000 !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #globeScreen.active-globe-only { display: flex !important; }
+
+  /* 3. ನಿಜವಾದ 3D ಚೆಂಡಿನ (Ball) ಭೂಗೋಳಕ್ಕೆ ಅಡ್ಡಿಯಾಗುವ ಹಳೆಯ CSS ತೆಗೆಯುವುದು */
+  #qxTrue3DBallGlobe {
+    background: transparent !important;
+    box-shadow: none !important;
+    width: 350px !important;
+    height: 350px !important;
+    touch-action: none !important;
+    cursor: grab !important;
+  }
+</style>
+<script src="https://unpkg.com"></script>
+<script>
+  let qxBallGlobe = null;
+
+  function launchReal3DGlobePage() {
+    const gScreen = document.getElementById("globeScreen");
+    if (!gScreen) return;
+    gScreen.classList.add("active-globe-only");
+
+    // 1. ಹೊತ್ತು ಹೊತ್ತಿಗೆ ಬದಲಾಗುವ ನೇಚರ್ ಆಕಾಶ (ಸೂರ್ಯ / ಚಂದ್ರ / ನಕ್ಷತ್ರ / ಮೋಡಗಳು)
+    const hr = new Date().getHours();
+    gScreen.classList.remove("sky-day", "sky-evening", "sky-night");
+    let natureHtml = "";
+    if (hr >= 6 && hr < 17) {
+      gScreen.classList.add("sky-day");
+      natureHtml = '<div style="position:absolute;top:14px;right:18px;font-size:2.4rem;pointer-events:none;">☀️</div>' +
+                   '<div style="position:absolute;top:28px;left:12%;font-size:2.1rem;opacity:0.85;pointer-events:none;">☁️</div>' +
+                   '<div style="position:absolute;bottom:65px;right:12%;font-size:2rem;opacity:0.8;pointer-events:none;">☁️</div>';
+    } else if (hr >= 17 && hr < 19) {
+      gScreen.classList.add("sky-evening");
+      natureHtml = '<div style="position:absolute;top:14px;right:18px;font-size:2.3rem;pointer-events:none;">🌇</div>' +
+                   '<div style="position:absolute;top:30px;left:14%;font-size:2rem;opacity:0.75;pointer-events:none;">☁️</div>';
+    } else {
+      gScreen.classList.add("sky-night");
+      natureHtml = '<div style="position:absolute;top:14px;right:20px;font-size:2.2rem;pointer-events:none;">🌙</div>' +
+                   '<div style="position:absolute;top:24px;left:16%;font-size:0.9rem;color:#fef08a;pointer-events:none;">✨</div>' +
+                   '<div style="position:absolute;top:55px;left:10%;font-size:0.85rem;color:#fff;pointer-events:none;">⭐</div>' +
+                   '<div style="position:absolute;bottom:70px;left:15%;font-size:0.9rem;color:#fef08a;pointer-events:none;">✨</div>' +
+                   '<div style="position:absolute;top:38px;left:8%;font-size:1.9rem;opacity:0.4;pointer-events:none;">☁️</div>';
+    }
+
+    gScreen.innerHTML =
+      natureHtml +
+      '<div id="qxTrue3DBallGlobe"></div>' +
+      '<div style="text-align:center;font-size:0.76rem;color:#fde047;font-weight:800;margin-top:6px;padding:0 14px;z-index:10;">' +
+        '🌍 ಚೆಂಡಿನಂತೆ ಎಲ್ಲಾ ಕಡೆ ತಿರುಗಿಸಿ & Zoom ಮಾಡಿ • ಯಾವುದೇ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ ಮುಟ್ಟಿದರೆ Full Screen ನಕ್ಷೆ ಬರುತ್ತದೆ!' +
+      '</div>' +
+      '<button onclick="closeGlobeAndEnterApps()" style="margin-top:10px;background:#0284c7;color:#fff;border:1.5px solid #38bdf8;padding:9px 22px;border-radius:22px;font-weight:800;font-size:0.84rem;z-index:10;cursor:pointer;">ಮುಂದುವರಿಯಿರಿ (Open Apps) →</button>';
+
+    startGlobePng3DEngine();
+  }
+</script>
+<script>
+  function startGlobePng3DEngine() {
+    const el = document.getElementById("qxTrue3DBallGlobe");
+    if (!el || typeof Globe === "undefined") return;
+
+    const myLat = (typeof userLat !== "undefined" && userLat) ? userLat : 13.3392;
+    const myLon = (typeof userLon !== "undefined" && userLon) ? userLon : 77.1140;
+
+    // 1. ನಿಮ್ಮ ಅಪ್ಲೋಡ್ ಮಾಡಿರುವ Globe.png ಚಿತ್ರವನ್ನೇ 3D ಚೆಂಡಿನ (Ball) ಭೂಗೋಳವಾಗಿಸುವುದು
+    qxBallGlobe = Globe()(el)
+      .width(350)
+      .height(350)
+      .backgroundColor("rgba(0,0,0,0)")
+      .globeImageUrl("Globe.png")
+      .showAtmosphere(true)
+      .atmosphereColor("#38bdf8")
+      .atmosphereAltitude(0.18)
+      // 2. ನಾವು ಇರುವ ಲೊಕೇಶನ್‌ನಲ್ಲಿ ಮಿನುಗುವ ಕೆಂಪು ಲೈಟ್ (Pulsing Red Beacon)
+      .ringsData([{ lat: myLat, lng: myLon, maxR: 7, propagationSpeed: 2.5, repeatPeriod: 800 }])
+      .ringColor(() => "#ef4444")
+      .ringMaxRadius("maxR")
+      .ringPropagationSpeed("propagationSpeed")
+      .ringRepeatPeriod("repeatPeriod")
+      // 3. ಭೂಗೋಳದ ಮೇಲೆ ಯಾವುದೇ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ ಮುಟ್ಟಿದ ತಕ್ಷಣ ಆ ಜಿಲ್ಲೆಯ ಪೂರ್ತಿ ನಕ್ಷೆ Full Screen ಬರುವುದು
+      .onGlobeClick(({ lat, lng }) => {
+        const revUrl = ["https:", "", "nominatim.openstreetmap.org", "reverse?format=json&zoom=10&lat="].join("/") + lat + "&lon=" + lng;
+        fetch(revUrl).then(r => r.json()).then(d => {
+          const a = d.address || {};
+          const dist = a.state_district || a.county || a.city || a.town || a.state || a.country || "Selected District";
+          const fullTitle = [dist, a.state, a.country].filter(Boolean).join(", ");
+          openQubixFullScreenMap(fullTitle, 11, fullTitle + " — Full Screen District Map");
+        }).catch(() => {
+          openQubixFullScreenMap(lat + "," + lng, 11, "Selected District Full Screen Map");
+        });
+      });
+
+    // ನಾವು ಇರುವ ಸ್ಥಳಕ್ಕೆ ಕ್ಯಾಮೆರಾ ಕೇಂದ್ರೀಕರಿಸುವುದು
+    qxBallGlobe.pointOfView({ lat: myLat, lng: myLon, altitude: 2.0 }, 700);
+
+    // 4. ಚೆಂಡಿನಂತೆ ಎಲ್ಲಾ ದಿಕ್ಕಿಗೂ ತಿರುಗಿಸುವ & ಎರಡು ಬೆರಳಿನಿಂದ Zoom ಮಾಡುವ ನಿಯಂತ್ರಣ
+    const ctrl = qxBallGlobe.controls();
+    ctrl.enableDamping = true;
+    ctrl.dampingFactor = 0.08;
+    ctrl.enableZoom = true;
+    ctrl.enableRotate = true;
+    ctrl.minDistance = 115;
+    ctrl.maxDistance = 420;
+
+    // 5. ಹೆಚ್ಚು Zoom (ಹತ್ತಿರಕ್ಕೆ) ಮಾಡಿದ ತಕ್ಷಣ ದೇಶ -> ರಾಜ್ಯ -> ಜಿಲ್ಲೆ ಹೆಸರುಗಳ ಸ್ಪಷ್ಟ ನಕ್ಷೆ ತೆರೆಯುವುದು
+    ctrl.addEventListener("change", () => {
+      const pov = qxBallGlobe.pointOfView();
+      if (pov && pov.altitude < 0.55 && !window._qxZoomMapLock) {
+        window._qxZoomMapLock = true;
+        const cLat = pov.lat || myLat, cLon = pov.lng || myLon;
+        openQubixFullScreenMap(cLat + "," + cLon, 8, "Country → State → District Interactive Map (ಜಿಲ್ಲೆ ಮುಟ್ಟಿ)");
+        setTimeout(() => { window._qxZoomMapLock = false; }, 3000);
+      }
+    });
+  }
+
+  function closeGlobeAndEnterApps() {
+    const gScreen = document.getElementById("globeScreen");
+    if (gScreen) gScreen.classList.remove("active-globe-only");
+    const homeView = document.getElementById("homeSliderView");
+    if (homeView) homeView.style.display = "flex";
+    if (typeof setupQubixMainHeader === "function") setupQubixMainHeader();
+  }
+
+  // ಕೇವಲ Login ಆದ ನಂತರದ ಒಂದೇ ಪೇಜ್‌ನಲ್ಲಿ ಮಾತ್ರ Globe Page ಬರುವಂತೆ
+  window.completeSetupAndEnterHome = function() {
+    launchReal3DGlobePage();
+  };
+</script>
 </body>
 </html>
