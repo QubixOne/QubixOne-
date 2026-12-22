@@ -5511,5 +5511,22 @@ function rrShareLiveLocation() {
     launchReal3DGlobePage();
   };
 </script>
+    <script>
+  // ಸ್ಪ್ಲಾಶ್ ಸ್ಕ್ರೀನ್ 2.5 ಸೆಕೆಂಡ್ ನಂತರ ಕಡ್ಡಾಯವಾಗಿ ಮುಚ್ಚಿ ಮುಂದಿನ ಸ್ಕ್ರೀನ್ ತೆರೆಯುವಂತೆ ಮಾಡುವುದು
+  setTimeout(function() {
+    const splash = document.getElementById("splashScreen") || document.querySelector(".splash-container");
+    if (splash) splash.style.display = "none";
+
+    const hasUser = localStorage.getItem("qubix_user_name");
+    const setupModal = document.getElementById("setupModal") || document.getElementById("loginScreen");
+    const homeView = document.getElementById("homeSliderView");
+
+    if (!hasUser && setupModal) {
+      setupModal.style.display = "flex";
+    } else if (homeView) {
+      homeView.style.display = "flex";
+    }
+  }, 2500);
+</script>
 </body>
 </html>
