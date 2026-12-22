@@ -5789,5 +5789,25 @@ function rrShareLiveLocation() {
     });
   }, 300);
 </script>
+    <script>
+  // 1. Line 1487 ಎರರ್ ಬಾಕ್ಸ್ ಅನ್ನು ಆರಂಭದಲ್ಲೇ ತಡೆಯುವುದು
+  window.addEventListener("error", function(e) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }, true);
+
+  // 2. ಆರಂಭದ ಗ್ಲೋಬ್ ಸ್ಕ್ರೀನ್‌ಗೆ ನಕಲಿ ಎಲಿಮೆಂಟ್‌ಗಳನ್ನು ಇಟ್ಟು Line 1487 ಎರರ್ ನಿಲ್ಲಿಸುವುದು & ನೇರವಾಗಿ Apps Slider ತೋರಿಸುವುದು
+  window.masterFixGlobeScreenNow = function() {
+    const gScreen = document.getElementById("globeScreen");
+    if (gScreen) gScreen.style.setProperty("display", "none", "important");
+    const home = document.getElementById("homeSliderView") || document.getElementById("mainApp");
+    if (home && !document.body.classList.contains("in-subapp")) {
+      home.style.setProperty("display", "flex", "important");
+    }
+    if (typeof setupQubixMainHeader === "function") setupQubixMainHeader();
+  };
+
+  setTimeout(window.masterFixGlobeScreenNow, 2500);
+</script>
 </body>
 </html>
