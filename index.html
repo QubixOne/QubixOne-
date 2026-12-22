@@ -3026,6 +3026,9 @@ function rrShareLiveLocation() {
                 } else if (subApps[idx].id === "growmind") {
                 renderGrowMindHub(customBox);
                 showHandGuideForPage("👆 GrowMind: Select your Class, explore Extra-Curricular Activities & ask the AI Tutor!");
+                } else if (subApps[idx].id === "careerkanasu") {
+                renderCareerKanasuHub(customBox);
+                showHandGuideForPage("👆 CareerKanasu: Filter jobs by Qualification & District, or create your AI Resume!");
             } else {
                 customBox.innerHTML = "";
                 showHandGuideForPage("👆 Tap 👤 to Follow " + subApps[idx].name + " and receive free updates directly to your profile contact!");
@@ -4146,6 +4149,139 @@ function rrShareLiveLocation() {
             if (!q) return alert("ದಯವಿಟ್ಟು ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ!");
             ansBox.style.display = "block";
             ansBox.innerHTML = "🤖 <b>AI ಟ್ಯೂಟರ್ ವಿವರಣೆ (" + gmSelectedClass + "):</b><br>ನಿಮ್ಮ ಪ್ರಶ್ನೆ: <i>\"" + q + "\"</i><br>• <b>ಸರಳ ವಿವರಣೆ:</b> ಈ ವಿಷಯದ ಮೂಲ ತತ್ವವನ್ನು ಹಂತ-ಹಂತವಾಗಿ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಮೊದಲು ಸೂತ್ರವನ್ನು ಬರೆದುಕೊಳ್ಳಿ ಮತ್ತು ಉದಾಹರಣೆಯೊಂದಿಗೆ ಅಭ್ಯಾಸ ಮಾಡಿ. ಹೆಚ್ಚಿನ ವಿವರಗಳಿಗಾಗಿ ಮೇಲಿನ ವಿಡಿಯೋ ಪಾಠ ಅಥವಾ PDF ನೋಟ್ಸ್ ವೀಕ್ಷಿಸಿ.";
+        }
+        let ckQualFilter = "ALL";
+        let ckDistFilter = "ALL";
+
+        const ckJobsCatalog = [
+            { title: "KPSC ಗ್ರಾಮ ಆಡಳಿತ ಅಧಿಕಾರಿ (VAO)", qual: "PUC", dist: "Tumakuru", type: "Govt", org: "Karnataka Govt", lastDate: "15-Jan-2027" },
+            { title: "ಬ್ಯಾಂಕ್ ಕ್ಲರ್ಕ್ & ಕಸ್ಟಮರ್ ಸಪೋರ್ಟ್", qual: "Degree", dist: "Bengaluru Urban", type: "Private", org: "FinTech Hub", lastDate: "20-Jan-2027" },
+            { title: "KSRTC ತಾಂತ್ರಿಕ ಸಹಾಯಕರು (Technician)", qual: "ITI/Diploma", dist: "Mysuru", type: "Govt", org: "KSRTC Karnataka", lastDate: "25-Jan-2027" },
+            { title: "ಅಂಚೆ ಇಲಾಖೆ GDS (Gramin Dak Sevak)", qual: "SSLC", dist: "Belagavi", type: "Govt", org: "India Post", lastDate: "18-Jan-2027" },
+            { title: "ಜೂನಿಯರ್ ಎಂಜಿನಿಯರ್ & ಸೈಟ್ ಸೂಪರ್‌ವೈಸರ್", qual: "ITI/Diploma", dist: "Tumakuru", type: "Private", org: "InfraBuild Ltd", lastDate: "28-Jan-2027" },
+            { title: "ಡೇಟಾ ಎಂಟ್ರಿ ಆಪರೇಟರ್ (Data Entry)", qual: "PUC", dist: "Dakshina Kannada", type: "Private", org: "SmartDesk Solutions", lastDate: "22-Jan-2027" },
+            { title: "ಶಿಕ್ಷಕರ ಹುದ್ದೆ ಮತ್ತು ಅಕೌಂಟೆಂಟ್", qual: "Degree", dist: "Hubballi-Dharwad", type: "Private", org: "Vidya Vikas Trust", lastDate: "30-Jan-2027" },
+            { title: "ಪೊಲೀಸ್ ಕಾನ್‌ಸ್ಟೇಬಲ್ (PC) ನೇಮಕಾತಿ", qual: "PUC", dist: "Kalaburagi", type: "Govt", org: "KSP Karnataka", lastDate: "12-Feb-2027" },
+            { title: "ಆಫೀಸ್ ಅಸಿಸ್ಟೆಂಟ್ & ಲಾಜಿಸ್ಟಿಕ್ಸ್", qual: "SSLC", dist: "Bengaluru Urban", type: "Private", org: "QuickMove Logistics", lastDate: "19-Jan-2027" }
+        ];
+
+        function renderCareerKanasuHub(customBox) {
+            const quals = ["ALL", "SSLC", "PUC", "Degree", "ITI/Diploma"];
+            const districts = ["ALL", "Tumakuru", "Bengaluru Urban", "Mysuru", "Belagavi", "Dakshina Kannada", "Hubballi-Dharwad", "Kalaburagi"];
+
+            const qualBtns = quals.map(q =>
+                '<button onclick="setCkQual(\'' + q + '\')" style="background:' + (ckQualFilter === q ? '#0284c7' : '#1e293b') + ';color:#fff;border:1px solid #38bdf8;border-radius:20px;padding:6px 12px;font-size:0.75rem;font-weight:700;white-space:nowrap;cursor:pointer;">🎓 ' + (q === "ALL" ? "ಎಲ್ಲಾ ವಿದ್ಯಾರ್ಹತೆ" : q) + '</button>'
+            ).join("");
+
+            const distOpts = districts.map(d =>
+                '<option value="' + d + '" ' + (ckDistFilter === d ? 'selected' : '') + '>' + (d === "ALL" ? "📍 ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು (All Districts)" : "📍 " + d) + '</option>'
+            ).join("");
+
+            const filteredJobs = ckJobsCatalog.filter(j =>
+                (ckQualFilter === "ALL" || j.qual === ckQualFilter) &&
+                (ckDistFilter === "ALL" || j.dist === ckDistFilter)
+            );
+
+            customBox.innerHTML =
+                '<div id="careerkanasu-app" style="background:#081226;border:1.5px solid #38bdf8;border-radius:18px;padding:12px;color:#f8fafc;margin-top:8px;">' +
+                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;border-bottom:1px solid #1e293b;padding-bottom:8px;">' +
+                        '<div style="font-weight:900;font-size:1.05rem;color:#38bdf8;">💼 CareerKanasu <span style="font-size:0.68rem;background:#16a34a;color:#fff;padding:2px 7px;border-radius:6px;">Jobs & AI</span></div>' +
+                        '<button onclick="toggleCkAiResume()" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;border-radius:12px;padding:6px 11px;font-size:0.76rem;font-weight:900;cursor:pointer;">✨ AI ರೆಸ್ಯೂಮ್ ಮೇಕರ್</button>' +
+                    '</div>' +
+
+                    '<div style="margin-bottom:8px;">' +
+                        '<div style="font-size:0.75rem;font-weight:800;color:#fde047;margin-bottom:5px;">1️⃣ ವಿದ್ಯಾರ್ಹತೆ ಆಯ್ಕೆಮಾಡಿ (Filter by Qualification):</div>' +
+                        '<div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">' + qualBtns + '</div>' +
+                    '</div>' +
+
+                    '<div style="margin-bottom:10px;">' +
+                        '<div style="font-size:0.75rem;font-weight:800;color:#34d399;margin-bottom:4px;">2️⃣ ಜಿಲ್ಲಾವಾರು ಹುಡುಕಾಟ (District-wise Filter):</div>' +
+                        '<select onchange="setCkDist(this.value)" style="width:100%;padding:8px 10px;border-radius:10px;background:#1e293b;color:#fff;border:1px solid #34d399;font-size:0.82rem;">' + distOpts + '</select>' +
+                    '</div>' +
+
+                    '<div id="ck-ai-box" style="display:none;background:#1e293b;border:1.5px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:10px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+                            '<strong style="color:#fbbf24;font-size:0.86rem;">🤖 AI ರೆಸ್ಯೂಮ್ & ಕವರ್ ಲೆಟರ್ ಮೇಕರ್</strong>' +
+                            '<button onclick="toggleCkAiResume()" style="background:none;border:none;color:#f87171;font-weight:900;">✕</button>' +
+                        '</div>' +
+                        '<input type="text" id="ck-ai-name" placeholder="ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರು (Full Name)..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;">' +
+                        '<input type="text" id="ck-ai-qual" placeholder="ವಿದ್ಯಾರ್ಹತೆ & ಕೌಶಲ್ಯ (ಉದಾ: PUC / Degree, Computer)..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;box-sizing:border-box;">' +
+                        '<input type="text" id="ck-ai-role" placeholder="ಅರ್ಜಿ ಸಲ್ಲಿಸುತ್ತಿರುವ ಹುದ್ದೆ (Job Role)..." style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:8px;box-sizing:border-box;">' +
+                        '<div style="display:flex;gap:6px;margin-bottom:8px;">' +
+                            '<button onclick="generateCkAiDoc(\'resume\')" style="flex:1;background:#0284c7;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:800;font-size:0.76rem;">📄 Resume ಸಿದ್ಧಪಡಿಸಿ</button>' +
+                            '<button onclick="generateCkAiDoc(\'cover\')" style="flex:1;background:#10b981;color:#fff;border:none;padding:8px;border-radius:8px;font-weight:800;font-size:0.76rem;">✉️ Cover Letter ರಚಿಸಿ</button>' +
+                        '</div>' +
+                        '<div id="ck-ai-output" style="display:none;background:#0f172a;padding:10px;border-radius:10px;font-size:0.78rem;color:#e2e8f0;white-space:pre-line;line-height:1.45;border-left:3px solid #f59e0b;"></div>' +
+                    '</div>' +
+
+                    '<div style="font-size:0.8rem;font-weight:800;color:#38bdf8;margin-bottom:6px;">📋 ಲಭ್ಯವಿರುವ ಉದ್ಯೋಗಗಳು (' + filteredJobs.length + '):</div>' +
+                    '<div>' +
+                        (filteredJobs.length ? filteredJobs.map(j =>
+                            '<div style="background:#0f172a;border:1px solid #1e293b;border-left:4px solid ' + (j.type==='Govt'?'#10b981':'#f59e0b') + ';border-radius:12px;padding:11px;margin-bottom:8px;">' +
+                                '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+                                    '<span style="font-size:0.7rem;background:' + (j.type==='Govt'?'#065f46':'#78350f') + ';color:#fff;padding:2px 7px;border-radius:6px;font-weight:700;">' + j.type + ' • ' + j.qual + '</span>' +
+                                    '<span style="font-size:0.7rem;color:#94a3b8;">📍 ' + j.dist + '</span>' +
+                                '</div>' +
+                                '<div style="font-weight:800;font-size:0.92rem;color:#f8fafc;margin:4px 0;">' + j.title + '</div>' +
+                                '<div style="font-size:0.74rem;color:#cbd5e1;">🏢 ' + j.org + ' | ⏳ ಕೊನೆಯ ದಿನಾಂಕ: ' + j.lastDate + '</div>' +
+                                '<button onclick="applyCkJobWithAi(\'' + j.title.replace(/'/g, "") + '\')" style="margin-top:8px;width:100%;background:#0284c7;color:#fff;border:none;padding:7px;border-radius:8px;font-size:0.76rem;font-weight:700;cursor:pointer;">✨ AI ಮೂಲಕ ಅರ್ಜಿ & Resume ಸಿದ್ಧಪಡಿಸಿ</button>' +
+                            '</div>'
+                        ).join("") : '<div style="text-align:center;padding:16px;color:#94a3b8;font-size:0.82rem;">ಈ ಫಿಲ್ಟರ್‌ಗೆ ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ ಹುದ್ದೆಗಳಿಲ್ಲ. "ಎಲ್ಲಾ" ಆಯ್ಕೆಮಾಡಿ.</div>') +
+                    '</div>' +
+                '</div>';
+        }
+
+        function setCkQual(q) {
+            ckQualFilter = q;
+            renderCareerKanasuHub(document.getElementById("subAppCustomContent"));
+        }
+
+        function setCkDist(d) {
+            ckDistFilter = d;
+            renderCareerKanasuHub(document.getElementById("subAppCustomContent"));
+        }
+
+        function toggleCkAiResume() {
+            const box = document.getElementById("ck-ai-box");
+            if (box) box.style.display = (box.style.display === "none") ? "block" : "none";
+        }
+
+        function applyCkJobWithAi(jobTitle) {
+            const box = document.getElementById("ck-ai-box");
+            if (box) box.style.display = "block";
+            const roleIn = document.getElementById("ck-ai-role");
+            if (roleIn) roleIn.value = jobTitle;
+            generateCkAiDoc("cover");
+        }
+
+        function generateCkAiDoc(docType) {
+            const name = (document.getElementById("ck-ai-name").value.trim() || localStorage.getItem("qubix_user_name") || "ಅಭ್ಯರ್ಥಿ (Applicant)").toUpperCase();
+            const qual = document.getElementById("ck-ai-qual").value.trim() || (ckQualFilter !== "ALL" ? ckQualFilter : "Degree / PUC");
+            const role = document.getElementById("ck-ai-role").value.trim() || "Executive / Officer";
+            const dist = ckDistFilter !== "ALL" ? ckDistFilter : "Karnataka";
+            const out = document.getElementById("ck-ai-output");
+            if (!out) return;
+            out.style.display = "block";
+
+            if (docType === "resume") {
+                out.innerText =
+                    "📄 PROFESSIONAL RESUME\n" +
+                    "━━━━━━━━━━━━━━━━━━━━━━\n" +
+                    "ಹೆಸರು (Name): " + name + "\n" +
+                    "ಸ್ಥಳ (Location): " + dist + ", Karnataka\n" +
+                    "ಗುರಿ ಹುದ್ದೆ (Objective): " + role + " ಹುದ್ದೆಯಲ್ಲಿ ನನ್ನ ಕೌಶಲ್ಯ ಮತ್ತು ಶ್ರಮದ ಮೂಲಕ ಸಂಸ್ಥೆಯ ಪ್ರಗತಿಗೆ ಕೊಡುಗೆ ನೀಡುವುದು.\n\n" +
+                    "🎓 ವಿದ್ಯಾರ್ಹತೆ (Qualification): " + qual + "\n" +
+                    "💻 ಪ್ರಮುಖ ಕೌಶಲ್ಯಗಳು (Key Skills): MS Office, ಕನ್ನಡ & ಇಂಗ್ಲಿಷ್ ಸಂವಹನ, ಸಮಯ ನಿರ್ವಹಣೆ, ತಂಡದ ಕೆಲಸ.\n" +
+                    "✅ ಘೋಷಣೆ: ಮೇಲಿನ ಎಲ್ಲಾ ಮಾಹಿತಿಗಳು ಸತ್ಯವಾಗಿವೆ. — " + name;
+            } else {
+                out.innerText =
+                    "✉️ JOB APPLICATION / COVER LETTER\n" +
+                    "━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                    "ಗೆ,\nನೇಮಕಾತಿ ಅಧಿಕಾರಿಗಳು (HR / Recruitment Team),\n\n" +
+                    "ವಿಷಯ: " + role + " ಹುದ್ದೆಗೆ ಅರ್ಜಿ.\n\n" +
+                    "ಮಾನ್ಯರೇ,\nನಾನು " + name + " (" + dist + "), " + qual + " ವಿದ್ಯಾರ್ಹತೆಯನ್ನು ಹೊಂದಿದ್ದೇನೆ. ತಮ್ಮ ಸಂಸ್ಥೆಯಲ್ಲಿ ಖಾಲಿ ಇರುವ '" + role + "' ಹುದ್ದೆಗೆ ನನ್ನ ಅರ್ಜಿಯನ್ನು ಸಲ್ಲಿಸುತ್ತಿದ್ದೇನೆ. ನನಗೆ ಒಂದು ಅವಕಾಶ ನೀಡಿದರೆ ಪ್ರಾಮಾಣಿಕವಾಗಿ ಮತ್ತು ದಕ್ಷತೆಯಿಂದ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತೇನೆ.\n\n" +
+                    "ಧನ್ಯವಾದಗಳೊಂದಿಗೆ,\n" + name;
+            }
         }
     </script>
     <style>
