@@ -511,5 +511,25 @@
       if (typeof openPage4MainApp === "function") openPage4MainApp();
     }
   </script>
+  <style>
+  /* ನಿಮ್ಮ me.png ಫೋಟೋ ತಲೆಯಿಂದ ಕಾಲಿನವರೆಗೆ (Top to Bottom) ಒಂದಿಷ್ಟೂ ಕಟ್ ಆಗದೆ, ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ಸಮನಾಗಿ ಬರಲು */
+  .qx-model-box {
+    width: clamp(135px, 35vw, 195px) !important;
+    margin-right: -22px !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    overflow: visible !important;
+  }
+  .qx-model-box img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 430px !important;
+    object-fit: contain !important;
+    object-position: bottom right !important;
+    clip-path: none !important;
+    mix-blend-mode: lighten !important;
+    filter: brightness(1.12) contrast(1.22) drop-shadow(3px 6px 14px rgba(0, 0, 0, 0.85)) !important;
+  }
+</style>
 </body>
 </html>
