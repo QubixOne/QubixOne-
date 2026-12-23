@@ -1768,5 +1768,99 @@
     }, 300);
   })();
 </script>
+  <script>
+  // 1. ರಾಜ್ಯಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ನಿಖರ ಜಿಲ್ಲೆಗಳ ಡೇಟಾ (Search ಮತ್ತು Auto-List ಗೆ)
+  const extraStateDistricts = {
+    "Maharashtra": ["Mumbai City", "Mumbai Suburban", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Satara"],
+    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Erode", "Vellore", "Thoothukudi", "Thanjavur"],
+    "Kerala": ["Thiruvananthapuram", "Kochi (Ernakulam)", "Kozhikode", "Thrissur", "Kollam", "Kannur", "Alappuzha", "Palakkad", "Malappuram", "Kottayam"],
+    "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam", "Rangareddy", "Medchal", "Nalgonda", "Adilabad", "Mahabubnagar"],
+    "Andhra Pradesh": ["Amaravati", "Visakhapatnam", "Vijayawada (NTR)", "Guntur", "Tirupati", "Kurnool", "Nellore", "Kakinada", "Anantapur", "Kadapa"],
+    "Delhi": ["New Delhi", "Central Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "Dwarka", "Rohini"]
+  };
+
+  // 2. ಪೇಜ್ #3 ರ ಎಲ್ಲಾ ಪದಗಳನ್ನು ತಕ್ಷಣವೇ ಆಯ್ದ ಭಾಷೆಗೆ ಬದಲಾಯಿಸುವ Instant Translator
+  const p3InstantTranslations = {
+    kn: {
+      title: "ಸ್ಥಳ ಮತ್ತು ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+      sub: "ಡಿಕ್ಷನರಿ ಹುಡುಕಾಟಕ್ಕಾಗಿ ಯಾವುದೇ ಅಕ್ಷರ ಟೈಪ್ ಮಾಡಿ",
+      cLbl: "1. ದೇಶ", sLbl: "2. ರಾಜ್ಯ / ಪ್ರಾಂತ್ಯ", dLbl: "3. ಜಿಲ್ಲೆ / ನಗರ", lLbl: "4. ಭಾಷೆ",
+      cPh: "🔍 ದೇಶವನ್ನು ಹುಡುಕಿ...", sPh: "🔍 ರಾಜ್ಯವನ್ನು ಹುಡುಕಿ...", dPh: "🔍 ಜಿಲ್ಲೆಯನ್ನು ಹುಡುಕಿ...", lPh: "🔍 ಭಾಷೆಯನ್ನು ಹುಡುಕಿ...",
+      save: "ಸೇವ್ ಮಾಡಿ ಮುಂದುವರಿಯಿರಿ →"
+    },
+    hi: {
+      title: "स्थान और भाषा चुनें",
+      sub: "डिक्शनरी खोज के लिए कोई भी अक्षर टाइप करें",
+      cLbl: "1. देश", sLbl: "2. राज्य / प्रांत", dLbl: "3. जिला / शहर", lLbl: "4. भाषा",
+      cPh: "🔍 देश खोजें...", sPh: "🔍 राज्य खोजें...", dPh: "🔍 जिला खोजें...", lPh: "🔍 भाषा खोजें...",
+      save: "सहेजें और आगे बढ़ें →"
+    },
+    ta: {
+      title: "இடம் மற்றும் மொழியைத் தேர்ந்தெடுக்கவும்",
+      sub: "அகராதி தேடலுக்கு எந்த எழுத்தையும் தட்டச்சு செய்க",
+      cLbl: "1. நாடு", sLbl: "2. மாநிலம்", dLbl: "3. மாவட்டம் / நகரம்", lLbl: "4. மொழி",
+      cPh: "🔍 நாட்டைத் தேடுங்கள்...", sPh: "🔍 மாநிலத்தைத் தேடுங்கள்...", dPh: "🔍 மாவட்டத்தைத் தேடுங்கள்...", lPh: "🔍 மொழியைத் தேடுங்கள்...",
+      save: "சேமித்து தொடரவும் →"
+    },
+    te: {
+      title: "ప్రాంతం మరియు భాషను ఎంచుకోండి",
+      sub: "డిక్షనరీ శోధన కోసం ఏదైనా అక్షరాన్ని టైప్ చేయండి",
+      cLbl: "1. దేశం", sLbl: "2. రాష్ట్రం", dLbl: "3. జిల్లా / నగరం", lLbl: "4. భాష",
+      cPh: "🔍 దేశాన్ని వెతకండి...", sPh: "🔍 రాష్ట్రాన్ని వెతకండి...", dPh: "🔍 జిల్లాను వెతకండి...", lPh: "🔍 భాషను వెతకండి...",
+      save: "సేవ్ చేసి కొనసాగండి →"
+    }
+  };
+
+  function translatePage3UI(langCode) {
+    const p3 = document.getElementById("page3LocationLang");
+    if (!p3) return;
+    const t = p3InstantTranslations[langCode];
+    const card = p3.querySelector(".qx-glass-card");
+    if (!card) return;
+    const topTexts = card.querySelectorAll(":scope > div:first-child div");
+    const heads = card.querySelectorAll(".p3-head span:first-child");
+    const inputs = card.querySelectorAll(".p3-search");
+    const btn = card.querySelector("button[onclick*='finishPage3Setup']");
+
+    if (t) {
+      if (topTexts[0]) topTexts[0].innerText = t.title;
+      if (topTexts[1]) topTexts[1].innerText = t.sub;
+      if (heads[0]) heads[0].innerText = t.cLbl;
+      if (heads[1]) heads[1].innerText = t.sLbl;
+      if (heads[2]) heads[2].innerText = t.dLbl;
+      if (heads[3]) heads[3].innerText = t.lLbl;
+      if (inputs[0]) inputs[0].placeholder = t.cPh;
+      if (inputs[1]) inputs[1].placeholder = t.sPh;
+      if (inputs[2]) inputs[2].placeholder = t.dPh;
+      if (inputs[3]) inputs[3].placeholder = t.lPh;
+      if (btn) btn.innerText = t.save;
+    } else if (langCode === "en") {
+      if (topTexts[0]) topTexts[0].innerText = "Select Location & Language";
+      if (topTexts[1]) topTexts[1].innerText = "Type any letter for dictionary search";
+      if (heads[0]) heads[0].innerText = "1. Country";
+      if (heads[1]) heads[1].innerText = "2. State / Province";
+      if (heads[2]) heads[2].innerText = "3. District / City";
+      if (heads[3]) heads[3].innerText = "4. Language";
+      if (btn) btn.innerText = "Save & Continue →";
+    }
+  }
+
+  // 3. ಭಾಷೆ ಬದಲಾದ ತಕ್ಷಣ Instant UI + Google Translate ಎರಡನ್ನೂ ಚಾಲನೆ ಮಾಡುವುದು
+  const prevGlobalLang = window.applyGlobalAppLanguage;
+  window.applyGlobalAppLanguage = function(code) {
+    translatePage3UI(code);
+    if (typeof prevGlobalLang === "function") prevGlobalLang(code);
+  };
+
+  // 4. ಸರ್ಚ್ ಬಾರ್ ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿದಾಗ ಆಯಾ ದೇಶದ ರಾಜ್ಯಗಳು ಮತ್ತು ಆಯಾ ರಾಜ್ಯದ ಜಿಲ್ಲೆಗಳು ತಕ್ಷಣ ಬರುವಂತೆ
+  const prevFilterAll = window.filterP3Dict;
+  window.filterP3Dict = function(type, q) {
+    const s = q.trim().toLowerCase();
+    if (type === "dist" && extraStateDistricts[window.selState]) {
+      window.p3Dists = extraStateDistricts[window.selState];
+    }
+    if (typeof prevFilterAll === "function") prevFilterAll(type, q);
+  };
+</script>
 </body>
 </html>
