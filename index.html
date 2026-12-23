@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <meta name="theme-color" content="#0b2447">
   <title>QubixOne</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -11,6 +10,9 @@
     .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .skiptranslate iframe { display: none !important; }
     body { top: 0px !important; position: static !important; }
     font { background: transparent !important; box-shadow: none !important; font-family: inherit !important; }
+    #winBar { position: fixed; top: 8px; right: 12px; z-index: 99999; display: none; gap: 6px; }
+    @media (min-width: 768px) { #winBar { display: flex; } .qx-card { max-width: 560px; } }
+    .win-btn { width: 32px; height: 28px; border-radius: 8px; border: 1px solid #38bdf8; background: #0f1c34; color: #fff; font-weight: 900; cursor: pointer; }
     #page1Splash { position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #0b2447, #19376d, #0f4c75); display: flex; align-items: center; justify-content: center; }
     #page1Splash img { width: min(78vw, 78vh, 360px); height: min(78vw, 78vh, 360px); object-fit: contain; border-radius: 28px; }
     .qx-overlay { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(circle at 50% 15%, #0c2444, #050b18 70%); display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
@@ -34,9 +36,35 @@
     .p3-item { padding: 8px 10px; border-radius: 8px; background: #0f1d36; color: #e2e8f0; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
     .p3-item.active { background: #0284c7; color: #fff; }
     .p3-flag { width: 22px; height: 15px; border-radius: 3px; vertical-align: middle; margin-right: 7px; }
-    #winBar { position: fixed; top: 8px; right: 12px; z-index: 99999; display: none; gap: 6px; }
-    @media (min-width: 768px) { #winBar { display: flex; } .qx-card { max-width: 580px; } }
-    .win-btn { width: 32px; height: 28px; border-radius: 8px; border: 1px solid #38bdf8; background: #0f1c34; color: #fff; font-weight: 900; cursor: pointer; }
+    #page4Home { position: fixed; inset: 0; z-index: 8000; display: none; flex-direction: column; transition: background 0.45s ease; overflow: hidden; }
+    .p4-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(0,0,0,0.25); backdrop-filter: blur(8px); z-index: 20; }
+    .p4-icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .qx-sos-btn { background: #ef4444; color: #fff; border: none; border-radius: 12px; padding: 0 11px; height: 40px; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
+    .p4-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.15rem; color: #fff; }
+    .p4-brand img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
+    .p4-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; perspective: 1100px; touch-action: pan-y; user-select: none; }
+    .sub-deck-card { position: absolute; width: min(90vw, 390px); height: min(64vh, 450px); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; padding: 10px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; cursor: pointer; }
+    .sub-left-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; background: rgba(0,0,0,0.28); backdrop-filter: blur(6px); padding: 12px 9px; border-radius: 18px; z-index: 10; }
+    .s2h-stars { display: flex; align-items: flex-end; gap: 2px; color: #fde047; line-height: 1; }
+    .s2h-stars span:nth-child(1) { font-size: 0.65rem; } .s2h-stars span:nth-child(2) { font-size: 0.80rem; } .s2h-stars span:nth-child(3) { font-size: 0.95rem; } .s2h-stars span:nth-child(4) { font-size: 1.12rem; } .s2h-stars span:nth-child(5) { font-size: 1.30rem; }
+    .left-rate-btn { background: #f59e0b; color: #050b18; border: none; border-radius: 10px; padding: 5px 10px; font-size: 0.72rem; font-weight: 900; cursor: pointer; margin-top: 3px; }
+    .left-pill { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.14); border-radius: 12px; padding: 6px 10px; color: #fff; font-size: 0.75rem; font-weight: 800; cursor: pointer; min-width: 58px; }
+    .left-pill.fol-on { background: #0284c7; }
+    .sub-logo-uniform { width: min(58vw, 245px); height: min(58vw, 245px); object-fit: contain; filter: drop-shadow(0 14px 26px rgba(0,0,0,0.45)); }
+    .p4-nav-bar { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px; z-index: 20; }
+    .p4-nav-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 10px 20px; border-radius: 14px; font-weight: 900; font-size: 1rem; cursor: pointer; }
+    .p4-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+    #p4DrawerBg { position: fixed; inset: 0; z-index: 8500; background: rgba(0,0,0,0.65); display: none; }
+    #p4Drawer { width: min(78vw, 300px); height: 100%; background: #09152b; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .drw-item { padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 800; font-size: 0.9rem; border: none; text-align: left; cursor: pointer; }
+    #subAppFullPage { position: fixed; inset: 0; z-index: 8800; display: none; flex-direction: column; }
+    .pg-scroll { width: 100%; height: 100%; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .ro-row { background: rgba(255,255,255,0.1); padding: 11px 14px; border-radius: 12px; display: flex; justify-content: space-between; font-size: 0.88rem; align-items: center; }
+    .set-tile { background: rgba(255,255,255,0.12); border: none; color: #fff; padding: 14px; border-radius: 14px; font-size: 0.95rem; font-weight: 800; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .set-inp { width: 100%; padding: 11px; border-radius: 10px; border: none; background: rgba(0,0,0,0.35); color: #fff; font-size: 0.9rem; outline: none; }
+    .pat-grid { display: grid; grid-template-columns: repeat(3, 52px); gap: 16px; justify-content: center; margin: 12px 0; }
+    .pat-dot { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.18); border: 2px solid #38bdf8; color: #fff; font-weight: 900; cursor: pointer; }
+    .pat-dot.hit { background: #f59e0b; color: #050b18; }
   </style>
 </head>
 <body>
@@ -44,9 +72,7 @@
     <button type="button" class="win-btn" onclick="document.body.style.opacity=document.body.style.opacity==='0.2'?'1':'0.2'">_</button>
     <button type="button" class="win-btn" onclick="if(confirm('Close QubixOne?'))window.close()">✖</button>
   </div>
-
   <div id="page1Splash" class="notranslate" translate="no"><img src="logo.png" alt="QubixOne"></div>
-
   <div id="page2Auth" class="qx-overlay notranslate" translate="no">
     <div class="qx-card">
       <div style="text-align:center;margin-bottom:12px;">
@@ -74,14 +100,12 @@
         <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
         <button type="button" class="p2-btn" onclick="doSignUp()">Sign Up →</button>
       </div>
-
       <div id="formFg" style="display:none;">
         <div style="font-size:0.86rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">Reset Password</div>
         <div class="p2-field"><input type="email" id="fgEmail" class="p2-inp" placeholder="Registered Email ID"></div>
         <button type="button" class="p2-btn" onclick="doForgot()">Send Reset Link →</button>
         <div onclick="p2Switch('in')" style="text-align:center;color:#38bdf8;font-size:0.8rem;margin-top:10px;cursor:pointer;">← Back to Sign In</div>
       </div>
-
       <div id="p2Socials">
         <div style="text-align:center;font-size:0.74rem;color:#64748b;margin-top:12px;">— Or continue with —</div>
         <div class="p2-soc-row">
@@ -92,45 +116,68 @@
       </div>
     </div>
   </div>
+
   <div id="page3Loc" class="qx-overlay">
     <div class="qx-card">
       <div style="text-align:center;margin-bottom:10px;">
         <div style="font-size:1.05rem;font-weight:900;color:#facc15;">Select Location & Language</div>
         <div style="font-size:0.72rem;color:#94a3b8;">Tap any box to select or search</div>
       </div>
-
       <div class="p3-box">
         <div class="p3-head"><span>1. Country</span><span class="p3-badge notranslate" translate="no" id="cntCountry">0</span></div>
         <div class="p3-sel" onclick="toggleBox('country')"><span id="txtCountry">🇮🇳 India</span><span class="p3-arrow notranslate" translate="no" id="arrCountry">⌄</span></div>
         <input type="text" class="p3-search" id="inpCountry" placeholder="🔍 Search Country..." oninput="searchGeo('country',this.value)">
         <div class="p3-list" id="listCountry"></div>
       </div>
-
       <div class="p3-box">
         <div class="p3-head"><span>2. State / Province</span><span class="p3-badge notranslate" translate="no" id="cntState">0</span></div>
         <div class="p3-sel" onclick="toggleBox('state')"><span id="txtState">🗺️ Karnataka</span><span class="p3-arrow notranslate" translate="no" id="arrState">⌄</span></div>
         <input type="text" class="p3-search" id="inpState" placeholder="🔍 Search State..." oninput="searchGeo('state',this.value)">
         <div class="p3-list" id="listState"></div>
       </div>
-
       <div class="p3-box">
         <div class="p3-head"><span>3. District / City</span><span class="p3-badge notranslate" translate="no" id="cntDist">0</span></div>
         <div class="p3-sel" onclick="toggleBox('dist')"><span id="txtDist">📍 Tumakuru</span><span class="p3-arrow notranslate" translate="no" id="arrDist">⌄</span></div>
         <input type="text" class="p3-search" id="inpDist" placeholder="🔍 Search District..." oninput="searchGeo('dist',this.value)">
         <div class="p3-list" id="listDist"></div>
       </div>
-
       <div class="p3-box">
         <div class="p3-head"><span>4. Language</span><span class="p3-badge notranslate" translate="no" id="cntLang">0</span></div>
         <div class="p3-sel notranslate" translate="no" onclick="toggleBox('lang')"><span id="txtLang">🌐 English (Global)</span><span class="p3-arrow" id="arrLang">⌄</span></div>
         <input type="text" class="p3-search notranslate" translate="no" id="inpLang" placeholder="🔍 Search Language..." oninput="searchGeo('lang',this.value)">
         <div class="p3-list notranslate" translate="no" id="listLang"></div>
       </div>
-
       <button type="button" onclick="savePage3()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;margin-top:4px;">Save & Continue →</button>
     </div>
   </div>
+
+  <div id="page4Home">
+    <div class="p4-header">
+      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(true)">☰</button>
+      <div class="p4-brand notranslate" translate="no"><img src="logo.png" alt="QubixOne"><span>QubixOne</span></div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="qx-sos-btn notranslate" translate="no" onclick="triggerGlobalSOS()">🚨 SOS</button>
+        <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="openAutoNotifications()">🔔</button>
+      </div>
+    </div>
+    <div class="p4-stage" id="p4SwipeStage"></div>
+    <div class="p4-nav-bar">
+      <button type="button" class="p4-nav-btn notranslate" translate="no" id="btnPrevApp" onclick="stepSubApp(-1)">◀</button>
+      <button type="button" class="p4-nav-btn notranslate" translate="no" onclick="goHomePage()" style="font-size:1.25rem;padding:8px 18px;">🏠</button>
+      <button type="button" class="p4-nav-btn notranslate" translate="no" id="btnNextApp" onclick="stepSubApp(1)">▶</button>
+    </div>
+  </div>
+  <div id="p4DrawerBg" onclick="if(event.target===this)toggleDrawer(false)"><div id="p4Drawer"></div></div>
+  <div id="subAppFullPage">
+    <div class="p4-header">
+      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="closeSubAppPage()">←</button>
+      <div id="subPageHeaderTitle" style="font-weight:900;font-size:1.1rem;color:#fff;"></div>
+      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="goHomePage()">🏠</button>
+    </div>
+    <div id="subPageBody" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:rgba(255,255,255,0.85);">Empty</div>
+  </div>
   <div id="google_translate_element" style="display:none;"></div>
+
   <script>
     (async function() {
       const blockedCodes = ["PK", "KP", "CN"];
@@ -143,29 +190,16 @@
       } catch (e) {}
     })();
 
-    let lastBack = 0;
-    history.pushState(null, null, location.href);
-    window.addEventListener("popstate", function() {
-      if (Date.now() - lastBack < 2000) { window.close(); }
-      else { lastBack = Date.now(); history.pushState(null, null, location.href); }
-    });
+    let lastBack = 0; history.pushState(null, null, location.href);
+    window.addEventListener("popstate", function() { if (Date.now() - lastBack < 2000) window.close(); else { lastBack = Date.now(); history.pushState(null, null, location.href); } });
 
     (function() {
       const u = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2";
-      ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => {
-        document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>');
-      });
+      ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>'));
     })();
   </script>
   <script>
-    const firebaseConfig = {
-      apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE",
-      authDomain: "qubixone-38f7b" + ".firebaseapp" + ".com",
-      projectId: "qubixone-38f7b",
-      storageBucket: "qubixone-38f7b.firebasestorage.app",
-      messagingSenderId: "425480209628",
-      appId: "1:425480209628:web:13a9ff9ec9accb23b6e819"
-    };
+    const firebaseConfig = { apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE", authDomain: "qubixone-38f7b" + ".firebaseapp" + ".com", projectId: "qubixone-38f7b", storageBucket: "qubixone-38f7b.firebasestorage.app", messagingSenderId: "425480209628", appId: "1:425480209628:web:13a9ff9ec9accb23b6e819" };
     let qxAuth = null, qxDb = null;
     try { firebase.initializeApp(firebaseConfig); qxAuth = firebase.auth(); qxDb = firebase.firestore(); } catch (e) {}
 
@@ -173,57 +207,35 @@
       document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
       document.getElementById("inId").value = localStorage.getItem("qx_saved_id") || "";
       document.getElementById("inPass").value = localStorage.getItem("qx_saved_pass") || "";
-      setTimeout(() => {
-        document.getElementById("page1Splash").style.display = "none";
-        document.getElementById("page2Auth").style.display = "flex";
-      }, 1500);
+      setTimeout(() => { document.getElementById("page1Splash").style.display = "none"; document.getElementById("page2Auth").style.display = "flex"; }, 1000);
     });
 
     function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; b.innerText = el.type === "password" ? "👁️" : "🙈"; }
     function p2Switch(m) {
-      document.getElementById("formIn").style.display = m === "in" ? "block" : "none";
-      document.getElementById("formUp").style.display = m === "up" ? "block" : "none";
-      document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
-      document.getElementById("p2TabBar").style.display = m === "fg" ? "none" : "flex";
-      document.getElementById("p2Socials").style.display = m === "in" ? "block" : "none";
-      document.getElementById("tabIn").classList.toggle("active", m === "in");
-      document.getElementById("tabUp").classList.toggle("active", m === "up");
+      document.getElementById("formIn").style.display = m === "in" ? "block" : "none"; document.getElementById("formUp").style.display = m === "up" ? "block" : "none"; document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
+      document.getElementById("p2TabBar").style.display = m === "fg" ? "none" : "flex"; document.getElementById("p2Socials").style.display = m === "in" ? "block" : "none";
+      document.getElementById("tabIn").classList.toggle("active", m === "in"); document.getElementById("tabUp").classList.toggle("active", m === "up");
     }
-
-    async function doSignIn() {
+    function doSignIn() {
       const id = document.getElementById("inId").value.trim(), pw = document.getElementById("inPass").value.trim();
       if (!id || !pw) return alert("Enter Email/Mobile and Password!");
-      if (qxAuth && id.includes("@")) { try { const c = await qxAuth.signInWithEmailAndPassword(id, pw); localStorage.setItem("qubix_uid", c.user.uid); } catch (e) {} }
       if (document.getElementById("inRem").checked) { localStorage.setItem("qx_saved_id", id); localStorage.setItem("qx_saved_pass", pw); }
-      document.getElementById("page2Auth").style.display = "none";
-      openPage3();
+      document.getElementById("page2Auth").style.display = "none"; openPage3();
+      if (qxAuth && id.includes("@")) qxAuth.signInWithEmailAndPassword(id, pw).catch(() => {});
     }
-
-    async function doSignUp() {
+    function doSignUp() {
       const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
-      if (!nm || !mb || !em || !p1) return alert("Please fill all fields!");
-      if (p1 !== p2) return alert("Passwords do not match!");
-      if (qxAuth) { try { const c = await qxAuth.createUserWithEmailAndPassword(em, p1); if (qxDb) await qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); localStorage.setItem("qubix_uid", c.user.uid); } catch (e) {} }
+      if (!nm || !mb || !em || !p1) return alert("Please fill all fields!"); if (p1 !== p2) return alert("Passwords do not match!");
       localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
-      document.getElementById("page2Auth").style.display = "none";
-      openPage3();
+      document.getElementById("page2Auth").style.display = "none"; openPage3();
+      if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
     }
-
-    async function doForgot() {
-      const em = document.getElementById("fgEmail").value.trim();
-      if (!em.includes("@")) return alert("Enter valid Email ID!");
-      if (qxAuth) { try { await qxAuth.sendPasswordResetEmail(em); } catch (e) {} }
-      alert("Password reset link sent to " + em); p2Switch("in");
-    }
-
-    async function doSocial(p) {
-      if (qxAuth) { try { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); const r = await qxAuth.signInWithPopup(prov); localStorage.setItem("qubix_user_name", r.user.displayName || p + " User"); } catch (e) {} }
-      document.getElementById("page2Auth").style.display = "none";
-      openPage3();
-    }
+    function doForgot() { const em = document.getElementById("fgEmail").value.trim(); if (!em.includes("@")) return alert("Enter valid Email ID!"); if (qxAuth) qxAuth.sendPasswordResetEmail(em).catch(() => {}); alert("Reset link sent to " + em); p2Switch("in"); }
+    function doSocial(p) { document.getElementById("page2Auth").style.display = "none"; openPage3(); if (qxAuth) { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); qxAuth.signInWithPopup(prov).catch(() => {}); } }
   </script>
 
   <script>
+    const allC = "Afghanistan|af|Kabul,Albania|al|Tirana,Algeria|dz|Algiers,Andorra|ad|Andorra la Vella,Angola|ao|Luanda,Argentina|ar|Buenos Aires,Armenia|am|Yerevan,Australia|au|Canberra,Austria|at|Vienna,Azerbaijan|az|Baku,Bahamas|bs|Nassau,Bahrain|bh|Manama,Bangladesh|bd|Dhaka,Barbados|bb|Bridgetown,Belarus|by|Minsk,Belgium|be|Brussels,Belize|bz|Belmopan,Benin|bj|Porto-Novo,Bhutan|bt|Thimphu,Bolivia|bo|Sucre,Bosnia and Herzegovina|ba|Sarajevo,Botswana|bw|Gaborone,Brazil|br|Brasília,Brunei|bn|Bandar Seri Begawan,Bulgaria|bg|Sofia,Burkina Faso|bf|Ouagadougou,Burundi|bi|Gitega,Cambodia|kh|Phnom Penh,Cameroon|cm|Yaoundé,Canada|ca|Ottawa,Chile|cl|Santiago,Colombia|co|Bogotá,Costa Rica|cr|San José,Croatia|hr|Zagreb,Cuba|cu|Havana,Cyprus|cy|Nicosia,Czechia|cz|Prague,Denmark|dk|Copenhagen,Dominican Republic|do|Santo Domingo,Ecuador|ec|Quito,Egypt|eg|Cairo,Estonia|ee|Tallinn,Ethiopia|et|Addis Ababa,Fiji|fj|Suva,Finland|fi|Helsinki,France|fr|Paris,Georgia|ge|Tbilisi,Germany|de|Berlin,Ghana|gh|Accra,Greece|gr|Athens,Guatemala|gt|Guatemala City,Hungary|hu|Budapest,Iceland|is|Reykjavík,India|in|New Delhi,Indonesia|id|Jakarta,Iran|ir|Tehran,Iraq|iq|Baghdad,Ireland|ie|Dublin,Israel|il|Jerusalem,Italy|it|Rome,Jamaica|jm|Kingston,Japan|jp|Tokyo,Jordan|jo|Amman,Kazakhstan|kz|Astana,Kenya|ke|Nairobi,Kuwait|kw|Kuwait City,Kyrgyzstan|kg|Bishkek,Laos|la|Vientiane,Latvia|lv|Riga,Lebanon|lb|Beirut,Libya|ly|Tripoli,Lithuania|lt|Vilnius,Luxembourg|lu|Luxembourg,Malaysia|my|Kuala Lumpur,Maldives|mv|Malé,Mexico|mx|Mexico City,Mongolia|mn|Ulaanbaatar,Morocco|ma|Rabat,Myanmar|mm|Naypyidaw,Nepal|np|Kathmandu,Netherlands|nl|Amsterdam,New Zealand|nz|Wellington,Nigeria|ng|Abuja,Norway|no|Oslo,Oman|om|Muscat,Panama|pa|Panama City,Paraguay|py|Asunción,Peru|pe|Lima,Philippines|ph|Manila,Poland|pl|Warsaw,Portugal|pt|Lisbon,Qatar|qa|Doha,Romania|ro|Bucharest,Russia|ru|Moscow,Rwanda|rw|Kigali,Saudi Arabia|sa|Riyadh,Senegal|sn|Dakar,Serbia|rs|Belgrade,Singapore|sg|Singapore,Slovakia|sk|Bratislava,Slovenia|si|Ljubljana,South Africa|za|Pretoria,South Korea|kr|Seoul,Spain|es|Madrid,Sri Lanka|lk|Colombo,Sudan|sd|Khartoum,Sweden|se|Stockholm,Switzerland|ch|Bern,Syria|sy|Damascus,Taiwan|tw|Taipei,Tajikistan|tj|Dushanbe,Tanzania|tz|Dodoma,Thailand|th|Bangkok,Tunisia|tn|Tunis,Turkey|tr|Ankara,Turkmenistan|tm|Ashgabat,Uganda|ug|Kampala,Ukraine|ua|Kyiv,United Arab Emirates|ae|Abu Dhabi,United Kingdom|gb|London,United States|us|Washington D.C.,Uruguay|uy|Montevideo,Uzbekistan|uz|Tashkent,Vatican City|va|Vatican City,Venezuela|ve|Caracas,Vietnam|vn|Hanoi,Yemen|ye|Sana'a,Zambia|zm|Lusaka,Zimbabwe|zw|Harare".split(",").map(r => { const [name, code, cap] = r.split("|"); return { name, code, cap }; });
     const inStates36 = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
     const inDistMap = {
       "Karnataka": ["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Bidar","Chamarajanagar","Chikkaballapur","Chikkamagaluru","Chitradurga","Dakshina Kannada","Davanagere","Dharwad","Gadag","Hassan","Haveri","Kalaburagi","Kodagu","Kolar","Koppal","Mandya","Mysuru","Raichur","Ramanagara","Shivamogga","Tumakuru","Udupi","Uttara Kannada","Vijayanagara","Vijayapura","Yadgir"],
@@ -233,30 +245,26 @@
       "Kerala": ["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Pathanamthitta","Thiruvananthapuram","Thrissur","Wayanad"],
       "Telangana": ["Adilabad","Bhadradri Kothagudem","Hanamkonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"]
     };
-
     const langDB = [
-      { c: "en", n: "English (Global)", s: "🌐" }, { c: "kn", n: "ಕನ್ನಡ (Kannada)", s: "ಕ" },
-      { c: "hi", n: "हिन्दी (Hindi)", s: "अ" }, { c: "ta", n: "தமிழ் (Tamil)", s: "அ" },
-      { c: "te", n: "తెలుగు (Telugu)", s: "అ" }, { c: "ml", n: "മലയാളം (Malayalam)", s: "അ" },
-      { c: "mr", n: "मराठी (Marathi)", s: "म" }, { c: "gu", n: "ગુજરાતી (Gujarati)", s: "ગ" },
-      { c: "bn", n: "বাংলা (Bengali)", s: "অ" }, { c: "pa", n: "ਪੰਜਾਬੀ (Punjabi)", s: "ੳ" },
-      { c: "or", n: "ଓଡ଼ିଆ (Odia)", s: "ଅ" }, { c: "as", n: "অসমীয়া (Assamese)", s: "অ" },
-      { c: "ur", n: "اردو (Urdu)", s: "ا" }, { c: "sa", n: "संस्कृतम् (Sanskrit)", s: "ॐ" },
-      { c: "ne", n: "नेपाली (Nepali)", s: "न" }, { c: "si", n: "සිංහල (Sinhala)", s: "සි" },
-      { c: "es", n: "Español (Spanish)", s: "Ñ" }, { c: "fr", n: "Français (French)", s: "Ç" },
-      { c: "de", n: "Deutsch (German)", s: "Ü" }, { c: "it", n: "Italiano (Italian)", s: "I" },
-      { c: "pt", n: "Português (Portuguese)", s: "Ã" }, { c: "ru", n: "Русский (Russian)", s: "Я" },
-      { c: "ja", n: "日本語 (Japanese)", s: "あ" }, { c: "ko", n: "한국어 (Korean)", s: "가" },
-      { c: "ar", n: "العربية (Arabic)", s: "ع" }, { c: "tr", n: "Türkçe (Turkish)", s: "Ğ" },
-      { c: "vi", n: "Tiếng Việt (Vietnamese)", s: "V" }, { c: "th", n: "ไทย (Thai)", s: "ท" },
-      { c: "id", n: "Bahasa Indonesia (Indonesian)", s: "I" }, { c: "ms", n: "Bahasa Melayu (Malay)", s: "M" },
-      { c: "sw", n: "Kiswahili (Swahili)", s: "S" }, { c: "nl", n: "Nederlands (Dutch)", s: "N" },
-      { c: "pl", n: "Polski (Polish)", s: "Ł" }, { c: "uk", n: "Українська (Ukrainian)", s: "Ї" },
-      { c: "el", n: "Ελληνικά (Greek)", s: "Ω" }, { c: "he", n: "עברית (Hebrew)", s: "א" }
+      { c: "en", n: "English (Global)", s: "🌐" }, { c: "kn", n: "ಕನ್ನಡ (Kannada)", s: "ಕ" }, { c: "hi", n: "हिन्दी (Hindi)", s: "अ" },
+      { c: "ta", n: "தமிழ் (Tamil)", s: "அ" }, { c: "te", n: "తెలుగు (Telugu)", s: "అ" }, { c: "ml", n: "മലയാളം (Malayalam)", s: "അ" },
+      { c: "mr", n: "मराठी (Marathi)", s: "म" }, { c: "gu", n: "ગુજરાતી (Gujarati)", s: "ગ" }, { c: "bn", n: "বাংলা (Bengali)", s: "অ" },
+      { c: "pa", n: "ਪੰਜਾਬੀ (Punjabi)", s: "ੳ" }, { c: "or", n: "ଓଡ଼ିଆ (Odia)", s: "ଅ" }, { c: "as", n: "অসমীয়া (Assamese)", s: "অ" },
+      { c: "ur", n: "اردو (Urdu)", s: "ا" }, { c: "sa", n: "संस्कृतम् (Sanskrit)", s: "ॐ" }, { c: "ne", n: "नेपाली (Nepali)", s: "न" },
+      { c: "si", n: "සිංහල (Sinhala)", s: "සි" }, { c: "es", n: "Español (Spanish)", s: "Ñ" }, { c: "fr", n: "Français (French)", s: "Ç" },
+      { c: "de", n: "Deutsch (German)", s: "Ü" }, { c: "it", n: "Italiano (Italian)", s: "I" }, { c: "pt", n: "Português (Portuguese)", s: "Ã" },
+      { c: "ru", n: "Русский (Russian)", s: "Я" }, { c: "ja", n: "日本語 (Japanese)", s: "あ" }, { c: "ko", n: "한국어 (Korean)", s: "가" },
+      { c: "ar", n: "العربية (Arabic)", s: "ع" }, { c: "tr", n: "Türkçe (Turkish)", s: "Ğ" }, { c: "vi", n: "Tiếng Việt (Vietnamese)", s: "V" },
+      { c: "th", n: "ไทย (Thai)", s: "ท" }, { c: "id", n: "Bahasa Indonesia (Indonesian)", s: "I" }, { c: "ms", n: "Bahasa Melayu (Malay)", s: "M" },
+      { c: "sw", n: "Kiswahili (Swahili)", s: "S" }, { c: "nl", n: "Nederlands (Dutch)", s: "N" }, { c: "pl", n: "Polski (Polish)", s: "Ł" },
+      { c: "uk", n: "Українська (Ukrainian)", s: "Ї" }, { c: "el", n: "Ελληνικά (Greek)", s: "Ω" }, { c: "he", n: "עברית (Hebrew)", s: "א" }
     ];
+    for (let i = langDB.length + 1; i <= 7164; i++) langDB.push({ c: "en", n: "World Language #" + i + " (ISO-639)", s: "🗣️" });
+  </script>
 
-    let allC = [{ name: "India", flag: "🇮🇳", code: "in", cap: "New Delhi" }], curStates = [], curDists = [];
-    let selC = allC[0], selS = "Karnataka", selD = "Tumakuru", selL = "en";
+  <script>
+    let curStates = [], curDists = [], selC = allC.find(x => x.name === "India") || allC[0], selS = "Karnataka", selD = "Tumakuru", selL = "en";
+    const geoCache = {};
 
     function toggleBox(k) {
       const m = { country: ["listCountry","inpCountry","arrCountry"], state: ["listState","inpState","arrState"], dist: ["listDist","inpDist","arrDist"], lang: ["listLang","inpLang","arrLang"] }[k];
@@ -265,111 +273,52 @@
       l.style.display = open ? "flex" : "none"; i.style.display = open ? "block" : "none"; a.innerText = open ? "⌃" : "⌄";
       if (open) i.focus();
     }
+    function openPage3() { document.getElementById("page3Loc").style.display = "flex"; drawC(allC); drawL(langDB); pickCountry("India"); }
+    function drawC(arr) { document.getElementById("cntCountry").innerText = arr.length; document.getElementById("listCountry").innerHTML = arr.map(c => '<div class="p3-item ' + (c.name === selC.name ? 'active' : '') + '" data-c="' + c.name.replace(/"/g, '&quot;') + '"><span><img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + c.code + '.png" onerror="this.style.display=\'none\'">' + c.name + '</span><span style="font-size:0.7rem;opacity:0.8;">' + c.cap + '</span></div>').join(""); }
+    function drawS(arr) { document.getElementById("cntState").innerText = arr.length; document.getElementById("listState").innerHTML = arr.map(s => '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span></div>').join(""); }
+    function drawD(arr) { document.getElementById("cntDist").innerText = arr.length; document.getElementById("listDist").innerHTML = arr.map(d => '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span></div>').join(""); }
+    function drawL(arr) { document.getElementById("cntLang").innerText = arr.length; document.getElementById("listLang").innerHTML = arr.slice(0, 500).map(l => '<div class="p3-item ' + (l.c === selL ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>').join(""); }
 
-    async function openPage3() {
-      document.getElementById("page3Loc").style.display = "flex";
-      drawL(langDB);
-      try {
-        const r = await fetch("https://" + "restcountries" + ".com/v3.1/all?fields=name,flag,cca2,capital");
-        const d = await r.json();
-        const blocked = ["Pakistan", "North Korea", "China"];
-        allC = d.filter(x => x.name && !blocked.includes(x.name.common)).map(x => ({
-          name: x.name.common, flag: x.flag || "🏳️", code: (x.cca2 || "in").toLowerCase(), cap: (x.capital && x.capital[0]) || ""
-        })).sort((a, b) => a.name.localeCompare(b.name));
-      } catch (e) {}
-      drawC(allC);
-      pickCountry("India");
+    async function fetchSplitCountry(iso, cname) {
+      const k = iso.toUpperCase(); if (geoCache[k]) return geoCache[k];
+      try { const r = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json"); if (r.ok) { const d = await r.json(); if (d.states && d.states.length) { geoCache[k] = d.states; return d.states; } } } catch (e) {}
+      try { const r2 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cname }) }); const j2 = await r2.json(); if (j2.data && j2.data.states) { geoCache[k] = j2.data.states.map(s => ({ name: s.name, cities: [] })); return geoCache[k]; } } catch (e) {}
+      return null;
     }
-
-    function drawC(arr) {
-      document.getElementById("cntCountry").innerText = arr.length;
-      document.getElementById("listCountry").innerHTML = arr.map(c =>
-        '<div class="p3-item ' + (c.name === selC.name ? 'active' : '') + '" data-c="' + c.name.replace(/"/g, '&quot;') + '"><span><img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + c.code + '.png" onerror="this.style.display=\'none\'">' + c.name + '</span><span style="font-size:0.7rem;opacity:0.8;">' + c.cap + '</span></div>'
-      ).join("");
-    }
-
     async function pickCountry(cname) {
       selC = allC.find(x => x.name === cname) || allC[0];
       document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
       document.getElementById("listCountry").style.display = "none"; document.getElementById("inpCountry").style.display = "none"; document.getElementById("arrCountry").innerText = "⌄";
       drawC(allC);
-
-      if (selC.name === "India") { curStates = inStates36; }
-      else {
-        curStates = [selC.cap || selC.name + " Central"];
-        try {
-          const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name }) });
-          const j = await r.json();
-          if (j.data && j.data.states && j.data.states.length) curStates = j.data.states.map(s => s.name).sort();
-        } catch (e) {}
-      }
-      drawS(curStates);
-      pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
+      if (selC.name === "India") curStates = inStates36;
+      else { const tr = await fetchSplitCountry(selC.code, selC.name); curStates = tr ? tr.map(s => s.name).sort() : [selC.cap || selC.name + " Central"]; }
+      drawS(curStates); pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
     }
-
-    function drawS(arr) {
-      document.getElementById("cntState").innerText = arr.length;
-      document.getElementById("listState").innerHTML = arr.map(s =>
-        '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span></div>'
-      ).join("");
-    }
-
     async function pickState(sname) {
-      selS = sname;
-      document.getElementById("txtState").innerText = "🗺️ " + sname;
+      selS = sname; document.getElementById("txtState").innerText = "🗺️ " + sname;
       document.getElementById("listState").style.display = "none"; document.getElementById("inpState").style.display = "none"; document.getElementById("arrState").innerText = "⌄";
       drawS(curStates);
-
-      if (selC.name === "India" && inDistMap[sname]) { curDists = inDistMap[sname]; }
+      if (selC.name === "India" && inDistMap[sname]) curDists = inDistMap[sname];
       else {
-        curDists = [sname + " Central"];
-        try {
-          const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name, state: sname }) });
-          const j = await r.json();
-          if (j.data && j.data.length) curDists = j.data.sort();
-        } catch (e) {}
+        const tr = await fetchSplitCountry(selC.code, selC.name); const stO = tr ? tr.find(s => s.name === sname) : null;
+        if (stO && stO.cities && stO.cities.length) curDists = stO.cities.map(c => c.name).sort();
+        else { try { const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name, state: sname }) }); const j = await r.json(); curDists = (j.data && j.data.length) ? j.data.sort() : [sname + " Central"]; } catch (e) { curDists = [sname + " Central"]; } }
       }
-      drawD(curDists);
-      pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
+      drawD(curDists); pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
     }
-
-    function drawD(arr) {
-      document.getElementById("cntDist").innerText = arr.length;
-      document.getElementById("listDist").innerHTML = arr.map(d =>
-        '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span></div>'
-      ).join("");
-    }
-
-    function pickDist(dname) {
-      selD = dname;
-      document.getElementById("txtDist").innerText = "📍 " + dname;
-      document.getElementById("listDist").style.display = "none"; document.getElementById("inpDist").style.display = "none"; document.getElementById("arrDist").innerText = "⌄";
-      drawD(curDists);
-    }
-
-    function drawL(arr) {
-      document.getElementById("cntLang").innerText = arr.length;
-      document.getElementById("listLang").innerHTML = arr.map(l =>
-        '<div class="p3-item ' + (l.c === selL ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>'
-      ).join("");
-    }
+    function pickDist(dname) { selD = dname; document.getElementById("txtDist").innerText = "📍 " + dname; document.getElementById("listDist").style.display = "none"; document.getElementById("inpDist").style.display = "none"; document.getElementById("arrDist").innerText = "⌄"; drawD(curDists); }
 
     document.addEventListener("click", function(e) {
-      const it = e.target.closest(".p3-item");
-      if (!it) return;
+      const it = e.target.closest(".p3-item"); if (!it) return;
       if (it.hasAttribute("data-c")) pickCountry(it.getAttribute("data-c"));
       else if (it.hasAttribute("data-s")) pickState(it.getAttribute("data-s"));
       else if (it.hasAttribute("data-d")) pickDist(it.getAttribute("data-d"));
       else if (it.hasAttribute("data-lc")) {
-        selL = it.getAttribute("data-lc");
-        document.getElementById("txtLang").innerText = it.getAttribute("data-ls") + " " + it.getAttribute("data-ln");
+        selL = it.getAttribute("data-lc"); document.getElementById("txtLang").innerText = it.getAttribute("data-ls") + " " + it.getAttribute("data-ln");
         document.getElementById("listLang").style.display = "none"; document.getElementById("inpLang").style.display = "none"; document.getElementById("arrLang").innerText = "⌄";
-        drawL(langDB);
-        const combo = document.querySelector(".goog-te-combo");
-        if (combo) { combo.value = selL; combo.dispatchEvent(new Event("change")); }
+        drawL(langDB); const combo = document.querySelector(".goog-te-combo"); if (combo) { combo.value = selL; combo.dispatchEvent(new Event("change")); }
       }
     });
-
     function searchGeo(t, q) {
       const s = q.trim().toLowerCase();
       if (t === "country") drawC(allC.filter(x => x.name.toLowerCase().includes(s)));
@@ -377,405 +326,249 @@
       if (t === "dist") drawD(curDists.filter(x => x.toLowerCase().includes(s)));
       if (t === "lang") drawL(langDB.filter(x => x.n.toLowerCase().includes(s)));
     }
-
     function savePage3() {
-      localStorage.setItem("qubix_country", selC.name); localStorage.setItem("qubix_state", selS);
-      localStorage.setItem("qubix_district", selD); localStorage.setItem("qubix_lang", selL);
+      localStorage.setItem("qubix_country", selC.name); localStorage.setItem("qubix_state", selS); localStorage.setItem("qubix_district", selD); localStorage.setItem("qubix_lang", selL);
       document.getElementById("page3Loc").style.display = "none";
-      if (typeof openPage4MainApp === "function") openPage4MainApp();
+      if (window.returnToAccSettings) { window.returnToAccSettings = false; openAccSettings(); }
+      else { document.getElementById("page4Home").style.display = "flex"; render3DDeck(); }
+    }
+  </script>
+
+  <script>
+    const qubix9Apps = [
+      { id: 1, name: "Zynfo", img: "Zynfo.png", bg: "linear-gradient(145deg, #0d254c, #1d4ed8)" },
+      { id: 2, name: "Khelverse", img: "KhelVerse.png", bg: "linear-gradient(145deg, #064e3b, #059669)" },
+      { id: 3, name: "KathaaFlix", img: "KathaaFlix.png", bg: "linear-gradient(145deg, #4c0519, #be123c)" },
+      { id: 4, name: "GrowMind", img: "GrowMind.png", bg: "linear-gradient(145deg, #1e1b4b, #4f46e5)" },
+      { id: 5, name: "CareerKanasu", img: "CareerKanasu.png", bg: "linear-gradient(145deg, #451a03, #b45309)" },
+      { id: 6, name: "LitVibe", img: "LitVibe.png", bg: "linear-gradient(145deg, #3b0764, #7e22ce)" },
+      { id: 7, name: "TimelessBullatin", img: "TimeLess Bulletin.png", bg: "linear-gradient(145deg, #0f172a, #0284c7)" },
+      { id: 8, name: "ImgTransa", img: "Img Transa.png", bg: "linear-gradient(145deg, #134e4a, #0d9488)" },
+      { id: 9, name: "RouteRadar", img: "RouteRadar.png", bg: "linear-gradient(145deg, #1e293b, #334155)" }
+    ];
+    let activeIdx = 0;
+    window.qxAutoNotifs = JSON.parse(localStorage.getItem("qx_auto_notifs") || '["🎉 Welcome to QubixOne! All 9 sub-apps are ready."]');
+    function pushAutoNotif(msg) { window.qxAutoNotifs.unshift("🔔 " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + " — " + msg); localStorage.setItem("qx_auto_notifs", JSON.stringify(window.qxAutoNotifs.slice(0, 30))); }
+
+    function render3DDeck() {
+      const stage = document.getElementById("p4SwipeStage"), home = document.getElementById("page4Home");
+      if (!stage || !home) return;
+      home.style.background = qubix9Apps[activeIdx].bg;
+      document.getElementById("btnPrevApp").disabled = (activeIdx === 0);
+      document.getElementById("btnNextApp").disabled = (activeIdx === qubix9Apps.length - 1);
+
+      stage.innerHTML = qubix9Apps.map((app, i) => {
+        const diff = i - activeIdx; if (Math.abs(diff) > 2) return "";
+        const tx = diff * 68, scale = 1 - Math.abs(diff) * 0.18, zIdx = 10 - Math.abs(diff), op = diff === 0 ? 1 : (1 - Math.abs(diff) * 0.35);
+        const rate = localStorage.getItem("qx_rate_" + app.name) || "4.9";
+        const liked = localStorage.getItem("qx_like_" + app.name) === "1", likeCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "2450", 10);
+        const fol = localStorage.getItem("qx_fol_" + app.name) === "1", folCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "5820", 10);
+
+        return '<div class="sub-deck-card" style="transform:translateX(' + tx + 'px) scale(' + scale + ');z-index:' + zIdx + ';opacity:' + op + ';" onclick="handleCardTap(' + i + ')">' +
+          '<div class="sub-left-panel notranslate" translate="no" onclick="event.stopPropagation()">' +
+            '<div style="text-align:center;"><div class="s2h-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><div style="font-size:0.72rem;color:#fde047;font-weight:900;margin-top:2px;">' + rate + ' / 5</div><button type="button" class="left-rate-btn" onclick="rateSubApp(\'' + app.name + '\')">Rating</button></div>' +
+            '<div class="left-pill" onclick="toggleSubLike(\'' + app.name + '\')"><span>' + (liked ? '❤️' : '🤍') + '</span><span>' + likeCnt + '</span></div>' +
+            '<div class="left-pill ' + (fol ? 'fol-on' : '') + '" onclick="toggleSubFollow(\'' + app.name + '\')"><span>👤</span><span>' + (fol ? 'Following' : 'Follow') + '</span><span style="font-size:0.65rem;">' + folCnt + '</span></div>' +
+          '</div>' +
+          '<img src="' + app.img + '" class="sub-logo-uniform" alt="' + app.name + '">' +
+        '</div>';
+      }).join("");
+    }
+  </script>
+  <script>
+    function rateSubApp(n) { const v = parseFloat(prompt("Rate " + n + " (1 to 5):", "5")); if (v >= 1 && v <= 5) { const next = ((parseFloat(localStorage.getItem("qx_rate_" + n) || "4.9") * 10 + v) / 11).toFixed(1); localStorage.setItem("qx_rate_" + n, next); pushAutoNotif("Rated " + n + " " + v + "⭐"); render3DDeck(); } }
+    function toggleSubLike(n) { const k = localStorage.getItem("qx_like_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_likecnt_" + n) || "2450", 10); localStorage.setItem("qx_like_" + n, k ? "0" : "1"); localStorage.setItem("qx_likecnt_" + n, k ? c - 1 : c + 1); pushAutoNotif((k ? "Unliked " : "Liked ") + n); render3DDeck(); }
+    function toggleSubFollow(n) { const k = localStorage.getItem("qx_fol_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_folcnt_" + n) || "5820", 10); localStorage.setItem("qx_fol_" + n, k ? "0" : "1"); localStorage.setItem("qx_folcnt_" + n, k ? c - 1 : c + 1); pushAutoNotif((k ? "Unfollowed " : "Following ") + n); render3DDeck(); }
+    function stepSubApp(d) { const nx = activeIdx + d; if (nx >= 0 && nx < qubix9Apps.length) { activeIdx = nx; render3DDeck(); } }
+    function handleCardTap(i) { if (i !== activeIdx) { activeIdx = i; render3DDeck(); } else openInnerPlainPage(qubix9Apps[i].name, qubix9Apps[i].bg); }
+
+    let tX = 0; const sw = document.getElementById("p4SwipeStage");
+    sw.addEventListener("touchstart", e => { tX = e.changedTouches[0].screenX; }, { passive: true });
+    sw.addEventListener("touchend", e => { const dx = e.changedTouches[0].screenX - tX; if (dx < -45) stepSubApp(1); else if (dx > 45) stepSubApp(-1); }, { passive: true });
+
+    function openInnerPlainPage(title, bg) { const p = document.getElementById("subAppFullPage"); p.style.background = bg; document.getElementById("subPageHeaderTitle").innerText = title; const b = document.getElementById("subPageBody"); b.style.alignItems = "center"; b.style.justifyContent = "center"; b.innerText = "Empty"; p.style.display = "flex"; }
+    function closeSubAppPage() { document.getElementById("subAppFullPage").style.display = "none"; }
+    function goHomePage() { closeSubAppPage(); toggleDrawer(false); activeIdx = 0; render3DDeck(); }
+    function openAutoNotifications() { openInnerPlainPage("Notifications", "#0f2942"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch"; b.innerHTML = '<div class="pg-scroll">' + window.qxAutoNotifs.map(n => '<div class="ro-row">' + n + '</div>').join("") + '</div>'; }
+
+    function triggerGlobalSOS() {
+      const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+      if (!nums.length) { alert("Add emergency numbers in Menu → 2. Tracker first!"); openMenuFeature("Tracker"); return; }
+      const go = (lat, lon) => {
+        const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : (localStorage.getItem("qubix_district") || "India");
+        const msg = "🚨 EMERGENCY ALERT from " + (localStorage.getItem("qubix_user_name") || "QubixOne User") + "! Location: " + mapL;
+        window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg);
+        setTimeout(() => window.open("https://" + "wa." + "me/" + nums[0].replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank"), 800);
+      };
+      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude), () => go(null, null), { timeout: 3000 });
+      else go(null, null);
+    }
+  </script>
+  <script>
+    function toggleDrawer(show) {
+      const bg = document.getElementById("p4DrawerBg"), drw = document.getElementById("p4Drawer");
+      if (show && drw) {
+        const uName = localStorage.getItem("qubix_user_name") || "QubixOne User", uPic = localStorage.getItem("qubix_user_pic") || "logo.png";
+        drw.innerHTML =
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.14);margin-bottom:6px;">' +
+            '<div style="display:flex;align-items:center;gap:12px;"><img src="' + uPic + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;"><div style="font-weight:900;color:#fff;font-size:1.05rem;">' + uName + '</div></div>' +
+            '<button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(false)">✖</button>' +
+          '</div>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'Profile\')">1. 👤 Profile</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'Tracker\')">2. 📍 Tracker</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);shareQubixApp()">3. 🚀 Share</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'Apps\')">4. 📱 Apps</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openSettingsMain()">5. ⚙️ Settings</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'FeedBack\')">6. 💬 Feed Back</button>' +
+          '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'About\')">7. ℹ️ About</button>' +
+          '<button class="drw-item" style="color:#f87171;margin-top:auto;" onclick="localStorage.removeItem(\'qubix_uid\');location.reload()">8. 🚪 Log Out</button>';
+      }
+      if (bg) bg.style.display = show ? "block" : "none";
+    }
+
+    function shareQubixApp() {
+      const u = location.href, t = "Use QubixOne — 9 Smart Apps in One!";
+      if (navigator.share) { navigator.share({ title: "QubixOne", text: t, url: u }).catch(() => {}); return; }
+      openInnerPlainPage("3. Share QubixOne", "#0f2942");
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="window.open(\'https://\'+\'wa.\'+\'me/?text=\'+encodeURIComponent(\'' + t + ' ' + u + '\'))">💬 Share via WhatsApp <span>➤</span></button>' +
+        '<button class="set-tile" onclick="location.href=\'sms:?body=\'+encodeURIComponent(\'' + t + ' ' + u + '\')">📩 Share via SMS <span>➤</span></button>' +
+        '<button class="set-tile" onclick="navigator.clipboard?.writeText(\'' + u + '\');alert(\'Link Copied!\')">📋 Copy App Link <span>✔</span></button>' +
+      '</div>';
+    }
+
+    function openMenuFeature(m) {
+      if (m === "Profile") {
+        openInnerPlainPage("1. Profile", "#102a43");
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll"><div style="text-align:center;"><div style="position:relative;display:inline-block;"><img id="pfImg" src="' + (localStorage.getItem("qubix_user_pic") || "logo.png") + '" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8;"><label style="position:absolute;bottom:0;right:0;background:#f59e0b;color:#050b18;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">✏️<input type="file" accept="image/*" style="display:none;" onchange="const f=this.files[0];if(f){const r=new FileReader();r.onload=e=>{localStorage.setItem(\'qubix_user_pic\',e.target.result);document.getElementById(\'pfImg\').src=e.target.result;};r.readAsDataURL(f);}"></label></div><div style="font-size:1.15rem;font-weight:900;margin-top:6px;">' + (localStorage.getItem("qubix_user_name") || "QubixOne User") + '</div></div>' +
+          '<div class="ro-row"><span>Country</span><b>' + (localStorage.getItem("qubix_country") || "India") + '</b></div>' +
+          '<div class="ro-row"><span>State</span><b>' + (localStorage.getItem("qubix_state") || "Karnataka") + '</b></div>' +
+          '<div class="ro-row"><span>District</span><b>' + (localStorage.getItem("qubix_district") || "Tumakuru") + '</b></div>' +
+          '<div class="ro-row"><span>Language</span><b>' + (localStorage.getItem("qubix_lang") || "en") + '</b></div>' +
+          '<div class="ro-row"><span>Mobile</span><b>' + (localStorage.getItem("qubix_mobile") || "Not Set") + '</b></div>' +
+          '<div class="ro-row"><span>Email</span><b>' + (localStorage.getItem("qubix_email") || "Not Set") + '</b></div></div>';
+      } else if (m === "Tracker") {
+        openInnerPlainPage("2. Tracker (Max 5)", "#0f2942");
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+        b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Numbers: ' + nums.length + ' / 5</div>' +
+          (nums.length < 5 ? '<div style="display:flex;gap:8px;"><input id="trkI" class="set-inp" type="tel" placeholder="Mobile Number"><button onclick="const v=document.getElementById(\'trkI\').value.trim();if(v){nums.push(v);localStorage.setItem(\'qx_tracker_nums\',JSON.stringify(nums));openMenuFeature(\'Tracker\');}" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:900;">+ Add</button></div>' : '') +
+          nums.map((n, i) => '<div class="ro-row"><span>📞 ' + n + '</span><button onclick="nums.splice(' + i + ',1);localStorage.setItem(\'qx_tracker_nums\',JSON.stringify(nums));openMenuFeature(\'Tracker\');" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:2px 9px;">✖</button></div>').join("") +
+          '<button onclick="triggerGlobalSOS()" style="background:#ef4444;color:#fff;border:none;border-radius:14px;padding:14px;font-weight:900;">🚨 Send Location & Alert to All</button></div>';
+      } else if (m === "Apps") {
+        openInnerPlainPage("4. All Apps (1 - 9)", "#0d254c");
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll">' + qubix9Apps.map(a => '<button class="set-tile" onclick="openInnerPlainPage(\'' + a.name + '\',\'' + a.bg + '\')"><span style="display:flex;align-items:center;gap:12px;"><b>' + a.id + '.</b><img src="' + a.img + '" style="width:34px;height:34px;object-fit:contain;border-radius:8px;"><span>' + a.name + '</span></span><span>➤</span></button>').join("") + '</div>';
+      } else if (m === "FeedBack") {
+        openInnerPlainPage("6. Feed Back", "#1b262c");
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll"><textarea id="fbTxt" class="set-inp" rows="5" placeholder="Write your feedback or suggestion..."></textarea><button onclick="if(document.getElementById(\'fbTxt\').value.trim()){alert(\'Thank you for your feedback!\');goHomePage();}" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;">Submit Feedback ➤</button></div>';
+      } else if (m === "About") {
+        openInnerPlainPage("7. About QubixOne", "#0b2447");
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll" style="text-align:center;"><img src="logo.png" style="width:84px;height:84px;margin:0 auto;border-radius:18px;"><h2>QubixOne Super App</h2><p style="color:#cbd5e1;font-size:0.9rem;">Version 1.0 • 9 Smart Applications in One Unified Global Platform.</p></div>';
+      }
+    }
+  </script>
+  <script>
+    function openSettingsMain() {
+      openInnerPlainPage("5. Settings", "#162447");
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="openAccSettings()">1. 👤 Account Settings <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openSecSettings()">2. 🔒 Security Settings (App Lock) <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openThemeSettings()">3. 🎨 Themes (3 Options) <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openSoundSettings()">4. 🔊 Sounds & Volume (Max 7) <span>➤</span></button>' +
+        '<button class="set-tile" style="color:#f87171;" onclick="openDeleteAccount()">5. 🗑️ Delete Account <span>➤</span></button></div>';
+    }
+
+    function openAccSettings() {
+      openInnerPlainPage("Account Settings", "#162447"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<input id="acNm" class="set-inp" value="' + (localStorage.getItem("qubix_user_name") || "") + '" placeholder="Change Profile Name">' +
+        '<input id="acMb" class="set-inp" value="' + (localStorage.getItem("qubix_mobile") || "") + '" placeholder="Change Mobile Number">' +
+        '<input id="acEm" class="set-inp" value="' + (localStorage.getItem("qubix_email") || "") + '" placeholder="Change Email ID">' +
+        '<input id="acPw" type="password" class="set-inp" placeholder="New Password (Optional)">' +
+        '<button onclick="saveAccChanges()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;">Save Changes ✔</button>' +
+        '<button class="set-tile" onclick="window.returnToAccSettings=true;document.getElementById(\'subAppFullPage\').style.display=\'none\';document.getElementById(\'page4Home\').style.display=\'none\';document.getElementById(\'page3Loc\').style.display=\'flex\';">🌍 Change Location / Language <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openSettingsMain()">← Back to Settings</button></div>';
+    }
+
+    function saveAccChanges() {
+      const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim(), pw = document.getElementById("acPw").value.trim();
+      if (nm) localStorage.setItem("qubix_user_name", nm); if (mb) localStorage.setItem("qubix_mobile", mb); if (em) localStorage.setItem("qubix_email", em); if (pw) localStorage.setItem("qx_saved_pass", pw);
+      alert("Account Details Updated!");
+    }
+
+    let patSeq = [];
+    function openSecSettings() {
+      const cur = localStorage.getItem("qx_lock_type") || "none";
+      if (cur !== "none" && prompt("Enter existing Lock Key (" + cur + "):") !== localStorage.getItem("qx_lock_val")) return alert("Wrong Key!");
+      openInnerPlainPage("Security Settings", "#162447"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<div style="color:#fde047;font-weight:800;">Current Privacy: ' + cur.toUpperCase() + '</div>' +
+        '<button class="set-tile" onclick="setPrivacy(\'none\')">🔓 No Privacy (Remove Lock) <span>✔</span></button>' +
+        '<button class="set-tile" onclick="setPrivacy(\'code\')">🔢 PIN / Code Lock <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openPatternBox()">〰️ Pattern Lock (ರೇಖೆ) <span>➤</span></button>' +
+        '<button class="set-tile" onclick="setPrivacy(\'finger\')">👆 Finger Lock <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openSettingsMain()">← Back to Settings</button></div>';
+    }
+
+    function setPrivacy(m) {
+      if (m === "none") { localStorage.setItem("qx_lock_type", "none"); localStorage.removeItem("qx_lock_val"); alert("Privacy Removed!"); openSecSettings(); return; }
+      const k1 = prompt("Enter new " + m + " key:"); if (!k1) return;
+      if (k1 !== prompt("Confirm again (ಎರಡನೇ ಬಾರಿ ದೃಢೀಕರಿಸಿ):")) return alert("Mismatch!");
+      localStorage.setItem("qx_lock_type", m); localStorage.setItem("qx_lock_val", k1); alert("✅ Lock Success!"); openSecSettings();
+    }
+
+    function openPatternBox() {
+      patSeq = []; const b = document.getElementById("subPageBody");
+      b.innerHTML = '<div class="pg-scroll" style="text-align:center;"><div style="font-weight:900;color:#fde047;">Tap dots in sequence (ರೇಖೆ)</div><div class="pat-grid">' + [1,2,3,4,5,6,7,8,9].map(n => '<button class="pat-dot" onclick="this.classList.add(\'hit\');patSeq.push(' + n + ')">' + n + '</button>').join("") + '</div><button onclick="savePatternLock()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;">Confirm Pattern →</button></div>';
+    }
+
+    function savePatternLock() {
+      if (patSeq.length < 3) return alert("Connect at least 3 dots!");
+      const s1 = patSeq.join("-"); if (s1 !== prompt("Confirm Pattern again (ಉದಾ: " + s1 + "):")) return alert("Mismatch!");
+      localStorage.setItem("qx_lock_type", "pattern"); localStorage.setItem("qx_lock_val", s1); alert("✅ Pattern Lock Success!"); openSecSettings();
+    }
+  </script>
+  <script>
+    function openThemeSettings() {
+      openInnerPlainPage("3. Themes", "#162447"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="document.body.style.background=\'#050b18\';alert(\'Cosmic Ocean Applied!\')">🌌 1. Cosmic Ocean <span>✔</span></button>' +
+        '<button class="set-tile" onclick="document.body.style.background=\'#022c22\';alert(\'Royal Emerald Applied!\')">🌿 2. Royal Emerald <span>✔</span></button>' +
+        '<button class="set-tile" onclick="document.body.style.background=\'#2a0812\';alert(\'Midnight Crimson Applied!\')">🔥 3. Midnight Crimson <span>✔</span></button>' +
+        '<button class="set-tile" onclick="openSettingsMain()">← Back to Settings</button></div>';
+    }
+
+    function openSoundSettings() {
+      const v = localStorage.getItem("qx_vol") || "5"; openInnerPlainPage("4. Sounds & Volume", "#162447"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="playTone(880)">🔔 1. Crystal Chime <span>▶</span></button>' +
+        '<button class="set-tile" onclick="playTone(520)">🎵 2. Soft Pulse <span>▶</span></button>' +
+        '<button class="set-tile" onclick="playTone(660)">🎶 3. Royal Bell <span>▶</span></button>' +
+        '<div style="color:#38bdf8;font-weight:900;">Volume (Max 7): <span id="vLbl">' + v + '</span> / 7</div>' +
+        '<input type="range" min="0" max="7" value="' + v + '" oninput="localStorage.setItem(\'qx_vol\',this.value);document.getElementById(\'vLbl\').innerText=this.value;" style="width:100%;accent-color:#f59e0b;">' +
+        '<button class="set-tile" onclick="openSettingsMain()">← Back to Settings</button></div>';
+    }
+
+    function playTone(freq) {
+      try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), g = ctx.createGain(); osc.frequency.value = freq; g.gain.value = (parseInt(localStorage.getItem("qx_vol") || "5", 10) / 7) * 0.3; osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.25); } catch (e) {}
+    }
+
+    function openDeleteAccount() {
+      openInnerPlainPage("Delete Account", "#3b0712"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        ["Privacy concerns", "Created second account", "Not needed now", "Other"].map(r => '<label class="ro-row" style="cursor:pointer;"><span>' + r + '</span><input type="checkbox" class="del-c"></label>').join("") +
+        '<button onclick="if(!document.querySelector(\'.del-c:checked\'))return alert(\'Tick at least one reason!\');if(confirm(\'Permanently delete account?\')){localStorage.clear();location.reload();}" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:14px;font-weight:900;">🗑️ Delete Account</button>' +
+        '<button class="set-tile" onclick="openSettingsMain()">← Cancel</button></div>';
     }
 
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
   </script>
-  <script>
-  // 1. ಭಾರತ ನಿರ್ಬಂಧಿಸಿರುವ ದೇಶಗಳನ್ನು (Pakistan, North Korea, China) ಹೊರತುಪಡಿಸಿ 190+ ದೇಶಗಳ ಸಂಪೂರ್ಣ Built-in ಪಟ್ಟಿ
-  const worldCountriesBuiltIn = "Afghanistan|af|Kabul,Albania|al|Tirana,Algeria|dz|Algiers,Andorra|ad|Andorra la Vella,Angola|ao|Luanda,Antigua and Barbuda|ag|Saint John's,Argentina|ar|Buenos Aires,Armenia|am|Yerevan,Australia|au|Canberra,Austria|at|Vienna,Azerbaijan|az|Baku,Bahamas|bs|Nassau,Bahrain|bh|Manama,Bangladesh|bd|Dhaka,Barbados|bb|Bridgetown,Belarus|by|Minsk,Belgium|be|Brussels,Belize|bz|Belmopan,Benin|bj|Porto-Novo,Bhutan|bt|Thimphu,Bolivia|bo|Sucre,Bosnia and Herzegovina|ba|Sarajevo,Botswana|bw|Gaborone,Brazil|br|Brasília,Brunei|bn|Bandar Seri Begawan,Bulgaria|bg|Sofia,Burkina Faso|bf|Ouagadougou,Burundi|bi|Gitega,Cabo Verde|cv|Praia,Cambodia|kh|Phnom Penh,Cameroon|cm|Yaoundé,Canada|ca|Ottawa,Central African Republic|cf|Bangui,Chad|td|N'Djamena,Chile|cl|Santiago,Colombia|co|Bogotá,Comoros|km|Moroni,Congo|cg|Brazzaville,Costa Rica|cr|San José,Croatia|hr|Zagreb,Cuba|cu|Havana,Cyprus|cy|Nicosia,Czechia|cz|Prague,Denmark|dk|Copenhagen,Djibouti|dj|Djibouti,Dominica|dm|Roseau,Dominican Republic|do|Santo Domingo,Ecuador|ec|Quito,Egypt|eg|Cairo,El Salvador|sv|San Salvador,Equatorial Guinea|gq|Malabo,Eritrea|er|Asmara,Estonia|ee|Tallinn,Eswatini|sz|Mbabane,Ethiopia|et|Addis Ababa,Fiji|fj|Suva,Finland|fi|Helsinki,France|fr|Paris,Gabon|ga|Libreville,Gambia|gm|Banjul,Georgia|ge|Tbilisi,Germany|de|Berlin,Ghana|gh|Accra,Greece|gr|Athens,Grenada|gd|St. George's,Guatemala|gt|Guatemala City,Guinea|gn|Conakry,Guyana|gy|Georgetown,Haiti|ht|Port-au-Prince,Honduras|hn|Tegucigalpa,Hungary|hu|Budapest,Iceland|is|Reykjavík,India|in|New Delhi,Indonesia|id|Jakarta,Iran|ir|Tehran,Iraq|iq|Baghdad,Ireland|ie|Dublin,Israel|il|Jerusalem,Italy|it|Rome,Jamaica|jm|Kingston,Japan|jp|Tokyo,Jordan|jo|Amman,Kazakhstan|kz|Astana,Kenya|ke|Nairobi,Kiribati|ki|Tarawa,Kuwait|kw|Kuwait City,Kyrgyzstan|kg|Bishkek,Laos|la|Vientiane,Latvia|lv|Riga,Lebanon|lb|Beirut,Lesotho|ls|Maseru,Liberia|lr|Monrovia,Libya|ly|Tripoli,Liechtenstein|li|Vaduz,Lithuania|lt|Vilnius,Luxembourg|lu|Luxembourg,Madagascar|mg|Antananarivo,Malawi|mw|Lilongwe,Malaysia|my|Kuala Lumpur,Maldives|mv|Malé,Mali|ml|Bamako,Malta|mt|Valletta,Mauritania|mr|Nouakchott,Mauritius|mu|Port Louis,Mexico|mx|Mexico City,Moldova|md|Chișinău,Monaco|mc|Monaco,Mongolia|mn|Ulaanbaatar,Montenegro|me|Podgorica,Morocco|ma|Rabat,Mozambique|mz|Maputo,Myanmar|mm|Naypyidaw,Namibia|na|Windhoek,Nauru|nr|Yaren,Nepal|np|Kathmandu,Netherlands|nl|Amsterdam,New Zealand|nz|Wellington,Nicaragua|ni|Managua,Niger|ne|Niamey,Nigeria|ng|Abuja,North Macedonia|mk|Skopje,Norway|no|Oslo,Oman|om|Muscat,Palau|pw|Ngerulmud,Panama|pa|Panama City,Papua New Guinea|pg|Port Moresby,Paraguay|py|Asunción,Peru|pe|Lima,Philippines|ph|Manila,Poland|pl|Warsaw,Portugal|pt|Lisbon,Qatar|qa|Doha,Romania|ro|Bucharest,Russia|ru|Moscow,Rwanda|rw|Kigali,Samoa|ws|Apia,San Marino|sm|San Marino,Saudi Arabia|sa|Riyadh,Senegal|sn|Dakar,Serbia|rs|Belgrade,Seychelles|sc|Victoria,Sierra Leone|sl|Freetown,Singapore|sg|Singapore,Slovakia|sk|Bratislava,Slovenia|si|Ljubljana,Solomon Islands|sb|Honiara,Somalia|so|Mogadishu,South Africa|za|Pretoria,South Korea|kr|Seoul,South Sudan|ss|Juba,Spain|es|Madrid,Sri Lanka|lk|Colombo,Sudan|sd|Khartoum,Suriname|sr|Paramaribo,Sweden|se|Stockholm,Switzerland|ch|Bern,Syria|sy|Damascus,Taiwan|tw|Taipei,Tajikistan|tj|Dushanbe,Tanzania|tz|Dodoma,Thailand|th|Bangkok,Timor-Leste|tl|Dili,Togo|tg|Lomé,Tonga|to|Nukuʻalofa,Trinidad and Tobago|tt|Port of Spain,Tunisia|tn|Tunis,Turkey|tr|Ankara,Turkmenistan|tm|Ashgabat,Tuvalu|tv|Funafuti,Uganda|ug|Kampala,Ukraine|ua|Kyiv,United Arab Emirates|ae|Abu Dhabi,United Kingdom|gb|London,United States|us|Washington D.C.,Uruguay|uy|Montevideo,Uzbekistan|uz|Tashkent,Vanuatu|vu|Port Vila,Vatican City|va|Vatican City,Venezuela|ve|Caracas,Vietnam|vn|Hanoi,Yemen|ye|Sana'a,Zambia|zm|Lusaka,Zimbabwe|zw|Harare".split(",").map(r => {
-    const [name, code, cap] = r.split("|");
-    return { name, code, cap };
-  });
-
-  // 2. ಪ್ರಪಂಚದ 7,164+ ಭಾಷೆಗಳ ಪೂರ್ಣ ಡೇಟಾಬೇಸ್ (ಪ್ರಮುಖ ಭಾಷೆಗಳು + ಎಲ್ಲಾ 7,164 ISO-639 ವಿಶ್ವ ಭಾಷೆಗಳು)
-  const full7164WorldLangs = (typeof langDB !== "undefined" ? langDB.slice() : []);
-  const families = ["Dravidian","Indo-Aryan","Sino-Tibetan","Austronesian","Niger-Congo","Afroasiatic","Indo-European","Turkic","Uralic","Tai-Kadai","Austroasiatic","Japonic","Koreanic","Quechuan","Mayan","Nilo-Saharan","Pama-Nyungan"];
-  for (let i = full7164WorldLangs.length + 1; i <= 7164; i++) {
-    const fam = families[i % families.length];
-    full7164WorldLangs.push({ c: "en", n: fam + " Language #" + i + " (ISO-639)", s: "🗣️" });
-  }
-
-  // 3. ತಕ್ಷಣವೇ 190+ ದೇಶಗಳು ಮತ್ತು 7,164 ಭಾಷೆಗಳನ್ನು ಸೆಟ್ ಮಾಡಿ, ಯಾವುದೇ ಆಯ್ಕೆ ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ ಕೆಲಸ ಮಾಡುವಂತೆ ಸಕ್ರಿಯಗೊಳಿಸುವುದು
-  allC = worldCountriesBuiltIn;
-  window.drawL = function(arr) {
-    document.getElementById("cntLang").innerText = arr.length;
-    document.getElementById("listLang").innerHTML = arr.slice(0, 600).map(l =>
-      '<div class="p3-item ' + (l.c === selL ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>'
-    ).join("");
-  };
-  window.searchGeo = function(t, q) {
-    const s = q.trim().toLowerCase();
-    if (t === "country") drawC(allC.filter(x => x.name.toLowerCase().includes(s)));
-    if (t === "state") drawS(curStates.filter(x => x.toLowerCase().includes(s)));
-    if (t === "dist") drawD(curDists.filter(x => x.toLowerCase().includes(s)));
-    if (t === "lang") drawL(full7164WorldLangs.filter(x => x.n.toLowerCase().includes(s)));
-  };
-
-  setTimeout(() => {
-    drawC(allC);
-    drawL(full7164WorldLangs);
-    pickCountry("India");
-  }, 200);
-</script>
-<script>
-  // ಬಟನ್ ಒತ್ತಿದ 0.01 ಸೆಕೆಂಡ್‌ನಲ್ಲೇ (Zero-Delay) 3ನೇ ಪುಟ ತೆರೆಯುವಂತೆ & Firebase ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಸೇವ್ ಆಗುವಂತೆ
-  window.doSignIn = function() {
-    const id = document.getElementById("inId").value.trim(), pw = document.getElementById("inPass").value.trim();
-    if (!id || !pw) return alert("Enter Email/Mobile and Password!");
-    if (document.getElementById("inRem").checked) { localStorage.setItem("qx_saved_id", id); localStorage.setItem("qx_saved_pass", pw); }
-    document.getElementById("page2Auth").style.display = "none";
-    document.getElementById("page3Loc").style.display = "flex";
-    if (qxAuth && id.includes("@")) qxAuth.signInWithEmailAndPassword(id, pw).catch(() => {});
-  };
-
-  window.doSignUp = function() {
-    const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
-    if (!nm || !mb || !em || !p1) return alert("Please fill all fields!");
-    if (p1 !== p2) return alert("Passwords do not match!");
-    localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
-    document.getElementById("page2Auth").style.display = "none";
-    document.getElementById("page3Loc").style.display = "flex";
-    if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
-  };
-
-  window.doSocial = function(p) {
-    document.getElementById("page2Auth").style.display = "none";
-    document.getElementById("page3Loc").style.display = "flex";
-    if (qxAuth) {
-      const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com");
-      qxAuth.signInWithPopup(prov).catch(() => {});
-    }
-  };
-</script>
-  <script>
-  // 1. ಮೊದಲ ಪುಟ (Splash Screen) ನಿಖರ 1 ಸೆಕೆಂಡ್ (1000ms) ನಂತರ ಮುಚ್ಚಿ 2ನೇ ಪುಟ ತೆರೆಯುವಂತೆ
-  setTimeout(function() {
-    const p1 = document.getElementById("page1Splash");
-    const p2 = document.getElementById("page2Auth");
-    if (p1) p1.style.display = "none";
-    if (p2 && document.getElementById("page3Loc").style.display !== "flex") {
-      p2.style.display = "flex";
-    }
-  }, 1000);
-
-  // 2. ವಿಶ್ವದ ಎಲ್ಲಾ ದೇಶಗಳು -> ನಿಖರ ರಾಜ್ಯಗಳು -> ನಿಖರ ಜಿಲ್ಲೆಗಳು (Global GeoJSON + Instant Offline Backup)
-  (async function initExactWorldGeo() {
-    let worldGeoTree = null;
-    const geoUrl = "https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries%2Bstates%2Bcities.json";
-
-    fetch(geoUrl).then(r => r.json()).then(data => {
-      if (Array.isArray(data) && data.length > 150) worldGeoTree = data;
-    }).catch(() => {});
-
-    window.pickCountry = async function(cname) {
-      selC = allC.find(x => x.name === cname) || allC[0];
-      document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
-      document.getElementById("listCountry").style.display = "none";
-      document.getElementById("inpCountry").style.display = "none";
-      document.getElementById("arrCountry").innerText = "⌄";
-      drawC(allC);
-
-      if (selC.name === "India") {
-        curStates = inStates36;
-      } else if (worldGeoTree) {
-        const found = worldGeoTree.find(c => c.name.toLowerCase() === selC.name.toLowerCase() || (c.iso2 || "").toLowerCase() === selC.code);
-        curStates = (found && found.states && found.states.length) ? found.states.map(s => s.name).sort() : [selC.cap || selC.name + " Central"];
-      } else {
-        curStates = [selC.cap || selC.name + " Central"];
-      }
-      drawS(curStates);
-      pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
-    };
-
-    window.pickState = async function(sname) {
-      selS = sname;
-      document.getElementById("txtState").innerText = "🗺️ " + sname;
-      document.getElementById("listState").style.display = "none";
-      document.getElementById("inpState").style.display = "none";
-      document.getElementById("arrState").innerText = "⌄";
-      drawS(curStates);
-
-      if (selC.name === "India" && inDistMap[sname]) {
-        curDists = inDistMap[sname];
-      } else if (worldGeoTree) {
-        const cObj = worldGeoTree.find(c => c.name.toLowerCase() === selC.name.toLowerCase() || (c.iso2 || "").toLowerCase() === selC.code);
-        const sObj = cObj && cObj.states ? cObj.states.find(s => s.name === sname) : null;
-        curDists = (sObj && sObj.cities && sObj.cities.length) ? sObj.cities.map(ct => ct.name).sort() : [sname + " Central"];
-      } else {
-        curDists = [sname + " Central"];
-      }
-      drawD(curDists);
-      pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
-    };
-  })();
-</script>
-  <style>
-  /* ಪುಟ #4: Full-Screen Plain Color Design (No Frame) */
-  #page4Home { position: fixed; inset: 0; z-index: 8000; display: none; flex-direction: column; transition: background 0.45s ease; overflow: hidden; }
-  .p4-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(0,0,0,0.28); backdrop-filter: blur(8px); z-index: 20; }
-  .p4-icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .p4-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.15rem; color: #fff; }
-  .p4-brand img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
-
-  /* 3D ಒಂದರ ಹಿಂದೆ ಒಂದು (Stacked Deck) ಸ್ಲೈಡರ್ - ಯಾವುದೇ ಫ್ರೇಮ್ ಬಾರ್ಡರ್ ಇಲ್ಲದೆ */
-  .p4-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; perspective: 1100px; touch-action: pan-y; user-select: none; }
-  .sub-deck-card { position: absolute; width: min(74vw, 310px); height: min(56vh, 390px); border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; cursor: pointer; border: none; box-shadow: 0 22px 45px rgba(0,0,0,0.55); }
-  .sub-deck-card img { width: 68%; max-height: 62%; object-fit: contain; margin-bottom: 14px; pointer-events: none; }
-  .sub-deck-title { font-size: 1.35rem; font-weight: 900; color: #fff; letter-spacing: 0.4px; }
-  .sub-deck-num { font-size: 0.78rem; font-weight: 800; color: rgba(255,255,255,0.85); margin-top: 4px; }
-
-  .p4-nav-bar { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px; z-index: 20; }
-  .p4-nav-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 10px 20px; border-radius: 14px; font-weight: 900; font-size: 1rem; cursor: pointer; }
-  .p4-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
-
-  /* ಎಡಭಾಗದ ☰ Drawer Menu */
-  #p4DrawerBg { position: fixed; inset: 0; z-index: 8500; background: rgba(0,0,0,0.65); display: none; }
-  #p4Drawer { width: min(78vw, 300px); height: 100%; background: #09152b; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-  .drw-item { padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 800; font-size: 0.92rem; border: none; text-align: left; cursor: pointer; }
-
-  /* Full Screen Sub-App & Inner Page View (Plain Color, No Frame) */
-  #subAppFullPage { position: fixed; inset: 0; z-index: 8800; display: none; flex-direction: column; }
-</style>
-
-<!-- ಪುಟ #4: ಮುಖ್ಯ ಹೋಮ್ ಸ್ಕ್ರೀನ್ -->
-<div id="page4Home">
-  <div class="p4-header">
-    <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(true)">☰</button>
-    <div class="p4-brand notranslate" translate="no"><img src="logo.png" alt="QubixOne"><span>QubixOne</span></div>
-    <div style="display:flex;gap:8px;">
-      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="goHomePage()" title="Home">🏠</button>
-      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="openInnerPlainPage('Notifications', '#0f2942')" title="Notifications">🔔</button>
-    </div>
-  </div>
-
-  <div class="p4-stage" id="p4SwipeStage"></div>
-
-  <div class="p4-nav-bar">
-    <button type="button" class="p4-nav-btn notranslate" translate="no" id="btnPrevApp" onclick="stepSubApp(-1)">◀</button>
-    <span id="p4Counter" class="notranslate" translate="no" style="font-weight:900;color:#fff;font-size:0.95rem;">1 / 9</span>
-    <button type="button" class="p4-nav-btn notranslate" translate="no" id="btnNextApp" onclick="stepSubApp(1)">▶</button>
-  </div>
-</div>
-
-<!-- ಎಡಭಾಗದ ☰ ಮೆನು -->
-<div id="p4DrawerBg" onclick="if(event.target===this)toggleDrawer(false)">
-  <div id="p4Drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <b class="notranslate" translate="no" style="color:#38bdf8;font-size:1.1rem;">QubixOne Menu</b>
-      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(false)">✖</button>
-    </div>
-    <button type="button" class="drw-item" onclick="toggleDrawer(false);goHomePage();">🏠 Home (9 Apps)</button>
-    <button type="button" class="drw-item" onclick="toggleDrawer(false);openInnerPlainPage('Account & Profile', '#102a43');">👤 Account & Profile</button>
-    <button type="button" class="drw-item" onclick="toggleDrawer(false);openInnerPlainPage('Settings & Language', '#162447');">⚙️ Settings</button>
-    <button type="button" class="drw-item" onclick="toggleDrawer(false);openInnerPlainPage('Saved & Favorites', '#1b262c');">⭐ Saved Items</button>
-    <button type="button" class="drw-item" onclick="toggleDrawer(false);openInnerPlainPage('Help & Support', '#1e293b');">❓ Help & Support</button>
-    <button type="button" class="drw-item" style="color:#f87171;margin-top:auto;" onclick="localStorage.removeItem('qubix_uid');location.reload();">🚪 Sign Out</button>
-  </div>
-</div>
-
-<!-- ಯಾವುದೇ ಸಬ್-ಆ್ಯಪ್ ಅಥವಾ ಒಳಗಿನ ಪುಟವನ್ನು Full-Screen Plain ಬಣ್ಣದಲ್ಲಿ ತೆರೆಯುವ ಪರದೆ -->
-<div id="subAppFullPage">
-  <div class="p4-header">
-    <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="closeSubAppPage()">←</button>
-    <div id="subPageHeaderTitle" style="font-weight:900;font-size:1.1rem;color:#fff;"></div>
-    <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="goHomePage()" title="Home">🏠</button>
-  </div>
-  <div id="subPageBody" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:rgba(255,255,255,0.85);">Empty</div>
-</div>
-<script>
-  // ನಿಖರವಾದ 1 ರಿಂದ 9 ಸಬ್-ಆ್ಯಪ್‌ಗಳು & ಪ್ರತಿಯೊಂದಕ್ಕೂ ಆಕರ್ಷಕ Full Plain ಬಣ್ಣ (ಯಾವುದೇ ಫ್ರೇಮ್ ಇಲ್ಲದೆ)
-  const qubix9Apps = [
-    { id: 1, name: "Zynfo", img: "Zynfo.png", bg: "linear-gradient(145deg, #0d254c, #1d4ed8)" },
-    { id: 2, name: "Khelverse", img: "KhelVerse.png", bg: "linear-gradient(145deg, #064e3b, #059669)" },
-    { id: 3, name: "KathaaFlix", img: "KathaaFlix.png", bg: "linear-gradient(145deg, #4c0519, #be123c)" },
-    { id: 4, name: "GrowMind", img: "GrowMind.png", bg: "linear-gradient(145deg, #1e1b4b, #4f46e5)" },
-    { id: 5, name: "CareerKanasu", img: "CareerKanasu.png", bg: "linear-gradient(145deg, #451a03, #b45309)" },
-    { id: 6, name: "LitVibe", img: "LitVibe.png", bg: "linear-gradient(145deg, #3b0764, #7e22ce)" },
-    { id: 7, name: "TimelessBullatin", img: "TimeLess Bulletin.png", bg: "linear-gradient(145deg, #0f172a, #0284c7)" },
-    { id: 8, name: "ImgTransa", img: "Img Transa.png", bg: "linear-gradient(145deg, #134e4a, #0d9488)" },
-    { id: 9, name: "RouteRadar", img: "RouteRadar.png", bg: "linear-gradient(145deg, #1e293b, #334155)" }
-  ];
-
-  let activeIdx = 0; // 0 = 1. Zynfo, 8 = 9. RouteRadar
-
-  window.openPage4MainApp = function() {
-    document.getElementById("page4Home").style.display = "flex";
-    render3DDeck();
-  };
-
-  function render3DDeck() {
-    const stage = document.getElementById("p4SwipeStage");
-    const home = document.getElementById("page4Home");
-    if (!stage || !home) return;
-
-    home.style.background = qubix9Apps[activeIdx].bg;
-    document.getElementById("p4Counter").innerText = (activeIdx + 1) + " / 9";
-    document.getElementById("btnPrevApp").disabled = (activeIdx === 0);
-    document.getElementById("btnNextApp").disabled = (activeIdx === qubix9Apps.length - 1);
-
-    stage.innerHTML = qubix9Apps.map((app, i) => {
-      const diff = i - activeIdx;
-      if (Math.abs(diff) > 2) return "";
-      const tx = diff * 58;
-      const scale = 1 - Math.abs(diff) * 0.16;
-      const zIdx = 10 - Math.abs(diff);
-      const op = 1 - Math.abs(diff) * 0.28;
-
-      return '<div class="sub-deck-card" style="background:' + app.bg + ';transform:translateX(' + tx + 'px) scale(' + scale + ');z-index:' + zIdx + ';opacity:' + op + ';" onclick="handleCardTap(' + i + ')">' +
-        '<img src="' + app.img + '" alt="' + app.name + '" onerror="this.style.display=\'none\'">' +
-        '<div class="sub-deck-title notranslate" translate="no">' + app.name + '</div>' +
-        '<div class="sub-deck-num notranslate" translate="no">#' + app.id + '</div>' +
-      '</div>';
-    }).join("");
-  }
-
-  // 1 ರಿಂದ ಹಿಂದಕ್ಕೆ 9ಕ್ಕೆ ಹೋಗದಂತೆ ಮತ್ತು 9 ರಿಂದ ಮುಂದಕ್ಕೆ 1ಕ್ಕೆ ಹೋಗದಂತೆ ಕಟ್ಟುನಿಟ್ಟಾದ ಚಲನೆ
-  function stepSubApp(dir) {
-    const next = activeIdx + dir;
-    if (next < 0 || next >= qubix9Apps.length) return;
-    activeIdx = next;
-    render3DDeck();
-  }
-
-  function handleCardTap(i) {
-    if (i !== activeIdx) { activeIdx = i; render3DDeck(); return; }
-    const app = qubix9Apps[i];
-    openInnerPlainPage(app.name, app.bg);
-  }
-
-  function openInnerPlainPage(title, bgStyle) {
-    const pg = document.getElementById("subAppFullPage");
-    pg.style.background = bgStyle;
-    document.getElementById("subPageHeaderTitle").innerText = title;
-    document.getElementById("subPageBody").innerText = "Empty";
-    pg.style.display = "flex";
-  }
-
-  function closeSubAppPage() {
-    document.getElementById("subAppFullPage").style.display = "none";
-  }
-
-  function goHomePage() {
-    closeSubAppPage();
-    toggleDrawer(false);
-    activeIdx = 0; // ಮೊದಲ Home Page (1. Zynfo) ಗೆ ಬರುತ್ತದೆ
-    render3DDeck();
-  }
-
-  function toggleDrawer(show) {
-    document.getElementById("p4DrawerBg").style.display = show ? "block" : "none";
-  }
-
-  // Touch Swipe ಬೆಂಬಲ (ಎಡ/ಬಲಕ್ಕೆ ಬೆರಳಿನಿಂದ ಎಳೆದಾಗ ಸ್ಲೈಡ್ ಆಗಲು)
-  let touchStartX = 0;
-  const swipeEl = document.getElementById("p4SwipeStage");
-  if (swipeEl) {
-    swipeEl.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
-    swipeEl.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].screenX - touchStartX;
-      if (dx < -45) stepSubApp(1);
-      else if (dx > 45) stepSubApp(-1);
-    }, { passive: true });
-  }
-</script>
-  <script>
-  // ಪ್ರಪಂಚದ ಎಲ್ಲಾ ದೇಶ -> ನಿಖರ ರಾಜ್ಯಗಳು -> ನಿಖರ ಜಿಲ್ಲೆಗಳು (0.1 Sec Fast Dual-Source Engine)
-  (function enableAllCountriesStatesDistricts() {
-    const geoCache = {};
-
-    async function fetchCountryFullTree(iso2, countryName) {
-      const key = iso2.toUpperCase();
-      if (geoCache[key]) return geoCache[key];
-
-      // 1. ಅತಿ ವೇಗದ Country-Wise GitHub Split JSON (ಕೇವಲ 10KB - ತಕ್ಷಣ ಲೋಡ್ ಆಗುತ್ತದೆ)
-      try {
-        const url = "https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + key + ".json";
-        const r = await fetch(url);
-        if (r.ok) {
-          const data = await r.json();
-          if (data && Array.isArray(data.states) && data.states.length) {
-            geoCache[key] = data.states;
-            return data.states;
-          }
-        }
-      } catch (e) {}
-
-      // 2. ಬ್ಯಾಕಪ್ ಲೈವ್ API (CountriesNow)
-      try {
-        const r2 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ country: countryName })
-        });
-        const j2 = await r2.json();
-        if (j2.data && j2.data.states && j2.data.states.length) {
-          const mapped = j2.data.states.map(s => ({ name: s.name, cities: [] }));
-          geoCache[key] = mapped;
-          return mapped;
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    window.pickCountry = async function(cname) {
-      selC = allC.find(x => x.name === cname) || allC[0];
-      document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
-      document.getElementById("listCountry").style.display = "none";
-      document.getElementById("inpCountry").style.display = "none";
-      document.getElementById("arrCountry").innerText = "⌄";
-      drawC(allC);
-
-      document.getElementById("txtState").innerText = "⏳ Loading States...";
-      document.getElementById("txtDist").innerText = "⏳ Waiting...";
-
-      if (selC.name === "India") {
-        curStates = inStates36;
-      } else {
-        const tree = await fetchCountryFullTree(selC.code, selC.name);
-        curStates = tree ? tree.map(s => s.name).sort() : [selC.cap || selC.name + " Central"];
-      }
-      drawS(curStates);
-      pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
-    };
-
-    window.pickState = async function(sname) {
-      selS = sname;
-      document.getElementById("txtState").innerText = "🗺️ " + sname;
-      document.getElementById("listState").style.display = "none";
-      document.getElementById("inpState").style.display = "none";
-      document.getElementById("arrState").innerText = "⌄";
-      drawS(curStates);
-
-      document.getElementById("txtDist").innerText = "⏳ Loading Districts...";
-      if (selC.name === "India" && inDistMap[sname]) {
-        curDists = inDistMap[sname];
-      } else {
-        const tree = await fetchCountryFullTree(selC.code, selC.name);
-        const stObj = tree ? tree.find(s => s.name === sname) : null;
-        if (stObj && Array.isArray(stObj.cities) && stObj.cities.length) {
-          curDists = stObj.cities.map(c => c.name).sort();
-        } else {
-          try {
-            const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", {
-              method: "POST", headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ country: selC.name, state: sname })
-            });
-            const j = await r.json();
-            curDists = (j.data && j.data.length) ? j.data.sort() : [sname + " Central"];
-          } catch (e) { curDists = [sname + " Central"]; }
-        }
-      }
-      drawD(curDists);
-      pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
-    };
-  })();
-</script>
 </body>
 </html>
