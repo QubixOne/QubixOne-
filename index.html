@@ -455,5 +455,67 @@
     }
   };
 </script>
+  <script>
+  // 1. ಮೊದಲ ಪುಟ (Splash Screen) ನಿಖರ 1 ಸೆಕೆಂಡ್ (1000ms) ನಂತರ ಮುಚ್ಚಿ 2ನೇ ಪುಟ ತೆರೆಯುವಂತೆ
+  setTimeout(function() {
+    const p1 = document.getElementById("page1Splash");
+    const p2 = document.getElementById("page2Auth");
+    if (p1) p1.style.display = "none";
+    if (p2 && document.getElementById("page3Loc").style.display !== "flex") {
+      p2.style.display = "flex";
+    }
+  }, 1000);
+
+  // 2. ವಿಶ್ವದ ಎಲ್ಲಾ ದೇಶಗಳು -> ನಿಖರ ರಾಜ್ಯಗಳು -> ನಿಖರ ಜಿಲ್ಲೆಗಳು (Global GeoJSON + Instant Offline Backup)
+  (async function initExactWorldGeo() {
+    let worldGeoTree = null;
+    const geoUrl = "https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries%2Bstates%2Bcities.json";
+
+    fetch(geoUrl).then(r => r.json()).then(data => {
+      if (Array.isArray(data) && data.length > 150) worldGeoTree = data;
+    }).catch(() => {});
+
+    window.pickCountry = async function(cname) {
+      selC = allC.find(x => x.name === cname) || allC[0];
+      document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+      document.getElementById("listCountry").style.display = "none";
+      document.getElementById("inpCountry").style.display = "none";
+      document.getElementById("arrCountry").innerText = "⌄";
+      drawC(allC);
+
+      if (selC.name === "India") {
+        curStates = inStates36;
+      } else if (worldGeoTree) {
+        const found = worldGeoTree.find(c => c.name.toLowerCase() === selC.name.toLowerCase() || (c.iso2 || "").toLowerCase() === selC.code);
+        curStates = (found && found.states && found.states.length) ? found.states.map(s => s.name).sort() : [selC.cap || selC.name + " Central"];
+      } else {
+        curStates = [selC.cap || selC.name + " Central"];
+      }
+      drawS(curStates);
+      pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
+    };
+
+    window.pickState = async function(sname) {
+      selS = sname;
+      document.getElementById("txtState").innerText = "🗺️ " + sname;
+      document.getElementById("listState").style.display = "none";
+      document.getElementById("inpState").style.display = "none";
+      document.getElementById("arrState").innerText = "⌄";
+      drawS(curStates);
+
+      if (selC.name === "India" && inDistMap[sname]) {
+        curDists = inDistMap[sname];
+      } else if (worldGeoTree) {
+        const cObj = worldGeoTree.find(c => c.name.toLowerCase() === selC.name.toLowerCase() || (c.iso2 || "").toLowerCase() === selC.code);
+        const sObj = cObj && cObj.states ? cObj.states.find(s => s.name === sname) : null;
+        curDists = (sObj && sObj.cities && sObj.cities.length) ? sObj.cities.map(ct => ct.name).sort() : [sname + " Central"];
+      } else {
+        curDists = [sname + " Central"];
+      }
+      drawD(curDists);
+      pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
+    };
+  })();
+</script>
 </body>
 </html>
