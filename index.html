@@ -1530,5 +1530,243 @@
     }
   }, 600);
 </script>
+  <script>
+  // ಪೇಜ್ #3 ರ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛ ನಿಯಂತ್ರಣ ಎಂಜಿನ್ — ಭಾಗ 1 / 2
+  window.qxCleanP3 = (function() {
+    const fallbackCountries = [
+      { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" },
+      { name: "United States", flag: "🇺🇸", capital: "Washington, D.C.", code: "us" },
+      { name: "United Kingdom", flag: "🇬🇧", capital: "London", code: "gb" },
+      { name: "United Arab Emirates", flag: "🇦🇪", capital: "Abu Dhabi", code: "ae" },
+      { name: "Japan", flag: "🇯🇵", capital: "Tokyo", code: "jp" },
+      { name: "Australia", flag: "🇦🇺", capital: "Canberra", code: "au" },
+      { name: "Canada", flag: "🇨🇦", capital: "Ottawa", code: "ca" },
+      { name: "Germany", flag: "🇩🇪", capital: "Berlin", code: "de" },
+      { name: "France", flag: "🇫🇷", capital: "Paris", code: "fr" },
+      { name: "Russia", flag: "🇷🇺", capital: "Moscow", code: "ru" },
+      { name: "Singapore", flag: "🇸🇬", capital: "Singapore", code: "sg" },
+      { name: "Saudi Arabia", flag: "🇸🇦", capital: "Riyadh", code: "sa" },
+      { name: "South Korea", flag: "🇰🇷", capital: "Seoul", code: "kr" },
+      { name: "Brazil", flag: "🇧🇷", capital: "Brasília", code: "br" },
+      { name: "South Africa", flag: "🇿🇦", capital: "Pretoria", code: "za" }
+    ];
+
+    const cList = (typeof builtIn240 !== "undefined" && builtIn240.length > 20) ? builtIn240 : fallbackCountries;
+    const lList = (typeof fullOfficial7164 !== "undefined" && fullOfficial7164.length > 20) ? fullOfficial7164 : [
+      { code: "en", name: "English (Global)", sym: "🌐" },
+      { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
+      { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" },
+      { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
+      { code: "te", name: "తెలుగు (Telugu)", sym: "అ" },
+      { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" }
+    ];
+
+    window.selCountry = cList.find(x => x.name === "India") || cList[0];
+    window.selState = "Karnataka";
+    window.selDist = "Tumakuru";
+    window.selLang = "en";
+    window.selLangName = "English (Global)";
+
+    function ensureBar(listId, key, initialHtml) {
+      const listEl = document.getElementById(listId);
+      if (!listEl) return;
+      const box = listEl.closest(".p3-box");
+      const searchInp = box.querySelector(".p3-search");
+      let bar = document.getElementById("p3SelBar_" + key);
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.className = "p3-selected-bar";
+        bar.id = "p3SelBar_" + key;
+        if (key === "lang") { bar.classList.add("notranslate"); bar.setAttribute("translate", "no"); }
+        bar.innerHTML = '<span class="p3-sel-text">' + initialHtml + '</span><button type="button" class="p3-caret-btn notranslate" translate="no">⌄</button>';
+        box.insertBefore(bar, searchInp);
+      } else {
+        bar.querySelector(".p3-sel-text").innerHTML = initialHtml;
+      }
+
+      bar.onclick = function(e) {
+        e.stopPropagation();
+        const isClosed = (listEl.style.display === "none");
+        listEl.style.display = isClosed ? "flex" : "none";
+        if (searchInp) {
+          searchInp.style.display = isClosed ? "block" : "none";
+          if (isClosed) searchInp.focus();
+        }
+      };
+    }
+
+    function closeBox(listId) {
+      const listEl = document.getElementById(listId);
+      if (!listEl) return;
+      const searchInp = listEl.closest(".p3-box")?.querySelector(".p3-search");
+      listEl.style.display = "none";
+      if (searchInp) searchInp.style.display = "none";
+    }
+
+    function drawCountries(arr) {
+      const listEl = document.getElementById("p3ListCountry");
+      if (!listEl) return;
+      document.getElementById("p3CountryCount").innerText = "240";
+      listEl.innerHTML = arr.map(c =>
+        '<div class="p3-item qx-c-row ' + (c.name === selCountry.name ? 'selected' : '') + '" data-cname="' + c.name.replace(/"/g, '&quot;') + '">' +
+          '<span>' + (typeof getFlagHtml === "function" ? getFlagHtml(c.name, c.flag) : c.flag + ' ') + c.name + '</span>' +
+          '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
+        '</div>'
+      ).join("");
+    }
+
+    function drawStates(arr) {
+      const listEl = document.getElementById("p3ListState");
+      if (!listEl) return;
+      document.getElementById("p3StateCount").innerText = arr.length;
+      const cap = (selCountry.capital || "").toLowerCase();
+      listEl.innerHTML = arr.map(st => {
+        const isCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
+        return '<div class="p3-item qx-s-row ' + (isCap ? 'highlight-cap ' : '') + (st === selState ? 'selected' : '') + '" data-sname="' + st.replace(/"/g, '&quot;') + '">' +
+          '<span>🗺️ ' + st + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
+        '</div>';
+      }).join("");
+    }
+
+    function drawDists(arr) {
+      const listEl = document.getElementById("p3ListDist");
+      if (!listEl) return;
+      document.getElementById("p3DistCount").innerText = arr.length;
+      const cap = (typeof stCaps !== "undefined" && stCaps[selState] ? stCaps[selState] : "").toLowerCase();
+      listEl.innerHTML = arr.map(dt => {
+        const isCap = cap && dt.toLowerCase().includes(cap);
+        return '<div class="p3-item qx-d-row ' + (isCap ? 'highlight-cap ' : '') + (dt === selDist ? 'selected' : '') + '" data-dname="' + dt.replace(/"/g, '&quot;') + '">' +
+          '<span>📍 ' + dt + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
+        '</div>';
+      }).join("");
+    }
+
+    function drawLangs(arr) {
+      const listEl = document.getElementById("p3ListLang");
+      if (!listEl) return;
+      listEl.classList.add("notranslate");
+      listEl.setAttribute("translate", "no");
+      document.getElementById("p3LangCount").innerText = "7,164";
+      listEl.innerHTML = arr.slice(0, 600).map(lg => {
+        const isSel = (lg.name === window.selLangName);
+        const cleanCode = !lg.name.includes("ISO-") ? lg.code : "en";
+        return '<div class="p3-item qx-l-row notranslate ' + (isSel ? 'selected' : '') + '" translate="no" data-code="' + cleanCode + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
+          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    return { cList, lList, ensureBar, closeBox, drawCountries, drawStates, drawDists, drawLangs };
+  })();
+</script>
+<script>
+  // ಪೇಜ್ #3 ರ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛ ನಿಯಂತ್ರಣ ಎಂಜಿನ್ — ಭಾಗ 2 / 2
+  (function() {
+    const E = window.qxCleanP3;
+    if (!E) return;
+
+    async function selectCountryClean(cObj) {
+      window.selCountry = cObj;
+      const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
+      E.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
+      E.closeBox("p3ListCountry");
+      E.drawCountries(E.cList);
+
+      let states = ["Karnataka", "Maharashtra", "Tamil Nadu", "Kerala", "Delhi"];
+      if (cObj.name === "India" && typeof indiaStates !== "undefined") {
+        states = indiaStates;
+      } else if (cObj.name !== "India") {
+        states = [cObj.capital || cObj.name + " Central", cObj.name + " North", cObj.name + " South"];
+        try {
+          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cObj.name })
+          });
+          const j = await r.json();
+          if (j.data && j.data.states && j.data.states.length) states = j.data.states.map(s => s.name);
+        } catch (err) {}
+      }
+      window.p3States = states;
+      selectStateClean(states.includes("Karnataka") ? "Karnataka" : states[0]);
+    }
+
+    async function selectStateClean(st) {
+      window.selState = st;
+      E.ensureBar("p3ListState", "state", "🗺️ " + st);
+      E.closeBox("p3ListState");
+      E.drawStates(window.p3States || [st]);
+
+      let dists = [st + " Central"];
+      if (st === "Karnataka" && typeof kaDists !== "undefined") {
+        dists = kaDists;
+      } else {
+        try {
+          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "state", "cities"].join("/"), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selCountry.name, state: st })
+          });
+          const j = await r.json();
+          if (j.data && j.data.length) dists = j.data;
+        } catch (err) {}
+      }
+      window.p3Dists = dists;
+      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
+      E.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
+      E.closeBox("p3ListDist");
+      E.drawDists(dists);
+    }
+
+    document.addEventListener("click", function(e) {
+      const cRow = e.target.closest(".qx-c-row");
+      if (cRow) {
+        e.stopImmediatePropagation();
+        const found = E.cList.find(x => x.name === cRow.getAttribute("data-cname"));
+        if (found) selectCountryClean(found);
+        return;
+      }
+      const sRow = e.target.closest(".qx-s-row");
+      if (sRow) {
+        e.stopImmediatePropagation();
+        selectStateClean(sRow.getAttribute("data-sname"));
+        return;
+      }
+      const dRow = e.target.closest(".qx-d-row");
+      if (dRow) {
+        e.stopImmediatePropagation();
+        window.selDist = dRow.getAttribute("data-dname");
+        E.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
+        E.closeBox("p3ListDist");
+        E.drawDists(window.p3Dists || [window.selDist]);
+        return;
+      }
+      const lRow = e.target.closest(".qx-l-row");
+      if (lRow) {
+        e.stopImmediatePropagation();
+        const code = lRow.getAttribute("data-code") || "en";
+        const name = lRow.getAttribute("data-name") || "English (Global)";
+        const sym = lRow.getAttribute("data-sym") || "🌐";
+        window.selLang = code;
+        window.selLangName = name;
+        E.ensureBar("p3ListLang", "lang", sym + " " + name);
+        E.closeBox("p3ListLang");
+        E.drawLangs(E.lList);
+        if (typeof applyGlobalAppLanguage === "function") applyGlobalAppLanguage(code);
+      }
+    }, true);
+
+    window.filterP3Dict = function(type, q) {
+      const s = q.trim().toLowerCase();
+      if (type === "country") E.drawCountries(!s ? E.cList : E.cList.filter(x => x.name.toLowerCase().includes(s)));
+      if (type === "state") E.drawStates(!s ? (window.p3States || []) : (window.p3States || []).filter(x => x.toLowerCase().includes(s)));
+      if (type === "dist") E.drawDists(!s ? (window.p3Dists || []) : (window.p3Dists || []).filter(x => x.toLowerCase().includes(s)));
+      if (type === "lang") E.drawLangs(!s ? E.lList : E.lList.filter(x => x.name.toLowerCase().includes(s)));
+    };
+
+    setTimeout(function() {
+      selectCountryClean(window.selCountry);
+      E.ensureBar("p3ListLang", "lang", "🌐 English (Global)");
+      E.closeBox("p3ListLang");
+      E.drawLangs(E.lList);
+    }, 300);
+  })();
+</script>
 </body>
 </html>
