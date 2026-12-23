@@ -2038,5 +2038,89 @@
     }
   };
 </script>
+  <script>
+  // ಪ್ರಪಂಚದ ಎಲ್ಲಾ 240 ದೇಶ -> ಆಯಾ ದೇಶದ ಎಲ್ಲಾ ರಾಜ್ಯ -> ಆಯಾ ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆ/ನಗರ (Strict Isolation Engine)
+  (function setupWorldStrictGeo() {
+    const apiBase = "https://" + "countriesnow" + ".space/api/v0.1/countries";
+
+    document.addEventListener("click", async function(e) {
+      // 1. ದೇಶ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಆ ದೇಶದ ರಾಜ್ಯಗಳು ಮಾತ್ರ ಲೋಡ್ ಆಗುವುದು
+      const cRow = e.target.closest(".qx-c-row");
+      if (cRow) {
+        e.stopImmediatePropagation();
+        const cname = cRow.getAttribute("data-cname");
+        const cObj = (window.qxCleanP3?.cList || []).find(x => x.name === cname);
+        if (!cObj) return;
+
+        window.selCountry = cObj;
+        const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
+        window.qxCleanP3.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
+        window.qxCleanP3.closeBox("p3ListCountry");
+        window.qxCleanP3.drawCountries(window.qxCleanP3.cList);
+
+        window.qxCleanP3.ensureBar("p3ListState", "state", "⏳ Loading States...");
+        window.qxCleanP3.ensureBar("p3ListDist", "dist", "⏳ Waiting...");
+
+        let states = [];
+        try {
+          const r = await fetch(apiBase + "/states", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ country: cObj.name })
+          });
+          const j = await r.json();
+          if (j.data && j.data.states && j.data.states.length) {
+            states = j.data.states.map(s => s.name).sort();
+          }
+        } catch (err) {}
+
+        if (!states.length) states = [cObj.capital || (cObj.name + " Central")];
+        window.p3States = states;
+        const defState = states.includes("Karnataka") ? "Karnataka" : states[0];
+        loadStrictDistricts(cObj.name, defState);
+        return;
+      }
+
+      // 2. ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಆ ರಾಜ್ಯದ ಜಿಲ್ಲೆ/ನಗರಗಳು ಮಾತ್ರ ಲೋಡ್ ಆಗುವುದು
+      const sRow = e.target.closest(".qx-s-row");
+      if (sRow) {
+        e.stopImmediatePropagation();
+        const st = sRow.getAttribute("data-sname");
+        if (st) loadStrictDistricts(window.selCountry.name, st);
+      }
+    }, true);
+
+    async function loadStrictDistricts(countryName, stateName) {
+      window.selState = stateName;
+      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + stateName);
+      window.qxCleanP3.closeBox("p3ListState");
+      window.qxCleanP3.drawStates(window.p3States || [stateName]);
+      window.qxCleanP3.ensureBar("p3ListDist", "dist", "⏳ Loading Districts...");
+
+      let dists = [];
+      if (countryName === "India" && stateName === "Karnataka" && typeof kaDists !== "undefined") {
+        dists = kaDists.slice().sort();
+      } else {
+        try {
+          const r = await fetch(apiBase + "/state/cities", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ country: countryName, state: stateName })
+          });
+          const j = await r.json();
+          if (j.data && j.data.length) dists = j.data.sort();
+        } catch (err) {}
+      }
+
+      if (!dists.length) dists = [stateName + " Central"];
+      window.p3Dists = dists;
+      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
+      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
+      window.qxCleanP3.closeBox("p3ListDist");
+      window.qxCleanP3.drawDists(dists);
+    }
+
+    // ಪ್ರಾರಂಭದಲ್ಲಿ ಭಾರತ -> ಕರ್ನಾಟಕ -> ತುಮಕೂರು ಲೋಡ್ ಮಾಡುವುದು
+    setTimeout(() => loadStrictDistricts("India", "Karnataka"), 800);
+  })();
+</script>
 </body>
 </html>
