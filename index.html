@@ -531,5 +531,174 @@
     filter: brightness(1.12) contrast(1.22) drop-shadow(3px 6px 14px rgba(0, 0, 0, 0.85)) !important;
   }
 </style>
+  <style>
+  /* 1. 2ನೇ ಮತ್ತು 3ನೇ ಪುಟಗಳೆರಡರಲ್ಲೂ me.png ಫೋಟೋ ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ಸಮನಾಗಿ ದೊಡ್ಡದಾಗಿ ಕಾಣಲು */
+  .qx-lean-stage { align-items: stretch !important; }
+  .qx-model-box {
+    width: clamp(145px, 36vw, 200px) !important;
+    min-height: 430px !important;
+    margin-right: -24px !important;
+    display: flex !important;
+    align-items: stretch !important;
+  }
+  .qx-model-box img {
+    width: 100% !important;
+    height: 100% !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    object-position: bottom center !important;
+    mix-blend-mode: lighten !important;
+    filter: brightness(1.15) contrast(1.22) !important;
+  }
+
+  /* 2. ಆಯ್ಕೆಯಾದ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ/ಭಾಷೆ ಅಲ್ಲಿಯೇ ನಿಲ್ಲಲು & ^ ಸಿಂಬಲ್ ಬಟನ್ */
+  .p3-selected-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(2, 132, 199, 0.35), rgba(245, 158, 11, 0.25));
+    border: 1.5px solid #38bdf8; border-radius: 8px; padding: 6px 10px;
+    color: #fde047; font-weight: 900; font-size: 0.8rem; cursor: pointer;
+    position: relative; z-index: 3;
+  }
+  .p3-caret-btn {
+    background: #0284c7; color: #fff; border: none; border-radius: 6px;
+    padding: 2px 8px; font-weight: 900; font-size: 0.85rem; cursor: pointer;
+  }
+
+  /* 3. Tablet / Laptop / Desktop / TV ಗಳಲ್ಲಿ ಮೇಲ್ಭಾಗದ ಬಲಮೂಲೆಯಲ್ಲಿ _ ✖ ಕಂಟ್ರೋಲ್ */
+  #qxDesktopWinBar {
+    position: fixed; top: 8px; right: 12px; z-index: 99999;
+    display: none; gap: 6px;
+  }
+  @media (min-width: 768px) {
+    #qxDesktopWinBar { display: flex !important; }
+  }
+  .qx-win-btn {
+    width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid #38bdf8;
+    background: rgba(15, 28, 52, 0.92); color: #fff; font-weight: 900;
+    font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .qx-win-btn.close:hover { background: #dc2626; border-color: #ef4444; }
+</style>
+
+<!-- Tablet / Laptop / PC / TV ಮೇಲ್ಭಾಗದ ಬಲಮೂಲೆಯ _ ✖ ಬಟನ್‌ಗಳು -->
+<div id="qxDesktopWinBar">
+  <button class="qx-win-btn" onclick="minimizeQubixWindow()" title="Minimize">_</button>
+  <button class="qx-win-btn close" onclick="closeQubixWindow()" title="Close">✖</button>
+</div>
+<script>
+  // 1. ಪುಟ #3 ರಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿದ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ/ಭಾಷೆ ಅಲ್ಲಿಯೇ ನಿಂತು ^ ಬಟನ್ ತೋರಿಸುವ ವ್ಯವಸ್ಥೆ
+  function setupP3CollapsibleBoxes() {
+    const configs = [
+      { listId: "p3ListCountry", key: "country", getVal: () => selCountry.flag + " " + selCountry.name },
+      { listId: "p3ListState", key: "state", getVal: () => "🗺️ " + selState },
+      { listId: "p3ListDist", key: "dist", getVal: () => "📍 " + selDist },
+      { listId: "p3ListLang", key: "lang", getVal: () => "🌐 " + (allLangs.find(x => x.code === selLang)?.name || selLang) }
+    ];
+
+    configs.forEach(cfg => {
+      const listEl = document.getElementById(cfg.listId);
+      if (!listEl) return;
+      const box = listEl.closest(".p3-box");
+      const searchInp = box.querySelector(".p3-search");
+      if (!box.querySelector(".p3-selected-bar")) {
+        const bar = document.createElement("div");
+        bar.className = "p3-selected-bar";
+        bar.id = "p3SelBar_" + cfg.key;
+        bar.innerHTML = '<span class="p3-sel-text">' + cfg.getVal() + '</span><button type="button" class="p3-caret-btn">^</button>';
+        bar.onclick = function() {
+          const isHidden = (listEl.style.display === "none");
+          listEl.style.display = isHidden ? "flex" : "none";
+          if (searchInp) searchInp.style.display = isHidden ? "block" : "none";
+          bar.querySelector(".p3-caret-btn").innerText = isHidden ? "⌄" : "^";
+          if (isHidden && searchInp) searchInp.focus();
+        };
+        box.insertBefore(bar, searchInp);
+      }
+      // ಆಯ್ಕೆಯಾದ ತಕ್ಷಣ ಪಟ್ಟಿ ಮುಚ್ಚಿ ಆಯ್ದ ಹೆಸರು ಅಲ್ಲಿಯೇ ನಿಲ್ಲುತ್ತದೆ
+      barUpdate(cfg.key, cfg.getVal());
+      listEl.style.display = "none";
+      if (searchInp) searchInp.style.display = "none";
+    });
+  }
+
+  function barUpdate(key, text) {
+    const bar = document.getElementById("p3SelBar_" + key);
+    if (bar) {
+      bar.querySelector(".p3-sel-text").innerText = text;
+      bar.querySelector(".p3-caret-btn").innerText = "^";
+    }
+  }
+
+  const origChooseCountry = window.chooseP3Country;
+  window.chooseP3Country = async function(cObj) {
+    await origChooseCountry(cObj);
+    setupP3CollapsibleBoxes();
+    barUpdate("country", cObj.flag + " " + cObj.name);
+  };
+
+  const origChooseState = window.chooseP3State;
+  window.chooseP3State = async function(st) {
+    await origChooseState(st);
+    setupP3CollapsibleBoxes();
+    barUpdate("state", "🗺️ " + st);
+  };
+
+  const origRenderDists = window.renderP3Dists;
+  window.renderP3Dists = function(arr) {
+    origRenderDists(arr);
+    const listEl = document.getElementById("p3ListDist");
+    const box = listEl?.closest(".p3-box");
+    const searchInp = box?.querySelector(".p3-search");
+    if (listEl && selDist) {
+      barUpdate("dist", "📍 " + selDist);
+      listEl.style.display = "none";
+      if (searchInp) searchInp.style.display = "none";
+    }
+  };
+
+  const origRenderLangs = window.renderP3Langs;
+  window.renderP3Langs = function(arr, nativeCode) {
+    origRenderLangs(arr, nativeCode);
+    const listEl = document.getElementById("p3ListLang");
+    const box = listEl?.closest(".p3-box");
+    const searchInp = box?.querySelector(".p3-search");
+    const found = allLangs.find(x => x.code === selLang);
+    if (listEl && found) {
+      barUpdate("lang", found.sym + " " + found.name);
+      listEl.style.display = "none";
+      if (searchInp) searchInp.style.display = "none";
+    }
+  };
+
+  // 2. Mobile ನಲ್ಲಿ 2 ಸೆಕೆಂಡ್ ಒಳಗೆ 2 ಬಾರಿ Back ಒತ್ತಿದರೆ Exit
+  let lastBackTime = 0;
+  history.pushState(null, null, location.href);
+  window.addEventListener("popstate", function() {
+    const now = Date.now();
+    if (now - lastBackTime < 2000) {
+      window.close();
+      document.body.innerHTML = '<div style="height:100dvh;display:flex;align-items:center;justify-content:center;background:#02040a;color:#38bdf8;font-weight:900;">QubixOne Closed</div>';
+    } else {
+      lastBackTime = now;
+      history.pushState(null, null, location.href);
+      const toast = document.createElement("div");
+      toast.innerText = "Press BACK again within 2 sec to exit QubixOne";
+      toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fde047;border:1px solid #38bdf8;padding:8px 16px;border-radius:20px;font-size:0.78rem;z-index:99999;";
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 1900);
+    }
+  });
+
+  // 3. Tablet / Laptop / TV Minimize (_) & Close (✖) ಬಟನ್ ಕ್ರಿಯೆಗಳು
+  function minimizeQubixWindow() {
+    document.body.style.opacity = (document.body.style.opacity === "0.15") ? "1" : "0.15";
+  }
+  function closeQubixWindow() {
+    if (confirm("Close QubixOne App?")) {
+      window.close();
+      document.body.innerHTML = '<div style="height:100dvh;display:flex;align-items:center;justify-content:center;background:#02040a;color:#38bdf8;font-weight:900;">QubixOne Closed</div>';
+    }
+  }
+</script>
 </body>
 </html>
