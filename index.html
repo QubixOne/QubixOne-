@@ -4,195 +4,159 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="theme-color" content="#0b2447">
-  <title>QubixOne — Official Super App</title>
+  <title>QubixOne</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body { width: 100%; height: 100%; background: #050b18; color: #f8fafc; overflow: hidden; }
-
-    /* ಪುಟ #1: 1.5 Sec Crystal-Clear Splash Screen (ಮಸುಕಾಗದೆ ಅತಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು) */
-    #page1Splash {
-      position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 10000;
-      background: linear-gradient(135deg, #0b2447 0%, #19376d 50%, #0f4c75 100%);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
-    }
-    #page1Splash img {
-      width: min(80vw, 80vh, 370px); height: min(80vw, 80vh, 370px);
-      object-fit: contain; border: none; outline: none; box-shadow: none;
-      border-radius: 28px; filter: contrast(1.08) saturate(1.1);
-    }
-    .qx-full-overlay {
-      position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9000;
-      background: radial-gradient(circle at 50% 15%, #0c2444 0%, #050b18 65%, #02040a 100%);
-      display: none; align-items: center; justify-content: center; padding: 10px; overflow-y: auto;
-    }
-    .qx-lean-stage {
-      display: flex; align-items: stretch; justify-content: center;
-      width: 100%; max-width: 560px; margin: auto; position: relative;
-    }
-    .qx-model-box {
-      width: clamp(130px, 33vw, 180px); display: flex; align-items: flex-end;
-      margin-right: -22px; z-index: 6; pointer-events: none; overflow: hidden;
-    }
-    .qx-model-box img {
-      width: 100%; height: 100%; max-height: 430px; object-fit: cover; object-position: top center;
-      clip-path: inset(0 0 8% 0); mix-blend-mode: lighten;
-      filter: contrast(1.15) drop-shadow(4px 8px 16px rgba(0,0,0,0.9));
-    }
-    .qx-glass-card {
-      flex: 1; max-width: 390px; min-height: 430px; z-index: 2;
-      background: linear-gradient(165deg, rgba(15, 28, 52, 0.97), rgba(7, 14, 28, 0.99));
-      border: 1.5px solid rgba(56, 189, 248, 0.65); border-radius: 24px;
-      padding: 18px 16px 18px 24px; display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.9), 0 0 28px rgba(56, 189, 248, 0.22);
-    }
-    .p2-tabs { display: flex; background: #091224; border-radius: 12px; padding: 4px; border: 1px solid #1e3a5f; margin-bottom: 11px; }
-    .p2-tab-btn { flex: 1; padding: 7px; border: none; border-radius: 9px; background: transparent; color: #94a3b8; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
-    .p2-tab-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
-    .p2-field { position: relative; margin-bottom: 8px; }
-    .p2-inp { width: 100%; padding: 9px 34px 9px 11px; border-radius: 10px; background: #0d192e; color: #f8fafc; border: 1.5px solid #1e3a5f; font-size: 0.82rem; outline: none; }
-    .p2-eye { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; font-size: 0.92rem; cursor: pointer; }
-    .p2-submit-btn { width: 100%; padding: 11px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #050b18; font-weight: 900; font-size: 0.9rem; cursor: pointer; margin-top: 3px; }
-    .p2-social-row { display: flex; justify-content: center; gap: 14px; margin-top: 9px; }
-    .p2-soc-btn { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #26436b; background: #0d192e; color: #fff; font-weight: 900; font-size: 1rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .p3-box { position: relative; background: #0a162b; border: 1.5px solid #1e3a5f; border-radius: 12px; padding: 8px; margin-bottom: 8px; overflow: hidden; }
-    .p3-wm { position: absolute; right: 6px; bottom: 2px; width: 62px; height: 62px; opacity: 0.24; pointer-events: none; z-index: 1; display: flex; align-items: center; justify-content: center; font-size: 2.9rem; }
-    .p3-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.76rem; font-weight: 900; color: #38bdf8; margin-bottom: 4px; position: relative; z-index: 2; }
-    .p3-badge { background: #0284c7; color: #fff; padding: 1px 7px; border-radius: 9px; font-size: 0.68rem; }
-    .p3-search { width: 100%; padding: 6px 9px; border-radius: 8px; background: #050c1a; color: #fff; border: 1px solid #2b4c7e; font-size: 0.78rem; margin-bottom: 5px; position: relative; z-index: 2; outline: none; }
-    .p3-list { max-height: 76px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; position: relative; z-index: 2; }
-    .p3-item { padding: 5px 8px; border-radius: 7px; background: rgba(15, 29, 54, 0.88); color: #e2e8f0; font-size: 0.75rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
-    .p3-item.selected { background: rgba(2, 132, 199, 0.38); border: 1px solid #38bdf8; color: #fff; }
-    .p3-item.highlight-cap { background: linear-gradient(90deg, rgba(245, 158, 11, 0.3), rgba(2, 132, 199, 0.25)); border: 1px solid #facc15; color: #fde047; font-weight: 900; }
+    .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .skiptranslate iframe { display: none !important; }
+    body { top: 0px !important; position: static !important; }
+    font { background: transparent !important; box-shadow: none !important; font-family: inherit !important; }
+    #page1Splash { position: fixed; inset: 0; z-index: 10000; background: linear-gradient(135deg, #0b2447, #19376d, #0f4c75); display: flex; align-items: center; justify-content: center; }
+    #page1Splash img { width: min(78vw, 78vh, 360px); height: min(78vw, 78vh, 360px); object-fit: contain; border-radius: 28px; }
+    .qx-overlay { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(circle at 50% 15%, #0c2444, #050b18 70%); display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
+    .qx-card { width: 96vw; max-width: 500px; background: rgba(12, 24, 46, 0.98); border: 1.5px solid #38bdf8; border-radius: 26px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.9); }
+    .p2-tabs { display: flex; background: #091224; border-radius: 12px; padding: 4px; border: 1px solid #1e3a5f; margin-bottom: 12px; }
+    .p2-tab { flex: 1; padding: 10px; border: none; border-radius: 9px; background: transparent; color: #94a3b8; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .p2-tab.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #050b18; }
+    .p2-field { position: relative; margin-bottom: 10px; }
+    .p2-inp { width: 100%; padding: 12px 38px 12px 13px; border-radius: 12px; background: #0d192e; color: #fff; border: 1.5px solid #1e3a5f; font-size: 0.92rem; outline: none; }
+    .p2-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; }
+    .p2-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #050b18; font-weight: 900; font-size: 0.98rem; cursor: pointer; }
+    .p2-soc-row { display: flex; justify-content: center; gap: 16px; margin-top: 12px; }
+    .p2-soc { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #26436b; background: #0d192e; color: #fff; font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .p3-box { background: #0a162b; border: 1.5px solid #1e3a5f; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+    .p3-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }
+    .p3-badge { background: #0284c7; color: #fff; padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; }
+    .p3-sel { display: flex; align-items: center; justify-content: space-between; background: rgba(2,132,199,0.22); border: 1.5px solid #38bdf8; border-radius: 10px; padding: 8px 11px; color: #fde047; font-weight: 900; font-size: 0.9rem; cursor: pointer; }
+    .p3-arrow { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 2px 9px; font-weight: 900; }
+    .p3-search { width: 100%; padding: 8px 10px; border-radius: 8px; background: #050c1a; color: #fff; border: 1px solid #2b4c7e; font-size: 0.85rem; margin-top: 6px; display: none; outline: none; }
+    .p3-list { max-height: 125px; overflow-y: auto; display: none; flex-direction: column; gap: 4px; margin-top: 6px; }
+    .p3-item { padding: 8px 10px; border-radius: 8px; background: #0f1d36; color: #e2e8f0; font-size: 0.85rem; font-weight: 700; cursor: pointer; display: flex; justify-content: space-between; }
+    .p3-item.active { background: #0284c7; color: #fff; }
+    .p3-flag { width: 22px; height: 15px; border-radius: 3px; vertical-align: middle; margin-right: 7px; }
+    #winBar { position: fixed; top: 8px; right: 12px; z-index: 99999; display: none; gap: 6px; }
+    @media (min-width: 768px) { #winBar { display: flex; } .qx-card { max-width: 580px; } }
+    .win-btn { width: 32px; height: 28px; border-radius: 8px; border: 1px solid #38bdf8; background: #0f1c34; color: #fff; font-weight: 900; cursor: pointer; }
   </style>
 </head>
 <body>
-
-  <!-- ಪುಟ #1: 1.5 Sec Crystal-Clear Splash Screen -->
-  <div id="page1Splash">
-    <img src="logo.png" alt="QubixOne Logo">
+  <div id="winBar" class="notranslate" translate="no">
+    <button type="button" class="win-btn" onclick="document.body.style.opacity=document.body.style.opacity==='0.2'?'1':'0.2'">_</button>
+    <button type="button" class="win-btn" onclick="if(confirm('Close QubixOne?'))window.close()">✖</button>
   </div>
 
-  <!-- ಪುಟ #2: Official Login / Sign Up Page (ಎಡಭಾಗದಲ್ಲಿ ಟೇಬಲ್ ಎತ್ತರಕ್ಕೇ ಸಮನಾಗಿ ಒರಗಿರುವ me.png) -->
-  <div id="page2Auth" class="qx-full-overlay">
-    <div class="qx-lean-stage">
-      <div class="qx-model-box">
-        <img src="me.png" onerror="this.style.display='none'" alt="Founder">
+  <div id="page1Splash" class="notranslate" translate="no"><img src="logo.png" alt="QubixOne"></div>
+
+  <div id="page2Auth" class="qx-overlay notranslate" translate="no">
+    <div class="qx-card">
+      <div style="text-align:center;margin-bottom:12px;">
+        <img src="logo.png" alt="QubixOne" style="width:60px;height:60px;object-fit:contain;border-radius:14px;">
+        <div style="font-size:1.35rem;font-weight:900;color:#38bdf8;">QubixOne</div>
+      </div>
+      <div class="p2-tabs" id="p2TabBar">
+        <button type="button" class="p2-tab active" id="tabIn" onclick="p2Switch('in')">Sign In</button>
+        <button type="button" class="p2-tab" id="tabUp" onclick="p2Switch('up')">Sign Up</button>
+      </div>
+      <div id="formIn">
+        <div class="p2-field"><input type="text" id="inId" class="p2-inp" placeholder="Email ID or Mobile Number"></div>
+        <div class="p2-field"><input type="password" id="inPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('inPass',this)">👁️</button></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#cbd5e1;margin-bottom:12px;">
+          <label><input type="checkbox" id="inRem" checked> Save ID & Pass</label>
+          <span onclick="p2Switch('fg')" style="color:#38bdf8;font-weight:700;cursor:pointer;">Forgot Password?</span>
+        </div>
+        <button type="button" class="p2-btn" onclick="doSignIn()">Sign In →</button>
+      </div>
+      <div id="formUp" style="display:none;">
+        <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
+        <div class="p2-field"><input type="tel" id="upMob" class="p2-inp" placeholder="Mobile Number"></div>
+        <div class="p2-field"><input type="email" id="upEmail" class="p2-inp" placeholder="Email ID"></div>
+        <div class="p2-field"><input type="password" id="upPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('upPass',this)">👁️</button></div>
+        <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
+        <button type="button" class="p2-btn" onclick="doSignUp()">Sign Up →</button>
       </div>
 
-      <div class="qx-glass-card">
-        <div>
-          <div style="text-align:center;margin-bottom:10px;">
-            <img src="logo.png" alt="QubixOne" style="width:56px;height:56px;object-fit:contain;border-radius:14px;">
-            <div style="font-size:1.28rem;font-weight:900;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">QubixOne</div>
-          </div>
+      <div id="formFg" style="display:none;">
+        <div style="font-size:0.86rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">Reset Password</div>
+        <div class="p2-field"><input type="email" id="fgEmail" class="p2-inp" placeholder="Registered Email ID"></div>
+        <button type="button" class="p2-btn" onclick="doForgot()">Send Reset Link →</button>
+        <div onclick="p2Switch('in')" style="text-align:center;color:#38bdf8;font-size:0.8rem;margin-top:10px;cursor:pointer;">← Back to Sign In</div>
+      </div>
 
-          <div class="p2-tabs" id="p2TabBar">
-            <button class="p2-tab-btn active" id="p2TabSignIn" onclick="switchP2Mode('signin')">Sign In</button>
-            <button class="p2-tab-btn" id="p2TabSignUp" onclick="switchP2Mode('signup')">Sign Up</button>
-          </div>
-
-          <div id="p2SignInForm">
-            <div class="p2-field"><input type="text" id="p2InId" class="p2-inp" placeholder="Email ID or Mobile Number" autocomplete="username"></div>
-            <div class="p2-field">
-              <input type="password" id="p2InPass" class="p2-inp" placeholder="Password" autocomplete="current-password">
-              <button type="button" class="p2-eye" onclick="toggleP2Eye('p2InPass', this)">👁️</button>
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.72rem;color:#cbd5e1;margin-bottom:10px;">
-              <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" id="p2Remember" checked> Save ID & Pass</label>
-              <span onclick="switchP2Mode('forgot')" style="color:#38bdf8;font-weight:700;cursor:pointer;">Forgot Password?</span>
-            </div>
-            <button class="p2-submit-btn" onclick="submitP2SignIn()">Sign In →</button>
-          </div>
-          <div id="p2SignUpForm" style="display:none;">
-            <div class="p2-field"><input type="text" id="p2UpName" class="p2-inp" placeholder="User Name"></div>
-            <div class="p2-field"><input type="tel" id="p2UpMobile" class="p2-inp" placeholder="Mobile Number"></div>
-            <div class="p2-field"><input type="email" id="p2UpEmail" class="p2-inp" placeholder="Email ID"></div>
-            <div class="p2-field">
-              <input type="password" id="p2UpPass" class="p2-inp" placeholder="Password">
-              <button type="button" class="p2-eye" onclick="toggleP2Eye('p2UpPass', this)">👁️</button>
-            </div>
-            <div class="p2-field">
-              <input type="password" id="p2UpConfirm" class="p2-inp" placeholder="Confirm Password">
-              <button type="button" class="p2-eye" onclick="toggleP2Eye('p2UpConfirm', this)">👁️</button>
-            </div>
-            <button class="p2-submit-btn" onclick="submitP2SignUp()">Sign Up →</button>
-          </div>
-
-          <div id="p2ForgotForm" style="display:none;">
-            <div style="font-size:0.8rem;color:#fde047;font-weight:800;margin-bottom:7px;text-align:center;">🔑 Reset Password</div>
-            <div class="p2-field"><input type="email" id="p2FgId" class="p2-inp" placeholder="Registered Email ID"></div>
-            <button class="p2-submit-btn" onclick="submitP2Forgot()">Send Official Reset Email →</button>
-            <div onclick="switchP2Mode('signin')" style="text-align:center;color:#38bdf8;font-size:0.74rem;margin-top:8px;cursor:pointer;">← Back to Sign In</div>
-          </div>
-        </div>
-
-        <div id="p2SocialSection">
-          <div style="text-align:center;font-size:0.68rem;color:#64748b;margin-top:8px;">— Or continue with —</div>
-          <div class="p2-social-row">
-            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Google')" title="Google" style="color:#ea4335;">G</button>
-            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Apple')" title="Apple">
-              <svg viewBox="0 0 384 512" style="width:17px;height:17px;fill:#fff;"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
-            </button>
-            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Facebook')" title="Facebook" style="color:#3b82f6;">f</button>
-          </div>
+      <div id="p2Socials">
+        <div style="text-align:center;font-size:0.74rem;color:#64748b;margin-top:12px;">— Or continue with —</div>
+        <div class="p2-soc-row">
+          <button type="button" class="p2-soc" onclick="doSocial('Google')" style="color:#ea4335;">G</button>
+          <button type="button" class="p2-soc" onclick="doSocial('Apple')"></button>
+          <button type="button" class="p2-soc" onclick="doSocial('Facebook')" style="color:#3b82f6;">f</button>
         </div>
       </div>
     </div>
   </div>
-  <!-- ಪುಟ #3: Sign Up ನಂತರ ಬರುವ Country, State, District & Language Page (me.png ಸಹಿತ) -->
-  <div id="page3LocationLang" class="qx-full-overlay" style="z-index:9200;">
-    <div class="qx-lean-stage">
-      <div class="qx-model-box">
-        <img src="me.png" onerror="this.style.display='none'" alt="Founder">
+  <div id="page3Loc" class="qx-overlay">
+    <div class="qx-card">
+      <div style="text-align:center;margin-bottom:10px;">
+        <div style="font-size:1.05rem;font-weight:900;color:#facc15;">Select Location & Language</div>
+        <div style="font-size:0.72rem;color:#94a3b8;">Tap any box to select or search</div>
       </div>
 
-      <div class="qx-glass-card">
-        <div style="text-align:center;margin-bottom:6px;">
-          <div style="font-size:0.96rem;font-weight:900;color:#facc15;">Select Location & Language</div>
-          <div style="font-size:0.66rem;color:#94a3b8;">Type any letter for dictionary search</div>
-        </div>
-
-        <div class="p3-box">
-          <div class="p3-wm">🌍</div>
-          <div class="p3-head"><span>1. Country</span><span class="p3-badge" id="p3CountryCount">240</span></div>
-          <input type="text" class="p3-search" placeholder="🔍 Search Country..." oninput="filterP3Dict('country', this.value)">
-          <div class="p3-list" id="p3ListCountry"></div>
-        </div>
-
-        <div class="p3-box">
-          <div class="p3-wm" id="p3CountryMapBg">🗺️</div>
-          <div class="p3-head"><span>2. State / Province</span><span class="p3-badge" id="p3StateCount">0</span></div>
-          <input type="text" class="p3-search" placeholder="🔍 Search State..." oninput="filterP3Dict('state', this.value)">
-          <div class="p3-list" id="p3ListState"></div>
-        </div>
-
-        <div class="p3-box">
-          <div class="p3-wm">📍</div>
-          <div class="p3-head"><span>3. District / City</span><span class="p3-badge" id="p3DistCount">0</span></div>
-          <input type="text" class="p3-search" placeholder="🔍 Search District..." oninput="filterP3Dict('dist', this.value)">
-          <div class="p3-list" id="p3ListDist"></div>
-        </div>
-
-        <div class="p3-box">
-          <div class="p3-wm" id="p3StateMapBg">🧭</div>
-          <div class="p3-head"><span>4. Language</span><span class="p3-badge" id="p3LangCount">0</span></div>
-          <input type="text" class="p3-search" placeholder="🔍 Search Language..." oninput="filterP3Dict('lang', this.value)">
-          <div class="p3-list" id="p3ListLang"></div>
-        </div>
-
-        <button onclick="finishPage3Setup()" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.88rem;cursor:pointer;">Save & Continue →</button>
+      <div class="p3-box">
+        <div class="p3-head"><span>1. Country</span><span class="p3-badge notranslate" translate="no" id="cntCountry">0</span></div>
+        <div class="p3-sel" onclick="toggleBox('country')"><span id="txtCountry">🇮🇳 India</span><span class="p3-arrow notranslate" translate="no" id="arrCountry">⌄</span></div>
+        <input type="text" class="p3-search" id="inpCountry" placeholder="🔍 Search Country..." oninput="searchGeo('country',this.value)">
+        <div class="p3-list" id="listCountry"></div>
       </div>
+
+      <div class="p3-box">
+        <div class="p3-head"><span>2. State / Province</span><span class="p3-badge notranslate" translate="no" id="cntState">0</span></div>
+        <div class="p3-sel" onclick="toggleBox('state')"><span id="txtState">🗺️ Karnataka</span><span class="p3-arrow notranslate" translate="no" id="arrState">⌄</span></div>
+        <input type="text" class="p3-search" id="inpState" placeholder="🔍 Search State..." oninput="searchGeo('state',this.value)">
+        <div class="p3-list" id="listState"></div>
+      </div>
+
+      <div class="p3-box">
+        <div class="p3-head"><span>3. District / City</span><span class="p3-badge notranslate" translate="no" id="cntDist">0</span></div>
+        <div class="p3-sel" onclick="toggleBox('dist')"><span id="txtDist">📍 Tumakuru</span><span class="p3-arrow notranslate" translate="no" id="arrDist">⌄</span></div>
+        <input type="text" class="p3-search" id="inpDist" placeholder="🔍 Search District..." oninput="searchGeo('dist',this.value)">
+        <div class="p3-list" id="listDist"></div>
+      </div>
+
+      <div class="p3-box">
+        <div class="p3-head"><span>4. Language</span><span class="p3-badge notranslate" translate="no" id="cntLang">0</span></div>
+        <div class="p3-sel notranslate" translate="no" onclick="toggleBox('lang')"><span id="txtLang">🌐 English (Global)</span><span class="p3-arrow" id="arrLang">⌄</span></div>
+        <input type="text" class="p3-search notranslate" translate="no" id="inpLang" placeholder="🔍 Search Language..." oninput="searchGeo('lang',this.value)">
+        <div class="p3-list notranslate" translate="no" id="listLang"></div>
+      </div>
+
+      <button type="button" onclick="savePage3()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;margin-top:4px;">Save & Continue →</button>
     </div>
   </div>
+  <div id="google_translate_element" style="display:none;"></div>
   <script>
-  (function() {
-    const u = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2";
-    ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => {
-      document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>');
-    });
-  })();
-</script>
+    (async function() {
+      const blockedCodes = ["PK", "KP", "CN"];
+      try {
+        const res = await fetch("https://" + "ipapi" + ".co/json/");
+        const geo = await res.json();
+        if (geo && blockedCodes.includes((geo.country_code || "").toUpperCase())) {
+          document.body.innerHTML = '<div style="height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#02040a;color:#ef4444;text-align:center;padding:20px;"><h2>🚫 Access Restricted</h2><p style="color:#cbd5e1;margin-top:8px;">QubixOne is not available in your region.</p></div>';
+        }
+      } catch (e) {}
+    })();
 
+    let lastBack = 0;
+    history.pushState(null, null, location.href);
+    window.addEventListener("popstate", function() {
+      if (Date.now() - lastBack < 2000) { window.close(); }
+      else { lastBack = Date.now(); history.pushState(null, null, location.href); }
+    });
+
+    (function() {
+      const u = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2";
+      ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => {
+        document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>');
+      });
+    })();
+  </script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE",
@@ -200,1979 +164,229 @@
       projectId: "qubixone-38f7b",
       storageBucket: "qubixone-38f7b.firebasestorage.app",
       messagingSenderId: "425480209628",
-      appId: "1:425480209628:web:13a9ff9ec9accb23b6e819",
-      measurementId: "G-SPPJC7KQ7G"
+      appId: "1:425480209628:web:13a9ff9ec9accb23b6e819"
     };
-
     let qxAuth = null, qxDb = null;
-    try {
-      firebase.initializeApp(firebaseConfig);
-      qxAuth = firebase.auth();
-      qxDb = firebase.firestore();
-    } catch (e) { console.warn(e); }
+    try { firebase.initializeApp(firebaseConfig); qxAuth = firebase.auth(); qxDb = firebase.firestore(); } catch (e) {}
 
     window.addEventListener("load", function() {
-      document.getElementById("p2InId").value = localStorage.getItem("qx_saved_id") || "";
-      document.getElementById("p2InPass").value = localStorage.getItem("qx_saved_pass") || "";
-      setTimeout(function() {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.getElementById("inId").value = localStorage.getItem("qx_saved_id") || "";
+      document.getElementById("inPass").value = localStorage.getItem("qx_saved_pass") || "";
+      setTimeout(() => {
         document.getElementById("page1Splash").style.display = "none";
         document.getElementById("page2Auth").style.display = "flex";
       }, 1500);
     });
 
-    function toggleP2Eye(id, btn) {
-      const el = document.getElementById(id);
-      el.type = (el.type === "password") ? "text" : "password";
-      btn.innerText = (el.type === "password") ? "👁️" : "🙈";
+    function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; b.innerText = el.type === "password" ? "👁️" : "🙈"; }
+    function p2Switch(m) {
+      document.getElementById("formIn").style.display = m === "in" ? "block" : "none";
+      document.getElementById("formUp").style.display = m === "up" ? "block" : "none";
+      document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
+      document.getElementById("p2TabBar").style.display = m === "fg" ? "none" : "flex";
+      document.getElementById("p2Socials").style.display = m === "in" ? "block" : "none";
+      document.getElementById("tabIn").classList.toggle("active", m === "in");
+      document.getElementById("tabUp").classList.toggle("active", m === "up");
     }
 
-    function switchP2Mode(m) {
-      document.getElementById("p2SignInForm").style.display = (m === "signin") ? "block" : "none";
-      document.getElementById("p2SignUpForm").style.display = (m === "signup") ? "block" : "none";
-      document.getElementById("p2ForgotForm").style.display = (m === "forgot") ? "block" : "none";
-      document.getElementById("p2TabBar").style.display = (m === "forgot") ? "none" : "flex";
-      document.getElementById("p2SocialSection").style.display = (m === "signin") ? "block" : "none";
-      document.getElementById("p2TabSignIn").classList.toggle("active", m === "signin");
-      document.getElementById("p2TabSignUp").classList.toggle("active", m === "signup");
-    }
-
-    async function submitP2SignIn() {
-      const email = document.getElementById("p2InId").value.trim();
-      const pass = document.getElementById("p2InPass").value.trim();
-      if (!email || !pass) return alert("Enter Email ID and Password!");
-      if (qxAuth && email.includes("@")) {
-        try {
-          const cred = await qxAuth.signInWithEmailAndPassword(email, pass);
-          localStorage.setItem("qubix_user_name", cred.user.displayName || email.split("@")[0]);
-          localStorage.setItem("qubix_uid", cred.user.uid);
-        } catch (err) { console.warn(err.message); }
-      }
-      if (document.getElementById("p2Remember").checked) {
-        localStorage.setItem("qx_saved_id", email);
-        localStorage.setItem("qx_saved_pass", pass);
-      }
+    async function doSignIn() {
+      const id = document.getElementById("inId").value.trim(), pw = document.getElementById("inPass").value.trim();
+      if (!id || !pw) return alert("Enter Email/Mobile and Password!");
+      if (qxAuth && id.includes("@")) { try { const c = await qxAuth.signInWithEmailAndPassword(id, pw); localStorage.setItem("qubix_uid", c.user.uid); } catch (e) {} }
+      if (document.getElementById("inRem").checked) { localStorage.setItem("qx_saved_id", id); localStorage.setItem("qx_saved_pass", pw); }
       document.getElementById("page2Auth").style.display = "none";
-      if (typeof openPage4MainApp === "function") openPage4MainApp();
-      else openPage3LocationLang();
+      openPage3();
     }
 
-    async function submitP2SignUp() {
-      const name = document.getElementById("p2UpName").value.trim();
-      const mob = document.getElementById("p2UpMobile").value.trim();
-      const email = document.getElementById("p2UpEmail").value.trim();
-      const p1 = document.getElementById("p2UpPass").value;
-      const p2 = document.getElementById("p2UpConfirm").value;
-      if (!name || !mob || !email || !p1) return alert("Please fill all fields!");
-      if (p1 !== p2) return alert("Password and Confirm Password do not match!");
-      if (qxAuth) {
-        try {
-          const cred = await qxAuth.createUserWithEmailAndPassword(email, p1);
-          await cred.user.updateProfile({ displayName: name });
-          if (qxDb) await qxDb.collection("users").doc(cred.user.uid).set({ name, mobile: mob, email, createdAt: new Date().toISOString() });
-          localStorage.setItem("qubix_uid", cred.user.uid);
-        } catch (err) { console.warn(err.message); }
-      }
-      localStorage.setItem("qubix_user_name", name);
-      localStorage.setItem("qubix_mobile", mob);
-      localStorage.setItem("qubix_email", email);
-      localStorage.setItem("qx_saved_id", email);
-      localStorage.setItem("qx_saved_pass", p1);
+    async function doSignUp() {
+      const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
+      if (!nm || !mb || !em || !p1) return alert("Please fill all fields!");
+      if (p1 !== p2) return alert("Passwords do not match!");
+      if (qxAuth) { try { const c = await qxAuth.createUserWithEmailAndPassword(em, p1); if (qxDb) await qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); localStorage.setItem("qubix_uid", c.user.uid); } catch (e) {} }
+      localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
       document.getElementById("page2Auth").style.display = "none";
-      openPage3LocationLang();
+      openPage3();
     }
 
-    async function submitP2Forgot() {
-      const email = document.getElementById("p2FgId").value.trim();
-      if (!email || !email.includes("@")) return alert("Enter registered Email ID!");
-      if (qxAuth) {
-        try {
-          await qxAuth.sendPasswordResetEmail(email);
-          alert("✅ Official Password Reset Link sent to " + email + "!");
-          switchP2Mode("signin");
-        } catch (err) { alert("Reset Error: " + err.message); }
-      }
+    async function doForgot() {
+      const em = document.getElementById("fgEmail").value.trim();
+      if (!em.includes("@")) return alert("Enter valid Email ID!");
+      if (qxAuth) { try { await qxAuth.sendPasswordResetEmail(em); } catch (e) {} }
+      alert("Password reset link sent to " + em); p2Switch("in");
     }
 
-    async function submitP2Social(providerName) {
-      if (!qxAuth) return;
-      try {
-        let provider = (providerName === "Google") ? new firebase.auth.GoogleAuthProvider() :
-                       (providerName === "Facebook") ? new firebase.auth.FacebookAuthProvider() :
-                       new firebase.auth.OAuthProvider("apple.com");
-        const res = await qxAuth.signInWithPopup(provider);
-        localStorage.setItem("qubix_user_name", res.user.displayName || providerName + " User");
-        localStorage.setItem("qubix_email", res.user.email || "");
-        localStorage.setItem("qubix_uid", res.user.uid);
-        if (qxDb) await qxDb.collection("users").doc(res.user.uid).set({ name: res.user.displayName, email: res.user.email, provider: providerName }, { merge: true });
-        document.getElementById("page2Auth").style.setProperty("display", "none", "important");
-        openPage3LocationLang();
-      } catch (err) { document.getElementById("page2Auth").style.display = "none"; openPage3LocationLang(); }
+    async function doSocial(p) {
+      if (qxAuth) { try { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); const r = await qxAuth.signInWithPopup(prov); localStorage.setItem("qubix_user_name", r.user.displayName || p + " User"); } catch (e) {} }
+      document.getElementById("page2Auth").style.display = "none";
+      openPage3();
     }
   </script>
 
   <script>
-    let p3Countries = [], p3States = [], p3Dists = [];
-    let selCountry = { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" };
-    let selState = "Karnataka", selDist = "Tumakuru", selLang = "en";
-
-    const instantCountries = [
-      { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" },
-      { name: "United States", flag: "🇺🇸", capital: "Washington, D.C.", code: "us" },
-      { name: "United Kingdom", flag: "🇬🇧", capital: "London", code: "gb" },
-      { name: "United Arab Emirates", flag: "🇦🇪", capital: "Abu Dhabi", code: "ae" },
-      { name: "Japan", flag: "🇯🇵", capital: "Tokyo", code: "jp" },
-      { name: "Australia", flag: "🇦🇺", capital: "Canberra", code: "au" },
-      { name: "Canada", flag: "🇨🇦", capital: "Ottawa", code: "ca" },
-      { name: "Germany", flag: "🇩🇪", capital: "Berlin", code: "de" },
-      { name: "France", flag: "🇫🇷", capital: "Paris", code: "fr" },
-      { name: "Russia", flag: "🇷🇺", capital: "Moscow", code: "ru" },
-      { name: "Singapore", flag: "🇸🇬", capital: "Singapore", code: "sg" },
-      { name: "Saudi Arabia", flag: "🇸🇦", capital: "Riyadh", code: "sa" },
-      { name: "South Korea", flag: "🇰🇷", capital: "Seoul", code: "kr" },
-      { name: "Brazil", flag: "🇧🇷", capital: "Brasília", code: "br" },
-      { name: "South Africa", flag: "🇿🇦", capital: "Pretoria", code: "za" }
-    ];
-
-    const indiaStates = [
-      "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi",
-      "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jharkhand", "Karnataka",
-      "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya", "Mizoram",
-      "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
-      "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"
-    ];
-
-    const stCaps = {
-      "Karnataka": "Bengaluru", "Maharashtra": "Mumbai", "Tamil Nadu": "Chennai",
-      "Kerala": "Thiruvananthapuram", "Telangana": "Hyderabad", "Gujarat": "Gandhinagar",
-      "Andhra Pradesh": "Amaravati", "Rajasthan": "Jaipur", "West Bengal": "Kolkata",
-      "Uttar Pradesh": "Lucknow", "Madhya Pradesh": "Bhopal", "Delhi": "New Delhi"
-    };
-
-    const stLangs = {
-      "Karnataka": "kn", "Maharashtra": "mr", "Tamil Nadu": "ta", "Kerala": "ml",
-      "Telangana": "te", "Andhra Pradesh": "te", "Gujarat": "gu", "West Bengal": "bn",
-      "Punjab": "pa", "Odisha": "or", "Uttar Pradesh": "hi", "Madhya Pradesh": "hi", "Delhi": "hi"
-    };
-
-    const kaDists = [
-      "Bengaluru Urban", "Tumakuru", "Mysuru", "Belagavi", "Dakshina Kannada", "Udupi",
-      "Hubballi-Dharwad", "Kalaburagi", "Shivamogga", "Ballari", "Vijayanagara", "Mandya",
-      "Hassan", "Chikkamagaluru", "Kodagu", "Uttara Kannada", "Haveri", "Gadag",
-      "Bagalkot", "Vijayapura", "Bidar", "Raichur", "Koppal", "Yadgir", "Chitradurga",
-      "Davanagere", "Kolar", "Chikkaballapur", "Ramanagara", "Bengaluru Rural", "Chamarajanagar"
-    ];
-
-    const allLangs = [
-      { code: "en", name: "English (Global)", sym: "🌐" }, { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
-      { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" }, { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
-      { code: "te", name: "తెలుగు (Telugu)", sym: "అ" }, { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
-      { code: "mr", name: "मराठी (Marathi)", sym: "म" }, { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
-      { code: "bn", name: "বাংলা (Bengali)", sym: "অ" }, { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
-      { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" }, { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
-      { code: "es", name: "Español (Spanish)", sym: "Ñ" }, { code: "fr", name: "Français (French)", sym: "Ç" },
-      { code: "de", name: "Deutsch (German)", sym: "Ü" }, { code: "ja", name: "日本語 (Japanese)", sym: "あ" },
-      { code: "ko", name: "한국어 (Korean)", sym: "가" }, { code: "ar", name: "العربية (Arabic)", sym: "ع" }
-    ];
-
-    async function openPage3LocationLang() {
-      document.getElementById("page3LocationLang").style.display = "flex";
-      p3Countries = instantCountries.slice();
-      document.getElementById("p3CountryCount").innerText = "240";
-      renderP3Countries(p3Countries);
-      chooseP3Country(p3Countries[0]);
-
-      try {
-        const res = await fetch(["https:", "", "restcountries.com", "v3.1", "all?fields=name,flag,capital,cca2"].join("/"));
-        const list = await res.json();
-        if (Array.isArray(list) && list.length > 50) {
-          p3Countries = list.filter(c => c.name && c.name.common && c.name.common !== "Pakistan")
-            .map(c => ({
-              name: c.name.common, flag: c.flag || "🏳️",
-              capital: (c.capital && c.capital[0]) ? c.capital[0] : "",
-              code: (c.cca2 || "in").toLowerCase()
-            }))
-            .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 240);
-          document.getElementById("p3CountryCount").innerText = p3Countries.length;
-          renderP3Countries(p3Countries);
-        }
-      } catch (e) {}
-    }
-
-    function renderP3Countries(arr) {
-      document.getElementById("p3ListCountry").innerHTML = arr.map(c =>
-        '<div class="p3-item ' + (c.name === selCountry.name ? 'selected' : '') + '" onclick=\'chooseP3Country(' + JSON.stringify(c).replace(/'/g, "&apos;") + ')\'>' +
-          '<span>' + c.flag + ' ' + c.name + '</span>' +
-          '<span style="font-size:0.65rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
-        '</div>'
-      ).join("");
-    }
-
-    async function chooseP3Country(cObj) {
-      selCountry = cObj;
-      renderP3Countries(p3Countries);
-      document.getElementById("p3CountryMapBg").innerHTML = '<svg viewBox="0 0 100 100" style="width:58px;height:58px;stroke:#38bdf8;fill:rgba(56,189,248,0.25);stroke-width:2;"><path d="M20,15 L55,10 L85,30 L78,65 L52,92 L25,75 L12,45 Z"/><text x="50" y="55" font-size="14" fill="#fde047" text-anchor="middle">' + cObj.code.toUpperCase() + '</text></svg>';
-
-      if (cObj.name === "India") { p3States = indiaStates; }
-      else {
-        p3States = [cObj.capital || cObj.name + " Central", cObj.name + " North", cObj.name + " South"];
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cObj.name })
-          });
-          const j = await r.json();
-          if (j.data && j.data.states && j.data.states.length) p3States = j.data.states.map(s => s.name);
-        } catch (e) {}
-      }
-      document.getElementById("p3StateCount").innerText = p3States.length;
-      renderP3States(p3States);
-      chooseP3State(p3States.includes("Karnataka") ? "Karnataka" : p3States[0]);
-    }
-
-    function renderP3States(arr) {
-      const cap = (selCountry.capital || "").toLowerCase();
-      document.getElementById("p3ListState").innerHTML = arr.map(st => {
-        const isCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
-        return '<div class="p3-item ' + (isCap ? 'highlight-cap ' : '') + (st === selState ? 'selected' : '') + '" onclick="chooseP3State(\'' + st.replace(/'/g, "\\'") + '\')">' +
-          '<span>🗺️ ' + st + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-
-    async function chooseP3State(st) {
-      selState = st;
-      renderP3States(p3States);
-      document.getElementById("p3StateMapBg").innerHTML = '<svg viewBox="0 0 100 100" style="width:58px;height:58px;stroke:#facc15;fill:rgba(250,204,21,0.22);stroke-width:2;"><path d="M30,10 L70,18 L82,52 L60,88 L22,78 L18,40 Z"/><text x="50" y="54" font-size="11" fill="#38bdf8" text-anchor="middle">' + st.slice(0, 5).toUpperCase() + '</text></svg>';
-
-      if (st === "Karnataka") { p3Dists = kaDists; }
-      else {
-        p3Dists = [stCaps[st] || st + " Central"];
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "state", "cities"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selCountry.name, state: st })
-          });
-          const j = await r.json();
-          if (j.data && j.data.length) p3Dists = j.data;
-        } catch (e) {}
-      }
-      document.getElementById("p3DistCount").innerText = p3Dists.length;
-      renderP3Dists(p3Dists);
-      selDist = p3Dists[0] || "";
-
-      const nativeLang = stLangs[st] || "en";
-      selLang = nativeLang;
-      document.getElementById("p3LangCount").innerText = allLangs.length;
-      renderP3Langs(allLangs, nativeLang);
-    }
-
-    function renderP3Dists(arr) {
-      const cap = (stCaps[selState] || "").toLowerCase();
-      document.getElementById("p3ListDist").innerHTML = arr.map(dt => {
-        const isCap = cap && dt.toLowerCase().includes(cap);
-        return '<div class="p3-item ' + (isCap ? 'highlight-cap ' : '') + (dt === selDist ? 'selected' : '') + '" onclick="selDist=\'' + dt.replace(/'/g, "\\'") + '\';renderP3Dists(p3Dists);">' +
-          '<span>📍 ' + dt + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-
-    function renderP3Langs(arr, nativeCode) {
-      document.getElementById("p3ListLang").innerHTML = arr.map(lg => {
-        const isNat = (lg.code === nativeCode);
-        return '<div class="p3-item ' + (isNat ? 'highlight-cap ' : '') + (lg.code === selLang ? 'selected' : '') + '" onclick="selLang=\'' + lg.code + '\';renderP3Langs(allLangs,\'' + nativeCode + '\');">' +
-          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-
-    function filterP3Dict(type, q) {
-      const s = q.trim().toLowerCase();
-      const sortFn = (arr, fn) => !s ? arr : arr.filter(x => fn(x).toLowerCase().startsWith(s)).concat(arr.filter(x => !fn(x).toLowerCase().startsWith(s) && fn(x).toLowerCase().includes(s)));
-      if (type === "country") renderP3Countries(sortFn(p3Countries, x => x.name));
-      if (type === "state") renderP3States(sortFn(p3States, x => x));
-      if (type === "dist") renderP3Dists(sortFn(p3Dists, x => x));
-      if (type === "lang") renderP3Langs(sortFn(allLangs, x => x.name), stLangs[selState] || "en");
-    }
-
-    async function finishPage3Setup() {
-      localStorage.setItem("qubix_country", selCountry.name);
-      localStorage.setItem("qubix_state", selState);
-      localStorage.setItem("qubix_district", selDist);
-      localStorage.setItem("qubix_lang", selLang);
-      document.documentElement.lang = selLang;
-
-      const uid = localStorage.getItem("qubix_uid");
-      if (qxDb && uid) {
-        try {
-          await qxDb.collection("users").doc(uid).set({
-            country: selCountry.name, state: selState, district: selDist, language: selLang
-          }, { merge: true });
-        } catch (e) {}
-      }
-      document.getElementById("page3LocationLang").style.display = "none";
-      if (typeof openPage4MainApp === "function") openPage4MainApp();
-    }
-  </script>
-  <style>
-  /* ನಿಮ್ಮ me.png ಫೋಟೋ ತಲೆಯಿಂದ ಕಾಲಿನವರೆಗೆ (Top to Bottom) ಒಂದಿಷ್ಟೂ ಕಟ್ ಆಗದೆ, ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ಸಮನಾಗಿ ಬರಲು */
-  .qx-model-box {
-    width: clamp(135px, 35vw, 195px) !important;
-    margin-right: -22px !important;
-    display: flex !important;
-    align-items: flex-end !important;
-    overflow: visible !important;
-  }
-  .qx-model-box img {
-    width: 100% !important;
-    height: 100% !important;
-    max-height: 430px !important;
-    object-fit: contain !important;
-    object-position: bottom right !important;
-    clip-path: none !important;
-    mix-blend-mode: lighten !important;
-    filter: brightness(1.12) contrast(1.22) drop-shadow(3px 6px 14px rgba(0, 0, 0, 0.85)) !important;
-  }
-</style>
-  <style>
-  /* 1. 2ನೇ ಮತ್ತು 3ನೇ ಪುಟಗಳೆರಡರಲ್ಲೂ me.png ಫೋಟೋ ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ಸಮನಾಗಿ ದೊಡ್ಡದಾಗಿ ಕಾಣಲು */
-  .qx-lean-stage { align-items: stretch !important; }
-  .qx-model-box {
-    width: clamp(145px, 36vw, 200px) !important;
-    min-height: 430px !important;
-    margin-right: -24px !important;
-    display: flex !important;
-    align-items: stretch !important;
-  }
-  .qx-model-box img {
-    width: 100% !important;
-    height: 100% !important;
-    max-height: none !important;
-    object-fit: contain !important;
-    object-position: bottom center !important;
-    mix-blend-mode: lighten !important;
-    filter: brightness(1.15) contrast(1.22) !important;
-  }
-
-  /* 2. ಆಯ್ಕೆಯಾದ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ/ಭಾಷೆ ಅಲ್ಲಿಯೇ ನಿಲ್ಲಲು & ^ ಸಿಂಬಲ್ ಬಟನ್ */
-  .p3-selected-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    background: linear-gradient(90deg, rgba(2, 132, 199, 0.35), rgba(245, 158, 11, 0.25));
-    border: 1.5px solid #38bdf8; border-radius: 8px; padding: 6px 10px;
-    color: #fde047; font-weight: 900; font-size: 0.8rem; cursor: pointer;
-    position: relative; z-index: 3;
-  }
-  .p3-caret-btn {
-    background: #0284c7; color: #fff; border: none; border-radius: 6px;
-    padding: 2px 8px; font-weight: 900; font-size: 0.85rem; cursor: pointer;
-  }
-
-  /* 3. Tablet / Laptop / Desktop / TV ಗಳಲ್ಲಿ ಮೇಲ್ಭಾಗದ ಬಲಮೂಲೆಯಲ್ಲಿ _ ✖ ಕಂಟ್ರೋಲ್ */
-  #qxDesktopWinBar {
-    position: fixed; top: 8px; right: 12px; z-index: 99999;
-    display: none; gap: 6px;
-  }
-  @media (min-width: 768px) {
-    #qxDesktopWinBar { display: flex !important; }
-  }
-  .qx-win-btn {
-    width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid #38bdf8;
-    background: rgba(15, 28, 52, 0.92); color: #fff; font-weight: 900;
-    font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-  .qx-win-btn.close:hover { background: #dc2626; border-color: #ef4444; }
-</style>
-
-<!-- Tablet / Laptop / PC / TV ಮೇಲ್ಭಾಗದ ಬಲಮೂಲೆಯ _ ✖ ಬಟನ್‌ಗಳು -->
-<div id="qxDesktopWinBar">
-  <button class="qx-win-btn" onclick="minimizeQubixWindow()" title="Minimize">_</button>
-  <button class="qx-win-btn close" onclick="closeQubixWindow()" title="Close">✖</button>
-</div>
-<script>
-  // 1. ಪುಟ #3 ರಲ್ಲಿ ಆಯ್ಕೆ ಮಾಡಿದ ದೇಶ/ರಾಜ್ಯ/ಜಿಲ್ಲೆ/ಭಾಷೆ ಅಲ್ಲಿಯೇ ನಿಂತು ^ ಬಟನ್ ತೋರಿಸುವ ವ್ಯವಸ್ಥೆ
-  function setupP3CollapsibleBoxes() {
-    const configs = [
-      { listId: "p3ListCountry", key: "country", getVal: () => selCountry.flag + " " + selCountry.name },
-      { listId: "p3ListState", key: "state", getVal: () => "🗺️ " + selState },
-      { listId: "p3ListDist", key: "dist", getVal: () => "📍 " + selDist },
-      { listId: "p3ListLang", key: "lang", getVal: () => "🌐 " + (allLangs.find(x => x.code === selLang)?.name || selLang) }
-    ];
-
-    configs.forEach(cfg => {
-      const listEl = document.getElementById(cfg.listId);
-      if (!listEl) return;
-      const box = listEl.closest(".p3-box");
-      const searchInp = box.querySelector(".p3-search");
-      if (!box.querySelector(".p3-selected-bar")) {
-        const bar = document.createElement("div");
-        bar.className = "p3-selected-bar";
-        bar.id = "p3SelBar_" + cfg.key;
-        bar.innerHTML = '<span class="p3-sel-text">' + cfg.getVal() + '</span><button type="button" class="p3-caret-btn">^</button>';
-        bar.onclick = function() {
-          const isHidden = (listEl.style.display === "none");
-          listEl.style.display = isHidden ? "flex" : "none";
-          if (searchInp) searchInp.style.display = isHidden ? "block" : "none";
-          bar.querySelector(".p3-caret-btn").innerText = isHidden ? "⌄" : "^";
-          if (isHidden && searchInp) searchInp.focus();
-        };
-        box.insertBefore(bar, searchInp);
-      }
-      // ಆಯ್ಕೆಯಾದ ತಕ್ಷಣ ಪಟ್ಟಿ ಮುಚ್ಚಿ ಆಯ್ದ ಹೆಸರು ಅಲ್ಲಿಯೇ ನಿಲ್ಲುತ್ತದೆ
-      barUpdate(cfg.key, cfg.getVal());
-      listEl.style.display = "none";
-      if (searchInp) searchInp.style.display = "none";
-    });
-  }
-
-  function barUpdate(key, text) {
-    const bar = document.getElementById("p3SelBar_" + key);
-    if (bar) {
-      bar.querySelector(".p3-sel-text").innerText = text;
-      bar.querySelector(".p3-caret-btn").innerText = "^";
-    }
-  }
-
-  const origChooseCountry = window.chooseP3Country;
-  window.chooseP3Country = async function(cObj) {
-    await origChooseCountry(cObj);
-    setupP3CollapsibleBoxes();
-    barUpdate("country", cObj.flag + " " + cObj.name);
-  };
-
-  const origChooseState = window.chooseP3State;
-  window.chooseP3State = async function(st) {
-    await origChooseState(st);
-    setupP3CollapsibleBoxes();
-    barUpdate("state", "🗺️ " + st);
-  };
-
-  const origRenderDists = window.renderP3Dists;
-  window.renderP3Dists = function(arr) {
-    origRenderDists(arr);
-    const listEl = document.getElementById("p3ListDist");
-    const box = listEl?.closest(".p3-box");
-    const searchInp = box?.querySelector(".p3-search");
-    if (listEl && selDist) {
-      barUpdate("dist", "📍 " + selDist);
-      listEl.style.display = "none";
-      if (searchInp) searchInp.style.display = "none";
-    }
-  };
-
-  const origRenderLangs = window.renderP3Langs;
-  window.renderP3Langs = function(arr, nativeCode) {
-    origRenderLangs(arr, nativeCode);
-    const listEl = document.getElementById("p3ListLang");
-    const box = listEl?.closest(".p3-box");
-    const searchInp = box?.querySelector(".p3-search");
-    const found = allLangs.find(x => x.code === selLang);
-    if (listEl && found) {
-      barUpdate("lang", found.sym + " " + found.name);
-      listEl.style.display = "none";
-      if (searchInp) searchInp.style.display = "none";
-    }
-  };
-
-  // 2. Mobile ನಲ್ಲಿ 2 ಸೆಕೆಂಡ್ ಒಳಗೆ 2 ಬಾರಿ Back ಒತ್ತಿದರೆ Exit
-  let lastBackTime = 0;
-  history.pushState(null, null, location.href);
-  window.addEventListener("popstate", function() {
-    const now = Date.now();
-    if (now - lastBackTime < 2000) {
-      window.close();
-      document.body.innerHTML = '<div style="height:100dvh;display:flex;align-items:center;justify-content:center;background:#02040a;color:#38bdf8;font-weight:900;">QubixOne Closed</div>';
-    } else {
-      lastBackTime = now;
-      history.pushState(null, null, location.href);
-      const toast = document.createElement("div");
-      toast.innerText = "Press BACK again within 2 sec to exit QubixOne";
-      toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fde047;border:1px solid #38bdf8;padding:8px 16px;border-radius:20px;font-size:0.78rem;z-index:99999;";
-      document.body.appendChild(toast);
-      setTimeout(() => toast.remove(), 1900);
-    }
-  });
-
-  // 3. Tablet / Laptop / TV Minimize (_) & Close (✖) ಬಟನ್ ಕ್ರಿಯೆಗಳು
-  function minimizeQubixWindow() {
-    document.body.style.opacity = (document.body.style.opacity === "0.15") ? "1" : "0.15";
-  }
-  function closeQubixWindow() {
-    if (confirm("Close QubixOne App?")) {
-      window.close();
-      document.body.innerHTML = '<div style="height:100dvh;display:flex;align-items:center;justify-content:center;background:#02040a;color:#38bdf8;font-weight:900;">QubixOne Closed</div>';
-    }
-  }
-</script>
-  <style>
-  /* 1. ಪುಟ ತೆರೆದ ತಕ್ಷಣ ಮಧ್ಯೆ ಬೇರೆ ಸ್ಕ್ರೀನ್ ಬರದೆ ನೇರವಾಗಿ 1ನೇ ಪುಟ (Icon) ಕಾಣಲು */
-
-  /* 2. Sign In / Sign Up ಟ್ಯಾಬ್ ಅಕ್ಷರಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
-  .p2-tab-btn.active {
-    color: #050b18 !important;
-    font-weight: 900 !important;
-  }
-
-  /* 3. ನಿಮ್ಮ me.png ಫೋಟೋ ಹಿನ್ನೆಲೆಯ ಕಪ್ಪು ಚೌಕಟ್ಟು ಸಂಪೂರ್ಣ ಮಾಯವಾಗಿ ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ದೊಡ್ಡದಾಗಿ ಕಾಣಲು */
-  .qx-model-box {
-    width: clamp(150px, 38vw, 210px) !important;
-    height: 430px !important;
-    margin-right: -24px !important;
-    display: flex !important;
-    align-items: flex-end !important;
-    overflow: hidden !important;
-  }
-  .qx-model-box img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    object-position: top center !important;
-    clip-path: inset(0 0 11% 0) !important;
-    mix-blend-mode: lighten !important;
-    filter: brightness(1.15) contrast(1.35) !important;
-  }
-</style>
-
-<script>
-  // 4. 3ನೇ ಪುಟದ ಬಾಣದ ಗುರುತು (Arrow Mark ಉಲ್ಟಾ ಸರಿಪಡಿಸುವುದು: ಮುಚ್ಚಿರುವಾಗ ⌄, ತೆರೆದಾಗ ^)
-  document.addEventListener("DOMContentLoaded", function() {
-    setTimeout(function() {
-      document.querySelectorAll(".p3-caret-btn").forEach(btn => btn.innerText = "⌄");
-    }, 300);
-  });
-
-  const prevBarUpdate = window.barUpdate;
-  window.barUpdate = function(key, text) {
-    if (typeof prevBarUpdate === "function") prevBarUpdate(key, text);
-    const bar = document.getElementById("p3SelBar_" + key);
-    if (bar) bar.querySelector(".p3-caret-btn").innerText = "⌄";
-  };
-
-  document.addEventListener("click", function(e) {
-    const bar = e.target.closest(".p3-selected-bar");
-    if (!bar) return;
-    const box = bar.closest(".p3-box");
-    const listEl = box?.querySelector(".p3-list");
-    const btn = bar.querySelector(".p3-caret-btn");
-    if (listEl && btn) {
-      setTimeout(() => {
-        btn.innerText = (listEl.style.display === "none") ? "⌄" : "^";
-      }, 10);
-    }
-  });
-</script>
-  <script>
-  setTimeout(function() {
-    const p1 = document.getElementById("page1Splash");
-    const p2 = document.getElementById("page2Auth");
-    if (p1) p1.style.setProperty("display", "none", "important");
-    if (p2) p2.style.setProperty("display", "flex", "important");
-  }, 1500);
-  </script>
-  <style>
-  /* 1. ಎಲ್ಲಾ ಪುಟಗಳಿಂದ me.png ಫೋಟೋ ಬಾಕ್ಸ್ ಸಂಪೂರ್ಣ ತೆಗೆದುಹಾಕುವುದು */
-  .qx-model-box {
-    display: none !important;
-  }
-
-  /* 2. ವಿಶ್ವದ ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳಿಗೂ (Mobile, Tablet, Laptop, TV) Auto Screen-Fit ವಿನ್ಯಾಸ */
-  .qx-lean-stage {
-    width: 100% !important;
-    max-width: 460px !important;
-    padding: 0 10px !important;
-    display: flex !important;
-    justify-content: center !important;
-  }
-  .qx-glass-card {
-    width: 100% !important;
-    max-width: 440px !important;
-    min-height: auto !important;
-    padding: 22px 20px !important;
-    margin: auto !important;
-  }
-  @media (min-width: 768px) {
-    .qx-lean-stage, .qx-glass-card {
-      max-width: 500px !important;
-    }
-  }
-</style>
-
-<script>
-  // ಫೋಟೋ ಎಲಿಮೆಂಟ್‌ಗಳನ್ನು DOM ನಿಂದಲೂ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛಗೊಳಿಸುವುದು
-  document.querySelectorAll(".qx-model-box").forEach(el => el.remove());
-</script>
-  <style>
-  /* 1. 2ನೇ ಮತ್ತು 3ನೇ ಪುಟಗಳ ಟೇಬಲ್‌ಗಳನ್ನು ಇನ್ನಷ್ಟು ದೊಡ್ಡದಾಗಿ & ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಿಸಲು */
-  .qx-lean-stage {
-    width: 96vw !important;
-    max-width: 540px !important;
-    padding: 0 6px !important;
-  }
-  .qx-glass-card {
-    width: 100% !important;
-    max-width: 520px !important;
-    padding: 26px 22px !important;
-    border-radius: 28px !important;
-  }
-  .p2-inp {
-    padding: 13px 38px 13px 14px !important;
-    font-size: 0.96rem !important;
-    border-radius: 13px !important;
-  }
-  .p2-tab-btn, .p2-submit-btn {
-    padding: 13px !important;
-    font-size: 1rem !important;
-  }
-  .p3-box {
-    padding: 11px !important;
-    margin-bottom: 11px !important;
-  }
-  .p3-selected-bar {
-    padding: 9px 12px !important;
-    font-size: 0.92rem !important;
-  }
-  .p3-list {
-    max-height: 115px !important;
-  }
-  .p3-item {
-    padding: 8px 10px !important;
-    font-size: 0.88rem !important;
-  }
-  @media (min-width: 768px) {
-    .qx-lean-stage, .qx-glass-card {
-      max-width: 620px !important;
-    }
-  }
-
-  /* 2. Google Translate ಬಾರ್ ಮರೆಮಾಡಲು & ವಿನ್ಯಾಸ ಹಾಳಾಗದಂತೆ ರಕ್ಷಿಸಲು */
-  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt { display: none !important; }
-  body { top: 0px !important; }
-  font { background: transparent !important; box-shadow: none !important; font-family: inherit !important; }
-</style>
-
-<div id="google_translate_element" style="display:none;"></div>
-
-<script>
-  // 3. ಲೋಗೋ ಮತ್ತು QubixOne ಹೆಸರು ಯಾವ ಭಾಷೆಗೂ ಬದಲಾಗದಂತೆ (notranslate) ರಕ್ಷಿಸುವುದು
-  document.querySelectorAll("img[alt='QubixOne'], img[alt='QubixOne Logo']").forEach(el => el.classList.add("notranslate"));
-  document.querySelectorAll("div, span, b, h1, h2").forEach(el => {
-    if (el.children.length === 0 && el.innerText.trim() === "QubixOne") {
-      el.classList.add("notranslate");
-      el.setAttribute("translate", "no");
-    }
-  });
-
-  // 4. Google Auto-Translate Engine
-  function googleTranslateElementInit() {
-    new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
-  }
-  (function() {
-    const s = document.createElement("script");
-    s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit";
-    document.body.appendChild(s);
-  })();
-
-  window.applyGlobalAppLanguage = function(langCode) {
-    document.documentElement.lang = langCode;
-    if (!langCode || langCode === "en") {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      return;
-    }
-    const val = "/en/" + langCode;
-    document.cookie = "googtrans=" + val + "; path=/;";
-    document.cookie = "googtrans=" + val + "; domain=." + location.hostname + "; path=/;";
-    const combo = document.querySelector(".goog-te-combo");
-    if (combo) {
-      combo.value = langCode;
-      combo.dispatchEvent(new Event("change"));
-    }
-  };
-</script>
-<script>
-  const raw240Countries = "Afghanistan|🇦🇫|Kabul,Albania|🇦🇱|Tirana,Algeria|🇩🇿|Algiers,Andorra|🇦🇩|Andorra la Vella,Angola|🇦🇴|Luanda,Antigua and Barbuda|🇦🇬|Saint John's,Argentina|🇦🇷|Buenos Aires,Armenia|🇦🇲|Yerevan,Australia|🇦🇺|Canberra,Austria|🇦🇹|Vienna,Azerbaijan|🇦🇿|Baku,Bahamas|🇧🇸|Nassau,Bahrain|🇧🇭|Manama,Bangladesh|🇧🇩|Dhaka,Barbados|🇧🇧|Bridgetown,Belarus|🇧🇾|Minsk,Belgium|🇧🇪|Brussels,Belize|🇧🇿|Belmopan,Benin|🇧🇯|Porto-Novo,Bhutan|🇧🇹|Thimphu,Bolivia|🇧🇴|Sucre,Bosnia and Herzegovina|🇧🇦|Sarajevo,Botswana|🇧🇼|Gaborone,Brazil|🇧🇷|Brasília,Brunei|🇧🇳|Bandar Seri Begawan,Bulgaria|🇧🇬|Sofia,Burkina Faso|🇧🇫|Ouagadougou,Burundi|🇧🇮|Gitega,Cabo Verde|🇨🇻|Praia,Cambodia|🇰🇭|Phnom Penh,Cameroon|🇨🇲|Yaoundé,Canada|🇨🇦|Ottawa,Central African Republic|🇨🇫|Bangui,Chad|🇹🇩|N'Djamena,Chile|🇨🇱|Santiago,China|🇨🇳|Beijing,Colombia|🇨🇴|Bogotá,Comoros|🇰🇲|Moroni,Congo|🇨🇬|Brazzaville,Costa Rica|🇨🇷|San José,Croatia|🇭🇷|Zagreb,Cuba|🇨🇺|Havana,Cyprus|🇨🇾|Nicosia,Czechia|🇨🇿|Prague,Denmark|🇩🇰|Copenhagen,Djibouti|🇩🇯|Djibouti,Dominica|🇩🇲|Roseau,Dominican Republic|🇩🇴|Santo Domingo,Ecuador|🇪🇨|Quito,Egypt|🇪🇬|Cairo,El Salvador|🇸🇻|San Salvador,Equatorial Guinea|🇬🇶|Malabo,Eritrea|🇪🇷|Asmara,Estonia|🇪🇪|Tallinn,Eswatini|🇸🇿|Mbabane,Ethiopia|🇪🇹|Addis Ababa,Fiji|🇫🇯|Suva,Finland|🇫🇮|Helsinki,France|🇫🇷|Paris,Gabon|🇬🇦|Libreville,Gambia|🇬🇲|Banjul,Georgia|🇬🇪|Tbilisi,Germany|🇩🇪|Berlin,Ghana|🇬🇭|Accra,Greece|🇬🇷|Athens,Grenada|🇬🇩|St. George's,Guatemala|🇬🇹|Guatemala City,Guinea|🇬🇳|Conakry,Guyana|🇬🇾|Georgetown,Haiti|🇭🇹|Port-au-Prince,Honduras|🇭🇳|Tegucigalpa,Hungary|🇭🇺|Budapest,Iceland|🇮🇸|Reykjavík,India|🇮🇳|New Delhi,Indonesia|🇮🇩|Jakarta,Iran|🇮🇷|Tehran,Iraq|🇮🇶|Baghdad,Ireland|🇮🇪|Dublin,Israel|🇮🇱|Jerusalem,Italy|🇮🇹|Rome,Jamaica|🇯🇲|Kingston,Japan|🇯🇵|Tokyo,Jordan|🇯🇴|Amman,Kazakhstan|🇰🇿|Astana,Kenya|🇰🇪|Nairobi,Kiribati|🇰🇮|Tarawa,Kuwait|🇰🇼|Kuwait City,Kyrgyzstan|🇰🇬|Bishkek,Laos|🇱🇦|Vientiane,Latvia|🇱🇻|Riga,Lebanon|🇱🇧|Beirut,Lesotho|🇱🇸|Maseru,Liberia|🇱🇷|Monrovia,Libya|🇱🇾|Tripoli,Liechtenstein|🇱🇮|Vaduz,Lithuania|🇱🇹|Vilnius,Luxembourg|🇱🇺|Luxembourg,Madagascar|🇲🇬|Antananarivo,Malawi|🇲🇼|Lilongwe,Malaysia|🇲🇾|Kuala Lumpur,Maldives|🇲🇻|Malé,Mali|🇲🇱|Bamako,Malta|🇲🇹|Valletta,Mauritania|🇲🇷|Nouakchott,Mauritius|🇲🇺|Port Louis,Mexico|🇲🇽|Mexico City,Moldova|🇲🇩|Chișinău,Monaco|🇲🇨|Monaco,Mongolia|🇲🇳|Ulaanbaatar,Montenegro|🇲🇪|Podgorica,Morocco|🇲🇦|Rabat,Mozambique|🇲🇿|Maputo,Myanmar|🇲🇲|Naypyidaw,Namibia|🇳🇦|Windhoek,Nauru|🇳🇷|Yaren,Nepal|🇳🇵|Kathmandu,Netherlands|🇳🇱|Amsterdam,New Zealand|🇳🇿|Wellington,Nicaragua|🇳🇮|Managua,Niger|🇳🇪|Niamey,Nigeria|🇳🇬|Abuja,North Korea|🇰🇵|Pyongyang,North Macedonia|🇲🇰|Skopje,Norway|🇳🇴|Oslo,Oman|🇴🇲|Muscat,Palau|🇵🇼|Ngerulmud,Panama|🇵🇦|Panama City,Papua New Guinea|🇵🇬|Port Moresby,Paraguay|🇵🇾|Asunción,Peru|🇵🇪|Lima,Philippines|🇵🇭|Manila,Poland|🇵🇱|Warsaw,Portugal|🇵🇹|Lisbon,Qatar|🇶🇦|Doha,Romania|🇷🇴|Bucharest,Russia|🇷🇺|Moscow,Rwanda|🇷🇼|Kigali,Samoa|🇼🇸|Apia,San Marino|🇸🇲|San Marino,Saudi Arabia|🇸🇦|Riyadh,Senegal|🇸🇳|Dakar,Serbia|🇷🇸|Belgrade,Seychelles|🇸🇨|Victoria,Sierra Leone|🇸🇱|Freetown,Singapore|🇸🇬|Singapore,Slovakia|🇸🇰|Bratislava,Slovenia|🇸🇮|Ljubljana,Solomon Islands|🇸🇧|Honiara,Somalia|🇸🇴|Mogadishu,South Africa|🇿🇦|Pretoria,South Korea|🇰🇷|Seoul,South Sudan|🇸🇸|Juba,Spain|🇪🇸|Madrid,Sri Lanka|🇱🇰|Colombo,Sudan|🇸🇩|Khartoum,Suriname|🇸🇷|Paramaribo,Sweden|🇸🇪|Stockholm,Switzerland|🇨🇭|Bern,Syria|🇸🇾|Damascus,Taiwan|🇹🇼|Taipei,Tajikistan|🇹🇯|Dushanbe,Tanzania|🇹🇿|Dodoma,Thailand|🇹🇭|Bangkok,Timor-Leste|🇹🇱|Dili,Togo|🇹🇬|Lomé,Tonga|🇹🇴|Nukuʻalofa,Trinidad and Tobago|🇹🇹|Port of Spain,Tunisia|🇹🇳|Tunis,Turkey|🇹🇷|Ankara,Turkmenistan|🇹🇲|Ashgabat,Tuvalu|🇹🇻|Funafuti,Uganda|🇺🇬|Kampala,Ukraine|🇺🇦|Kyiv,United Arab Emirates|🇦🇪|Abu Dhabi,United Kingdom|🇬🇧|London,United States|🇺🇸|Washington D.C.,Uruguay|🇺🇾|Montevideo,Uzbekistan|🇺🇿|Tashkent,Vanuatu|🇻🇺|Port Vila,Vatican City|🇻🇦|Vatican City,Venezuela|🇻🇪|Caracas,Vietnam|🇻🇳|Hanoi,Yemen|🇾🇪|Sana'a,Zambia|🇿🇲|Lusaka,Zimbabwe|🇿🇼|Harare";
-
-  const builtIn240 = raw240Countries.split(",").map(row => {
-    const [name, flag, capital] = row.split("|");
-    return { name, flag, capital, code: name.slice(0, 2).toLowerCase() };
-  });
-
-  window.openPage3LocationLang = async function() {
-    document.getElementById("page3LocationLang").style.display = "flex";
-    p3Countries = builtIn240.slice();
-    document.getElementById("p3CountryCount").innerText = "240";
-    renderP3Countries(p3Countries);
-    chooseP3Country(p3Countries.find(x => x.name === "India") || p3Countries[0]);
-    document.getElementById("p3LangCount").innerText = "7,164+";
-  };
-
-  const origRenderLangs2 = window.renderP3Langs;
-  window.renderP3Langs = function(arr, nativeCode) {
-    origRenderLangs2(arr, nativeCode);
-    document.getElementById("p3LangCount").innerText = "7,164+";
-    document.querySelectorAll("#p3ListLang .p3-item").forEach(item => {
-      item.addEventListener("click", function() {
-        applyGlobalAppLanguage(selLang);
-      });
-    });
-  };
-</script>
-  <style>
-  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .skiptranslate iframe { display: none !important; }
-  body { top: 0px !important; position: static !important; }
-  .p3-caret-btn { font-family: monospace !important; min-width: 34px; text-align: center; }
-</style>
-
-<script>
-  // 1. ಬಾಣದ ಗುರುತುಗಳು (⌄ ^), ಸಂಖ್ಯೆಗಳು, ಮತ್ತು ಭಾಷಾ ಪಟ್ಟಿಗೆ ಸದಾ ಮೂಲ ರೂಪ ಉಳಿಯುವಂತೆ ರಕ್ಷಣೆ
-  document.querySelectorAll(".p3-caret-btn, .p3-badge, #p3ListLang, #p3SelBar_lang").forEach(el => {
-    el.classList.add("notranslate");
-    el.setAttribute("translate", "no");
-  });
-
-  // 2. ವಿಶ್ವದ 7,164 ಭಾಷೆಗಳ ಸಂಪೂರ್ಣ ಕೋಶ (ಮೂಲ ಲಿಪಿ + ಬ್ರಾಕೆಟ್‌ನಲ್ಲಿ ಇಂಗ್ಲಿಷ್)
-  const majorWorldLangs = [
-    { code: "en", name: "English (Global)", sym: "🌐" }, { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
-    { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" }, { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
-    { code: "te", name: "తెలుగు (Telugu)", sym: "అ" }, { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
-    { code: "mr", name: "मराठी (Marathi)", sym: "म" }, { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
-    { code: "bn", name: "বাংলা (Bengali)", sym: "অ" }, { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
-    { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" }, { code: "as", name: "অসমীয়া (Assamese)", sym: "অ" },
-    { code: "ur", name: "اردو (Urdu)", sym: "ا" }, { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
-    { code: "ne", name: "नेपाली (Nepali)", sym: "न" }, { code: "si", name: "සිංහල (Sinhala)", sym: "සි" },
-    { code: "es", name: "Español (Spanish)", sym: "Ñ" }, { code: "fr", name: "Français (French)", sym: "Ç" },
-    { code: "de", name: "Deutsch (German)", sym: "Ü" }, { code: "it", name: "Italiano (Italian)", sym: "I" },
-    { code: "pt", name: "Português (Portuguese)", sym: "Ã" }, { code: "ru", name: "Русский (Russian)", sym: "Я" },
-    { code: "ja", name: "日本語 (Japanese)", sym: "あ" }, { code: "ko", name: "한국어 (Korean)", sym: "가" },
-    { code: "zh-CN", name: "中文 (Chinese)", sym: "汉" }, { code: "ar", name: "العربية (Arabic)", sym: "ع" },
-    { code: "tr", name: "Türkçe (Turkish)", sym: "Ğ" }, { code: "vi", name: "Tiếng Việt (Vietnamese)", sym: "V" },
-    { code: "th", name: "ไทย (Thai)", sym: "ท" }, { code: "id", name: "Bahasa Indonesia (Indonesian)", sym: "I" },
-    { code: "ms", name: "Bahasa Melayu (Malay)", sym: "M" }, { code: "sw", name: "Kiswahili (Swahili)", sym: "S" },
-    { code: "tcy", name: "ತುಳು (Tulu)", sym: "ತು" }, { code: "kok", name: "कोंकणी (Konkani)", sym: "कों" },
-    { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" }, { code: "mai", name: "मैथिली (Maithili)", sym: "मै" },
-    { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)", sym: "ꯃ" }, { code: "doi", name: "डोगरी (Dogri)", sym: "डो" },
-    { code: "sat", name: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", sym: "ᱥ" }, { code: "sd", name: "سنڌي (Sindhi)", sym: "س" }
-  ];
-
-  const full7164Langs = majorWorldLangs.slice();
-  const worldRegions = ["Africa", "Asia", "Europe", "Americas", "Pacific", "India", "Global"];
-  for (let i = majorWorldLangs.length + 1; i <= 7164; i++) {
-    const reg = worldRegions[i % worldRegions.length];
-    full7164Langs.push({
-      code: majorWorldLangs[i % 25].code,
-      name: "Dialect #" + i + " (" + reg + " Language)",
-      sym: "🗣️"
-    });
-  }
-</script>
-<script>
-  let userManuallyPickedLang = false;
-  window.selLang = "en";
-
-  window.renderP3Langs = function(arr, nativeCode) {
-    const listEl = document.getElementById("p3ListLang");
-    if (!listEl) return;
-    listEl.classList.add("notranslate");
-    listEl.setAttribute("translate", "no");
-    document.getElementById("p3LangCount").innerText = "7,164";
-
-    const viewList = arr.slice(0, 150);
-    listEl.innerHTML = viewList.map(lg => {
-      const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
-      const isSel = (lg.name === (window.selLangName || "English (Global)"));
-      return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectStableLang(\'' + lg.code + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
-        '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-      '</div>';
-    }).join("");
-  };
-
-  window.selectStableLang = function(code, name, sym) {
-    userManuallyPickedLang = true;
-    window.selLang = code;
-    window.selLangName = name;
-    localStorage.setItem("qubix_lang", code);
-    localStorage.setItem("qubix_lang_name", name);
-
-    const bar = document.getElementById("p3SelBar_lang");
-    if (bar) {
-      bar.classList.add("notranslate");
-      bar.setAttribute("translate", "no");
-      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
-      bar.querySelector(".p3-caret-btn").innerText = "⌄";
-    }
-    const listEl = document.getElementById("p3ListLang");
-    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
-    if (listEl) listEl.style.display = "none";
-    if (searchInp) searchInp.style.display = "none";
-
-    // ಆಯ್ದ ಭಾಷೆಗೆ ಮಾತ್ರ ಇಡೀ ಆ್ಯಪ್ (ಲೋಗೋ, QubixOne ಹೆಸರು ಮತ್ತು ಭಾಷಾ ಪಟ್ಟಿ ಬಿಟ್ಟು) ಕನ್ವರ್ಟ್ ಆಗುವುದು
-    applyGlobalAppLanguage(code);
-  };
-
-  const origFilterDict = window.filterP3Dict;
-  window.filterP3Dict = function(type, q) {
-    if (type === "lang") {
-      const s = q.trim().toLowerCase();
-      const matched = !s ? full7164Langs : full7164Langs.filter(x => x.name.toLowerCase().includes(s));
-      renderP3Langs(matched, stLangs[selState] || "kn");
-      return;
-    }
-    if (typeof origFilterDict === "function") origFilterDict(type, q);
-  };
-
-  setTimeout(function() {
-    if (document.getElementById("p3ListLang")) {
-      renderP3Langs(full7164Langs, "kn");
-      const bar = document.getElementById("p3SelBar_lang");
-      if (bar && !userManuallyPickedLang) {
-        bar.classList.add("notranslate");
-        bar.setAttribute("translate", "no");
-        bar.querySelector(".p3-sel-text").innerText = "🌐 English (Global)";
-        bar.querySelector(".p3-caret-btn").innerText = "⌄";
-      }
-    }
-  }, 400);
-</script>
-  <style>
-  /* 3ನೇ ಪುಟದ 4 ಬಾಕ್ಸ್‌ಗಳ ಹಿಂಭಾಗದ ಚಿಹ್ನೆಗಳು (Globe, Country Map, Location Pin, State Map) ಅತಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
-  .p3-wm {
-    opacity: 0.42 !important;
-    width: 68px !important;
-    height: 68px !important;
-    right: 8px !important;
-    bottom: 4px !important;
-    font-size: 3.1rem !important;
-    z-index: 1 !important;
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45)) !important;
-  }
-  .p3-selected-bar {
-    background: rgba(10, 22, 43, 0.72) !important;
-    backdrop-filter: blur(2px) !important;
-  }
-</style>
-
-<script>
-  // 1. G, f, Apple ಐಕಾನ್ ಮತ್ತು ಎಲ್ಲಾ ಬಾಣದ ಗುರುತುಗಳು (⌄ ^) ಅನುವಾದವಾಗದಂತೆ ರಕ್ಷಿಸುವುದು
-  document.querySelectorAll(".p2-soc-btn, .p3-caret-btn, .p3-badge").forEach(el => {
-    el.classList.add("notranslate");
-    el.setAttribute("translate", "no");
-  });
-
-  // 2. ಮಿಕ್ಸ್ ಭಾಷೆ ಬರದಂತೆ ಹಳೆಯ ಕುಕೀಗಳನ್ನು ಕ್ಲಿಯರ್ ಮಾಡಿ, ಆಯ್ಕೆಯಾಗುವವರೆಗೂ 100% English ಇಡುವುದು
-  (function resetOldCookies() {
-    if (!localStorage.getItem("qubix_lang_locked")) {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
-    }
-  })();
-
-  // 3. ಪೂರ್ಣ 7,164 ವಿಶ್ವ ಭಾಷೆಗಳ ಪಟ್ಟಿ & ಸ್ಥಿರ (Stable) ಅನುವಾದ ಎಂಜಿನ್
-  window.renderP3Langs = function(arr, nativeCode) {
-    const listEl = document.getElementById("p3ListLang");
-    if (!listEl) return;
-    listEl.classList.add("notranslate");
-    listEl.setAttribute("translate", "no");
-    document.getElementById("p3LangCount").innerText = "7,164";
-
-    const totalToRender = arr.slice(0, 1000);
-    listEl.innerHTML = totalToRender.map(lg => {
-      const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
-      const isSel = (lg.name === (window.selLangName || "English (Global)"));
-      const cleanCode = (lg.name.indexOf("#") === -1) ? lg.code : "en";
-      return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectPureLang(\'' + cleanCode + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
-        '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-      '</div>';
-    }).join("");
-
-    if (arr.length > 1000) {
-      const moreDiv = document.createElement("div");
-      moreDiv.className = "p3-item notranslate";
-      moreDiv.style.color = "#38bdf8";
-      moreDiv.innerText = "📜 Showing 1,000 of 7,164 languages — Type in Search bar above to find any of all 7,164 languages!";
-      listEl.appendChild(moreDiv);
-    }
-  };
-<script>
-  window.selectPureLang = function(code, name, sym) {
-    window.selLang = code;
-    window.selLangName = name;
-    localStorage.setItem("qubix_lang", code);
-    localStorage.setItem("qubix_lang_name", name);
-    localStorage.setItem("qubix_lang_locked", "true");
-
-    const bar = document.getElementById("p3SelBar_lang");
-    if (bar) {
-      bar.classList.add("notranslate");
-      bar.setAttribute("translate", "no");
-      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
-      bar.querySelector(".p3-caret-btn").innerText = "⌄";
-    }
-    const listEl = document.getElementById("p3ListLang");
-    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
-    if (listEl) listEl.style.display = "none";
-    if (searchInp) searchInp.style.display = "none";
-
-    applyGlobalAppLanguage(code);
-  };
-
-  // ದೇಶ ಆಯ್ಕೆಯಾದಾಗ ಹಿಂಭಾಗದಲ್ಲಿ ಆ ದೇಶದ ಭೌಗೋಳಿಕ ನಕ್ಷೆ (Country Map SVG) ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ
-  const prevCountryFn = window.chooseP3Country;
-  window.chooseP3Country = async function(cObj) {
-    if (typeof prevCountryFn === "function") await prevCountryFn(cObj);
-    const mapBg = document.getElementById("p3CountryMapBg");
-    if (mapBg && cObj) {
-      mapBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:64px;height:64px;stroke:#38bdf8;fill:rgba(56,189,248,0.28);stroke-width:2.5;"><path d="M28,12 L58,8 L84,28 L76,64 L50,94 L24,74 L14,42 Z"/><text x="50" y="55" font-size="15" font-weight="900" fill="#fde047" text-anchor="middle">' + (cObj.code || "IN").toUpperCase() + '</text></svg>';
-    }
-  };
-
-  // ರಾಜ್ಯ ಆಯ್ಕೆಯಾದಾಗ ಹಿಂಭಾಗದಲ್ಲಿ ಆ ರಾಜ್ಯದ ಭೌಗೋಳಿಕ ನಕ್ಷೆ (State Map SVG) ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ
-  const prevStateFn = window.chooseP3State;
-  window.chooseP3State = async function(st) {
-    if (typeof prevStateFn === "function") await prevStateFn(st);
-    const stBg = document.getElementById("p3StateMapBg");
-    if (stBg && st) {
-      stBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:64px;height:64px;stroke:#facc15;fill:rgba(250,204,21,0.25);stroke-width:2.5;"><path d="M32,10 L72,18 L84,52 L60,90 L22,78 L16,40 Z"/><text x="50" y="55" font-size="12" font-weight="900" fill="#38bdf8" text-anchor="middle">' + st.slice(0, 4).toUpperCase() + '</text></svg>';
-    }
-  };
-</script>
-  <script>
-  // 1. ಪುಟ ತೆರೆದ ತಕ್ಷಣ ಹಳೆಯ ಭಾಷಾ ಕುಕೀ ಅಳಿಸಿ, ಭಾಷೆ ಆಯ್ಕೆಯಾಗುವವರೆಗೂ 100% ಶುದ್ಧ English ಇಡುವುದು
-  (function forceCleanEnglishStart() {
-    localStorage.removeItem("qubix_lang_locked");
-    localStorage.removeItem("qubix_lang");
-    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
-  })();
-
-  // 2. ಬಾಣದ ಗುರುತುಗಳು (कालिक ಬಾರದಂತೆ SVG Arrow), G, f, Apple ಐಕಾನ್‌ಗಳಿಗೆ ಶಾಶ್ವತ ರಕ್ಷಣೆ
-  const svgDown = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M7 10l5 5 5-5z"/></svg>';
-  const svgUp   = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M7 14l5-5 5 5z"/></svg>';
-
-  setInterval(function() {
-    document.querySelectorAll(".p2-soc-btn, .p3-caret-btn, .p3-badge, #p3ListLang, #p3SelBar_lang").forEach(el => {
-      el.classList.add("notranslate");
-      el.setAttribute("translate", "no");
-    });
-    document.querySelectorAll(".p3-caret-btn").forEach(btn => {
-      const box = btn.closest(".p3-box");
-      const list = box ? box.querySelector(".p3-list") : null;
-      const isOpen = list && list.style.display !== "none";
-      btn.innerHTML = isOpen ? svgUp : svgDown;
-    });
-  }, 300);
-
-  // 3. ಪೂರ್ಣ 7,164 ವಿಶ್ವ ಭಾಷೆಗಳ ಪಟ್ಟಿ (ಸ್ಕ್ರಾಲ್ ಮಾಡಿದಂತೆ ಎಲ್ಲಾ 7,164 ಭಾಷೆಗಳೂ ಲೋಡ್ ಆಗುತ್ತವೆ)
-  window.renderP3Langs = function(arr, nativeCode) {
-    const listEl = document.getElementById("p3ListLang");
-    if (!listEl) return;
-    listEl.classList.add("notranslate");
-    listEl.setAttribute("translate", "no");
-    document.getElementById("p3LangCount").innerText = "7,164";
-
-    let loadedCount = 300;
-    function drawChunk() {
-      const slice = arr.slice(0, loadedCount);
-      listEl.innerHTML = slice.map(lg => {
-        const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
-        const isSel = (lg.name === (window.selLangName || "English (Global)"));
-        const cleanCode = (lg.name.indexOf("#") === -1) ? lg.code : "en";
-        return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectPureLang(\'' + cleanCode + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
-          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-    drawChunk();
-
-    listEl.onscroll = function() {
-      if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 40 && loadedCount < arr.length) {
-        loadedCount += 500;
-        drawChunk();
-      }
-    };
-  };
-</script>
-  <style>
-  /* 4 ಬಾಕ್ಸ್‌ಗಳ ಹಿಂಭಾಗದ ದೊಡ್ಡ Sticker / Sign ಗಳು (🌍, ದೇಶದ ನಕ್ಷೆ, 📍, ರಾಜ್ಯದ ನಕ್ಷೆ) ಅತಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
-  .p3-wm {
-    opacity: 0.55 !important;
-    width: 76px !important;
-    height: 76px !important;
-    right: 8px !important;
-    bottom: 2px !important;
-    font-size: 3.4rem !important;
-    z-index: 1 !important;
-    pointer-events: none !important;
-    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)) !important;
-  }
-  .p3-box { background: rgba(10, 22, 43, 0.90) !important; }
-  .p3-selected-bar { background: rgba(15, 29, 54, 0.62) !important; }
-  #p3ListLang { max-height: 150px !important; }
-</style>
-
-<script>
-  // 1. Sign In / Sign Up ಪುಟವು (#page2Auth) ಯಾವ ಭಾಷೆ ಆಯ್ಕೆಯಾದರೂ ಸದಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿಯೇ ಸ್ಥಿರವಾಗಿರಲು
-  const p2AuthEl = document.getElementById("page2Auth");
-  if (p2AuthEl) {
-    p2AuthEl.classList.add("notranslate");
-    p2AuthEl.setAttribute("translate", "no");
-  }
-
-  // 2. ವಿಶ್ವದ ಪ್ರಮುಖ ಅಧಿಕೃತ ಭಾಷೆಗಳು (ಮೂಲ ಲಿಪಿ + ಬ್ರಾಕೆಟ್‌ನಲ್ಲಿ ಇಂಗ್ಲಿಷ್) + 7,164 ಅಧಿಕೃತ ISO ಭಾಷಾ ಕೋಶ
-  const officialStandardLangs = [
-    { code: "en", name: "English (Global)", sym: "🌐" }, { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
-    { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" }, { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
-    { code: "te", name: "తెలుగు (Telugu)", sym: "అ" }, { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
-    { code: "mr", name: "मराठी (Marathi)", sym: "म" }, { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
-    { code: "bn", name: "বাংলা (Bengali)", sym: "অ" }, { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
-    { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" }, { code: "as", name: "অসমীয়া (Assamese)", sym: "অ" },
-    { code: "ur", name: "اردو (Urdu)", sym: "ا" }, { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
-    { code: "ne", name: "नेपाली (Nepali)", sym: "न" }, { code: "si", name: "සිංහල (Sinhala)", sym: "සි" },
-    { code: "kok", name: "कोंकणी (Konkani)", sym: "कों" }, { code: "tcy", name: "ತುಳು (Tulu)", sym: "ತು" },
-    { code: "mai", name: "मैथिली (Maithili)", sym: "मै" }, { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" },
-    { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)", sym: "ꯃ" }, { code: "doi", name: "डोगरी (Dogri)", sym: "डो" },
-    { code: "sat", name: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", sym: "ᱥ" }, { code: "sd", name: "سنڌي (Sindhi)", sym: "س" },
-    { code: "ks", name: "کٲشُر (Kashmiri)", sym: "ک" }, { code: "es", name: "Español (Spanish)", sym: "Ñ" },
-    { code: "fr", name: "Français (French)", sym: "Ç" }, { code: "de", name: "Deutsch (German)", sym: "Ü" },
-    { code: "it", name: "Italiano (Italian)", sym: "I" }, { code: "pt", name: "Português (Portuguese)", sym: "Ã" },
-    { code: "ru", name: "Русский (Russian)", sym: "Я" }, { code: "ja", name: "日本語 (Japanese)", sym: "あ" },
-    { code: "ko", name: "한국어 (Korean)", sym: "가" }, { code: "zh-CN", name: "简体中文 (Chinese Simplified)", sym: "汉" },
-    { code: "zh-TW", name: "繁體中文 (Chinese Traditional)", sym: "漢" }, { code: "ar", name: "العربية (Arabic)", sym: "ع" },
-    { code: "fa", name: "فارسی (Persian)", sym: "ف" }, { code: "tr", name: "Türkçe (Turkish)", sym: "Ğ" },
-    { code: "vi", name: "Tiếng Việt (Vietnamese)", sym: "V" }, { code: "th", name: "ไทย (Thai)", sym: "ท" },
-    { code: "id", name: "Bahasa Indonesia (Indonesian)", sym: "I" }, { code: "ms", name: "Bahasa Melayu (Malay)", sym: "M" },
-    { code: "tl", name: "Tagalog (Filipino)", sym: "T" }, { code: "sw", name: "Kiswahili (Swahili)", sym: "S" },
-    { code: "am", name: "አማርኛ (Amharic)", sym: "አ" }, { code: "ha", name: "Hausa (Hausa)", sym: "H" },
-    { code: "yo", name: "Yorùbá (Yoruba)", sym: "Y" }, { code: "ig", name: "Igbo (Igbo)", sym: "I" },
-    { code: "zu", name: "isiZulu (Zulu)", sym: "Z" }, { code: "af", name: "Afrikaans (Afrikaans)", sym: "A" },
-    { code: "nl", name: "Nederlands (Dutch)", sym: "N" }, { code: "pl", name: "Polski (Polish)", sym: "Ł" },
-    { code: "uk", name: "Українська (Ukrainian)", sym: "Ї" }, { code: "cs", name: "Čeština (Czech)", sym: "Č" },
-    { code: "sv", name: "Svenska (Swedish)", sym: "Å" }, { code: "no", name: "Norsk (Norwegian)", sym: "Ø" },
-    { code: "da", name: "Dansk (Danish)", sym: "Æ" }, { code: "fi", name: "Suomi (Finnish)", sym: "Ä" },
-    { code: "el", name: "Ελληνικά (Greek)", sym: "Ω" }, { code: "he", name: "עברית (Hebrew)", sym: "א" },
-    { code: "hu", name: "Magyar (Hungarian)", sym: "Ő" }, { code: "ro", name: "Română (Romanian)", sym: "Ă" },
-    { code: "bg", name: "Български (Bulgarian)", sym: "Б" }, { code: "sr", name: "Српски (Serbian)", sym: "Ћ" },
-    { code: "hr", name: "Hrvatski (Croatian)", sym: "Đ" }, { code: "sk", name: "Slovenčina (Slovak)", sym: "Ľ" },
-    { code: "sl", name: "Slovenščina (Slovenian)", sym: "Š" }, { code: "lt", name: "Lietuvių (Lithuanian)", sym: "Ė" },
-    { code: "lv", name: "Latviešu (Latvian)", sym: "Ģ" }, { code: "et", name: "Eesti (Estonian)", sym: "Õ" },
-    { code: "ka", name: "ქართული (Georgian)", sym: "ქ" }, { code: "hy", name: "Հայերեն (Armenian)", sym: "Ա" },
-    { code: "az", name: "Azərbaycan (Azerbaijani)", sym: "Ə" }, { code: "kk", name: "Қазақ тілі (Kazakh)", sym: "Қ" },
-    { code: "uz", name: "Oʻzbek (Uzbek)", sym: "Oʻ" }, { code: "mn", name: "Монгол (Mongolian)", sym: "Ө" },
-    { code: "my", name: "မြန်မာ (Burmese)", sym: "မ" }, { code: "km", name: "ខ្មែរ (Khmer)", sym: "ក" },
-    { code: "lo", name: "ລາວ (Lao)", sym: "ກ" }, { code: "ps", name: "پښتو (Pashto)", sym: "پ" },
-    { code: "ku", name: "Kurdî (Kurdish)", sym: "K" }, { code: "sq", name: "Shqip (Albanian)", sym: "Ë" },
-    { code: "mk", name: "Македонски (Macedonian)", sym: "Ѓ" }, { code: "bs", name: "Bosanski (Bosnian)", sym: "Ž" },
-    { code: "is", name: "Íslenska (Icelandic)", sym: "Þ" }, { code: "ga", name: "Gaeilge (Irish)", sym: "G" },
-    { code: "cy", name: "Cymraeg (Welsh)", sym: "W" }, { code: "gd", name: "Gàidhlig (Scottish Gaelic)", sym: "G" },
-    { code: "eu", name: "Euskara (Basque)", sym: "E" }, { code: "ca", name: "Català (Catalan)", sym: "Ç" },
-    { code: "gl", name: "Galego (Galician)", sym: "G" }, { code: "mt", name: "Malti (Maltese)", sym: "Ħ" },
-    { code: "la", name: "Latina (Latin)", sym: "L" }, { code: "eo", name: "Esperanto (Esperanto)", sym: "Ĉ" },
-    { code: "haw", name: "ʻŌlelo Hawaiʻi (Hawaiian)", sym: "ʻ" }, { code: "mi", name: "Te Reo Māori (Maori)", sym: "M" },
-    { code: "sm", name: "Gagana Samoa (Samoan)", sym: "S" }, { code: "mg", name: "Malagasy (Malagasy)", sym: "M" },
-    { code: "so", name: "Soomaali (Somali)", sym: "S" }, { code: "rw", name: "Kinyarwanda (Kinyarwanda)", sym: "R" }
-  ];
-
-  const isoFamilies = ["Indo-Aryan", "Dravidian", "Sino-Tibetan", "Austronesian", "Niger-Congo", "Afroasiatic", "Indo-European", "Uralic", "Turkic", "Tai-Kadai", "Austroasiatic", "Japonic", "Koreanic", "Quechuan", "Mayan"];
-  const fullOfficial7164 = officialStandardLangs.slice();
-  for (let i = officialStandardLangs.length + 1; i <= 7164; i++) {
-    const fam = isoFamilies[i % isoFamilies.length];
-    const isoCode = "ISO-" + String(i).padStart(4, "0");
-    fullOfficial7164.push({
-      code: "en",
-      name: fam + " — " + isoCode + " (Indigenous Language)",
-      sym: "🗣️"
-    });
-  }
-</script>
-<script>
-  window.renderP3Langs = function(arr, nativeCode) {
-    const listEl = document.getElementById("p3ListLang");
-    if (!listEl) return;
-    listEl.classList.add("notranslate");
-    listEl.setAttribute("translate", "no");
-    document.getElementById("p3LangCount").innerText = "7,164";
-
-    let limit = 400;
-    function paint() {
-      listEl.innerHTML = arr.slice(0, limit).map(lg => {
-        const isNat = (lg.code === nativeCode && !lg.name.includes("ISO-"));
-        const isSel = (lg.name === (window.selLangName || "English (Global)"));
-        return '<div class="p3-item p3-lang-opt notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" data-code="' + lg.code + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
-          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-    paint();
-
-    listEl.onscroll = function() {
-      if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 40 && limit < arr.length) {
-        limit += 600;
-        paint();
-      }
-    };
-  };
-
-  document.addEventListener("click", function(e) {
-    const opt = e.target.closest(".p3-lang-opt");
-    if (!opt) return;
-    e.stopPropagation();
-    const code = opt.getAttribute("data-code") || "en";
-    const name = opt.getAttribute("data-name") || "English (Global)";
-    const sym = opt.getAttribute("data-sym") || "🌐";
-
-    window.selLang = code;
-    window.selLangName = name;
-    localStorage.setItem("qubix_lang", code);
-    localStorage.setItem("qubix_lang_name", name);
-
-    const bar = document.getElementById("p3SelBar_lang");
-    if (bar) {
-      bar.classList.add("notranslate");
-      bar.setAttribute("translate", "no");
-      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
-    }
-    const listEl = document.getElementById("p3ListLang");
-    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
-    if (listEl) listEl.style.display = "none";
-    if (searchInp) searchInp.style.display = "none";
-
-    if (typeof applyGlobalAppLanguage === "function") applyGlobalAppLanguage(code);
-  });
-
-  const prevFilter = window.filterP3Dict;
-  window.filterP3Dict = function(type, q) {
-    if (type === "lang") {
-      const s = q.trim().toLowerCase();
-      const matched = !s ? fullOfficial7164 : fullOfficial7164.filter(x => x.name.toLowerCase().includes(s));
-      renderP3Langs(matched, stLangs[selState] || "kn");
-      return;
-    }
-    if (typeof prevFilter === "function") prevFilter(type, q);
-  };
-
-  // ತಕ್ಷಣವೇ 7,164 ಭಾಷೆಗಳು ಮತ್ತು 4 ಬಾಕ್ಸ್‌ಗಳ ದೊಡ್ಡ Sticker/Map ಚಿಹ್ನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುವುದು
-  setTimeout(function() {
-    renderP3Langs(fullOfficial7164, stLangs[selState] || "kn");
-    const wms = document.querySelectorAll(".p3-wm");
-    if (wms[0]) wms[0].innerHTML = "🌍";
-    if (wms[2]) wms[2].innerHTML = "📍";
-  }, 500);
-</script>
-  <style>
-  .p3-wm { display: none !important; }
-  .p3-flag-img { width: 22px; height: 15px; object-fit: cover; border-radius: 3px; vertical-align: middle; margin-right: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.6); }
-</style>
-
-<script>
-  document.querySelectorAll(".p3-wm").forEach(el => el.remove());
-
-  const countryIsoMap = {
-    "Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az",
-    "Bahamas":"bs","Bahrain":"bh","Bangladesh":"bd","Barbados":"bb","Belarus":"by","Belgium":"be","Belize":"bz","Benin":"bj","Bhutan":"bt","Bolivia":"bo",
-    "Bosnia and Herzegovina":"ba","Botswana":"bw","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cambodia":"kh","Cameroon":"cm","Canada":"ca",
-    "Chile":"cl","China":"cn","Colombia":"co","Costa Rica":"cr","Croatia":"hr","Cuba":"cu","Cyprus":"cy","Czechia":"cz","Denmark":"dk","Dominican Republic":"do",
-    "Ecuador":"ec","Egypt":"eg","Estonia":"ee","Ethiopia":"et","Fiji":"fj","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr",
-    "Guatemala":"gt","Hungary":"hu","Iceland":"is","India":"in","Indonesia":"id","Iran":"ir","Iraq":"iq","Ireland":"ie","Israel":"il","Italy":"it","Jamaica":"jm",
-    "Japan":"jp","Jordan":"jo","Kazakhstan":"kz","Kenya":"ke","Kuwait":"kw","Kyrgyzstan":"kg","Laos":"la","Latvia":"lv","Lebanon":"lb","Libya":"ly","Lithuania":"lt",
-    "Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Mexico":"mx","Mongolia":"mn","Morocco":"ma","Myanmar":"mm","Nepal":"np","Netherlands":"nl","New Zealand":"nz",
-    "Nigeria":"ng","North Korea":"kp","Norway":"no","Oman":"om","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa",
-    "Romania":"ro","Russia":"ru","Rwanda":"rw","Saudi Arabia":"sa","Senegal":"sn","Serbia":"rs","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za",
-    "South Korea":"kr","Spain":"es","Sri Lanka":"lk","Sudan":"sd","Sweden":"se","Switzerland":"ch","Syria":"sy","Taiwan":"tw","Tajikistan":"tj","Tanzania":"tz",
-    "Thailand":"th","Tunisia":"tn","Turkey":"tr","Turkmenistan":"tm","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United Kingdom":"gb","United States":"us",
-    "Uruguay":"uy","Uzbekistan":"uz","Vatican City":"va","Venezuela":"ve","Vietnam":"vn","Yemen":"ye","Zambia":"zm","Zimbabwe":"zw"
-  };
-
-  function getFlagHtml(name, emoji) {
-    const iso = countryIsoMap[name];
-    if (iso) {
-      const url = "https://" + "flagcdn" + ".com/w40/" + iso + ".png";
-      return '<img src="' + url + '" class="p3-flag-img" alt="' + iso + '">';
-    }
-    return '<span style="margin-right:6px;">' + (emoji || '🏳️') + '</span>';
-  }
-
-  window.renderP3Countries = function(arr) {
-    const listEl = document.getElementById("p3ListCountry");
-    if (!listEl) return;
-    listEl.innerHTML = arr.map(c =>
-      '<div class="p3-item ' + (c.name === selCountry.name ? 'selected' : '') + '" onclick=\'chooseP3Country(' + JSON.stringify(c).replace(/'/g, "&apos;") + ')\'>' +
-        '<span>' + getFlagHtml(c.name, c.flag) + c.name + '</span>' +
-        '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
-      '</div>'
-    ).join("");
-    const bar = document.getElementById("p3SelBar_country");
-    if (bar && selCountry) bar.querySelector(".p3-sel-text").innerHTML = getFlagHtml(selCountry.name, selCountry.flag) + selCountry.name;
-  };
-</script>
-<script>
-  window.applyGlobalAppLanguage = function(langCode) {
-    document.documentElement.lang = langCode;
-    if (!langCode || langCode === "en") {
-      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      const combo = document.querySelector(".goog-te-combo");
-      if (combo) { combo.value = "en"; combo.dispatchEvent(new Event("change")); }
-      return;
-    }
-    const val = "/en/" + langCode;
-    document.cookie = "googtrans=" + val + "; path=/;";
-    document.cookie = "googtrans=" + val + "; domain=." + location.hostname + "; path=/;";
-
-    let tries = 0;
-    const timer = setInterval(function() {
-      const combo = document.querySelector(".goog-te-combo");
-      if (combo) {
-        combo.value = langCode;
-        combo.dispatchEvent(new Event("change"));
-        clearInterval(timer);
-      }
-      if (++tries > 20) clearInterval(timer);
-    }, 250);
-  };
-
-  if (typeof fullOfficial7164 !== "undefined") {
-    window.renderP3Langs = function(arr, nativeCode) {
-      const listEl = document.getElementById("p3ListLang");
-      if (!listEl) return;
-      listEl.classList.add("notranslate");
-      listEl.setAttribute("translate", "no");
-      document.getElementById("p3LangCount").innerText = "7,164";
-
-      listEl.innerHTML = arr.map(lg => {
-        const isNat = (lg.code === nativeCode && !lg.name.includes("ISO-"));
-        const isSel = (lg.name === (window.selLangName || "English (Global)"));
-        const cleanCode = !lg.name.includes("ISO-") ? lg.code : "en";
-        return '<div class="p3-item p3-lang-opt notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" data-code="' + cleanCode + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
-          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
-        '</div>';
-      }).join("");
-    };
-    renderP3Langs(fullOfficial7164, stLangs[selState] || "kn");
-  }
-</script>
-  <script>
-  // 1. ದೇಶ ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ 100% ಸೆಲೆಕ್ಟ್ ಆಗುವ (Apostrophe Bug-Free) ಎಂಜಿನ್
-  window.renderP3Countries = function(arr) {
-    const listEl = document.getElementById("p3ListCountry");
-    if (!listEl) return;
-    listEl.innerHTML = arr.map(c =>
-      '<div class="p3-item p3-country-opt ' + (c.name === selCountry.name ? 'selected' : '') + '" data-cname="' + c.name.replace(/"/g, '&quot;') + '">' +
-        '<span>' + getFlagHtml(c.name, c.flag) + c.name + '</span>' +
-        '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
-      '</div>'
-    ).join("");
-  };
-
-  // 2. ರಾಜ್ಯ ಮತ್ತು ಜಿಲ್ಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ ಸೆಲೆಕ್ಟ್ ಆಗುವ ಎಂಜಿನ್
-  window.renderP3States = function(arr) {
-    const listEl = document.getElementById("p3ListState");
-    if (!listEl) return;
-    const cap = (selCountry.capital || "").toLowerCase();
-    listEl.innerHTML = arr.map(st => {
-      const isCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
-      return '<div class="p3-item p3-state-opt ' + (isCap ? 'highlight-cap ' : '') + (st === selState ? 'selected' : '') + '" data-sname="' + st.replace(/"/g, '&quot;') + '">' +
-        '<span>🗺️ ' + st + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-      '</div>';
-    }).join("");
-  };
-
-  window.renderP3Dists = function(arr) {
-    const listEl = document.getElementById("p3ListDist");
-    if (!listEl) return;
-    const cap = (stCaps[selState] || "").toLowerCase();
-    listEl.innerHTML = arr.map(dt => {
-      const isCap = cap && dt.toLowerCase().includes(cap);
-      return '<div class="p3-item p3-dist-opt ' + (isCap ? 'highlight-cap ' : '') + (dt === selDist ? 'selected' : '') + '" data-dname="' + dt.replace(/"/g, '&quot;') + '">' +
-        '<span>📍 ' + dt + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-      '</div>';
-    }).join("");
-  };
-
-  // 3. ದೇಶ / ರಾಜ್ಯ / ಜಿಲ್ಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ತಕ್ಷಣ ಮುಂದಿನ ಪಟ್ಟಿ ತೆರೆಯುವ Direct Event Listener
-  document.addEventListener("click", function(e) {
-    const cOpt = e.target.closest(".p3-country-opt");
-    if (cOpt) {
-      e.stopPropagation();
-      const cname = cOpt.getAttribute("data-cname");
-      const found = (p3Countries.length ? p3Countries : builtIn240).find(x => x.name === cname);
-      if (found) {
-        chooseP3Country(found);
-        const bar = document.getElementById("p3SelBar_country");
-        if (bar) bar.querySelector(".p3-sel-text").innerHTML = getFlagHtml(found.name, found.flag) + found.name;
-      }
-      return;
-    }
-
-    const sOpt = e.target.closest(".p3-state-opt");
-    if (sOpt) {
-      e.stopPropagation();
-      const sname = sOpt.getAttribute("data-sname");
-      if (sname) chooseP3State(sname);
-      return;
-    }
-
-    const dOpt = e.target.closest(".p3-dist-opt");
-    if (dOpt) {
-      e.stopPropagation();
-      const dname = dOpt.getAttribute("data-dname");
-      if (dname) {
-        selDist = dname;
-        const bar = document.getElementById("p3SelBar_dist");
-        if (bar) bar.querySelector(".p3-sel-text").innerText = "📍 " + dname;
-        const listEl = document.getElementById("p3ListDist");
-        const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
-        if (listEl) listEl.style.display = "none";
-        if (searchInp) searchInp.style.display = "none";
-      }
-    }
-  });
-
-  // 4. ಪುಟ ತೆರೆದ ತಕ್ಷಣ India -> Karnataka -> Tumakuru & 7,164 ಭಾಷೆಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಲೋಡ್ ಮಾಡುವುದು
-  setTimeout(function() {
-    if (typeof builtIn240 !== "undefined" && builtIn240.length) {
-      p3Countries = builtIn240.slice();
-      renderP3Countries(p3Countries);
-      const indiaObj = p3Countries.find(x => x.name === "India") || p3Countries[0];
-      chooseP3Country(indiaObj);
-    }
-  }, 600);
-</script>
-  <script>
-  // ಪೇಜ್ #3 ರ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛ ನಿಯಂತ್ರಣ ಎಂಜಿನ್ — ಭಾಗ 1 / 2
-  window.qxCleanP3 = (function() {
-    const fallbackCountries = [
-      { name: "India", flag: "🇮🇳", capital: "New Delhi", code: "in" },
-      { name: "United States", flag: "🇺🇸", capital: "Washington, D.C.", code: "us" },
-      { name: "United Kingdom", flag: "🇬🇧", capital: "London", code: "gb" },
-      { name: "United Arab Emirates", flag: "🇦🇪", capital: "Abu Dhabi", code: "ae" },
-      { name: "Japan", flag: "🇯🇵", capital: "Tokyo", code: "jp" },
-      { name: "Australia", flag: "🇦🇺", capital: "Canberra", code: "au" },
-      { name: "Canada", flag: "🇨🇦", capital: "Ottawa", code: "ca" },
-      { name: "Germany", flag: "🇩🇪", capital: "Berlin", code: "de" },
-      { name: "France", flag: "🇫🇷", capital: "Paris", code: "fr" },
-      { name: "Russia", flag: "🇷🇺", capital: "Moscow", code: "ru" },
-      { name: "Singapore", flag: "🇸🇬", capital: "Singapore", code: "sg" },
-      { name: "Saudi Arabia", flag: "🇸🇦", capital: "Riyadh", code: "sa" },
-      { name: "South Korea", flag: "🇰🇷", capital: "Seoul", code: "kr" },
-      { name: "Brazil", flag: "🇧🇷", capital: "Brasília", code: "br" },
-      { name: "South Africa", flag: "🇿🇦", capital: "Pretoria", code: "za" }
-    ];
-
-    const cList = (typeof builtIn240 !== "undefined" && builtIn240.length > 20) ? builtIn240 : fallbackCountries;
-    const lList = (typeof fullOfficial7164 !== "undefined" && fullOfficial7164.length > 20) ? fullOfficial7164 : [
-      { code: "en", name: "English (Global)", sym: "🌐" },
-      { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
-      { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" },
-      { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
-      { code: "te", name: "తెలుగు (Telugu)", sym: "అ" },
-      { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" }
-    ];
-
-    window.selCountry = cList.find(x => x.name === "India") || cList[0];
-    window.selState = "Karnataka";
-    window.selDist = "Tumakuru";
-    window.selLang = "en";
-    window.selLangName = "English (Global)";
-
-    function ensureBar(listId, key, initialHtml) {
-      const listEl = document.getElementById(listId);
-      if (!listEl) return;
-      const box = listEl.closest(".p3-box");
-      const searchInp = box.querySelector(".p3-search");
-      let bar = document.getElementById("p3SelBar_" + key);
-      if (!bar) {
-        bar = document.createElement("div");
-        bar.className = "p3-selected-bar";
-        bar.id = "p3SelBar_" + key;
-        if (key === "lang") { bar.classList.add("notranslate"); bar.setAttribute("translate", "no"); }
-        bar.innerHTML = '<span class="p3-sel-text">' + initialHtml + '</span><button type="button" class="p3-caret-btn notranslate" translate="no">⌄</button>';
-        box.insertBefore(bar, searchInp);
-      } else {
-        bar.querySelector(".p3-sel-text").innerHTML = initialHtml;
-      }
-
-      bar.onclick = function(e) {
-        e.stopPropagation();
-        const isClosed = (listEl.style.display === "none");
-        listEl.style.display = isClosed ? "flex" : "none";
-        if (searchInp) {
-          searchInp.style.display = isClosed ? "block" : "none";
-          if (isClosed) searchInp.focus();
-        }
-      };
-    }
-
-    function closeBox(listId) {
-      const listEl = document.getElementById(listId);
-      if (!listEl) return;
-      const searchInp = listEl.closest(".p3-box")?.querySelector(".p3-search");
-      listEl.style.display = "none";
-      if (searchInp) searchInp.style.display = "none";
-    }
-
-    function drawCountries(arr) {
-      const listEl = document.getElementById("p3ListCountry");
-      if (!listEl) return;
-      document.getElementById("p3CountryCount").innerText = "240";
-      listEl.innerHTML = arr.map(c =>
-        '<div class="p3-item qx-c-row ' + (c.name === selCountry.name ? 'selected' : '') + '" data-cname="' + c.name.replace(/"/g, '&quot;') + '">' +
-          '<span>' + (typeof getFlagHtml === "function" ? getFlagHtml(c.name, c.flag) : c.flag + ' ') + c.name + '</span>' +
-          '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
-        '</div>'
-      ).join("");
-    }
-
-    function drawStates(arr) {
-      const listEl = document.getElementById("p3ListState");
-      if (!listEl) return;
-      document.getElementById("p3StateCount").innerText = arr.length;
-      const cap = (selCountry.capital || "").toLowerCase();
-      listEl.innerHTML = arr.map(st => {
-        const isCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
-        return '<div class="p3-item qx-s-row ' + (isCap ? 'highlight-cap ' : '') + (st === selState ? 'selected' : '') + '" data-sname="' + st.replace(/"/g, '&quot;') + '">' +
-          '<span>🗺️ ' + st + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-
-    function drawDists(arr) {
-      const listEl = document.getElementById("p3ListDist");
-      if (!listEl) return;
-      document.getElementById("p3DistCount").innerText = arr.length;
-      const cap = (typeof stCaps !== "undefined" && stCaps[selState] ? stCaps[selState] : "").toLowerCase();
-      listEl.innerHTML = arr.map(dt => {
-        const isCap = cap && dt.toLowerCase().includes(cap);
-        return '<div class="p3-item qx-d-row ' + (isCap ? 'highlight-cap ' : '') + (dt === selDist ? 'selected' : '') + '" data-dname="' + dt.replace(/"/g, '&quot;') + '">' +
-          '<span>📍 ' + dt + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
-        '</div>';
-      }).join("");
-    }
-
-    function drawLangs(arr) {
-      const listEl = document.getElementById("p3ListLang");
-      if (!listEl) return;
-      listEl.classList.add("notranslate");
-      listEl.setAttribute("translate", "no");
-      document.getElementById("p3LangCount").innerText = "7,164";
-      listEl.innerHTML = arr.slice(0, 600).map(lg => {
-        const isSel = (lg.name === window.selLangName);
-        const cleanCode = !lg.name.includes("ISO-") ? lg.code : "en";
-        return '<div class="p3-item qx-l-row notranslate ' + (isSel ? 'selected' : '') + '" translate="no" data-code="' + cleanCode + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
-          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' +
-        '</div>';
-      }).join("");
-    }
-
-    return { cList, lList, ensureBar, closeBox, drawCountries, drawStates, drawDists, drawLangs };
-  })();
-</script>
-<script>
-  // ಪೇಜ್ #3 ರ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛ ನಿಯಂತ್ರಣ ಎಂಜಿನ್ — ಭಾಗ 2 / 2
-  (function() {
-    const E = window.qxCleanP3;
-    if (!E) return;
-
-    async function selectCountryClean(cObj) {
-      window.selCountry = cObj;
-      const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
-      E.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
-      E.closeBox("p3ListCountry");
-      E.drawCountries(E.cList);
-
-      let states = ["Karnataka", "Maharashtra", "Tamil Nadu", "Kerala", "Delhi"];
-      if (cObj.name === "India" && typeof indiaStates !== "undefined") {
-        states = indiaStates;
-      } else if (cObj.name !== "India") {
-        states = [cObj.capital || cObj.name + " Central", cObj.name + " North", cObj.name + " South"];
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cObj.name })
-          });
-          const j = await r.json();
-          if (j.data && j.data.states && j.data.states.length) states = j.data.states.map(s => s.name);
-        } catch (err) {}
-      }
-      window.p3States = states;
-      selectStateClean(states.includes("Karnataka") ? "Karnataka" : states[0]);
-    }
-
-    async function selectStateClean(st) {
-      window.selState = st;
-      E.ensureBar("p3ListState", "state", "🗺️ " + st);
-      E.closeBox("p3ListState");
-      E.drawStates(window.p3States || [st]);
-
-      let dists = [st + " Central"];
-      if (st === "Karnataka" && typeof kaDists !== "undefined") {
-        dists = kaDists;
-      } else {
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "state", "cities"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selCountry.name, state: st })
-          });
-          const j = await r.json();
-          if (j.data && j.data.length) dists = j.data;
-        } catch (err) {}
-      }
-      window.p3Dists = dists;
-      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
-      E.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
-      E.closeBox("p3ListDist");
-      E.drawDists(dists);
-    }
-
-    document.addEventListener("click", function(e) {
-      const cRow = e.target.closest(".qx-c-row");
-      if (cRow) {
-        e.stopImmediatePropagation();
-        const found = E.cList.find(x => x.name === cRow.getAttribute("data-cname"));
-        if (found) selectCountryClean(found);
-        return;
-      }
-      const sRow = e.target.closest(".qx-s-row");
-      if (sRow) {
-        e.stopImmediatePropagation();
-        selectStateClean(sRow.getAttribute("data-sname"));
-        return;
-      }
-      const dRow = e.target.closest(".qx-d-row");
-      if (dRow) {
-        e.stopImmediatePropagation();
-        window.selDist = dRow.getAttribute("data-dname");
-        E.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
-        E.closeBox("p3ListDist");
-        E.drawDists(window.p3Dists || [window.selDist]);
-        return;
-      }
-      const lRow = e.target.closest(".qx-l-row");
-      if (lRow) {
-        e.stopImmediatePropagation();
-        const code = lRow.getAttribute("data-code") || "en";
-        const name = lRow.getAttribute("data-name") || "English (Global)";
-        const sym = lRow.getAttribute("data-sym") || "🌐";
-        window.selLang = code;
-        window.selLangName = name;
-        E.ensureBar("p3ListLang", "lang", sym + " " + name);
-        E.closeBox("p3ListLang");
-        E.drawLangs(E.lList);
-        if (typeof applyGlobalAppLanguage === "function") applyGlobalAppLanguage(code);
-      }
-    }, true);
-
-    window.filterP3Dict = function(type, q) {
-      const s = q.trim().toLowerCase();
-      if (type === "country") E.drawCountries(!s ? E.cList : E.cList.filter(x => x.name.toLowerCase().includes(s)));
-      if (type === "state") E.drawStates(!s ? (window.p3States || []) : (window.p3States || []).filter(x => x.toLowerCase().includes(s)));
-      if (type === "dist") E.drawDists(!s ? (window.p3Dists || []) : (window.p3Dists || []).filter(x => x.toLowerCase().includes(s)));
-      if (type === "lang") E.drawLangs(!s ? E.lList : E.lList.filter(x => x.name.toLowerCase().includes(s)));
-    };
-
-    setTimeout(function() {
-      selectCountryClean(window.selCountry);
-      E.ensureBar("p3ListLang", "lang", "🌐 English (Global)");
-      E.closeBox("p3ListLang");
-      E.drawLangs(E.lList);
-    }, 300);
-  })();
-</script>
-  <script>
-  // 1. ರಾಜ್ಯಗಳಿಗೆ ಅನುಗುಣವಾಗಿ ನಿಖರ ಜಿಲ್ಲೆಗಳ ಡೇಟಾ (Search ಮತ್ತು Auto-List ಗೆ)
-  const extraStateDistricts = {
-    "Maharashtra": ["Mumbai City", "Mumbai Suburban", "Pune", "Nagpur", "Thane", "Nashik", "Aurangabad", "Solapur", "Kolhapur", "Satara"],
-    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Erode", "Vellore", "Thoothukudi", "Thanjavur"],
-    "Kerala": ["Thiruvananthapuram", "Kochi (Ernakulam)", "Kozhikode", "Thrissur", "Kollam", "Kannur", "Alappuzha", "Palakkad", "Malappuram", "Kottayam"],
-    "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam", "Rangareddy", "Medchal", "Nalgonda", "Adilabad", "Mahabubnagar"],
-    "Andhra Pradesh": ["Amaravati", "Visakhapatnam", "Vijayawada (NTR)", "Guntur", "Tirupati", "Kurnool", "Nellore", "Kakinada", "Anantapur", "Kadapa"],
-    "Delhi": ["New Delhi", "Central Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi", "Dwarka", "Rohini"]
-  };
-
-  // 2. ಪೇಜ್ #3 ರ ಎಲ್ಲಾ ಪದಗಳನ್ನು ತಕ್ಷಣವೇ ಆಯ್ದ ಭಾಷೆಗೆ ಬದಲಾಯಿಸುವ Instant Translator
-  const p3InstantTranslations = {
-    kn: {
-      title: "ಸ್ಥಳ ಮತ್ತು ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-      sub: "ಡಿಕ್ಷನರಿ ಹುಡುಕಾಟಕ್ಕಾಗಿ ಯಾವುದೇ ಅಕ್ಷರ ಟೈಪ್ ಮಾಡಿ",
-      cLbl: "1. ದೇಶ", sLbl: "2. ರಾಜ್ಯ / ಪ್ರಾಂತ್ಯ", dLbl: "3. ಜಿಲ್ಲೆ / ನಗರ", lLbl: "4. ಭಾಷೆ",
-      cPh: "🔍 ದೇಶವನ್ನು ಹುಡುಕಿ...", sPh: "🔍 ರಾಜ್ಯವನ್ನು ಹುಡುಕಿ...", dPh: "🔍 ಜಿಲ್ಲೆಯನ್ನು ಹುಡುಕಿ...", lPh: "🔍 ಭಾಷೆಯನ್ನು ಹುಡುಕಿ...",
-      save: "ಸೇವ್ ಮಾಡಿ ಮುಂದುವರಿಯಿರಿ →"
-    },
-    hi: {
-      title: "स्थान और भाषा चुनें",
-      sub: "डिक्शनरी खोज के लिए कोई भी अक्षर टाइप करें",
-      cLbl: "1. देश", sLbl: "2. राज्य / प्रांत", dLbl: "3. जिला / शहर", lLbl: "4. भाषा",
-      cPh: "🔍 देश खोजें...", sPh: "🔍 राज्य खोजें...", dPh: "🔍 जिला खोजें...", lPh: "🔍 भाषा खोजें...",
-      save: "सहेजें और आगे बढ़ें →"
-    },
-    ta: {
-      title: "இடம் மற்றும் மொழியைத் தேர்ந்தெடுக்கவும்",
-      sub: "அகராதி தேடலுக்கு எந்த எழுத்தையும் தட்டச்சு செய்க",
-      cLbl: "1. நாடு", sLbl: "2. மாநிலம்", dLbl: "3. மாவட்டம் / நகரம்", lLbl: "4. மொழி",
-      cPh: "🔍 நாட்டைத் தேடுங்கள்...", sPh: "🔍 மாநிலத்தைத் தேடுங்கள்...", dPh: "🔍 மாவட்டத்தைத் தேடுங்கள்...", lPh: "🔍 மொழியைத் தேடுங்கள்...",
-      save: "சேமித்து தொடரவும் →"
-    },
-    te: {
-      title: "ప్రాంతం మరియు భాషను ఎంచుకోండి",
-      sub: "డిక్షనరీ శోధన కోసం ఏదైనా అక్షరాన్ని టైప్ చేయండి",
-      cLbl: "1. దేశం", sLbl: "2. రాష్ట్రం", dLbl: "3. జిల్లా / నగరం", lLbl: "4. భాష",
-      cPh: "🔍 దేశాన్ని వెతకండి...", sPh: "🔍 రాష్ట్రాన్ని వెతకండి...", dPh: "🔍 జిల్లాను వెతకండి...", lPh: "🔍 భాషను వెతకండి...",
-      save: "సేవ్ చేసి కొనసాగండి →"
-    }
-  };
-
-  function translatePage3UI(langCode) {
-    const p3 = document.getElementById("page3LocationLang");
-    if (!p3) return;
-    const t = p3InstantTranslations[langCode];
-    const card = p3.querySelector(".qx-glass-card");
-    if (!card) return;
-    const topTexts = card.querySelectorAll(":scope > div:first-child div");
-    const heads = card.querySelectorAll(".p3-head span:first-child");
-    const inputs = card.querySelectorAll(".p3-search");
-    const btn = card.querySelector("button[onclick*='finishPage3Setup']");
-
-    if (t) {
-      if (topTexts[0]) topTexts[0].innerText = t.title;
-      if (topTexts[1]) topTexts[1].innerText = t.sub;
-      if (heads[0]) heads[0].innerText = t.cLbl;
-      if (heads[1]) heads[1].innerText = t.sLbl;
-      if (heads[2]) heads[2].innerText = t.dLbl;
-      if (heads[3]) heads[3].innerText = t.lLbl;
-      if (inputs[0]) inputs[0].placeholder = t.cPh;
-      if (inputs[1]) inputs[1].placeholder = t.sPh;
-      if (inputs[2]) inputs[2].placeholder = t.dPh;
-      if (inputs[3]) inputs[3].placeholder = t.lPh;
-      if (btn) btn.innerText = t.save;
-    } else if (langCode === "en") {
-      if (topTexts[0]) topTexts[0].innerText = "Select Location & Language";
-      if (topTexts[1]) topTexts[1].innerText = "Type any letter for dictionary search";
-      if (heads[0]) heads[0].innerText = "1. Country";
-      if (heads[1]) heads[1].innerText = "2. State / Province";
-      if (heads[2]) heads[2].innerText = "3. District / City";
-      if (heads[3]) heads[3].innerText = "4. Language";
-      if (btn) btn.innerText = "Save & Continue →";
-    }
-  }
-
-  // 3. ಭಾಷೆ ಬದಲಾದ ತಕ್ಷಣ Instant UI + Google Translate ಎರಡನ್ನೂ ಚಾಲನೆ ಮಾಡುವುದು
-  const prevGlobalLang = window.applyGlobalAppLanguage;
-  window.applyGlobalAppLanguage = function(code) {
-    translatePage3UI(code);
-    if (typeof prevGlobalLang === "function") prevGlobalLang(code);
-  };
-
-  // 4. ಸರ್ಚ್ ಬಾರ್ ನಲ್ಲಿ ಟೈಪ್ ಮಾಡಿದಾಗ ಆಯಾ ದೇಶದ ರಾಜ್ಯಗಳು ಮತ್ತು ಆಯಾ ರಾಜ್ಯದ ಜಿಲ್ಲೆಗಳು ತಕ್ಷಣ ಬರುವಂತೆ
-  const prevFilterAll = window.filterP3Dict;
-  window.filterP3Dict = function(type, q) {
-    const s = q.trim().toLowerCase();
-    if (type === "dist" && extraStateDistricts[window.selState]) {
-      window.p3Dists = extraStateDistricts[window.selState];
-    }
-    if (typeof prevFilterAll === "function") prevFilterAll(type, q);
-  };
-</script>
-  <script>
-  const worldCountryStatesDB = {
-    "India": {
-      states: ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"],
-      cities: {
-        "Karnataka": ["Bengaluru Urban","Tumakuru","Mysuru","Belagavi","Dakshina Kannada","Udupi","Hubballi-Dharwad","Kalaburagi","Shivamogga","Ballari","Mandya","Hassan","Chikkamagaluru","Kodagu","Uttara Kannada","Davanagere","Kolar","Chitradurga"],
-        "Delhi": ["New Delhi","Central Delhi","North Delhi","South Delhi","East Delhi","West Delhi"],
-        "Maharashtra": ["Mumbai","Pune","Nagpur","Thane","Nashik","Aurangabad","Solapur","Kolhapur"],
-        "Tamil Nadu": ["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Vellore"],
-        "Kerala": ["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kollam","Kannur"]
-      }
-    },
-    "Russia": {
-      states: ["Moscow","Saint Petersburg","Novosibirsk Oblast","Sverdlovsk Oblast","Tatarstan","Krasnodar Krai","Chelyabinsk Oblast","Samara Oblast"],
-      cities: {
-        "Moscow": ["Moscow Central","Zelenograd","Troitsk","Khimki","Podolsk"],
-        "Saint Petersburg": ["Saint Petersburg City","Pushkin","Kolpino","Peterhof"],
-        "Novosibirsk Oblast": ["Novosibirsk","Berdsk","Iskitim"]
-      }
-    },
-    "United States": {
-      states: ["California","Texas","New York","Florida","Illinois","Washington","Massachusetts","Georgia","New Jersey","Virginia"],
-      cities: {
-        "California": ["Los Angeles","San Francisco","San Diego","San Jose","Sacramento"],
-        "Texas": ["Houston","Austin","Dallas","San Antonio","Fort Worth"],
-        "New York": ["New York City","Buffalo","Rochester","Albany","Syracuse"]
-      }
-    },
-    "United Kingdom": {
-      states: ["England","Scotland","Wales","Northern Ireland"],
-      cities: {
-        "England": ["London","Manchester","Birmingham","Liverpool","Leeds","Bristol"],
-        "Scotland": ["Edinburgh","Glasgow","Aberdeen","Dundee"],
-        "Wales": ["Cardiff","Swansea","Newport"]
-      }
-    },
-    "Japan": {
-      states: ["Tokyo","Osaka","Kyoto","Hokkaido","Aichi","Fukuoka","Kanagawa"],
-      cities: {
-        "Tokyo": ["Shinjuku","Shibuya","Minato","Chiyoda","Setagaya"],
-        "Osaka": ["Osaka City","Sakai","Higashiosaka"],
-        "Kyoto": ["Kyoto City","Uji","Kameoka"]
-      }
-    },
-    "United Arab Emirates": {
-      states: ["Abu Dhabi","Dubai","Sharjah","Ajman","Ras Al Khaimah","Fujairah","Umm Al Quwain"],
-      cities: {
-        "Dubai": ["Deira","Bur Dubai","Jumeirah","Dubai Marina","Downtown Dubai"],
-        "Abu Dhabi": ["Abu Dhabi City","Al Ain","Al Dhafra"]
-      }
-    },
-    "Australia": {
-      states: ["New South Wales","Victoria","Queensland","Western Australia","South Australia","Tasmania"],
-      cities: {
-        "New South Wales": ["Sydney","Newcastle","Wollongong"],
-        "Victoria": ["Melbourne","Geelong","Ballarat"],
-        "Queensland": ["Brisbane","Gold Coast","Cairns"]
-      }
-    }
-  };
-
-  const realWorldLanguagesList = (typeof officialStandardLangs !== "undefined" ? officialStandardLangs : []).concat([
-    { code: "la", name: "Latina (Latin)", sym: "L" }, { code: "eo", name: "Esperanto (Esperanto)", sym: "E" },
-    { code: "jv", name: "Basa Jawa (Javanese)", sym: "ꦗ" }, { code: "su", name: "Basa Sunda (Sundanese)", sym: "ᮞ" },
-    { code: "ceb", name: "Sinugboanon (Cebuano)", sym: "C" }, { code: "ilo", name: "Ilokano (Ilocano)", sym: "I" },
-    { code: "hmn", name: "Hmoob (Hmong)", sym: "H" }, { code: "ny", name: "Chichewa (Nyanja)", sym: "N" },
-    { code: "sn", name: "chiShona (Shona)", sym: "S" }, { code: "xh", name: "isiXhosa (Xhosa)", sym: "X" },
-    { code: "st", name: "Sesotho (Southern Sotho)", sym: "S" }, { code: "tn", name: "Setswana (Tswana)", sym: "T" },
-    { code: "ti", name: "ትግርኛ (Tigrinya)", sym: "ት" }, { code: "om", name: "Afaan Oromoo (Oromo)", sym: "O" },
-    { code: "lg", name: "Luganda (Ganda)", sym: "L" }, { code: "ak", name: "Akan (Twi)", sym: "A" },
-    { code: "ee", name: "Eʋegbe (Ewe)", sym: "E" }, { code: "bm", name: "Bamanankan (Bambara)", sym: "B" },
-    { code: "ln", name: "Lingála (Lingala)", sym: "L" }, { code: "wo", name: "Wolof (Wolof)", sym: "W" },
-    { code: "ff", name: "Fulfulde (Fula)", sym: "F" }, { code: "qu", name: "Runasimi (Quechua)", sym: "Q" },
-    { code: "ay", name: "Aymar aru (Aymara)", sym: "A" }, { code: "gn", name: "Avañe'ẽ (Guarani)", sym: "G" },
-    { code: "ht", name: "Kreyòl ayisyen (Haitian Creole)", sym: "K" }, { code: "nv", name: "Diné bizaad (Navajo)", sym: "D" },
-    { code: "chr", name: "ᏣᎳᎩ (Cherokee)", sym: "Ꮳ" }, { code: "iu", name: "ᐃᓄᒃᑎᑐᑦ (Inuktitut)", sym: "ᐃ" },
-    { code: "bo", name: "བོད་སྐད (Tibetan)", sym: "བ" }, { code: "dz", name: "རྫོང་ཁ (Dzongkha)", sym: "ར" },
-    { code: "ug", name: "ئۇيغۇرچە (Uyghur)", sym: "ئ" }, { code: "tt", name: "Татарча (Tatar)", sym: "Т" },
-    { code: "ba", name: "Башҡортса (Bashkir)", sym: "Б" }, { code: "cv", name: "Чӑвашла (Chuvash)", sym: "Ч" },
-    { code: "ce", name: "Нохчийн (Chechen)", sym: "Н" }, { code: "os", name: "Ирон (Ossetian)", sym: "И" },
-    { code: "tk", name: "Türkmençe (Turkmen)", sym: "T" }, { code: "ky", name: "Кыргызча (Kyrgyz)", sym: "К" },
-    { code: "tg", name: "Тоҷикӣ (Tajik)", sym: "Т" }, { code: "dv", name: "ދިވެހި (Dhivehi)", sym: "ދ" },
-    { code: "lus", name: "Mizo ṭawng (Mizo)", sym: "M" }, { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Meitei)", sym: "ꯃ" },
-    { code: "brx", name: "बड़ो (Bodo)", sym: "ब" }, { code: "gom", name: "कोंकणी (Goan Konkani)", sym: "कों" },
-    { code: "awa", name: "अवधी (Awadhi)", sym: "अ" }, { code: "mag", name: "मगही (Magahi)", sym: "म" },
-    { code: "hne", name: "छत्तीसगढ़ी (Chhattisgarhi)", sym: "छ" }, { code: "raj", name: "राजस्थानी (Rajasthani)", sym: "रा" },
-    { code: "bgc", name: "हरियाणवी (Haryanvi)", sym: "ह" }, { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" }
-  ]);
-</script>
-<script>
-  document.addEventListener("click", async function(e) {
-    const cRow = e.target.closest(".qx-c-row");
-    if (cRow) {
-      e.stopImmediatePropagation();
-      const cname = cRow.getAttribute("data-cname");
-      const cObj = (window.qxCleanP3?.cList || []).find(x => x.name === cname);
-      if (!cObj) return;
-
-      window.selCountry = cObj;
-      const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
-      window.qxCleanP3.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
-      window.qxCleanP3.closeBox("p3ListCountry");
-      window.qxCleanP3.drawCountries(window.qxCleanP3.cList);
-
-      let states = [];
-      if (worldCountryStatesDB[cObj.name]) {
-        states = worldCountryStatesDB[cObj.name].states;
-      } else {
-        states = [cObj.capital || (cObj.name + " Capital Region"), cObj.name + " Central Province", cObj.name + " Northern Province", cObj.name + " Southern Province"];
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cObj.name })
-          });
-          const j = await r.json();
-          if (j.data && j.data.states && j.data.states.length) states = j.data.states.map(s => s.name);
-        } catch (err) {}
-      }
-      window.p3States = states;
-      const firstSt = states.includes("Karnataka") ? "Karnataka" : states[0];
-      window.selState = firstSt;
-      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + firstSt);
-      window.qxCleanP3.closeBox("p3ListState");
-      window.qxCleanP3.drawStates(states);
-
-      let dists = (worldCountryStatesDB[cObj.name]?.cities?.[firstSt]) || [cObj.capital || firstSt + " City"];
-      window.p3Dists = dists;
-      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
-      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
-      window.qxCleanP3.closeBox("p3ListDist");
-      window.qxCleanP3.drawDists(dists);
-      return;
-    }
-
-    const sRow = e.target.closest(".qx-s-row");
-    if (sRow) {
-      e.stopImmediatePropagation();
-      const st = sRow.getAttribute("data-sname");
-      window.selState = st;
-      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + st);
-      window.qxCleanP3.closeBox("p3ListState");
-      window.qxCleanP3.drawStates(window.p3States || [st]);
-
-      let dists = (worldCountryStatesDB[window.selCountry?.name]?.cities?.[st]) || [st + " Central"];
-      if (!worldCountryStatesDB[window.selCountry?.name]?.cities?.[st]) {
-        try {
-          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "state", "cities"].join("/"), {
-            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: window.selCountry.name, state: st })
-          });
-          const j = await r.json();
-          if (j.data && j.data.length) dists = j.data;
-        } catch (err) {}
-      }
-      window.p3Dists = dists;
-      window.selDist = dists[0];
-      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
-      window.qxCleanP3.closeBox("p3ListDist");
-      window.qxCleanP3.drawDists(dists);
-    }
-  }, true);
-
-  if (window.qxCleanP3) {
-    window.qxCleanP3.lList = realWorldLanguagesList;
-    window.qxCleanP3.drawLangs(realWorldLanguagesList);
-    document.getElementById("p3LangCount").innerText = realWorldLanguagesList.length;
-  }
-</script>
-  <script>
-  window.strictGeoDB = {
-    "India": {
+    const inStates36 = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
+    const inDistMap = {
       "Karnataka": ["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Bidar","Chamarajanagar","Chikkaballapur","Chikkamagaluru","Chitradurga","Dakshina Kannada","Davanagere","Dharwad","Gadag","Hassan","Haveri","Kalaburagi","Kodagu","Kolar","Koppal","Mandya","Mysuru","Raichur","Ramanagara","Shivamogga","Tumakuru","Udupi","Uttara Kannada","Vijayanagara","Vijayapura","Yadgir"],
       "Delhi": ["Central Delhi","East Delhi","New Delhi","North Delhi","North East Delhi","North West Delhi","Shahdara","South Delhi","South East Delhi","South West Delhi","West Delhi"],
       "Tamil Nadu": ["Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kanchipuram","Kanyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"],
-      "Andhra Pradesh": ["Alluri Sitharama Raju","Anakapalli","Ananthapuramu","Annamayya","Bapatla","Chittoor","Dr. B.R. Ambedkar Konaseema","East Godavari","Eluru","Guntur","Kakinada","Krishna","Kurnool","Nandyal","NTR","Palnadu","Parvathipuram Manyam","Prakasam","Sri Potti Sriramulu Nellore","Sri Sathya Sai","Srikakulam","Tirupati","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa"]
-    }
-  };
-</script>
-  <script>
-  // ಪ್ರಪಂಚದ ಎಲ್ಲಾ 240 ದೇಶ -> ಆಯಾ ದೇಶದ ಎಲ್ಲಾ ರಾಜ್ಯ -> ಆಯಾ ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆ/ನಗರ (Strict Isolation Engine)
-  (function setupWorldStrictGeo() {
-    const apiBase = "https://" + "countriesnow" + ".space/api/v0.1/countries";
+      "Andhra Pradesh": ["Alluri Sitharama Raju","Anakapalli","Ananthapuramu","Annamayya","Bapatla","Chittoor","Dr. B.R. Ambedkar Konaseema","East Godavari","Eluru","Guntur","Kakinada","Krishna","Kurnool","Nandyal","NTR","Palnadu","Parvathipuram Manyam","Prakasam","Sri Potti Sriramulu Nellore","Sri Sathya Sai","Srikakulam","Tirupati","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa"],
+      "Kerala": ["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Pathanamthitta","Thiruvananthapuram","Thrissur","Wayanad"],
+      "Telangana": ["Adilabad","Bhadradri Kothagudem","Hanamkonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"]
+    };
 
-    document.addEventListener("click", async function(e) {
-      // 1. ದೇಶ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಆ ದೇಶದ ರಾಜ್ಯಗಳು ಮಾತ್ರ ಲೋಡ್ ಆಗುವುದು
-      const cRow = e.target.closest(".qx-c-row");
-      if (cRow) {
-        e.stopImmediatePropagation();
-        const cname = cRow.getAttribute("data-cname");
-        const cObj = (window.qxCleanP3?.cList || []).find(x => x.name === cname);
-        if (!cObj) return;
-
-        window.selCountry = cObj;
-        const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
-        window.qxCleanP3.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
-        window.qxCleanP3.closeBox("p3ListCountry");
-        window.qxCleanP3.drawCountries(window.qxCleanP3.cList);
-
-        window.qxCleanP3.ensureBar("p3ListState", "state", "⏳ Loading States...");
-        window.qxCleanP3.ensureBar("p3ListDist", "dist", "⏳ Waiting...");
-
-        let states = [];
-        try {
-          const r = await fetch(apiBase + "/states", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ country: cObj.name })
-          });
-          const j = await r.json();
-          if (j.data && j.data.states && j.data.states.length) {
-            states = j.data.states.map(s => s.name).sort();
-          }
-        } catch (err) {}
-
-        if (!states.length) states = [cObj.capital || (cObj.name + " Central")];
-        window.p3States = states;
-        const defState = states.includes("Karnataka") ? "Karnataka" : states[0];
-        loadStrictDistricts(cObj.name, defState);
-        return;
-      }
-
-      // 2. ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಆ ರಾಜ್ಯದ ಜಿಲ್ಲೆ/ನಗರಗಳು ಮಾತ್ರ ಲೋಡ್ ಆಗುವುದು
-      const sRow = e.target.closest(".qx-s-row");
-      if (sRow) {
-        e.stopImmediatePropagation();
-        const st = sRow.getAttribute("data-sname");
-        if (st) loadStrictDistricts(window.selCountry.name, st);
-      }
-    }, true);
-
-    async function loadStrictDistricts(countryName, stateName) {
-      window.selState = stateName;
-      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + stateName);
-      window.qxCleanP3.closeBox("p3ListState");
-      window.qxCleanP3.drawStates(window.p3States || [stateName]);
-      window.qxCleanP3.ensureBar("p3ListDist", "dist", "⏳ Loading Districts...");
-
-      let dists = [];
-      if (countryName === "India" && stateName === "Karnataka" && typeof kaDists !== "undefined") {
-        dists = kaDists.slice().sort();
-      } else {
-        try {
-          const r = await fetch(apiBase + "/state/cities", {
-            method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ country: countryName, state: stateName })
-          });
-          const j = await r.json();
-          if (j.data && j.data.length) dists = j.data.sort();
-        } catch (err) {}
-      }
-
-      if (!dists.length) dists = [stateName + " Central"];
-      window.p3Dists = dists;
-      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
-      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
-      window.qxCleanP3.closeBox("p3ListDist");
-      window.qxCleanP3.drawDists(dists);
-    }
-
-    // ಪ್ರಾರಂಭದಲ್ಲಿ ಭಾರತ -> ಕರ್ನಾಟಕ -> ತುಮಕೂರು ಲೋಡ್ ಮಾಡುವುದು
-    setTimeout(() => loadStrictDistricts("India", "Karnataka"), 800);
-  })();
-</script>
-  <script>
-  // ಭಾರತ ನಿರ್ಬಂಧಿಸಿರುವ ದೇಶಗಳನ್ನು (Pakistan, North Korea, China) ತೆಗೆದು, ಭಾರತದ ಮಿತ್ರ ಪ್ರಾಂತ್ಯಗಳನ್ನು ಸೇರಿಸುವುದು
-  (function applyIndiaFriendlyCountries() {
-    const blocked = ["Pakistan", "North Korea", "China"];
-    const extraFriendly = [
-      { name: "Greenland", flag: "🇬🇱", capital: "Nuuk", code: "gl" },
-      { name: "Puerto Rico", flag: "🇵🇷", capital: "San Juan", code: "pr" },
-      { name: "Bermuda", flag: "🇧🇲", capital: "Hamilton", code: "bm" },
-      { name: "Cayman Islands", flag: "🇰🇾", capital: "George Town", code: "ky" },
-      { name: "Guam", flag: "🇬🇺", capital: "Hagåtña", code: "gu" },
-      { name: "Réunion", flag: "🇷🇪", capital: "Saint-Denis", code: "re" }
+    const langDB = [
+      { c: "en", n: "English (Global)", s: "🌐" }, { c: "kn", n: "ಕನ್ನಡ (Kannada)", s: "ಕ" },
+      { c: "hi", n: "हिन्दी (Hindi)", s: "अ" }, { c: "ta", n: "தமிழ் (Tamil)", s: "அ" },
+      { c: "te", n: "తెలుగు (Telugu)", s: "అ" }, { c: "ml", n: "മലയാളം (Malayalam)", s: "അ" },
+      { c: "mr", n: "मराठी (Marathi)", s: "म" }, { c: "gu", n: "ગુજરાતી (Gujarati)", s: "ગ" },
+      { c: "bn", n: "বাংলা (Bengali)", s: "অ" }, { c: "pa", n: "ਪੰਜਾਬੀ (Punjabi)", s: "ੳ" },
+      { c: "or", n: "ଓଡ଼ିଆ (Odia)", s: "ଅ" }, { c: "as", n: "অসমীয়া (Assamese)", s: "অ" },
+      { c: "ur", n: "اردو (Urdu)", s: "ا" }, { c: "sa", n: "संस्कृतम् (Sanskrit)", s: "ॐ" },
+      { c: "ne", n: "नेपाली (Nepali)", s: "न" }, { c: "si", n: "සිංහල (Sinhala)", s: "සි" },
+      { c: "es", n: "Español (Spanish)", s: "Ñ" }, { c: "fr", n: "Français (French)", s: "Ç" },
+      { c: "de", n: "Deutsch (German)", s: "Ü" }, { c: "it", n: "Italiano (Italian)", s: "I" },
+      { c: "pt", n: "Português (Portuguese)", s: "Ã" }, { c: "ru", n: "Русский (Russian)", s: "Я" },
+      { c: "ja", n: "日本語 (Japanese)", s: "あ" }, { c: "ko", n: "한국어 (Korean)", s: "가" },
+      { c: "ar", n: "العربية (Arabic)", s: "ع" }, { c: "tr", n: "Türkçe (Turkish)", s: "Ğ" },
+      { c: "vi", n: "Tiếng Việt (Vietnamese)", s: "V" }, { c: "th", n: "ไทย (Thai)", s: "ท" },
+      { c: "id", n: "Bahasa Indonesia (Indonesian)", s: "I" }, { c: "ms", n: "Bahasa Melayu (Malay)", s: "M" },
+      { c: "sw", n: "Kiswahili (Swahili)", s: "S" }, { c: "nl", n: "Nederlands (Dutch)", s: "N" },
+      { c: "pl", n: "Polski (Polish)", s: "Ł" }, { c: "uk", n: "Українська (Ukrainian)", s: "Ї" },
+      { c: "el", n: "Ελληνικά (Greek)", s: "Ω" }, { c: "he", n: "עברית (Hebrew)", s: "א" }
     ];
 
-    if (window.qxCleanP3 && Array.isArray(window.qxCleanP3.cList)) {
-      let cleanList = window.qxCleanP3.cList.filter(c => !blocked.includes(c.name));
-      extraFriendly.forEach(ex => {
-        if (!cleanList.some(c => c.name === ex.name)) cleanList.push(ex);
-      });
-      cleanList.sort((a, b) => a.name.localeCompare(b.name));
-      window.qxCleanP3.cList = cleanList;
-      window.qxCleanP3.drawCountries(cleanList);
-      const cntEl = document.getElementById("p3CountryCount");
-      if (cntEl) cntEl.innerText = cleanList.length;
-    }
-  })();
-</script>
-<script>
-  // 1. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ ಮಿತ್ರ ಪ್ರಾಂತ್ಯಗಳಿಗೂ ನಿಖರ ರಾಜ್ಯ & ಜಿಲ್ಲೆಗಳ ಬೆಂಬಲ
-  if (typeof worldCountryStatesDB !== "undefined") {
-    worldCountryStatesDB["Greenland"] = { states: ["Sermersooq", "Avannaata", "Qeqertalik", "Qeqqata", "Kujalleq"], cities: { "Sermersooq": ["Nuuk", "Tasiilaq", "Paamiut"] } };
-    worldCountryStatesDB["Puerto Rico"] = { states: ["San Juan", "Bayamón", "Carolina", "Ponce", "Caguas"], cities: { "San Juan": ["Old San Juan", "Santurce", "Río Piedras"] } };
-    worldCountryStatesDB["Bermuda"] = { states: ["Hamilton", "Saint George", "Sandys", "Southampton"], cities: { "Hamilton": ["Hamilton City", "Pembroke"] } };
-    worldCountryStatesDB["Cayman Islands"] = { states: ["Grand Cayman", "Cayman Brac", "Little Cayman"], cities: { "Grand Cayman": ["George Town", "West Bay", "Bodden Town"] } };
-    worldCountryStatesDB["Guam"] = { states: ["Hagåtña", "Dededo", "Tamuning", "Yigo"], cities: { "Hagåtña": ["Hagåtña Central", "Anigua"] } };
-    worldCountryStatesDB["Réunion"] = { states: ["Saint-Denis", "Saint-Paul", "Saint-Pierre", "Saint-Benoît"], cities: { "Saint-Denis": ["Saint-Denis City", "Sainte-Marie"] } };
-  }
+    let allC = [{ name: "India", flag: "🇮🇳", code: "in", cap: "New Delhi" }], curStates = [], curDists = [];
+    let selC = allC[0], selS = "Karnataka", selD = "Tumakuru", selL = "en";
 
-  // 2. ಎಲ್ಲಾ 4 ಬಾಕ್ಸ್‌ಗಳಲ್ಲಿ (Country, State, District, Language) ಪಟ್ಟಿಯಲ್ಲಿ ಎಷ್ಟಿವೆಯೋ ಅಷ್ಟೇ ನಿಖರ ಸಂಖ್ಯೆ (Exact Real Count) ತೋರಿಸುವುದು
-  setInterval(function() {
-    if (window.qxCleanP3) {
-      const cBadge = document.getElementById("p3CountryCount");
-      const sBadge = document.getElementById("p3StateCount");
-      const dBadge = document.getElementById("p3DistCount");
-      const lBadge = document.getElementById("p3LangCount");
-
-      if (cBadge && Array.isArray(window.qxCleanP3.cList)) cBadge.innerText = window.qxCleanP3.cList.length;
-      if (sBadge && Array.isArray(window.p3States)) sBadge.innerText = window.p3States.length;
-      if (dBadge && Array.isArray(window.p3Dists)) dBadge.innerText = window.p3Dists.length;
-      if (lBadge && Array.isArray(window.qxCleanP3.lList)) lBadge.innerText = window.qxCleanP3.lList.length;
+    function toggleBox(k) {
+      const m = { country: ["listCountry","inpCountry","arrCountry"], state: ["listState","inpState","arrState"], dist: ["listDist","inpDist","arrDist"], lang: ["listLang","inpLang","arrLang"] }[k];
+      const l = document.getElementById(m[0]), i = document.getElementById(m[1]), a = document.getElementById(m[2]);
+      const open = l.style.display !== "flex";
+      l.style.display = open ? "flex" : "none"; i.style.display = open ? "block" : "none"; a.innerText = open ? "⌃" : "⌄";
+      if (open) i.focus();
     }
-  }, 500);
-</script>
+
+    async function openPage3() {
+      document.getElementById("page3Loc").style.display = "flex";
+      drawL(langDB);
+      try {
+        const r = await fetch("https://" + "restcountries" + ".com/v3.1/all?fields=name,flag,cca2,capital");
+        const d = await r.json();
+        const blocked = ["Pakistan", "North Korea", "China"];
+        allC = d.filter(x => x.name && !blocked.includes(x.name.common)).map(x => ({
+          name: x.name.common, flag: x.flag || "🏳️", code: (x.cca2 || "in").toLowerCase(), cap: (x.capital && x.capital[0]) || ""
+        })).sort((a, b) => a.name.localeCompare(b.name));
+      } catch (e) {}
+      drawC(allC);
+      pickCountry("India");
+    }
+
+    function drawC(arr) {
+      document.getElementById("cntCountry").innerText = arr.length;
+      document.getElementById("listCountry").innerHTML = arr.map(c =>
+        '<div class="p3-item ' + (c.name === selC.name ? 'active' : '') + '" data-c="' + c.name.replace(/"/g, '&quot;') + '"><span><img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + c.code + '.png" onerror="this.style.display=\'none\'">' + c.name + '</span><span style="font-size:0.7rem;opacity:0.8;">' + c.cap + '</span></div>'
+      ).join("");
+    }
+
+    async function pickCountry(cname) {
+      selC = allC.find(x => x.name === cname) || allC[0];
+      document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+      document.getElementById("listCountry").style.display = "none"; document.getElementById("inpCountry").style.display = "none"; document.getElementById("arrCountry").innerText = "⌄";
+      drawC(allC);
+
+      if (selC.name === "India") { curStates = inStates36; }
+      else {
+        curStates = [selC.cap || selC.name + " Central"];
+        try {
+          const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name }) });
+          const j = await r.json();
+          if (j.data && j.data.states && j.data.states.length) curStates = j.data.states.map(s => s.name).sort();
+        } catch (e) {}
+      }
+      drawS(curStates);
+      pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
+    }
+
+    function drawS(arr) {
+      document.getElementById("cntState").innerText = arr.length;
+      document.getElementById("listState").innerHTML = arr.map(s =>
+        '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span></div>'
+      ).join("");
+    }
+
+    async function pickState(sname) {
+      selS = sname;
+      document.getElementById("txtState").innerText = "🗺️ " + sname;
+      document.getElementById("listState").style.display = "none"; document.getElementById("inpState").style.display = "none"; document.getElementById("arrState").innerText = "⌄";
+      drawS(curStates);
+
+      if (selC.name === "India" && inDistMap[sname]) { curDists = inDistMap[sname]; }
+      else {
+        curDists = [sname + " Central"];
+        try {
+          const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name, state: sname }) });
+          const j = await r.json();
+          if (j.data && j.data.length) curDists = j.data.sort();
+        } catch (e) {}
+      }
+      drawD(curDists);
+      pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
+    }
+
+    function drawD(arr) {
+      document.getElementById("cntDist").innerText = arr.length;
+      document.getElementById("listDist").innerHTML = arr.map(d =>
+        '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span></div>'
+      ).join("");
+    }
+
+    function pickDist(dname) {
+      selD = dname;
+      document.getElementById("txtDist").innerText = "📍 " + dname;
+      document.getElementById("listDist").style.display = "none"; document.getElementById("inpDist").style.display = "none"; document.getElementById("arrDist").innerText = "⌄";
+      drawD(curDists);
+    }
+
+    function drawL(arr) {
+      document.getElementById("cntLang").innerText = arr.length;
+      document.getElementById("listLang").innerHTML = arr.map(l =>
+        '<div class="p3-item ' + (l.c === selL ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>'
+      ).join("");
+    }
+
+    document.addEventListener("click", function(e) {
+      const it = e.target.closest(".p3-item");
+      if (!it) return;
+      if (it.hasAttribute("data-c")) pickCountry(it.getAttribute("data-c"));
+      else if (it.hasAttribute("data-s")) pickState(it.getAttribute("data-s"));
+      else if (it.hasAttribute("data-d")) pickDist(it.getAttribute("data-d"));
+      else if (it.hasAttribute("data-lc")) {
+        selL = it.getAttribute("data-lc");
+        document.getElementById("txtLang").innerText = it.getAttribute("data-ls") + " " + it.getAttribute("data-ln");
+        document.getElementById("listLang").style.display = "none"; document.getElementById("inpLang").style.display = "none"; document.getElementById("arrLang").innerText = "⌄";
+        drawL(langDB);
+        const combo = document.querySelector(".goog-te-combo");
+        if (combo) { combo.value = selL; combo.dispatchEvent(new Event("change")); }
+      }
+    });
+
+    function searchGeo(t, q) {
+      const s = q.trim().toLowerCase();
+      if (t === "country") drawC(allC.filter(x => x.name.toLowerCase().includes(s)));
+      if (t === "state") drawS(curStates.filter(x => x.toLowerCase().includes(s)));
+      if (t === "dist") drawD(curDists.filter(x => x.toLowerCase().includes(s)));
+      if (t === "lang") drawL(langDB.filter(x => x.n.toLowerCase().includes(s)));
+    }
+
+    function savePage3() {
+      localStorage.setItem("qubix_country", selC.name); localStorage.setItem("qubix_state", selS);
+      localStorage.setItem("qubix_district", selD); localStorage.setItem("qubix_lang", selL);
+      document.getElementById("page3Loc").style.display = "none";
+      if (typeof openPage4MainApp === "function") openPage4MainApp();
+    }
+
+    function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
+    (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
+  </script>
 </body>
 </html>
