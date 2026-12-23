@@ -1513,5 +1513,36 @@
     }
   }, true);
   </script>
+  <script>
+  window.handleQxSignUp = function() {
+    const name = (document.getElementById("qxRegName")?.value || "").trim();
+    const mob = (document.getElementById("qxRegMobile")?.value || "").trim();
+    const email = (document.getElementById("qxRegEmail")?.value || "").trim();
+    const p1 = document.getElementById("qxRegPass")?.value || "";
+    const p2 = document.getElementById("qxRegConfirmPass")?.value || "";
+
+    if (!name || !mob || !email || !p1) {
+      alert("Please fill all fields (User Name, Mobile, Email, Password)!");
+      return;
+    }
+    if (p1 !== p2) {
+      alert("Password and Confirm Password do not match!");
+      return;
+    }
+
+    localStorage.setItem("qubix_user_name", name);
+    localStorage.setItem("qx_saved_id", email);
+    localStorage.setItem("qx_saved_pass", p1);
+
+    const auth = document.getElementById("qxProAuthOverlay");
+    if (auth) auth.style.setProperty("display", "none", "important");
+
+    const locPage = document.getElementById("qxLocationLangPage");
+    if (locPage) {
+      locPage.style.setProperty("display", "flex", "important");
+      if (typeof initStep3WorldData === "function") initStep3WorldData();
+    }
+  };
+</script>
 </body>
 </html>
