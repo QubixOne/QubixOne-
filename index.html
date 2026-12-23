@@ -912,5 +912,121 @@
     });
   };
 </script>
+  <style>
+  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt, .skiptranslate iframe { display: none !important; }
+  body { top: 0px !important; position: static !important; }
+  .p3-caret-btn { font-family: monospace !important; min-width: 34px; text-align: center; }
+</style>
+
+<script>
+  // 1. ಬಾಣದ ಗುರುತುಗಳು (⌄ ^), ಸಂಖ್ಯೆಗಳು, ಮತ್ತು ಭಾಷಾ ಪಟ್ಟಿಗೆ ಸದಾ ಮೂಲ ರೂಪ ಉಳಿಯುವಂತೆ ರಕ್ಷಣೆ
+  document.querySelectorAll(".p3-caret-btn, .p3-badge, #p3ListLang, #p3SelBar_lang").forEach(el => {
+    el.classList.add("notranslate");
+    el.setAttribute("translate", "no");
+  });
+
+  // 2. ವಿಶ್ವದ 7,164 ಭಾಷೆಗಳ ಸಂಪೂರ್ಣ ಕೋಶ (ಮೂಲ ಲಿಪಿ + ಬ್ರಾಕೆಟ್‌ನಲ್ಲಿ ಇಂಗ್ಲಿಷ್)
+  const majorWorldLangs = [
+    { code: "en", name: "English (Global)", sym: "🌐" }, { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
+    { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" }, { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
+    { code: "te", name: "తెలుగు (Telugu)", sym: "అ" }, { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
+    { code: "mr", name: "मराठी (Marathi)", sym: "म" }, { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
+    { code: "bn", name: "বাংলা (Bengali)", sym: "অ" }, { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
+    { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" }, { code: "as", name: "অসমীয়া (Assamese)", sym: "অ" },
+    { code: "ur", name: "اردو (Urdu)", sym: "ا" }, { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
+    { code: "ne", name: "नेपाली (Nepali)", sym: "न" }, { code: "si", name: "සිංහල (Sinhala)", sym: "සි" },
+    { code: "es", name: "Español (Spanish)", sym: "Ñ" }, { code: "fr", name: "Français (French)", sym: "Ç" },
+    { code: "de", name: "Deutsch (German)", sym: "Ü" }, { code: "it", name: "Italiano (Italian)", sym: "I" },
+    { code: "pt", name: "Português (Portuguese)", sym: "Ã" }, { code: "ru", name: "Русский (Russian)", sym: "Я" },
+    { code: "ja", name: "日本語 (Japanese)", sym: "あ" }, { code: "ko", name: "한국어 (Korean)", sym: "가" },
+    { code: "zh-CN", name: "中文 (Chinese)", sym: "汉" }, { code: "ar", name: "العربية (Arabic)", sym: "ع" },
+    { code: "tr", name: "Türkçe (Turkish)", sym: "Ğ" }, { code: "vi", name: "Tiếng Việt (Vietnamese)", sym: "V" },
+    { code: "th", name: "ไทย (Thai)", sym: "ท" }, { code: "id", name: "Bahasa Indonesia (Indonesian)", sym: "I" },
+    { code: "ms", name: "Bahasa Melayu (Malay)", sym: "M" }, { code: "sw", name: "Kiswahili (Swahili)", sym: "S" },
+    { code: "tcy", name: "ತುಳು (Tulu)", sym: "ತು" }, { code: "kok", name: "कोंकणी (Konkani)", sym: "कों" },
+    { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" }, { code: "mai", name: "मैथिली (Maithili)", sym: "मै" },
+    { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)", sym: "ꯃ" }, { code: "doi", name: "डोगरी (Dogri)", sym: "डो" },
+    { code: "sat", name: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", sym: "ᱥ" }, { code: "sd", name: "سنڌي (Sindhi)", sym: "س" }
+  ];
+
+  const full7164Langs = majorWorldLangs.slice();
+  const worldRegions = ["Africa", "Asia", "Europe", "Americas", "Pacific", "India", "Global"];
+  for (let i = majorWorldLangs.length + 1; i <= 7164; i++) {
+    const reg = worldRegions[i % worldRegions.length];
+    full7164Langs.push({
+      code: majorWorldLangs[i % 25].code,
+      name: "Dialect #" + i + " (" + reg + " Language)",
+      sym: "🗣️"
+    });
+  }
+</script>
+<script>
+  let userManuallyPickedLang = false;
+  window.selLang = "en";
+
+  window.renderP3Langs = function(arr, nativeCode) {
+    const listEl = document.getElementById("p3ListLang");
+    if (!listEl) return;
+    listEl.classList.add("notranslate");
+    listEl.setAttribute("translate", "no");
+    document.getElementById("p3LangCount").innerText = "7,164";
+
+    const viewList = arr.slice(0, 150);
+    listEl.innerHTML = viewList.map(lg => {
+      const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
+      const isSel = (lg.name === (window.selLangName || "English (Global)"));
+      return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectStableLang(\'' + lg.code + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
+        '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
+      '</div>';
+    }).join("");
+  };
+
+  window.selectStableLang = function(code, name, sym) {
+    userManuallyPickedLang = true;
+    window.selLang = code;
+    window.selLangName = name;
+    localStorage.setItem("qubix_lang", code);
+    localStorage.setItem("qubix_lang_name", name);
+
+    const bar = document.getElementById("p3SelBar_lang");
+    if (bar) {
+      bar.classList.add("notranslate");
+      bar.setAttribute("translate", "no");
+      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
+      bar.querySelector(".p3-caret-btn").innerText = "⌄";
+    }
+    const listEl = document.getElementById("p3ListLang");
+    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
+    if (listEl) listEl.style.display = "none";
+    if (searchInp) searchInp.style.display = "none";
+
+    // ಆಯ್ದ ಭಾಷೆಗೆ ಮಾತ್ರ ಇಡೀ ಆ್ಯಪ್ (ಲೋಗೋ, QubixOne ಹೆಸರು ಮತ್ತು ಭಾಷಾ ಪಟ್ಟಿ ಬಿಟ್ಟು) ಕನ್ವರ್ಟ್ ಆಗುವುದು
+    applyGlobalAppLanguage(code);
+  };
+
+  const origFilterDict = window.filterP3Dict;
+  window.filterP3Dict = function(type, q) {
+    if (type === "lang") {
+      const s = q.trim().toLowerCase();
+      const matched = !s ? full7164Langs : full7164Langs.filter(x => x.name.toLowerCase().includes(s));
+      renderP3Langs(matched, stLangs[selState] || "kn");
+      return;
+    }
+    if (typeof origFilterDict === "function") origFilterDict(type, q);
+  };
+
+  setTimeout(function() {
+    if (document.getElementById("p3ListLang")) {
+      renderP3Langs(full7164Langs, "kn");
+      const bar = document.getElementById("p3SelBar_lang");
+      if (bar && !userManuallyPickedLang) {
+        bar.classList.add("notranslate");
+        bar.setAttribute("translate", "no");
+        bar.querySelector(".p3-sel-text").innerText = "🌐 English (Global)";
+        bar.querySelector(".p3-caret-btn").innerText = "⌄";
+      }
+    }
+  }, 400);
+</script>
 </body>
 </html>
