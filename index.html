@@ -2122,5 +2122,57 @@
     setTimeout(() => loadStrictDistricts("India", "Karnataka"), 800);
   })();
 </script>
+  <script>
+  // ಭಾರತ ನಿರ್ಬಂಧಿಸಿರುವ ದೇಶಗಳನ್ನು (Pakistan, North Korea, China) ತೆಗೆದು, ಭಾರತದ ಮಿತ್ರ ಪ್ರಾಂತ್ಯಗಳನ್ನು ಸೇರಿಸುವುದು
+  (function applyIndiaFriendlyCountries() {
+    const blocked = ["Pakistan", "North Korea", "China"];
+    const extraFriendly = [
+      { name: "Greenland", flag: "🇬🇱", capital: "Nuuk", code: "gl" },
+      { name: "Puerto Rico", flag: "🇵🇷", capital: "San Juan", code: "pr" },
+      { name: "Bermuda", flag: "🇧🇲", capital: "Hamilton", code: "bm" },
+      { name: "Cayman Islands", flag: "🇰🇾", capital: "George Town", code: "ky" },
+      { name: "Guam", flag: "🇬🇺", capital: "Hagåtña", code: "gu" },
+      { name: "Réunion", flag: "🇷🇪", capital: "Saint-Denis", code: "re" }
+    ];
+
+    if (window.qxCleanP3 && Array.isArray(window.qxCleanP3.cList)) {
+      let cleanList = window.qxCleanP3.cList.filter(c => !blocked.includes(c.name));
+      extraFriendly.forEach(ex => {
+        if (!cleanList.some(c => c.name === ex.name)) cleanList.push(ex);
+      });
+      cleanList.sort((a, b) => a.name.localeCompare(b.name));
+      window.qxCleanP3.cList = cleanList;
+      window.qxCleanP3.drawCountries(cleanList);
+      const cntEl = document.getElementById("p3CountryCount");
+      if (cntEl) cntEl.innerText = cleanList.length;
+    }
+  })();
+</script>
+<script>
+  // 1. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ ಮಿತ್ರ ಪ್ರಾಂತ್ಯಗಳಿಗೂ ನಿಖರ ರಾಜ್ಯ & ಜಿಲ್ಲೆಗಳ ಬೆಂಬಲ
+  if (typeof worldCountryStatesDB !== "undefined") {
+    worldCountryStatesDB["Greenland"] = { states: ["Sermersooq", "Avannaata", "Qeqertalik", "Qeqqata", "Kujalleq"], cities: { "Sermersooq": ["Nuuk", "Tasiilaq", "Paamiut"] } };
+    worldCountryStatesDB["Puerto Rico"] = { states: ["San Juan", "Bayamón", "Carolina", "Ponce", "Caguas"], cities: { "San Juan": ["Old San Juan", "Santurce", "Río Piedras"] } };
+    worldCountryStatesDB["Bermuda"] = { states: ["Hamilton", "Saint George", "Sandys", "Southampton"], cities: { "Hamilton": ["Hamilton City", "Pembroke"] } };
+    worldCountryStatesDB["Cayman Islands"] = { states: ["Grand Cayman", "Cayman Brac", "Little Cayman"], cities: { "Grand Cayman": ["George Town", "West Bay", "Bodden Town"] } };
+    worldCountryStatesDB["Guam"] = { states: ["Hagåtña", "Dededo", "Tamuning", "Yigo"], cities: { "Hagåtña": ["Hagåtña Central", "Anigua"] } };
+    worldCountryStatesDB["Réunion"] = { states: ["Saint-Denis", "Saint-Paul", "Saint-Pierre", "Saint-Benoît"], cities: { "Saint-Denis": ["Saint-Denis City", "Sainte-Marie"] } };
+  }
+
+  // 2. ಎಲ್ಲಾ 4 ಬಾಕ್ಸ್‌ಗಳಲ್ಲಿ (Country, State, District, Language) ಪಟ್ಟಿಯಲ್ಲಿ ಎಷ್ಟಿವೆಯೋ ಅಷ್ಟೇ ನಿಖರ ಸಂಖ್ಯೆ (Exact Real Count) ತೋರಿಸುವುದು
+  setInterval(function() {
+    if (window.qxCleanP3) {
+      const cBadge = document.getElementById("p3CountryCount");
+      const sBadge = document.getElementById("p3StateCount");
+      const dBadge = document.getElementById("p3DistCount");
+      const lBadge = document.getElementById("p3LangCount");
+
+      if (cBadge && Array.isArray(window.qxCleanP3.cList)) cBadge.innerText = window.qxCleanP3.cList.length;
+      if (sBadge && Array.isArray(window.p3States)) sBadge.innerText = window.p3States.length;
+      if (dBadge && Array.isArray(window.p3Dists)) dBadge.innerText = window.p3Dists.length;
+      if (lBadge && Array.isArray(window.qxCleanP3.lList)) lBadge.innerText = window.qxCleanP3.lList.length;
+    }
+  }, 500);
+</script>
 </body>
 </html>
