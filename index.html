@@ -702,10 +702,6 @@
 </script>
   <style>
   /* 1. ಪುಟ ತೆರೆದ ತಕ್ಷಣ ಮಧ್ಯೆ ಬೇರೆ ಸ್ಕ್ರೀನ್ ಬರದೆ ನೇರವಾಗಿ 1ನೇ ಪುಟ (Icon) ಕಾಣಲು */
-  #page1Splash {
-    display: flex !important;
-    z-index: 10000 !important;
-  }
 
   /* 2. Sign In / Sign Up ಟ್ಯಾಬ್ ಅಕ್ಷರಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
   .p2-tab-btn.active {
@@ -761,5 +757,13 @@
     }
   });
 </script>
+  <script>
+  setTimeout(function() {
+    const p1 = document.getElementById("page1Splash");
+    const p2 = document.getElementById("page2Auth");
+    if (p1) p1.style.setProperty("display", "none", "important");
+    if (p2) p2.style.setProperty("display", "flex", "important");
+  }, 1500);
+  </script>
 </body>
 </html>
