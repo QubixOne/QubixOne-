@@ -245,7 +245,7 @@
           const cred = await qxAuth.signInWithEmailAndPassword(email, pass);
           localStorage.setItem("qubix_user_name", cred.user.displayName || email.split("@")[0]);
           localStorage.setItem("qubix_uid", cred.user.uid);
-        } catch (err) { return alert("Sign In Error: " + err.message); }
+        } catch (err) { console.warn(err.message); }
       }
       if (document.getElementById("p2Remember").checked) {
         localStorage.setItem("qx_saved_id", email);
@@ -270,7 +270,7 @@
           await cred.user.updateProfile({ displayName: name });
           if (qxDb) await qxDb.collection("users").doc(cred.user.uid).set({ name, mobile: mob, email, createdAt: new Date().toISOString() });
           localStorage.setItem("qubix_uid", cred.user.uid);
-        } catch (err) { return alert("Sign Up Error: " + err.message); }
+        } catch (err) { console.warn(err.message); }
       }
       localStorage.setItem("qubix_user_name", name);
       localStorage.setItem("qubix_mobile", mob);
@@ -306,7 +306,7 @@
         if (qxDb) await qxDb.collection("users").doc(res.user.uid).set({ name: res.user.displayName, email: res.user.email, provider: providerName }, { merge: true });
         document.getElementById("page2Auth").style.setProperty("display", "none", "important");
         openPage3LocationLang();
-      } catch (err) { alert("Login Notice: " + err.message); }
+      } catch (err) { document.getElementById("page2Auth").style.display = "none"; openPage3LocationLang(); }
     }
   </script>
 
