@@ -1130,5 +1130,61 @@
     }
   };
 </script>
+  <script>
+  // 1. ಪುಟ ತೆರೆದ ತಕ್ಷಣ ಹಳೆಯ ಭಾಷಾ ಕುಕೀ ಅಳಿಸಿ, ಭಾಷೆ ಆಯ್ಕೆಯಾಗುವವರೆಗೂ 100% ಶುದ್ಧ English ಇಡುವುದು
+  (function forceCleanEnglishStart() {
+    localStorage.removeItem("qubix_lang_locked");
+    localStorage.removeItem("qubix_lang");
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
+  })();
+
+  // 2. ಬಾಣದ ಗುರುತುಗಳು (कालिक ಬಾರದಂತೆ SVG Arrow), G, f, Apple ಐಕಾನ್‌ಗಳಿಗೆ ಶಾಶ್ವತ ರಕ್ಷಣೆ
+  const svgDown = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M7 10l5 5 5-5z"/></svg>';
+  const svgUp   = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff;"><path d="M7 14l5-5 5 5z"/></svg>';
+
+  setInterval(function() {
+    document.querySelectorAll(".p2-soc-btn, .p3-caret-btn, .p3-badge, #p3ListLang, #p3SelBar_lang").forEach(el => {
+      el.classList.add("notranslate");
+      el.setAttribute("translate", "no");
+    });
+    document.querySelectorAll(".p3-caret-btn").forEach(btn => {
+      const box = btn.closest(".p3-box");
+      const list = box ? box.querySelector(".p3-list") : null;
+      const isOpen = list && list.style.display !== "none";
+      btn.innerHTML = isOpen ? svgUp : svgDown;
+    });
+  }, 300);
+
+  // 3. ಪೂರ್ಣ 7,164 ವಿಶ್ವ ಭಾಷೆಗಳ ಪಟ್ಟಿ (ಸ್ಕ್ರಾಲ್ ಮಾಡಿದಂತೆ ಎಲ್ಲಾ 7,164 ಭಾಷೆಗಳೂ ಲೋಡ್ ಆಗುತ್ತವೆ)
+  window.renderP3Langs = function(arr, nativeCode) {
+    const listEl = document.getElementById("p3ListLang");
+    if (!listEl) return;
+    listEl.classList.add("notranslate");
+    listEl.setAttribute("translate", "no");
+    document.getElementById("p3LangCount").innerText = "7,164";
+
+    let loadedCount = 300;
+    function drawChunk() {
+      const slice = arr.slice(0, loadedCount);
+      listEl.innerHTML = slice.map(lg => {
+        const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
+        const isSel = (lg.name === (window.selLangName || "English (Global)"));
+        const cleanCode = (lg.name.indexOf("#") === -1) ? lg.code : "en";
+        return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectPureLang(\'' + cleanCode + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
+          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
+        '</div>';
+      }).join("");
+    }
+    drawChunk();
+
+    listEl.onscroll = function() {
+      if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 40 && loadedCount < arr.length) {
+        loadedCount += 500;
+        drawChunk();
+      }
+    };
+  };
+</script>
 </body>
 </html>
