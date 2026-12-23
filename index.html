@@ -1490,5 +1490,28 @@
     }
   }
 </script>
+  <script>
+  // 1. Sign Up ಬಟನ್ ಒತ್ತಿದ ತಕ್ಷಣ ಕಡ್ಡಾಯವಾಗಿ 3ನೇ ಪುಟ (240 ದೇಶ, ರಾಜ್ಯ, ಜಿಲ್ಲೆ, ಭಾಷೆ) ತೆರೆಯುವಂತೆ
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const txt = (btn.innerText || "").toLowerCase();
+    if (txt.includes("create account") || txt.includes("sign up")) {
+      const regName = document.getElementById("qxRegName");
+      if (regName && regName.value.trim()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        localStorage.setItem("qubix_user_name", regName.value.trim());
+        const auth = document.getElementById("qxProAuthOverlay");
+        if (auth) auth.style.setProperty("display", "none", "important");
+        const locPage = document.getElementById("qxLocationLangPage");
+        if (locPage) {
+          locPage.style.setProperty("display", "flex", "important");
+          if (typeof initStep3WorldData === "function") initStep3WorldData();
+        }
+      }
+    }
+  }, true);
+  </script>
 </body>
 </html>
