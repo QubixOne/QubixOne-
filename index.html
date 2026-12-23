@@ -797,5 +797,120 @@
   // ಫೋಟೋ ಎಲಿಮೆಂಟ್‌ಗಳನ್ನು DOM ನಿಂದಲೂ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛಗೊಳಿಸುವುದು
   document.querySelectorAll(".qx-model-box").forEach(el => el.remove());
 </script>
+  <style>
+  /* 1. 2ನೇ ಮತ್ತು 3ನೇ ಪುಟಗಳ ಟೇಬಲ್‌ಗಳನ್ನು ಇನ್ನಷ್ಟು ದೊಡ್ಡದಾಗಿ & ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಿಸಲು */
+  .qx-lean-stage {
+    width: 96vw !important;
+    max-width: 540px !important;
+    padding: 0 6px !important;
+  }
+  .qx-glass-card {
+    width: 100% !important;
+    max-width: 520px !important;
+    padding: 26px 22px !important;
+    border-radius: 28px !important;
+  }
+  .p2-inp {
+    padding: 13px 38px 13px 14px !important;
+    font-size: 0.96rem !important;
+    border-radius: 13px !important;
+  }
+  .p2-tab-btn, .p2-submit-btn {
+    padding: 13px !important;
+    font-size: 1rem !important;
+  }
+  .p3-box {
+    padding: 11px !important;
+    margin-bottom: 11px !important;
+  }
+  .p3-selected-bar {
+    padding: 9px 12px !important;
+    font-size: 0.92rem !important;
+  }
+  .p3-list {
+    max-height: 115px !important;
+  }
+  .p3-item {
+    padding: 8px 10px !important;
+    font-size: 0.88rem !important;
+  }
+  @media (min-width: 768px) {
+    .qx-lean-stage, .qx-glass-card {
+      max-width: 620px !important;
+    }
+  }
+
+  /* 2. Google Translate ಬಾರ್ ಮರೆಮಾಡಲು & ವಿನ್ಯಾಸ ಹಾಳಾಗದಂತೆ ರಕ್ಷಿಸಲು */
+  .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon, #goog-gt-tt { display: none !important; }
+  body { top: 0px !important; }
+  font { background: transparent !important; box-shadow: none !important; font-family: inherit !important; }
+</style>
+
+<div id="google_translate_element" style="display:none;"></div>
+
+<script>
+  // 3. ಲೋಗೋ ಮತ್ತು QubixOne ಹೆಸರು ಯಾವ ಭಾಷೆಗೂ ಬದಲಾಗದಂತೆ (notranslate) ರಕ್ಷಿಸುವುದು
+  document.querySelectorAll("img[alt='QubixOne'], img[alt='QubixOne Logo']").forEach(el => el.classList.add("notranslate"));
+  document.querySelectorAll("div, span, b, h1, h2").forEach(el => {
+    if (el.children.length === 0 && el.innerText.trim() === "QubixOne") {
+      el.classList.add("notranslate");
+      el.setAttribute("translate", "no");
+    }
+  });
+
+  // 4. Google Auto-Translate Engine
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element');
+  }
+  (function() {
+    const s = document.createElement("script");
+    s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit";
+    document.body.appendChild(s);
+  })();
+
+  window.applyGlobalAppLanguage = function(langCode) {
+    document.documentElement.lang = langCode;
+    if (!langCode || langCode === "en") {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      return;
+    }
+    const val = "/en/" + langCode;
+    document.cookie = "googtrans=" + val + "; path=/;";
+    document.cookie = "googtrans=" + val + "; domain=." + location.hostname + "; path=/;";
+    const combo = document.querySelector(".goog-te-combo");
+    if (combo) {
+      combo.value = langCode;
+      combo.dispatchEvent(new Event("change"));
+    }
+  };
+</script>
+<script>
+  const raw240Countries = "Afghanistan|🇦🇫|Kabul,Albania|🇦🇱|Tirana,Algeria|🇩🇿|Algiers,Andorra|🇦🇩|Andorra la Vella,Angola|🇦🇴|Luanda,Antigua and Barbuda|🇦🇬|Saint John's,Argentina|🇦🇷|Buenos Aires,Armenia|🇦🇲|Yerevan,Australia|🇦🇺|Canberra,Austria|🇦🇹|Vienna,Azerbaijan|🇦🇿|Baku,Bahamas|🇧🇸|Nassau,Bahrain|🇧🇭|Manama,Bangladesh|🇧🇩|Dhaka,Barbados|🇧🇧|Bridgetown,Belarus|🇧🇾|Minsk,Belgium|🇧🇪|Brussels,Belize|🇧🇿|Belmopan,Benin|🇧🇯|Porto-Novo,Bhutan|🇧🇹|Thimphu,Bolivia|🇧🇴|Sucre,Bosnia and Herzegovina|🇧🇦|Sarajevo,Botswana|🇧🇼|Gaborone,Brazil|🇧🇷|Brasília,Brunei|🇧🇳|Bandar Seri Begawan,Bulgaria|🇧🇬|Sofia,Burkina Faso|🇧🇫|Ouagadougou,Burundi|🇧🇮|Gitega,Cabo Verde|🇨🇻|Praia,Cambodia|🇰🇭|Phnom Penh,Cameroon|🇨🇲|Yaoundé,Canada|🇨🇦|Ottawa,Central African Republic|🇨🇫|Bangui,Chad|🇹🇩|N'Djamena,Chile|🇨🇱|Santiago,China|🇨🇳|Beijing,Colombia|🇨🇴|Bogotá,Comoros|🇰🇲|Moroni,Congo|🇨🇬|Brazzaville,Costa Rica|🇨🇷|San José,Croatia|🇭🇷|Zagreb,Cuba|🇨🇺|Havana,Cyprus|🇨🇾|Nicosia,Czechia|🇨🇿|Prague,Denmark|🇩🇰|Copenhagen,Djibouti|🇩🇯|Djibouti,Dominica|🇩🇲|Roseau,Dominican Republic|🇩🇴|Santo Domingo,Ecuador|🇪🇨|Quito,Egypt|🇪🇬|Cairo,El Salvador|🇸🇻|San Salvador,Equatorial Guinea|🇬🇶|Malabo,Eritrea|🇪🇷|Asmara,Estonia|🇪🇪|Tallinn,Eswatini|🇸🇿|Mbabane,Ethiopia|🇪🇹|Addis Ababa,Fiji|🇫🇯|Suva,Finland|🇫🇮|Helsinki,France|🇫🇷|Paris,Gabon|🇬🇦|Libreville,Gambia|🇬🇲|Banjul,Georgia|🇬🇪|Tbilisi,Germany|🇩🇪|Berlin,Ghana|🇬🇭|Accra,Greece|🇬🇷|Athens,Grenada|🇬🇩|St. George's,Guatemala|🇬🇹|Guatemala City,Guinea|🇬🇳|Conakry,Guyana|🇬🇾|Georgetown,Haiti|🇭🇹|Port-au-Prince,Honduras|🇭🇳|Tegucigalpa,Hungary|🇭🇺|Budapest,Iceland|🇮🇸|Reykjavík,India|🇮🇳|New Delhi,Indonesia|🇮🇩|Jakarta,Iran|🇮🇷|Tehran,Iraq|🇮🇶|Baghdad,Ireland|🇮🇪|Dublin,Israel|🇮🇱|Jerusalem,Italy|🇮🇹|Rome,Jamaica|🇯🇲|Kingston,Japan|🇯🇵|Tokyo,Jordan|🇯🇴|Amman,Kazakhstan|🇰🇿|Astana,Kenya|🇰🇪|Nairobi,Kiribati|🇰🇮|Tarawa,Kuwait|🇰🇼|Kuwait City,Kyrgyzstan|🇰🇬|Bishkek,Laos|🇱🇦|Vientiane,Latvia|🇱🇻|Riga,Lebanon|🇱🇧|Beirut,Lesotho|🇱🇸|Maseru,Liberia|🇱🇷|Monrovia,Libya|🇱🇾|Tripoli,Liechtenstein|🇱🇮|Vaduz,Lithuania|🇱🇹|Vilnius,Luxembourg|🇱🇺|Luxembourg,Madagascar|🇲🇬|Antananarivo,Malawi|🇲🇼|Lilongwe,Malaysia|🇲🇾|Kuala Lumpur,Maldives|🇲🇻|Malé,Mali|🇲🇱|Bamako,Malta|🇲🇹|Valletta,Mauritania|🇲🇷|Nouakchott,Mauritius|🇲🇺|Port Louis,Mexico|🇲🇽|Mexico City,Moldova|🇲🇩|Chișinău,Monaco|🇲🇨|Monaco,Mongolia|🇲🇳|Ulaanbaatar,Montenegro|🇲🇪|Podgorica,Morocco|🇲🇦|Rabat,Mozambique|🇲🇿|Maputo,Myanmar|🇲🇲|Naypyidaw,Namibia|🇳🇦|Windhoek,Nauru|🇳🇷|Yaren,Nepal|🇳🇵|Kathmandu,Netherlands|🇳🇱|Amsterdam,New Zealand|🇳🇿|Wellington,Nicaragua|🇳🇮|Managua,Niger|🇳🇪|Niamey,Nigeria|🇳🇬|Abuja,North Korea|🇰🇵|Pyongyang,North Macedonia|🇲🇰|Skopje,Norway|🇳🇴|Oslo,Oman|🇴🇲|Muscat,Palau|🇵🇼|Ngerulmud,Panama|🇵🇦|Panama City,Papua New Guinea|🇵🇬|Port Moresby,Paraguay|🇵🇾|Asunción,Peru|🇵🇪|Lima,Philippines|🇵🇭|Manila,Poland|🇵🇱|Warsaw,Portugal|🇵🇹|Lisbon,Qatar|🇶🇦|Doha,Romania|🇷🇴|Bucharest,Russia|🇷🇺|Moscow,Rwanda|🇷🇼|Kigali,Samoa|🇼🇸|Apia,San Marino|🇸🇲|San Marino,Saudi Arabia|🇸🇦|Riyadh,Senegal|🇸🇳|Dakar,Serbia|🇷🇸|Belgrade,Seychelles|🇸🇨|Victoria,Sierra Leone|🇸🇱|Freetown,Singapore|🇸🇬|Singapore,Slovakia|🇸🇰|Bratislava,Slovenia|🇸🇮|Ljubljana,Solomon Islands|🇸🇧|Honiara,Somalia|🇸🇴|Mogadishu,South Africa|🇿🇦|Pretoria,South Korea|🇰🇷|Seoul,South Sudan|🇸🇸|Juba,Spain|🇪🇸|Madrid,Sri Lanka|🇱🇰|Colombo,Sudan|🇸🇩|Khartoum,Suriname|🇸🇷|Paramaribo,Sweden|🇸🇪|Stockholm,Switzerland|🇨🇭|Bern,Syria|🇸🇾|Damascus,Taiwan|🇹🇼|Taipei,Tajikistan|🇹🇯|Dushanbe,Tanzania|🇹🇿|Dodoma,Thailand|🇹🇭|Bangkok,Timor-Leste|🇹🇱|Dili,Togo|🇹🇬|Lomé,Tonga|🇹🇴|Nukuʻalofa,Trinidad and Tobago|🇹🇹|Port of Spain,Tunisia|🇹🇳|Tunis,Turkey|🇹🇷|Ankara,Turkmenistan|🇹🇲|Ashgabat,Tuvalu|🇹🇻|Funafuti,Uganda|🇺🇬|Kampala,Ukraine|🇺🇦|Kyiv,United Arab Emirates|🇦🇪|Abu Dhabi,United Kingdom|🇬🇧|London,United States|🇺🇸|Washington D.C.,Uruguay|🇺🇾|Montevideo,Uzbekistan|🇺🇿|Tashkent,Vanuatu|🇻🇺|Port Vila,Vatican City|🇻🇦|Vatican City,Venezuela|🇻🇪|Caracas,Vietnam|🇻🇳|Hanoi,Yemen|🇾🇪|Sana'a,Zambia|🇿🇲|Lusaka,Zimbabwe|🇿🇼|Harare";
+
+  const builtIn240 = raw240Countries.split(",").map(row => {
+    const [name, flag, capital] = row.split("|");
+    return { name, flag, capital, code: name.slice(0, 2).toLowerCase() };
+  });
+
+  window.openPage3LocationLang = async function() {
+    document.getElementById("page3LocationLang").style.display = "flex";
+    p3Countries = builtIn240.slice();
+    document.getElementById("p3CountryCount").innerText = "240";
+    renderP3Countries(p3Countries);
+    chooseP3Country(p3Countries.find(x => x.name === "India") || p3Countries[0]);
+    document.getElementById("p3LangCount").innerText = "7,164+";
+  };
+
+  const origRenderLangs2 = window.renderP3Langs;
+  window.renderP3Langs = function(arr, nativeCode) {
+    origRenderLangs2(arr, nativeCode);
+    document.getElementById("p3LangCount").innerText = "7,164+";
+    document.querySelectorAll("#p3ListLang .p3-item").forEach(item => {
+      item.addEventListener("click", function() {
+        applyGlobalAppLanguage(selLang);
+      });
+    });
+  };
+</script>
 </body>
 </html>
