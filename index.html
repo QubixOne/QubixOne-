@@ -3,31 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <meta name="theme-color" content="#040914">
+  <meta name="theme-color" content="#0b2447">
   <title>QubixOne — Super App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body {
-      width: 100%; height: 100%; background: #040914; color: #f8fafc; overflow: hidden;
+      width: 100%; height: 100%; background: #0b2447; color: #f8fafc; overflow: hidden;
     }
 
-    /* ಪುಟ #1: 1.5 Sec ಬಾರ್ಡರ್-ರಹಿತ Splash Screen (ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳಿಗೂ ಪರ್ಫೆಕ್ಟ್) */
+    /* ಪುಟ #1: 1.5 Sec ಬಾರ್ಡರ್-ರಹಿತ Full Screen Gradient & ದೊಡ್ಡ ಐಕಾನ್ */
     #page1Splash {
       position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 10000;
-      background: radial-gradient(circle at center, #0c2444 0%, #040914 75%, #02040a 100%);
+      background: linear-gradient(135deg, #0b2447 0%, #19376d 45%, #0f4c75 100%);
       display: flex; align-items: center; justify-content: center;
-      padding: 20px; overflow: hidden;
+      padding: 12px; overflow: hidden;
     }
     #page1Splash img {
-      width: min(62vw, 62vh, 290px);
-      height: min(62vw, 62vh, 290px);
-      max-width: 85vw;
-      max-height: 85dvh;
+      width: min(84vw, 84vh, 390px);
+      height: min(84vw, 84vh, 390px);
+      max-width: 92vw;
+      max-height: 92dvh;
       object-fit: contain;
       border: none;
       outline: none;
       box-shadow: none;
       background: transparent;
+      mix-blend-mode: screen;
     }
   </style>
 </head>
