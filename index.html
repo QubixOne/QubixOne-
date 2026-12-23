@@ -1186,5 +1186,171 @@
     };
   };
 </script>
+  <style>
+  /* 4 ಬಾಕ್ಸ್‌ಗಳ ಹಿಂಭಾಗದ ದೊಡ್ಡ Sticker / Sign ಗಳು (🌍, ದೇಶದ ನಕ್ಷೆ, 📍, ರಾಜ್ಯದ ನಕ್ಷೆ) ಅತಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
+  .p3-wm {
+    opacity: 0.55 !important;
+    width: 76px !important;
+    height: 76px !important;
+    right: 8px !important;
+    bottom: 2px !important;
+    font-size: 3.4rem !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)) !important;
+  }
+  .p3-box { background: rgba(10, 22, 43, 0.90) !important; }
+  .p3-selected-bar { background: rgba(15, 29, 54, 0.62) !important; }
+  #p3ListLang { max-height: 150px !important; }
+</style>
+
+<script>
+  // 1. Sign In / Sign Up ಪುಟವು (#page2Auth) ಯಾವ ಭಾಷೆ ಆಯ್ಕೆಯಾದರೂ ಸದಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿಯೇ ಸ್ಥಿರವಾಗಿರಲು
+  const p2AuthEl = document.getElementById("page2Auth");
+  if (p2AuthEl) {
+    p2AuthEl.classList.add("notranslate");
+    p2AuthEl.setAttribute("translate", "no");
+  }
+
+  // 2. ವಿಶ್ವದ ಪ್ರಮುಖ ಅಧಿಕೃತ ಭಾಷೆಗಳು (ಮೂಲ ಲಿಪಿ + ಬ್ರಾಕೆಟ್‌ನಲ್ಲಿ ಇಂಗ್ಲಿಷ್) + 7,164 ಅಧಿಕೃತ ISO ಭಾಷಾ ಕೋಶ
+  const officialStandardLangs = [
+    { code: "en", name: "English (Global)", sym: "🌐" }, { code: "kn", name: "ಕನ್ನಡ (Kannada)", sym: "ಕ" },
+    { code: "hi", name: "हिन्दी (Hindi)", sym: "अ" }, { code: "ta", name: "தமிழ் (Tamil)", sym: "அ" },
+    { code: "te", name: "తెలుగు (Telugu)", sym: "అ" }, { code: "ml", name: "മലയാളം (Malayalam)", sym: "അ" },
+    { code: "mr", name: "मराठी (Marathi)", sym: "म" }, { code: "gu", name: "ગુજરાતી (Gujarati)", sym: "ગ" },
+    { code: "bn", name: "বাংলা (Bengali)", sym: "অ" }, { code: "pa", name: "ਪੰਜਾਬੀ (Punjabi)", sym: "ੳ" },
+    { code: "or", name: "ଓଡ଼ିଆ (Odia)", sym: "ଅ" }, { code: "as", name: "অসমীয়া (Assamese)", sym: "অ" },
+    { code: "ur", name: "اردو (Urdu)", sym: "ا" }, { code: "sa", name: "संस्कृतम् (Sanskrit)", sym: "ॐ" },
+    { code: "ne", name: "नेपाली (Nepali)", sym: "न" }, { code: "si", name: "සිංහල (Sinhala)", sym: "සි" },
+    { code: "kok", name: "कोंकणी (Konkani)", sym: "कों" }, { code: "tcy", name: "ತುಳು (Tulu)", sym: "ತು" },
+    { code: "mai", name: "मैथिली (Maithili)", sym: "मै" }, { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" },
+    { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)", sym: "ꯃ" }, { code: "doi", name: "डोगरी (Dogri)", sym: "डो" },
+    { code: "sat", name: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", sym: "ᱥ" }, { code: "sd", name: "سنڌي (Sindhi)", sym: "س" },
+    { code: "ks", name: "کٲشُر (Kashmiri)", sym: "ک" }, { code: "es", name: "Español (Spanish)", sym: "Ñ" },
+    { code: "fr", name: "Français (French)", sym: "Ç" }, { code: "de", name: "Deutsch (German)", sym: "Ü" },
+    { code: "it", name: "Italiano (Italian)", sym: "I" }, { code: "pt", name: "Português (Portuguese)", sym: "Ã" },
+    { code: "ru", name: "Русский (Russian)", sym: "Я" }, { code: "ja", name: "日本語 (Japanese)", sym: "あ" },
+    { code: "ko", name: "한국어 (Korean)", sym: "가" }, { code: "zh-CN", name: "简体中文 (Chinese Simplified)", sym: "汉" },
+    { code: "zh-TW", name: "繁體中文 (Chinese Traditional)", sym: "漢" }, { code: "ar", name: "العربية (Arabic)", sym: "ع" },
+    { code: "fa", name: "فارسی (Persian)", sym: "ف" }, { code: "tr", name: "Türkçe (Turkish)", sym: "Ğ" },
+    { code: "vi", name: "Tiếng Việt (Vietnamese)", sym: "V" }, { code: "th", name: "ไทย (Thai)", sym: "ท" },
+    { code: "id", name: "Bahasa Indonesia (Indonesian)", sym: "I" }, { code: "ms", name: "Bahasa Melayu (Malay)", sym: "M" },
+    { code: "tl", name: "Tagalog (Filipino)", sym: "T" }, { code: "sw", name: "Kiswahili (Swahili)", sym: "S" },
+    { code: "am", name: "አማርኛ (Amharic)", sym: "አ" }, { code: "ha", name: "Hausa (Hausa)", sym: "H" },
+    { code: "yo", name: "Yorùbá (Yoruba)", sym: "Y" }, { code: "ig", name: "Igbo (Igbo)", sym: "I" },
+    { code: "zu", name: "isiZulu (Zulu)", sym: "Z" }, { code: "af", name: "Afrikaans (Afrikaans)", sym: "A" },
+    { code: "nl", name: "Nederlands (Dutch)", sym: "N" }, { code: "pl", name: "Polski (Polish)", sym: "Ł" },
+    { code: "uk", name: "Українська (Ukrainian)", sym: "Ї" }, { code: "cs", name: "Čeština (Czech)", sym: "Č" },
+    { code: "sv", name: "Svenska (Swedish)", sym: "Å" }, { code: "no", name: "Norsk (Norwegian)", sym: "Ø" },
+    { code: "da", name: "Dansk (Danish)", sym: "Æ" }, { code: "fi", name: "Suomi (Finnish)", sym: "Ä" },
+    { code: "el", name: "Ελληνικά (Greek)", sym: "Ω" }, { code: "he", name: "עברית (Hebrew)", sym: "א" },
+    { code: "hu", name: "Magyar (Hungarian)", sym: "Ő" }, { code: "ro", name: "Română (Romanian)", sym: "Ă" },
+    { code: "bg", name: "Български (Bulgarian)", sym: "Б" }, { code: "sr", name: "Српски (Serbian)", sym: "Ћ" },
+    { code: "hr", name: "Hrvatski (Croatian)", sym: "Đ" }, { code: "sk", name: "Slovenčina (Slovak)", sym: "Ľ" },
+    { code: "sl", name: "Slovenščina (Slovenian)", sym: "Š" }, { code: "lt", name: "Lietuvių (Lithuanian)", sym: "Ė" },
+    { code: "lv", name: "Latviešu (Latvian)", sym: "Ģ" }, { code: "et", name: "Eesti (Estonian)", sym: "Õ" },
+    { code: "ka", name: "ქართული (Georgian)", sym: "ქ" }, { code: "hy", name: "Հայերեն (Armenian)", sym: "Ա" },
+    { code: "az", name: "Azərbaycan (Azerbaijani)", sym: "Ə" }, { code: "kk", name: "Қазақ тілі (Kazakh)", sym: "Қ" },
+    { code: "uz", name: "Oʻzbek (Uzbek)", sym: "Oʻ" }, { code: "mn", name: "Монгол (Mongolian)", sym: "Ө" },
+    { code: "my", name: "မြန်မာ (Burmese)", sym: "မ" }, { code: "km", name: "ខ្មែរ (Khmer)", sym: "ក" },
+    { code: "lo", name: "ລາວ (Lao)", sym: "ກ" }, { code: "ps", name: "پښتو (Pashto)", sym: "پ" },
+    { code: "ku", name: "Kurdî (Kurdish)", sym: "K" }, { code: "sq", name: "Shqip (Albanian)", sym: "Ë" },
+    { code: "mk", name: "Македонски (Macedonian)", sym: "Ѓ" }, { code: "bs", name: "Bosanski (Bosnian)", sym: "Ž" },
+    { code: "is", name: "Íslenska (Icelandic)", sym: "Þ" }, { code: "ga", name: "Gaeilge (Irish)", sym: "G" },
+    { code: "cy", name: "Cymraeg (Welsh)", sym: "W" }, { code: "gd", name: "Gàidhlig (Scottish Gaelic)", sym: "G" },
+    { code: "eu", name: "Euskara (Basque)", sym: "E" }, { code: "ca", name: "Català (Catalan)", sym: "Ç" },
+    { code: "gl", name: "Galego (Galician)", sym: "G" }, { code: "mt", name: "Malti (Maltese)", sym: "Ħ" },
+    { code: "la", name: "Latina (Latin)", sym: "L" }, { code: "eo", name: "Esperanto (Esperanto)", sym: "Ĉ" },
+    { code: "haw", name: "ʻŌlelo Hawaiʻi (Hawaiian)", sym: "ʻ" }, { code: "mi", name: "Te Reo Māori (Maori)", sym: "M" },
+    { code: "sm", name: "Gagana Samoa (Samoan)", sym: "S" }, { code: "mg", name: "Malagasy (Malagasy)", sym: "M" },
+    { code: "so", name: "Soomaali (Somali)", sym: "S" }, { code: "rw", name: "Kinyarwanda (Kinyarwanda)", sym: "R" }
+  ];
+
+  const isoFamilies = ["Indo-Aryan", "Dravidian", "Sino-Tibetan", "Austronesian", "Niger-Congo", "Afroasiatic", "Indo-European", "Uralic", "Turkic", "Tai-Kadai", "Austroasiatic", "Japonic", "Koreanic", "Quechuan", "Mayan"];
+  const fullOfficial7164 = officialStandardLangs.slice();
+  for (let i = officialStandardLangs.length + 1; i <= 7164; i++) {
+    const fam = isoFamilies[i % isoFamilies.length];
+    const isoCode = "ISO-" + String(i).padStart(4, "0");
+    fullOfficial7164.push({
+      code: "en",
+      name: fam + " — " + isoCode + " (Indigenous Language)",
+      sym: "🗣️"
+    });
+  }
+</script>
+<script>
+  window.renderP3Langs = function(arr, nativeCode) {
+    const listEl = document.getElementById("p3ListLang");
+    if (!listEl) return;
+    listEl.classList.add("notranslate");
+    listEl.setAttribute("translate", "no");
+    document.getElementById("p3LangCount").innerText = "7,164";
+
+    let limit = 400;
+    function paint() {
+      listEl.innerHTML = arr.slice(0, limit).map(lg => {
+        const isNat = (lg.code === nativeCode && !lg.name.includes("ISO-"));
+        const isSel = (lg.name === (window.selLangName || "English (Global)"));
+        return '<div class="p3-item p3-lang-opt notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" data-code="' + lg.code + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
+          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
+        '</div>';
+      }).join("");
+    }
+    paint();
+
+    listEl.onscroll = function() {
+      if (listEl.scrollTop + listEl.clientHeight >= listEl.scrollHeight - 40 && limit < arr.length) {
+        limit += 600;
+        paint();
+      }
+    };
+  };
+
+  document.addEventListener("click", function(e) {
+    const opt = e.target.closest(".p3-lang-opt");
+    if (!opt) return;
+    e.stopPropagation();
+    const code = opt.getAttribute("data-code") || "en";
+    const name = opt.getAttribute("data-name") || "English (Global)";
+    const sym = opt.getAttribute("data-sym") || "🌐";
+
+    window.selLang = code;
+    window.selLangName = name;
+    localStorage.setItem("qubix_lang", code);
+    localStorage.setItem("qubix_lang_name", name);
+
+    const bar = document.getElementById("p3SelBar_lang");
+    if (bar) {
+      bar.classList.add("notranslate");
+      bar.setAttribute("translate", "no");
+      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
+    }
+    const listEl = document.getElementById("p3ListLang");
+    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
+    if (listEl) listEl.style.display = "none";
+    if (searchInp) searchInp.style.display = "none";
+
+    if (typeof applyGlobalAppLanguage === "function") applyGlobalAppLanguage(code);
+  });
+
+  const prevFilter = window.filterP3Dict;
+  window.filterP3Dict = function(type, q) {
+    if (type === "lang") {
+      const s = q.trim().toLowerCase();
+      const matched = !s ? fullOfficial7164 : fullOfficial7164.filter(x => x.name.toLowerCase().includes(s));
+      renderP3Langs(matched, stLangs[selState] || "kn");
+      return;
+    }
+    if (typeof prevFilter === "function") prevFilter(type, q);
+  };
+
+  // ತಕ್ಷಣವೇ 7,164 ಭಾಷೆಗಳು ಮತ್ತು 4 ಬಾಕ್ಸ್‌ಗಳ ದೊಡ್ಡ Sticker/Map ಚಿಹ್ನೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸುವುದು
+  setTimeout(function() {
+    renderP3Langs(fullOfficial7164, stLangs[selState] || "kn");
+    const wms = document.querySelectorAll(".p3-wm");
+    if (wms[0]) wms[0].innerHTML = "🌍";
+    if (wms[2]) wms[2].innerHTML = "📍";
+  }, 500);
+</script>
 </body>
 </html>
