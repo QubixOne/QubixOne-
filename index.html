@@ -1862,5 +1862,171 @@
     if (typeof prevFilterAll === "function") prevFilterAll(type, q);
   };
 </script>
+  <script>
+  const worldCountryStatesDB = {
+    "India": {
+      states: ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"],
+      cities: {
+        "Karnataka": ["Bengaluru Urban","Tumakuru","Mysuru","Belagavi","Dakshina Kannada","Udupi","Hubballi-Dharwad","Kalaburagi","Shivamogga","Ballari","Mandya","Hassan","Chikkamagaluru","Kodagu","Uttara Kannada","Davanagere","Kolar","Chitradurga"],
+        "Delhi": ["New Delhi","Central Delhi","North Delhi","South Delhi","East Delhi","West Delhi"],
+        "Maharashtra": ["Mumbai","Pune","Nagpur","Thane","Nashik","Aurangabad","Solapur","Kolhapur"],
+        "Tamil Nadu": ["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Vellore"],
+        "Kerala": ["Thiruvananthapuram","Kochi","Kozhikode","Thrissur","Kollam","Kannur"]
+      }
+    },
+    "Russia": {
+      states: ["Moscow","Saint Petersburg","Novosibirsk Oblast","Sverdlovsk Oblast","Tatarstan","Krasnodar Krai","Chelyabinsk Oblast","Samara Oblast"],
+      cities: {
+        "Moscow": ["Moscow Central","Zelenograd","Troitsk","Khimki","Podolsk"],
+        "Saint Petersburg": ["Saint Petersburg City","Pushkin","Kolpino","Peterhof"],
+        "Novosibirsk Oblast": ["Novosibirsk","Berdsk","Iskitim"]
+      }
+    },
+    "United States": {
+      states: ["California","Texas","New York","Florida","Illinois","Washington","Massachusetts","Georgia","New Jersey","Virginia"],
+      cities: {
+        "California": ["Los Angeles","San Francisco","San Diego","San Jose","Sacramento"],
+        "Texas": ["Houston","Austin","Dallas","San Antonio","Fort Worth"],
+        "New York": ["New York City","Buffalo","Rochester","Albany","Syracuse"]
+      }
+    },
+    "United Kingdom": {
+      states: ["England","Scotland","Wales","Northern Ireland"],
+      cities: {
+        "England": ["London","Manchester","Birmingham","Liverpool","Leeds","Bristol"],
+        "Scotland": ["Edinburgh","Glasgow","Aberdeen","Dundee"],
+        "Wales": ["Cardiff","Swansea","Newport"]
+      }
+    },
+    "Japan": {
+      states: ["Tokyo","Osaka","Kyoto","Hokkaido","Aichi","Fukuoka","Kanagawa"],
+      cities: {
+        "Tokyo": ["Shinjuku","Shibuya","Minato","Chiyoda","Setagaya"],
+        "Osaka": ["Osaka City","Sakai","Higashiosaka"],
+        "Kyoto": ["Kyoto City","Uji","Kameoka"]
+      }
+    },
+    "United Arab Emirates": {
+      states: ["Abu Dhabi","Dubai","Sharjah","Ajman","Ras Al Khaimah","Fujairah","Umm Al Quwain"],
+      cities: {
+        "Dubai": ["Deira","Bur Dubai","Jumeirah","Dubai Marina","Downtown Dubai"],
+        "Abu Dhabi": ["Abu Dhabi City","Al Ain","Al Dhafra"]
+      }
+    },
+    "Australia": {
+      states: ["New South Wales","Victoria","Queensland","Western Australia","South Australia","Tasmania"],
+      cities: {
+        "New South Wales": ["Sydney","Newcastle","Wollongong"],
+        "Victoria": ["Melbourne","Geelong","Ballarat"],
+        "Queensland": ["Brisbane","Gold Coast","Cairns"]
+      }
+    }
+  };
+
+  const realWorldLanguagesList = (typeof officialStandardLangs !== "undefined" ? officialStandardLangs : []).concat([
+    { code: "la", name: "Latina (Latin)", sym: "L" }, { code: "eo", name: "Esperanto (Esperanto)", sym: "E" },
+    { code: "jv", name: "Basa Jawa (Javanese)", sym: "ꦗ" }, { code: "su", name: "Basa Sunda (Sundanese)", sym: "ᮞ" },
+    { code: "ceb", name: "Sinugboanon (Cebuano)", sym: "C" }, { code: "ilo", name: "Ilokano (Ilocano)", sym: "I" },
+    { code: "hmn", name: "Hmoob (Hmong)", sym: "H" }, { code: "ny", name: "Chichewa (Nyanja)", sym: "N" },
+    { code: "sn", name: "chiShona (Shona)", sym: "S" }, { code: "xh", name: "isiXhosa (Xhosa)", sym: "X" },
+    { code: "st", name: "Sesotho (Southern Sotho)", sym: "S" }, { code: "tn", name: "Setswana (Tswana)", sym: "T" },
+    { code: "ti", name: "ትግርኛ (Tigrinya)", sym: "ት" }, { code: "om", name: "Afaan Oromoo (Oromo)", sym: "O" },
+    { code: "lg", name: "Luganda (Ganda)", sym: "L" }, { code: "ak", name: "Akan (Twi)", sym: "A" },
+    { code: "ee", name: "Eʋegbe (Ewe)", sym: "E" }, { code: "bm", name: "Bamanankan (Bambara)", sym: "B" },
+    { code: "ln", name: "Lingála (Lingala)", sym: "L" }, { code: "wo", name: "Wolof (Wolof)", sym: "W" },
+    { code: "ff", name: "Fulfulde (Fula)", sym: "F" }, { code: "qu", name: "Runasimi (Quechua)", sym: "Q" },
+    { code: "ay", name: "Aymar aru (Aymara)", sym: "A" }, { code: "gn", name: "Avañe'ẽ (Guarani)", sym: "G" },
+    { code: "ht", name: "Kreyòl ayisyen (Haitian Creole)", sym: "K" }, { code: "nv", name: "Diné bizaad (Navajo)", sym: "D" },
+    { code: "chr", name: "ᏣᎳᎩ (Cherokee)", sym: "Ꮳ" }, { code: "iu", name: "ᐃᓄᒃᑎᑐᑦ (Inuktitut)", sym: "ᐃ" },
+    { code: "bo", name: "བོད་སྐད (Tibetan)", sym: "བ" }, { code: "dz", name: "རྫོང་ཁ (Dzongkha)", sym: "ར" },
+    { code: "ug", name: "ئۇيغۇرچە (Uyghur)", sym: "ئ" }, { code: "tt", name: "Татарча (Tatar)", sym: "Т" },
+    { code: "ba", name: "Башҡортса (Bashkir)", sym: "Б" }, { code: "cv", name: "Чӑвашла (Chuvash)", sym: "Ч" },
+    { code: "ce", name: "Нохчийн (Chechen)", sym: "Н" }, { code: "os", name: "Ирон (Ossetian)", sym: "И" },
+    { code: "tk", name: "Türkmençe (Turkmen)", sym: "T" }, { code: "ky", name: "Кыргызча (Kyrgyz)", sym: "К" },
+    { code: "tg", name: "Тоҷикӣ (Tajik)", sym: "Т" }, { code: "dv", name: "ދިވެހި (Dhivehi)", sym: "ދ" },
+    { code: "lus", name: "Mizo ṭawng (Mizo)", sym: "M" }, { code: "mni-Mtei", name: "ꯃꯩꯇꯩꯂꯣꯟ (Meitei)", sym: "ꯃ" },
+    { code: "brx", name: "बड़ो (Bodo)", sym: "ब" }, { code: "gom", name: "कोंकणी (Goan Konkani)", sym: "कों" },
+    { code: "awa", name: "अवधी (Awadhi)", sym: "अ" }, { code: "mag", name: "मगही (Magahi)", sym: "म" },
+    { code: "hne", name: "छत्तीसगढ़ी (Chhattisgarhi)", sym: "छ" }, { code: "raj", name: "राजस्थानी (Rajasthani)", sym: "रा" },
+    { code: "bgc", name: "हरियाणवी (Haryanvi)", sym: "ह" }, { code: "bho", name: "भोजपुरी (Bhojpuri)", sym: "भो" }
+  ]);
+</script>
+<script>
+  document.addEventListener("click", async function(e) {
+    const cRow = e.target.closest(".qx-c-row");
+    if (cRow) {
+      e.stopImmediatePropagation();
+      const cname = cRow.getAttribute("data-cname");
+      const cObj = (window.qxCleanP3?.cList || []).find(x => x.name === cname);
+      if (!cObj) return;
+
+      window.selCountry = cObj;
+      const flagHtml = typeof getFlagHtml === "function" ? getFlagHtml(cObj.name, cObj.flag) : cObj.flag + " ";
+      window.qxCleanP3.ensureBar("p3ListCountry", "country", flagHtml + cObj.name);
+      window.qxCleanP3.closeBox("p3ListCountry");
+      window.qxCleanP3.drawCountries(window.qxCleanP3.cList);
+
+      let states = [];
+      if (worldCountryStatesDB[cObj.name]) {
+        states = worldCountryStatesDB[cObj.name].states;
+      } else {
+        states = [cObj.capital || (cObj.name + " Capital Region"), cObj.name + " Central Province", cObj.name + " Northern Province", cObj.name + " Southern Province"];
+        try {
+          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "states"].join("/"), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cObj.name })
+          });
+          const j = await r.json();
+          if (j.data && j.data.states && j.data.states.length) states = j.data.states.map(s => s.name);
+        } catch (err) {}
+      }
+      window.p3States = states;
+      const firstSt = states.includes("Karnataka") ? "Karnataka" : states[0];
+      window.selState = firstSt;
+      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + firstSt);
+      window.qxCleanP3.closeBox("p3ListState");
+      window.qxCleanP3.drawStates(states);
+
+      let dists = (worldCountryStatesDB[cObj.name]?.cities?.[firstSt]) || [cObj.capital || firstSt + " City"];
+      window.p3Dists = dists;
+      window.selDist = dists.includes("Tumakuru") ? "Tumakuru" : dists[0];
+      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
+      window.qxCleanP3.closeBox("p3ListDist");
+      window.qxCleanP3.drawDists(dists);
+      return;
+    }
+
+    const sRow = e.target.closest(".qx-s-row");
+    if (sRow) {
+      e.stopImmediatePropagation();
+      const st = sRow.getAttribute("data-sname");
+      window.selState = st;
+      window.qxCleanP3.ensureBar("p3ListState", "state", "🗺️ " + st);
+      window.qxCleanP3.closeBox("p3ListState");
+      window.qxCleanP3.drawStates(window.p3States || [st]);
+
+      let dists = (worldCountryStatesDB[window.selCountry?.name]?.cities?.[st]) || [st + " Central"];
+      if (!worldCountryStatesDB[window.selCountry?.name]?.cities?.[st]) {
+        try {
+          const r = await fetch(["https:", "", "countriesnow.space", "api", "v0.1", "countries", "state", "cities"].join("/"), {
+            method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: window.selCountry.name, state: st })
+          });
+          const j = await r.json();
+          if (j.data && j.data.length) dists = j.data;
+        } catch (err) {}
+      }
+      window.p3Dists = dists;
+      window.selDist = dists[0];
+      window.qxCleanP3.ensureBar("p3ListDist", "dist", "📍 " + window.selDist);
+      window.qxCleanP3.closeBox("p3ListDist");
+      window.qxCleanP3.drawDists(dists);
+    }
+  }, true);
+
+  if (window.qxCleanP3) {
+    window.qxCleanP3.lList = realWorldLanguagesList;
+    window.qxCleanP3.drawLangs(realWorldLanguagesList);
+    document.getElementById("p3LangCount").innerText = realWorldLanguagesList.length;
+  }
+</script>
 </body>
 </html>
