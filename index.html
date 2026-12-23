@@ -1352,5 +1352,96 @@
     if (wms[2]) wms[2].innerHTML = "📍";
   }, 500);
 </script>
+  <style>
+  .p3-wm { display: none !important; }
+  .p3-flag-img { width: 22px; height: 15px; object-fit: cover; border-radius: 3px; vertical-align: middle; margin-right: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+</style>
+
+<script>
+  document.querySelectorAll(".p3-wm").forEach(el => el.remove());
+
+  const countryIsoMap = {
+    "Afghanistan":"af","Albania":"al","Algeria":"dz","Andorra":"ad","Angola":"ao","Argentina":"ar","Armenia":"am","Australia":"au","Austria":"at","Azerbaijan":"az",
+    "Bahamas":"bs","Bahrain":"bh","Bangladesh":"bd","Barbados":"bb","Belarus":"by","Belgium":"be","Belize":"bz","Benin":"bj","Bhutan":"bt","Bolivia":"bo",
+    "Bosnia and Herzegovina":"ba","Botswana":"bw","Brazil":"br","Brunei":"bn","Bulgaria":"bg","Burkina Faso":"bf","Burundi":"bi","Cambodia":"kh","Cameroon":"cm","Canada":"ca",
+    "Chile":"cl","China":"cn","Colombia":"co","Costa Rica":"cr","Croatia":"hr","Cuba":"cu","Cyprus":"cy","Czechia":"cz","Denmark":"dk","Dominican Republic":"do",
+    "Ecuador":"ec","Egypt":"eg","Estonia":"ee","Ethiopia":"et","Fiji":"fj","Finland":"fi","France":"fr","Georgia":"ge","Germany":"de","Ghana":"gh","Greece":"gr",
+    "Guatemala":"gt","Hungary":"hu","Iceland":"is","India":"in","Indonesia":"id","Iran":"ir","Iraq":"iq","Ireland":"ie","Israel":"il","Italy":"it","Jamaica":"jm",
+    "Japan":"jp","Jordan":"jo","Kazakhstan":"kz","Kenya":"ke","Kuwait":"kw","Kyrgyzstan":"kg","Laos":"la","Latvia":"lv","Lebanon":"lb","Libya":"ly","Lithuania":"lt",
+    "Luxembourg":"lu","Malaysia":"my","Maldives":"mv","Mexico":"mx","Mongolia":"mn","Morocco":"ma","Myanmar":"mm","Nepal":"np","Netherlands":"nl","New Zealand":"nz",
+    "Nigeria":"ng","North Korea":"kp","Norway":"no","Oman":"om","Panama":"pa","Paraguay":"py","Peru":"pe","Philippines":"ph","Poland":"pl","Portugal":"pt","Qatar":"qa",
+    "Romania":"ro","Russia":"ru","Rwanda":"rw","Saudi Arabia":"sa","Senegal":"sn","Serbia":"rs","Singapore":"sg","Slovakia":"sk","Slovenia":"si","South Africa":"za",
+    "South Korea":"kr","Spain":"es","Sri Lanka":"lk","Sudan":"sd","Sweden":"se","Switzerland":"ch","Syria":"sy","Taiwan":"tw","Tajikistan":"tj","Tanzania":"tz",
+    "Thailand":"th","Tunisia":"tn","Turkey":"tr","Turkmenistan":"tm","Uganda":"ug","Ukraine":"ua","United Arab Emirates":"ae","United Kingdom":"gb","United States":"us",
+    "Uruguay":"uy","Uzbekistan":"uz","Vatican City":"va","Venezuela":"ve","Vietnam":"vn","Yemen":"ye","Zambia":"zm","Zimbabwe":"zw"
+  };
+
+  function getFlagHtml(name, emoji) {
+    const iso = countryIsoMap[name];
+    if (iso) {
+      const url = "https://" + "flagcdn" + ".com/w40/" + iso + ".png";
+      return '<img src="' + url + '" class="p3-flag-img" alt="' + iso + '">';
+    }
+    return '<span style="margin-right:6px;">' + (emoji || '🏳️') + '</span>';
+  }
+
+  window.renderP3Countries = function(arr) {
+    const listEl = document.getElementById("p3ListCountry");
+    if (!listEl) return;
+    listEl.innerHTML = arr.map(c =>
+      '<div class="p3-item ' + (c.name === selCountry.name ? 'selected' : '') + '" onclick=\'chooseP3Country(' + JSON.stringify(c).replace(/'/g, "&apos;") + ')\'>' +
+        '<span>' + getFlagHtml(c.name, c.flag) + c.name + '</span>' +
+        '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
+      '</div>'
+    ).join("");
+    const bar = document.getElementById("p3SelBar_country");
+    if (bar && selCountry) bar.querySelector(".p3-sel-text").innerHTML = getFlagHtml(selCountry.name, selCountry.flag) + selCountry.name;
+  };
+</script>
+<script>
+  window.applyGlobalAppLanguage = function(langCode) {
+    document.documentElement.lang = langCode;
+    if (!langCode || langCode === "en") {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      const combo = document.querySelector(".goog-te-combo");
+      if (combo) { combo.value = "en"; combo.dispatchEvent(new Event("change")); }
+      return;
+    }
+    const val = "/en/" + langCode;
+    document.cookie = "googtrans=" + val + "; path=/;";
+    document.cookie = "googtrans=" + val + "; domain=." + location.hostname + "; path=/;";
+
+    let tries = 0;
+    const timer = setInterval(function() {
+      const combo = document.querySelector(".goog-te-combo");
+      if (combo) {
+        combo.value = langCode;
+        combo.dispatchEvent(new Event("change"));
+        clearInterval(timer);
+      }
+      if (++tries > 20) clearInterval(timer);
+    }, 250);
+  };
+
+  if (typeof fullOfficial7164 !== "undefined") {
+    window.renderP3Langs = function(arr, nativeCode) {
+      const listEl = document.getElementById("p3ListLang");
+      if (!listEl) return;
+      listEl.classList.add("notranslate");
+      listEl.setAttribute("translate", "no");
+      document.getElementById("p3LangCount").innerText = "7,164";
+
+      listEl.innerHTML = arr.map(lg => {
+        const isNat = (lg.code === nativeCode && !lg.name.includes("ISO-"));
+        const isSel = (lg.name === (window.selLangName || "English (Global)"));
+        const cleanCode = !lg.name.includes("ISO-") ? lg.code : "en";
+        return '<div class="p3-item p3-lang-opt notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" data-code="' + cleanCode + '" data-name="' + lg.name.replace(/"/g, '&quot;') + '" data-sym="' + lg.sym + '">' +
+          '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
+        '</div>';
+      }).join("");
+    };
+    renderP3Langs(fullOfficial7164, stLangs[selState] || "kn");
+  }
+</script>
 </body>
 </html>
