@@ -7,9 +7,7 @@
   <title>QubixOne — Super App</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    html, body {
-      width: 100%; height: 100%; background: #0b2447; color: #f8fafc; overflow: hidden;
-    }
+    html, body { width: 100%; height: 100%; background: #0b2447; color: #f8fafc; overflow: hidden; }
 
     /* ಪುಟ #1: 1.5 Sec ಬಾರ್ಡರ್-ರಹಿತ Full Screen Gradient & ದೊಡ್ಡ ಐಕಾನ್ */
     #page1Splash {
@@ -19,40 +17,229 @@
       padding: 12px; overflow: hidden;
     }
     #page1Splash img {
-      width: min(84vw, 84vh, 390px);
-      height: min(84vw, 84vh, 390px);
-      max-width: 92vw;
-      max-height: 92dvh;
-      object-fit: contain;
-      border: none;
-      outline: none;
-      box-shadow: none;
-      background: transparent;
+      width: min(84vw, 84vh, 390px); height: min(84vw, 84vh, 390px);
+      max-width: 92vw; max-height: 92dvh; object-fit: contain;
+      border: none; outline: none; box-shadow: none; background: transparent;
       mix-blend-mode: screen;
+    }
+
+    /* ಪುಟ #2: Login / Sign Up CSS (ಎಡಭಾಗದಲ್ಲಿ me.png ಸ್ಟೈಲಿಶ್ ಫೋಟೋ ಸಹಿತ) */
+    #page2Auth {
+      position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 9000;
+      background: radial-gradient(circle at 50% 15%, #0c2444 0%, #050b18 65%, #02040a 100%);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; overflow-y: auto;
+    }
+    .p2-stage {
+      display: flex; align-items: flex-end; justify-content: center;
+      width: 100%; max-width: 540px; margin: auto; position: relative;
+    }
+    .p2-left-model {
+      width: clamp(95px, 26vw, 155px); max-height: 360px; object-fit: contain;
+      margin-right: -18px; z-index: 5; pointer-events: none;
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.85));
+    }
+    .p2-card {
+      flex: 1; max-width: 375px; z-index: 2;
+      background: linear-gradient(165deg, rgba(15, 28, 52, 0.96), rgba(7, 14, 28, 0.99));
+      border: 1.5px solid rgba(56, 189, 248, 0.6); border-radius: 26px;
+      padding: 20px 18px 20px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.88), 0 0 28px rgba(56, 189, 248, 0.2);
+    }
+    .p2-tabs {
+      display: flex; background: #091224; border-radius: 14px; padding: 4px;
+      border: 1px solid #1e3a5f; margin-bottom: 12px;
+    }
+    .p2-tab-btn {
+      flex: 1; padding: 8px; border: none; border-radius: 10px; background: transparent;
+      color: #94a3b8; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+    }
+    .p2-tab-btn.active { background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; }
+    .p2-field { position: relative; margin-bottom: 9px; }
+    .p2-inp {
+      width: 100%; padding: 10px 36px 10px 12px; border-radius: 11px;
+      background: #0d192e; color: #f8fafc; border: 1.5px solid #1e3a5f;
+      font-size: 0.84rem; outline: none;
+    }
+    .p2-eye {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #94a3b8; font-size: 0.95rem; cursor: pointer;
+    }
+    .p2-submit-btn {
+      width: 100%; padding: 11px; border: none; border-radius: 13px;
+      background: linear-gradient(135deg, #f59e0b, #d97706); color: #050b18;
+      font-weight: 900; font-size: 0.92rem; cursor: pointer; margin-top: 4px;
+    }
+    .p2-social-row { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
+    .p2-soc-btn {
+      width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #26436b;
+      background: #0d192e; color: #fff; font-weight: 900; font-size: 1.05rem; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- ಪುಟ #1: ಮೊದಲ ಫ್ಲ್ಯಾಶ್ ಸ್ಕ್ರೀನ್ -->
+  <!-- ಪುಟ #1: 1.5 Sec ಬಾರ್ಡರ್-ರಹಿತ Splash Screen -->
   <div id="page1Splash">
     <img src="logo.png" alt="QubixOne Logo">
   </div>
 
-  <!-- ಮುಂದಿನ ಪುಟಗಳು (Page #2, Page #3...) ಇಲ್ಲಿ ಸೇರುತ್ತವೆ -->
+  <!-- ಪುಟ #2: Login / Sign Up Page (ಎಡಭಾಗದಲ್ಲಿ me.png ಸ್ಟೈಲಿಶ್ ಫೋಟೋ ಸಹಿತ) -->
+  <div id="page2Auth">
+    <div class="p2-stage">
+      <img src="me.png" onerror="this.style.display='none'" alt="Founder" class="p2-left-model">
+
+      <div class="p2-card">
+        <div style="text-align:center;margin-bottom:12px;">
+          <img src="logo.png" alt="QubixOne" style="width:62px;height:62px;object-fit:contain;mix-blend-mode:screen;">
+          <div style="font-size:1.3rem;font-weight:900;background:linear-gradient(90deg,#fde047,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">QubixOne</div>
+        </div>
+
+        <div class="p2-tabs" id="p2TabBar">
+          <button class="p2-tab-btn active" id="p2TabSignIn" onclick="switchP2Mode('signin')">Sign In</button>
+          <button class="p2-tab-btn" id="p2TabSignUp" onclick="switchP2Mode('signup')">Sign Up</button>
+        </div>
+
+        <div id="p2SignInForm">
+          <div class="p2-field"><input type="text" id="p2InId" class="p2-inp" placeholder="Email ID or Mobile Number"></div>
+          <div class="p2-field">
+            <input type="password" id="p2InPass" class="p2-inp" placeholder="Password">
+            <button type="button" class="p2-eye" onclick="toggleP2Eye('p2InPass', this)">👁️</button>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.74rem;color:#cbd5e1;margin-bottom:10px;">
+            <label style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <input type="checkbox" id="p2Remember" checked> Save ID & Pass
+            </label>
+            <span onclick="switchP2Mode('forgot')" style="color:#38bdf8;font-weight:700;cursor:pointer;">Forgot Password?</span>
+          </div>
+          <button class="p2-submit-btn" onclick="submitP2SignIn()">Sign In →</button>
+        </div>
+
+        <div id="p2SignUpForm" style="display:none;">
+          <div class="p2-field"><input type="text" id="p2UpName" class="p2-inp" placeholder="User Name"></div>
+          <div class="p2-field"><input type="tel" id="p2UpMobile" class="p2-inp" placeholder="Mobile Number"></div>
+          <div class="p2-field"><input type="email" id="p2UpEmail" class="p2-inp" placeholder="Email ID"></div>
+          <div class="p2-field">
+            <input type="password" id="p2UpPass" class="p2-inp" placeholder="Password">
+            <button type="button" class="p2-eye" onclick="toggleP2Eye('p2UpPass', this)">👁️</button>
+          </div>
+          <div class="p2-field">
+            <input type="password" id="p2UpConfirm" class="p2-inp" placeholder="Confirm Password">
+            <button type="button" class="p2-eye" onclick="toggleP2Eye('p2UpConfirm', this)">👁️</button>
+          </div>
+          <button class="p2-submit-btn" onclick="submitP2SignUp()">Sign Up →</button>
+        </div>
+
+        <div id="p2ForgotForm" style="display:none;">
+          <div style="font-size:0.82rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">🔑 Reset Password</div>
+          <div class="p2-field"><input type="text" id="p2FgId" class="p2-inp" placeholder="Registered Email or Mobile"></div>
+          <div class="p2-field">
+            <input type="password" id="p2FgNewPass" class="p2-inp" placeholder="New Password">
+            <button type="button" class="p2-eye" onclick="toggleP2Eye('p2FgNewPass', this)">👁️</button>
+          </div>
+          <button class="p2-submit-btn" onclick="submitP2Forgot()">Reset & Sign In →</button>
+          <div onclick="switchP2Mode('signin')" style="text-align:center;color:#38bdf8;font-size:0.76rem;margin-top:8px;cursor:pointer;">← Back to Sign In</div>
+        </div>
+
+        <div id="p2SocialSection">
+          <div style="text-align:center;font-size:0.7rem;color:#64748b;margin-top:12px;">— Or continue with —</div>
+          <div class="p2-social-row">
+            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Google')" style="color:#ea4335;">G</button>
+            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Apple')" style="color:#f8fafc;"></button>
+            <button type="button" class="p2-soc-btn" onclick="submitP2Social('Facebook')" style="color:#3b82f6;">f</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ಮುಂದಿನ ಪುಟಗಳು (Page #3, Page #4...) ಇಲ್ಲಿ ಸೇರುತ್ತವೆ -->
 
   <script>
-    // ನಿಖರ 1.5 ಸೆಕೆಂಡ್ (1500ms) ನಂತರ ಪುಟ #1 ಮುಚ್ಚಿ ಪುಟ #2 ತೆರೆಯುತ್ತದೆ
+    // 1. ಪುಟ #1 (Splash Screen) ನಿಖರ 1.5 ಸೆಕೆಂಡ್ ನಂತರ ಮುಚ್ಚಿ ಪುಟ #2 ತೆರೆಯುತ್ತದೆ
     window.addEventListener("load", function() {
+      const savedId = localStorage.getItem("qx_saved_id") || "";
+      const savedPass = localStorage.getItem("qx_saved_pass") || "";
+      if (document.getElementById("p2InId")) document.getElementById("p2InId").value = savedId;
+      if (document.getElementById("p2InPass")) document.getElementById("p2InPass").value = savedPass;
+
       setTimeout(function() {
         const p1 = document.getElementById("page1Splash");
         const p2 = document.getElementById("page2Auth");
-        if (p1 && p2) {
-          p1.style.display = "none";
-          p2.style.display = "flex";
-        }
+        if (p1) p1.style.display = "none";
+        if (p2) p2.style.display = "flex";
       }, 1500);
     });
+
+    // 2. ಪಾಸ್‌ವರ್ಡ್ Show / Hide ಬಟನ್
+    function toggleP2Eye(inpId, btn) {
+      const el = document.getElementById(inpId);
+      if (!el) return;
+      el.type = (el.type === "password") ? "text" : "password";
+      btn.innerText = (el.type === "password") ? "👁️" : "🙈";
+    }
+
+    // 3. Sign In / Sign Up / Forgot Password ಟ್ಯಾಬ್ ಬದಲಾವಣೆ
+    function switchP2Mode(mode) {
+      document.getElementById("p2SignInForm").style.display = (mode === "signin") ? "block" : "none";
+      document.getElementById("p2SignUpForm").style.display = (mode === "signup") ? "block" : "none";
+      document.getElementById("p2ForgotForm").style.display = (mode === "forgot") ? "block" : "none";
+      document.getElementById("p2TabBar").style.display = (mode === "forgot") ? "none" : "flex";
+      document.getElementById("p2SocialSection").style.display = (mode === "forgot") ? "none" : "block";
+      document.getElementById("p2TabSignIn").classList.toggle("active", mode === "signin");
+      document.getElementById("p2TabSignUp").classList.toggle("active", mode === "signup");
+    }
+
+    // 4. Sign In ಸಲ್ಲಿಕೆ
+    function submitP2SignIn() {
+      const id = document.getElementById("p2InId").value.trim();
+      const pass = document.getElementById("p2InPass").value.trim();
+      if (!id || !pass) return alert("Please enter Email/Mobile and Password!");
+      if (document.getElementById("p2Remember").checked) {
+        localStorage.setItem("qx_saved_id", id);
+        localStorage.setItem("qx_saved_pass", pass);
+      }
+      document.getElementById("page2Auth").style.display = "none";
+      if (typeof openPage4MainApp === "function") openPage4MainApp();
+    }
+
+    // 5. Sign Up ಸಲ್ಲಿಕೆ (ಪುಟ #3 — ದೇಶ, ರಾಜ್ಯ, ಜಿಲ್ಲೆ, ಭಾಷೆ ಆಯ್ಕೆಗೆ ಕರೆದೊಯ್ಯುತ್ತದೆ)
+    function submitP2SignUp() {
+      const name = document.getElementById("p2UpName").value.trim();
+      const mob = document.getElementById("p2UpMobile").value.trim();
+      const email = document.getElementById("p2UpEmail").value.trim();
+      const p1 = document.getElementById("p2UpPass").value;
+      const p2 = document.getElementById("p2UpConfirm").value;
+      if (!name || !mob || !email || !p1) return alert("Please fill all fields!");
+      if (p1 !== p2) return alert("Password and Confirm Password do not match!");
+      localStorage.setItem("qubix_user_name", name);
+      localStorage.setItem("qubix_mobile", mob);
+      localStorage.setItem("qubix_email", email);
+      localStorage.setItem("qx_saved_id", email);
+      localStorage.setItem("qx_saved_pass", p1);
+
+      document.getElementById("page2Auth").style.display = "none";
+      if (typeof openPage3LocationLang === "function") openPage3LocationLang();
+    }
+
+    // 6. Forgot Password ರೀಸೆಟ್
+    function submitP2Forgot() {
+      const id = document.getElementById("p2FgId").value.trim();
+      const np = document.getElementById("p2FgNewPass").value.trim();
+      if (!id || !np) return alert("Enter Email/Mobile and New Password!");
+      localStorage.setItem("qx_saved_id", id);
+      localStorage.setItem("qx_saved_pass", np);
+      alert("✅ Password Updated Successfully!");
+      switchP2Mode("signin");
+      document.getElementById("p2InId").value = id;
+      document.getElementById("p2InPass").value = np;
+    }
+
+    // 7. Social Login (Google / Apple / Facebook)
+    function submitP2Social(provider) {
+      localStorage.setItem("qubix_user_name", provider + " User");
+      document.getElementById("page2Auth").style.display = "none";
+      if (typeof openPage3LocationLang === "function") openPage3LocationLang();
+    }
   </script>
 </body>
 </html>
