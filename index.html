@@ -1443,5 +1443,92 @@
     renderP3Langs(fullOfficial7164, stLangs[selState] || "kn");
   }
 </script>
+  <script>
+  // 1. ದೇಶ ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ 100% ಸೆಲೆಕ್ಟ್ ಆಗುವ (Apostrophe Bug-Free) ಎಂಜಿನ್
+  window.renderP3Countries = function(arr) {
+    const listEl = document.getElementById("p3ListCountry");
+    if (!listEl) return;
+    listEl.innerHTML = arr.map(c =>
+      '<div class="p3-item p3-country-opt ' + (c.name === selCountry.name ? 'selected' : '') + '" data-cname="' + c.name.replace(/"/g, '&quot;') + '">' +
+        '<span>' + getFlagHtml(c.name, c.flag) + c.name + '</span>' +
+        '<span style="font-size:0.68rem;color:#94a3b8;">' + (c.capital ? '👑 ' + c.capital : '') + '</span>' +
+      '</div>'
+    ).join("");
+  };
+
+  // 2. ರಾಜ್ಯ ಮತ್ತು ಜಿಲ್ಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದ ತಕ್ಷಣ ಸೆಲೆಕ್ಟ್ ಆಗುವ ಎಂಜಿನ್
+  window.renderP3States = function(arr) {
+    const listEl = document.getElementById("p3ListState");
+    if (!listEl) return;
+    const cap = (selCountry.capital || "").toLowerCase();
+    listEl.innerHTML = arr.map(st => {
+      const isCap = cap && (st.toLowerCase().includes(cap) || cap.includes(st.toLowerCase()));
+      return '<div class="p3-item p3-state-opt ' + (isCap ? 'highlight-cap ' : '') + (st === selState ? 'selected' : '') + '" data-sname="' + st.replace(/"/g, '&quot;') + '">' +
+        '<span>🗺️ ' + st + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
+      '</div>';
+    }).join("");
+  };
+
+  window.renderP3Dists = function(arr) {
+    const listEl = document.getElementById("p3ListDist");
+    if (!listEl) return;
+    const cap = (stCaps[selState] || "").toLowerCase();
+    listEl.innerHTML = arr.map(dt => {
+      const isCap = cap && dt.toLowerCase().includes(cap);
+      return '<div class="p3-item p3-dist-opt ' + (isCap ? 'highlight-cap ' : '') + (dt === selDist ? 'selected' : '') + '" data-dname="' + dt.replace(/"/g, '&quot;') + '">' +
+        '<span>📍 ' + dt + '</span>' + (isCap ? '<span style="font-size:0.65rem;">👑 Capital</span>' : '') +
+      '</div>';
+    }).join("");
+  };
+
+  // 3. ದೇಶ / ರಾಜ್ಯ / ಜಿಲ್ಲೆ ಕ್ಲಿಕ್ ಮಾಡಿದಾಗ ತಕ್ಷಣ ಮುಂದಿನ ಪಟ್ಟಿ ತೆರೆಯುವ Direct Event Listener
+  document.addEventListener("click", function(e) {
+    const cOpt = e.target.closest(".p3-country-opt");
+    if (cOpt) {
+      e.stopPropagation();
+      const cname = cOpt.getAttribute("data-cname");
+      const found = (p3Countries.length ? p3Countries : builtIn240).find(x => x.name === cname);
+      if (found) {
+        chooseP3Country(found);
+        const bar = document.getElementById("p3SelBar_country");
+        if (bar) bar.querySelector(".p3-sel-text").innerHTML = getFlagHtml(found.name, found.flag) + found.name;
+      }
+      return;
+    }
+
+    const sOpt = e.target.closest(".p3-state-opt");
+    if (sOpt) {
+      e.stopPropagation();
+      const sname = sOpt.getAttribute("data-sname");
+      if (sname) chooseP3State(sname);
+      return;
+    }
+
+    const dOpt = e.target.closest(".p3-dist-opt");
+    if (dOpt) {
+      e.stopPropagation();
+      const dname = dOpt.getAttribute("data-dname");
+      if (dname) {
+        selDist = dname;
+        const bar = document.getElementById("p3SelBar_dist");
+        if (bar) bar.querySelector(".p3-sel-text").innerText = "📍 " + dname;
+        const listEl = document.getElementById("p3ListDist");
+        const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
+        if (listEl) listEl.style.display = "none";
+        if (searchInp) searchInp.style.display = "none";
+      }
+    }
+  });
+
+  // 4. ಪುಟ ತೆರೆದ ತಕ್ಷಣ India -> Karnataka -> Tumakuru & 7,164 ಭಾಷೆಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಲೋಡ್ ಮಾಡುವುದು
+  setTimeout(function() {
+    if (typeof builtIn240 !== "undefined" && builtIn240.length) {
+      p3Countries = builtIn240.slice();
+      renderP3Countries(p3Countries);
+      const indiaObj = p3Countries.find(x => x.name === "India") || p3Countries[0];
+      chooseP3Country(indiaObj);
+    }
+  }, 600);
+</script>
 </body>
 </html>
