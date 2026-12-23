@@ -429,5 +429,39 @@
       if (typeof openPage4MainApp === "function") openPage4MainApp();
     }
   </script>
+  <style>
+  /* 1. 1ನೇ ಪುಟದ ಐಕಾನ್ ಹಿಂಭಾಗದ ಕಪ್ಪು ಚೌಕಟ್ಟು ಸಂಪೂರ್ಣ ಮಾಯವಾಗಿ Bright ಆಗಿ ಕಾಣಲು */
+  #page1Splash img {
+    mix-blend-mode: screen !important;
+    filter: brightness(1.25) contrast(1.18) !important;
+    background: transparent !important;
+  }
+</style>
+
+<script>
+  // 2. 1.5 Sec ನಂತರ ಪುಟ #1 ಮುಚ್ಚಿ, ಹಳೆಯ ಯಾವುದೇ ಬಾಕ್ಸ್ ಇದ್ದರೆ ಮರೆಮಾಡಿ ಪುಟ #2 ತೋರಿಸುವುದು
+  setTimeout(function() {
+    const p1 = document.getElementById("page1Splash");
+    if (p1) p1.style.setProperty("display", "none", "important");
+
+    document.querySelectorAll("#loginSetupScreen, #qxProAuthOverlay, #setupModal").forEach(function(el) {
+      el.style.setProperty("display", "none", "important");
+    });
+
+    const p2 = document.getElementById("page2Auth");
+    if (p2) p2.style.setProperty("display", "flex", "important");
+  }, 1500);
+
+  // 3. Sign In ಅಥವಾ ಪುಟ #3 ಮುಗಿದ ನಂತರ ಮುಖ್ಯ ಆ್ಯಪ್ (Page #4) ತೆರೆಯಲು ಸೇತುವೆ
+  window.openPage4MainApp = function() {
+    if (typeof enterMainSliderApp === "function") {
+      enterMainSliderApp();
+    } else if (typeof completeSetupAndEnterHome === "function") {
+      completeSetupAndEnterHome();
+    } else {
+      alert("✅ Welcome to QubixOne! Ready for Page #4 (Main Apps Slider).");
+    }
+  };
+</script>
 </body>
 </html>
