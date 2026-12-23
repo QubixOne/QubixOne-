@@ -700,5 +700,66 @@
     }
   }
 </script>
+  <style>
+  /* 1. ಪುಟ ತೆರೆದ ತಕ್ಷಣ ಮಧ್ಯೆ ಬೇರೆ ಸ್ಕ್ರೀನ್ ಬರದೆ ನೇರವಾಗಿ 1ನೇ ಪುಟ (Icon) ಕಾಣಲು */
+  #page1Splash {
+    display: flex !important;
+    z-index: 10000 !important;
+  }
+
+  /* 2. Sign In / Sign Up ಟ್ಯಾಬ್ ಅಕ್ಷರಗಳು ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
+  .p2-tab-btn.active {
+    color: #050b18 !important;
+    font-weight: 900 !important;
+  }
+
+  /* 3. ನಿಮ್ಮ me.png ಫೋಟೋ ಹಿನ್ನೆಲೆಯ ಕಪ್ಪು ಚೌಕಟ್ಟು ಸಂಪೂರ್ಣ ಮಾಯವಾಗಿ ಟೇಬಲ್ ಎತ್ತರಕ್ಕೆ ದೊಡ್ಡದಾಗಿ ಕಾಣಲು */
+  .qx-model-box {
+    width: clamp(150px, 38vw, 210px) !important;
+    height: 430px !important;
+    margin-right: -24px !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    overflow: hidden !important;
+  }
+  .qx-model-box img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: top center !important;
+    clip-path: inset(0 0 11% 0) !important;
+    mix-blend-mode: lighten !important;
+    filter: brightness(1.15) contrast(1.35) !important;
+  }
+</style>
+
+<script>
+  // 4. 3ನೇ ಪುಟದ ಬಾಣದ ಗುರುತು (Arrow Mark ಉಲ್ಟಾ ಸರಿಪಡಿಸುವುದು: ಮುಚ್ಚಿರುವಾಗ ⌄, ತೆರೆದಾಗ ^)
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(function() {
+      document.querySelectorAll(".p3-caret-btn").forEach(btn => btn.innerText = "⌄");
+    }, 300);
+  });
+
+  const prevBarUpdate = window.barUpdate;
+  window.barUpdate = function(key, text) {
+    if (typeof prevBarUpdate === "function") prevBarUpdate(key, text);
+    const bar = document.getElementById("p3SelBar_" + key);
+    if (bar) bar.querySelector(".p3-caret-btn").innerText = "⌄";
+  };
+
+  document.addEventListener("click", function(e) {
+    const bar = e.target.closest(".p3-selected-bar");
+    if (!bar) return;
+    const box = bar.closest(".p3-box");
+    const listEl = box?.querySelector(".p3-list");
+    const btn = bar.querySelector(".p3-caret-btn");
+    if (listEl && btn) {
+      setTimeout(() => {
+        btn.innerText = (listEl.style.display === "none") ? "⌄" : "^";
+      }, 10);
+    }
+  });
+</script>
 </body>
 </html>
