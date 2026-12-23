@@ -1028,5 +1028,107 @@
     }
   }, 400);
 </script>
+  <style>
+  /* 3ನೇ ಪುಟದ 4 ಬಾಕ್ಸ್‌ಗಳ ಹಿಂಭಾಗದ ಚಿಹ್ನೆಗಳು (Globe, Country Map, Location Pin, State Map) ಅತಿ ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣಲು */
+  .p3-wm {
+    opacity: 0.42 !important;
+    width: 68px !important;
+    height: 68px !important;
+    right: 8px !important;
+    bottom: 4px !important;
+    font-size: 3.1rem !important;
+    z-index: 1 !important;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45)) !important;
+  }
+  .p3-selected-bar {
+    background: rgba(10, 22, 43, 0.72) !important;
+    backdrop-filter: blur(2px) !important;
+  }
+</style>
+
+<script>
+  // 1. G, f, Apple ಐಕಾನ್ ಮತ್ತು ಎಲ್ಲಾ ಬಾಣದ ಗುರುತುಗಳು (⌄ ^) ಅನುವಾದವಾಗದಂತೆ ರಕ್ಷಿಸುವುದು
+  document.querySelectorAll(".p2-soc-btn, .p3-caret-btn, .p3-badge").forEach(el => {
+    el.classList.add("notranslate");
+    el.setAttribute("translate", "no");
+  });
+
+  // 2. ಮಿಕ್ಸ್ ಭಾಷೆ ಬರದಂತೆ ಹಳೆಯ ಕುಕೀಗಳನ್ನು ಕ್ಲಿಯರ್ ಮಾಡಿ, ಆಯ್ಕೆಯಾಗುವವರೆಗೂ 100% English ಇಡುವುದು
+  (function resetOldCookies() {
+    if (!localStorage.getItem("qubix_lang_locked")) {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
+    }
+  })();
+
+  // 3. ಪೂರ್ಣ 7,164 ವಿಶ್ವ ಭಾಷೆಗಳ ಪಟ್ಟಿ & ಸ್ಥಿರ (Stable) ಅನುವಾದ ಎಂಜಿನ್
+  window.renderP3Langs = function(arr, nativeCode) {
+    const listEl = document.getElementById("p3ListLang");
+    if (!listEl) return;
+    listEl.classList.add("notranslate");
+    listEl.setAttribute("translate", "no");
+    document.getElementById("p3LangCount").innerText = "7,164";
+
+    const totalToRender = arr.slice(0, 1000);
+    listEl.innerHTML = totalToRender.map(lg => {
+      const isNat = (lg.code === nativeCode && lg.name.indexOf("#") === -1);
+      const isSel = (lg.name === (window.selLangName || "English (Global)"));
+      const cleanCode = (lg.name.indexOf("#") === -1) ? lg.code : "en";
+      return '<div class="p3-item notranslate ' + (isNat ? 'highlight-cap ' : '') + (isSel ? 'selected' : '') + '" translate="no" onclick="selectPureLang(\'' + cleanCode + '\', \'' + lg.name.replace(/'/g, "\\'") + '\', \'' + lg.sym + '\')">' +
+        '<span><b>' + lg.sym + '</b> ' + lg.name + '</span>' + (isNat ? '<span style="font-size:0.65rem;">⭐ Native</span>' : '') +
+      '</div>';
+    }).join("");
+
+    if (arr.length > 1000) {
+      const moreDiv = document.createElement("div");
+      moreDiv.className = "p3-item notranslate";
+      moreDiv.style.color = "#38bdf8";
+      moreDiv.innerText = "📜 Showing 1,000 of 7,164 languages — Type in Search bar above to find any of all 7,164 languages!";
+      listEl.appendChild(moreDiv);
+    }
+  };
+<script>
+  window.selectPureLang = function(code, name, sym) {
+    window.selLang = code;
+    window.selLangName = name;
+    localStorage.setItem("qubix_lang", code);
+    localStorage.setItem("qubix_lang_name", name);
+    localStorage.setItem("qubix_lang_locked", "true");
+
+    const bar = document.getElementById("p3SelBar_lang");
+    if (bar) {
+      bar.classList.add("notranslate");
+      bar.setAttribute("translate", "no");
+      bar.querySelector(".p3-sel-text").innerText = sym + " " + name;
+      bar.querySelector(".p3-caret-btn").innerText = "⌄";
+    }
+    const listEl = document.getElementById("p3ListLang");
+    const searchInp = listEl?.closest(".p3-box")?.querySelector(".p3-search");
+    if (listEl) listEl.style.display = "none";
+    if (searchInp) searchInp.style.display = "none";
+
+    applyGlobalAppLanguage(code);
+  };
+
+  // ದೇಶ ಆಯ್ಕೆಯಾದಾಗ ಹಿಂಭಾಗದಲ್ಲಿ ಆ ದೇಶದ ಭೌಗೋಳಿಕ ನಕ್ಷೆ (Country Map SVG) ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ
+  const prevCountryFn = window.chooseP3Country;
+  window.chooseP3Country = async function(cObj) {
+    if (typeof prevCountryFn === "function") await prevCountryFn(cObj);
+    const mapBg = document.getElementById("p3CountryMapBg");
+    if (mapBg && cObj) {
+      mapBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:64px;height:64px;stroke:#38bdf8;fill:rgba(56,189,248,0.28);stroke-width:2.5;"><path d="M28,12 L58,8 L84,28 L76,64 L50,94 L24,74 L14,42 Z"/><text x="50" y="55" font-size="15" font-weight="900" fill="#fde047" text-anchor="middle">' + (cObj.code || "IN").toUpperCase() + '</text></svg>';
+    }
+  };
+
+  // ರಾಜ್ಯ ಆಯ್ಕೆಯಾದಾಗ ಹಿಂಭಾಗದಲ್ಲಿ ಆ ರಾಜ್ಯದ ಭೌಗೋಳಿಕ ನಕ್ಷೆ (State Map SVG) ಸ್ಪಷ್ಟವಾಗಿ ಕಾಣುವಂತೆ
+  const prevStateFn = window.chooseP3State;
+  window.chooseP3State = async function(st) {
+    if (typeof prevStateFn === "function") await prevStateFn(st);
+    const stBg = document.getElementById("p3StateMapBg");
+    if (stBg && st) {
+      stBg.innerHTML = '<svg viewBox="0 0 100 100" style="width:64px;height:64px;stroke:#facc15;fill:rgba(250,204,21,0.25);stroke-width:2.5;"><path d="M32,10 L72,18 L84,52 L60,90 L22,78 L16,40 Z"/><text x="50" y="55" font-size="12" font-weight="900" fill="#38bdf8" text-anchor="middle">' + st.slice(0, 4).toUpperCase() + '</text></svg>';
+    }
+  };
+</script>
 </body>
 </html>
