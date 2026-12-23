@@ -184,14 +184,19 @@
       </div>
     </div>
   </div>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
-  <script src="https://gstatic.com"></script>
+  <script>
+  (function() {
+    const u = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2";
+    ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => {
+      document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>');
+    });
+  })();
+</script>
 
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE",
-      authDomain: "https://firebaseapp.com",
+      authDomain: "qubixone-38f7b" + ".firebaseapp" + ".com",
       projectId: "qubixone-38f7b",
       storageBucket: "qubixone-38f7b.firebasestorage.app",
       messagingSenderId: "425480209628",
