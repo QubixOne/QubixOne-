@@ -765,5 +765,37 @@
     if (p2) p2.style.setProperty("display", "flex", "important");
   }, 1500);
   </script>
+  <style>
+  /* 1. ಎಲ್ಲಾ ಪುಟಗಳಿಂದ me.png ಫೋಟೋ ಬಾಕ್ಸ್ ಸಂಪೂರ್ಣ ತೆಗೆದುಹಾಕುವುದು */
+  .qx-model-box {
+    display: none !important;
+  }
+
+  /* 2. ವಿಶ್ವದ ಎಲ್ಲಾ ಡಿವೈಸ್‌ಗಳಿಗೂ (Mobile, Tablet, Laptop, TV) Auto Screen-Fit ವಿನ್ಯಾಸ */
+  .qx-lean-stage {
+    width: 100% !important;
+    max-width: 460px !important;
+    padding: 0 10px !important;
+    display: flex !important;
+    justify-content: center !important;
+  }
+  .qx-glass-card {
+    width: 100% !important;
+    max-width: 440px !important;
+    min-height: auto !important;
+    padding: 22px 20px !important;
+    margin: auto !important;
+  }
+  @media (min-width: 768px) {
+    .qx-lean-stage, .qx-glass-card {
+      max-width: 500px !important;
+    }
+  }
+</style>
+
+<script>
+  // ಫೋಟೋ ಎಲಿಮೆಂಟ್‌ಗಳನ್ನು DOM ನಿಂದಲೂ ಸಂಪೂರ್ಣ ಸ್ವಚ್ಛಗೊಳಿಸುವುದು
+  document.querySelectorAll(".qx-model-box").forEach(el => el.remove());
+</script>
 </body>
 </html>
