@@ -1107,5 +1107,202 @@
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
   </script>
+  <style>
+  .sub-logo-uniform, .fb-table img, #page1Splash img, .p4-brand img, .qx-dlg-box img {
+    mix-blend-mode: screen !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .fb-c-nav { display: flex; align-items: center; justify-content: space-between; background: rgba(2,132,199,0.25); padding: 8px 12px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #38bdf8; }
+  .fb-c-btn { background: #0284c7; color: #fff; border: none; border-radius: 8px; padding: 5px 12px; font-weight: 900; cursor: pointer; }
+</style>
+
+<script>
+  // 1. ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡುವ ಮೊದಲೇ ಹಿಂದಿ/ಬೇರೆ ಭಾಷೆ ಬರದಂತೆ Google Translate Cookie ಕ್ಲಿಯರ್
+  if (!localStorage.getItem("qubix_lang_full")) {
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + location.hostname + "; path=/;";
+  }
+
+  // 2. ಎಲ್ಲಾ ಹಳೆಯ ನಕಲಿ ಸಂಖ್ಯೆಗಳನ್ನು ಸಂಪೂರ್ಣ 0 ಗೆ Reset ಮಾಡುವುದು
+  if (!localStorage.getItem("qx_all_zero_v2")) {
+    localStorage.removeItem("qx_fb_matrix");
+    localStorage.removeItem("qx_total_shares");
+    if (typeof qubix9Apps !== "undefined") {
+      qubix9Apps.forEach(a => {
+        ["qx_rate_", "qx_rsum_", "qx_rcnt_", "qx_likecnt_", "qx_folcnt_", "qx_like_", "qx_fol_"].forEach(p => localStorage.removeItem(p + a.name));
+      });
+    }
+    localStorage.setItem("qx_all_zero_v2", "1");
+  }
+</script>
+<script>
+  // 1. Step-by-Step Back Navigation (ಹಿಂದೆ ಹೋದ ಪುಟಕ್ಕೇ ಒಂದೊಂದಾಗಿ ಮರಳುವಂತೆ)
+  window.qxHistory = [];
+  window.openTrackedView = function(key, renderFn) {
+    if (window.qxHistory[window.qxHistory.length - 1] !== key) {
+      window.qxHistory.push(key);
+    }
+    window.qxViewMap = window.qxViewMap || {};
+    window.qxViewMap[key] = renderFn;
+    renderFn();
+  };
+
+  window.closeSubAppPage = function() {
+    window.qxHistory.pop();
+    if (window.qxHistory.length > 0) {
+      const prevKey = window.qxHistory[window.qxHistory.length - 1];
+      const fn = window.qxViewMap && window.qxViewMap[prevKey];
+      if (typeof fn === "function") { fn(); return; }
+    }
+    window.qxHistory = [];
+    document.getElementById("subAppFullPage").style.display = "none";
+    document.getElementById("page4Home").style.display = "flex";
+    render3DDeck();
+  };
+
+  window.goHomePage = function() {
+    window.qxHistory = [];
+    document.getElementById("subAppFullPage").style.display = "none";
+    toggleDrawer(false);
+    activeIdx = 0;
+    render3DDeck();
+  };
+
+  // 2. ದೇಶವಾರು & ಸಬ್-ಆ್ಯಪ್‌ವಾರು ನೈಜ ಫೀಡ್‌ಬ್ಯಾಕ್ (5★, 4★, 3★, 2★, 1★, Like, Follow, Comment, Share) ದಾಖಲಾತಿ
+  window.recordCountryFeedback = function(appName, type, val) {
+    const c = localStorage.getItem("qubix_country") || "India";
+    const db = JSON.parse(localStorage.getItem("qx_fb_matrix") || "{}");
+    if (!db[c]) db[c] = { _shares: 0, apps: {} };
+    if (!db[c].apps) db[c].apps = {};
+    if (!db[c].apps[appName]) db[c].apps[appName] = { s5: 0, s4: 0, s3: 0, s2: 0, s1: 0, likes: 0, follows: 0, comments: 0 };
+    const row = db[c].apps[appName];
+    if (type === "rate") row["s" + val] = (row["s" + val] || 0) + 1;
+    if (type === "like") row.likes = Math.max(0, (row.likes || 0) + val);
+    if (type === "follow") row.follows = Math.max(0, (row.follows || 0) + val);
+    if (type === "comment") row.comments = (row.comments || 0) + 1;
+    if (type === "share") db[c]._shares = (db[c]._shares || 0) + 1;
+    localStorage.setItem("qx_fb_matrix", JSON.stringify(db));
+  };
+
+  // 3. ಎಡ ಮೆನುವಿನ 3. Share ಪಕ್ಕ ಒಟ್ಟು Share ಫಿಗರ್ ತೋರಿಸುವುದು
+  const origDrw = window.toggleDrawer;
+  window.toggleDrawer = function(show) {
+    if (typeof origDrw === "function") origDrw(show);
+    const drw = document.getElementById("p4Drawer");
+    if (show && drw) {
+      const totSh = fmtShortNum(parseInt(localStorage.getItem("qx_total_shares") || "0", 10));
+      drw.querySelectorAll(".drw-item").forEach(btn => {
+        if (btn.innerText.includes("3.")) btn.innerHTML = "3. 🚀 Share (" + totSh + ")";
+      });
+    }
+  };
+</script>
+<script>
+  const cmtSvgIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="vertical-align:middle;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>';
+
+  window.render3DDeck = function() {
+    const stage = document.getElementById("p4SwipeStage"), home = document.getElementById("page4Home");
+    if (!stage || !home || typeof qubix9Apps === "undefined") return;
+    home.style.background = qubix9Apps[activeIdx].bg;
+    document.getElementById("btnPrevApp").disabled = (activeIdx === 0);
+    document.getElementById("btnNextApp").disabled = (activeIdx === qubix9Apps.length - 1);
+
+    const app = qubix9Apps[activeIdx];
+    const rSum = parseFloat(localStorage.getItem("qx_rsum_" + app.name) || "0"), rCnt = parseInt(localStorage.getItem("qx_rcnt_" + app.name) || "0", 10);
+    const avgRate = rCnt > 0 ? (rSum / rCnt).toFixed(1) : "0.0";
+    const litCnt = window.pendingStars[app.name] || 0;
+    const liked = localStorage.getItem("qx_like_" + app.name) === "1", likeCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "0", 10);
+    const fol = localStorage.getItem("qx_fol_" + app.name) === "1", folCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "0", 10);
+    const cmtList = JSON.parse(localStorage.getItem("qx_cmts_" + app.name) || "[]");
+    const starsHtml = [1,2,3,4,5].map(st => '<span class="' + (st <= litCnt ? 'lit' : '') + '" onclick="selectStarLevel(\'' + app.name + '\',' + st + ')">★</span>').join("");
+
+    stage.innerHTML = '<div class="sub-deck-card" style="opacity:1;transform:none;" onclick="openTrackedView(\'sub_\'+qubix9Apps[activeIdx].name,()=>openSubAppHome(qubix9Apps[activeIdx]))">' +
+      '<img src="' + app.img + '" class="sub-logo-uniform" alt="' + app.name + '">' +
+      '<div class="sub-right-panel notranslate" translate="no" onclick="event.stopPropagation()">' +
+        '<button type="button" class="mini-fb-link" onclick="openTrackedView(\'FeedBack\',()=>openFeedBackCountryPage(0))">' + cmtSvgIcon + ' Feed Back</button>' +
+        '<div style="text-align:center;"><div class="s2h-interactive">' + starsHtml + '</div><div style="font-size:0.68rem;color:#fde047;font-weight:900;margin-top:2px;">' + (litCnt ? litCnt + ' ★' : avgRate + ' (' + fmtShortNum(rCnt) + ')') + '</div><button type="button" class="left-rate-btn" onclick="submitSelectedRate(\'' + app.name + '\')">Rate</button></div>' +
+        '<div class="left-pill ' + (liked ? 'liked-on' : '') + '" onclick="toggleSubLike(\'' + app.name + '\')"><span>' + (liked ? '❤️ Liked' : '🤍 Like') + '</span><span>' + fmtShortNum(likeCnt) + '</span></div>' +
+        '<div class="left-pill ' + (fol ? 'fol-on' : '') + '" onclick="toggleSubFollow(\'' + app.name + '\')"><span>👤 ' + (fol ? 'Following' : 'Follow') + '</span><span>' + fmtShortNum(folCnt) + '</span></div>' +
+        '<div class="left-pill" onclick="openTrackedView(\'cmt_\'+app.name,()=>openAppCommentsPage(\'' + app.name + '\',\'' + app.bg + '\'))"><span>' + cmtSvgIcon + ' Comment</span><span>' + fmtShortNum(cmtList.length) + '</span></div>' +
+      '</div>' +
+    '</div>';
+  };
+
+  const origPostCmt = window.postAppComment;
+  window.postAppComment = function(appName, bgStyle) {
+    const inp = document.getElementById("cmtInputBox"), txt = inp ? inp.value.trim() : "";
+    if (txt) recordCountryFeedback(appName, "comment", 1);
+    if (typeof origPostCmt === "function") origPostCmt(appName, bgStyle);
+  };
+</script>
+<script>
+  window.openFeedBackCountryPage = function(cIdx) {
+    const curUserCountry = localStorage.getItem("qubix_country") || "India";
+    const sortedCountries = [allC.find(x => x.name === curUserCountry), ...allC.filter(x => x.name !== curUserCountry)].filter(Boolean);
+    const idx = Math.max(0, Math.min(cIdx || 0, sortedCountries.length - 1));
+    const countryObj = sortedCountries[idx];
+
+    openInnerPlainPage("6. Feed Back", "#0b1d3a", false);
+    const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+    const db = JSON.parse(localStorage.getItem("qx_fb_matrix") || "{}");
+    const cData = db[countryObj.name] || { _shares: 0, apps: {} };
+
+    const starRows = [
+      { key: "s5", size: "1.28rem", label: "5★" },
+      { key: "s4", size: "1.10rem", label: "4★" },
+      { key: "s3", size: "0.94rem", label: "3★" },
+      { key: "s2", size: "0.78rem", label: "2★" },
+      { key: "s1", size: "0.64rem", label: "1★" }
+    ];
+
+    b.innerHTML = '<div class="fb-matrix-wrap notranslate" translate="no">' +
+      '<div class="fb-c-nav">' +
+        '<button type="button" class="fb-c-btn" ' + (idx === 0 ? 'disabled style="opacity:0.3;"' : '') + ' onclick="openFeedBackCountryPage(' + (idx - 1) + ')">◀ Prev</button>' +
+        '<div style="font-weight:900;color:#fde047;font-size:0.95rem;">🌍 ' + countryObj.name + ' (' + (idx + 1) + ' / ' + sortedCountries.length + ')</div>' +
+        '<button type="button" class="fb-c-btn" ' + (idx === sortedCountries.length - 1 ? 'disabled style="opacity:0.3;"' : '') + ' onclick="openFeedBackCountryPage(' + (idx + 1) + ')">Next ▶</button>' +
+      '</div>' +
+      '<table class="fb-table">' +
+        '<thead><tr>' +
+          '<th class="fb-sticky-col"><span class="fb-title-fancy">Feed Back</span></th>' +
+          '<th colspan="9" style="text-align:left;padding-left:14px;color:#38bdf8;font-size:0.95rem;">🌍 Country: <b style="color:#fde047;">' + countryObj.name + '</b></th>' +
+        '</tr></thead>' +
+        '<tbody>' +
+          starRows.map(sr =>
+            '<tr><td class="fb-sticky-col" style="color:#fde047;font-size:' + sr.size + ';">★ <span style="font-size:0.75rem;color:#cbd5e1;">(' + sr.label + ')</span></td>' +
+              qubix9Apps.map(a => '<td>' + fmtShortNum(cData.apps?.[a.name]?.[sr.key] || 0) + '</td>').join("") +
+            '</tr>'
+          ).join("") +
+          '<tr><td class="fb-sticky-col">❤️ Like</td>' + qubix9Apps.map(a => '<td>' + fmtShortNum(cData.apps?.[a.name]?.likes || 0) + '</td>').join("") + '</tr>' +
+          '<tr><td class="fb-sticky-col">👤 Follow</td>' + qubix9Apps.map(a => '<td>' + fmtShortNum(cData.apps?.[a.name]?.follows || 0) + '</td>').join("") + '</tr>' +
+          '<tr><td class="fb-sticky-col">' + cmtSvgIcon + ' Comment</td>' + qubix9Apps.map(a => '<td>' + fmtShortNum(cData.apps?.[a.name]?.comments || 0) + '</td>').join("") + '</tr>' +
+          '<tr>' +
+            '<td class="fb-sticky-col" style="background:#102a43;">' +
+              '<img src="logo.png" style="width:38px;height:38px;">' +
+              '<div style="font-weight:900;color:#38bdf8;font-size:0.85rem;">QubixOne</div>' +
+              '<div style="margin-top:4px;background:#f59e0b;color:#050b18;border-radius:8px;padding:3px 7px;font-weight:900;font-size:0.74rem;">🚀 Share: ' + fmtShortNum(cData._shares || 0) + '</div>' +
+            '</td>' +
+            qubix9Apps.map(a =>
+              '<td style="background:rgba(255,255,255,0.04);width:96px;min-width:96px;">' +
+                '<img src="' + a.img + '" style="width:46px;height:46px;object-fit:contain;">' +
+                '<div style="font-weight:900;color:#fff;font-size:0.74rem;margin-top:3px;">' + a.name + '</div>' +
+              '</td>'
+            ).join("") +
+          '</tr>' +
+        '</tbody>' +
+      '</table>' +
+    '</div>';
+  };
+
+  // ಮೆನುವಿನ ಎಲ್ಲಾ ಬಟನ್‌ಗಳಿಗೆ ನಿಖರವಾದ Step-by-Step History Stack ಜೋಡಣೆ
+  const baseMenuAll = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    if (m === "FeedBack") { window.openTrackedView("FeedBack", () => openFeedBackCountryPage(0)); return; }
+    window.openTrackedView("menu_" + m, () => { if (typeof baseMenuAll === "function") baseMenuAll(m); });
+  };
+  const baseSetAll = window.openSettingsMain;
+  window.openSettingsMain = function() { window.openTrackedView("Settings", () => { if (typeof baseSetAll === "function") baseSetAll(); }); };
+</script>
 </body>
 </html>
