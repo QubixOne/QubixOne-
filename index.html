@@ -1304,5 +1304,151 @@
   const baseSetAll = window.openSettingsMain;
   window.openSettingsMain = function() { window.openTrackedView("Settings", () => { if (typeof baseSetAll === "function") baseSetAll(); }); };
 </script>
+  <style>
+  /* 0.00s Instant Page Switch & Hardware-Accelerated Smooth Touch across Mobile, Tablet & PC */
+  *, *::before, *::after {
+    transition-duration: 0.00s !important;
+    animation-duration: 0.12s !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #page1Splash, #page2Auth, #page3Loc, #page4Home, #subAppFullPage, #p4Drawer, #dpCropModal {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .p3-list, .pg-scroll, .fb-matrix-wrap {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto !important;
+  }
+  .p3-item:active, .set-tile:active, .drw-item:active, .p4-icon-btn:active, .p4-nav-btn:active {
+    transform: scale(0.97);
+    opacity: 0.88;
+  }
+</style>
+<script>
+  // ಭಾರತ ನಿರ್ಬಂಧಿಸಿರುವ ದೇಶಗಳನ್ನು (PK, KP, CN) ಹೊರತುಪಡಿಸಿ ಪ್ರಪಂಚದ ಎಲ್ಲಾ 192+ ದೇಶಗಳು (ISO ಕೋಡ್ ಸಹಿತ)
+  window.allC = (
+    "Afghanistan|af|Kabul,Albania|al|Tirana,Algeria|dz|Algiers,Andorra|ad|Andorra la Vella,Angola|ao|Luanda,Antigua and Barbuda|ag|Saint John's,Argentina|ar|Buenos Aires,Armenia|am|Yerevan,Australia|au|Canberra,Austria|at|Vienna,Azerbaijan|az|Baku," +
+    "Bahamas|bs|Nassau,Bahrain|bh|Manama,Bangladesh|bd|Dhaka,Barbados|bb|Bridgetown,Belarus|by|Minsk,Belgium|be|Brussels,Belize|bz|Belmopan,Benin|bj|Porto-Novo,Bhutan|bt|Thimphu,Bolivia|bo|Sucre,Bosnia and Herzegovina|ba|Sarajevo,Botswana|bw|Gaborone,Brazil|br|Brasília,Brunei|bn|Bandar Seri Begawan,Bulgaria|bg|Sofia,Burkina Faso|bf|Ouagadougou,Burundi|bi|Gitega," +
+    "Cabo Verde|cv|Praia,Cambodia|kh|Phnom Penh,Cameroon|cm|Yaoundé,Canada|ca|Ottawa,Central African Republic|cf|Bangui,Chad|td|N'Djamena,Chile|cl|Santiago,Colombia|co|Bogotá,Comoros|km|Moroni,Congo (Brazzaville)|cg|Brazzaville,Congo (Kinshasa)|cd|Kinshasa,Costa Rica|cr|San José,Croatia|hr|Zagreb,Cuba|cu|Havana,Cyprus|cy|Nicosia,Czechia|cz|Prague," +
+    "Denmark|dk|Copenhagen,Djibouti|dj|Djibouti,Dominica|dm|Roseau,Dominican Republic|do|Santo Domingo,Ecuador|ec|Quito,Egypt|eg|Cairo,El Salvador|sv|San Salvador,Equatorial Guinea|gq|Malabo,Eritrea|er|Asmara,Estonia|ee|Tallinn,Eswatini|sz|Mbabane,Ethiopia|et|Addis Ababa," +
+    "Fiji|fj|Suva,Finland|fi|Helsinki,France|fr|Paris,Gabon|ga|Libreville,Gambia|gm|Banjul,Georgia|ge|Tbilisi,Germany|de|Berlin,Ghana|gh|Accra,Greece|gr|Athens,Grenada|gd|Saint George's,Guatemala|gt|Guatemala City,Guinea|gn|Conakry,Guinea-Bissau|gw|Bissau,Guyana|gy|Georgetown," +
+    "Haiti|ht|Port-au-Prince,Honduras|hn|Tegucigalpa,Hungary|hu|Budapest,Iceland|is|Reykjavík,India|in|New Delhi,Indonesia|id|Jakarta,Iran|ir|Tehran,Iraq|iq|Baghdad,Ireland|ie|Dublin,Israel|il|Jerusalem,Italy|it|Rome,Ivory Coast|ci|Yamoussoukro," +
+    "Jamaica|jm|Kingston,Japan|jp|Tokyo,Jordan|jo|Amman,Kazakhstan|kz|Astana,Kenya|ke|Nairobi,Kiribati|ki|Tarawa,Kuwait|kw|Kuwait City,Kyrgyzstan|kg|Bishkek,Laos|la|Vientiane,Latvia|lv|Riga,Lebanon|lb|Beirut,Lesotho|ls|Maseru,Liberia|lr|Monrovia,Libya|ly|Tripoli,Liechtenstein|li|Vaduz,Lithuania|lt|Vilnius,Luxembourg|lu|Luxembourg," +
+    "Madagascar|mg|Antananarivo,Malawi|mw|Lilongwe,Malaysia|my|Kuala Lumpur,Maldives|mv|Malé,Mali|ml|Bamako,Malta|mt|Valletta,Marshall Islands|mh|Majuro,Mauritania|mr|Nouakchott,Mauritius|mu|Port Louis,Mexico|mx|Mexico City,Micronesia|fm|Palikir,Moldova|md|Chișinău,Monaco|mc|Monaco,Mongolia|mn|Ulaanbaatar,Montenegro|me|Podgorica,Morocco|ma|Rabat,Mozambique|mz|Maputo,Myanmar|mm|Naypyidaw," +
+    "Namibia|na|Windhoek,Nauru|nr|Yaren,Nepal|np|Kathmandu,Netherlands|nl|Amsterdam,New Zealand|nz|Wellington,Nicaragua|ni|Managua,Niger|ne|Niamey,Nigeria|ng|Abuja,North Macedonia|mk|Skopje,Norway|no|Oslo,Oman|om|Muscat," +
+    "Palau|pw|Ngerulmud,Palestine|ps|Ramallah,Panama|pa|Panama City,Papua New Guinea|pg|Port Moresby,Paraguay|py|Asunción,Peru|pe|Lima,Philippines|ph|Manila,Poland|pl|Warsaw,Portugal|pt|Lisbon,Qatar|qa|Doha," +
+    "Romania|ro|Bucharest,Russia|ru|Moscow,Rwanda|rw|Kigali,Saint Kitts and Nevis|kn|Basseterre,Saint Lucia|lc|Castries,Saint Vincent and the Grenadines|vc|Kingstown,Samoa|ws|Apia,San Marino|sm|San Marino,Sao Tome and Principe|st|São Tomé,Saudi Arabia|sa|Riyadh,Senegal|sn|Dakar,Serbia|rs|Belgrade,Seychelles|sc|Victoria,Sierra Leone|sl|Freetown,Singapore|sg|Singapore,Slovakia|sk|Bratislava,Slovenia|si|Ljubljana,Solomon Islands|sb|Honiara,Somalia|so|Mogadishu,South Africa|za|Pretoria,South Korea|kr|Seoul,South Sudan|ss|Juba,Spain|es|Madrid,Sri Lanka|lk|Colombo,Sudan|sd|Khartoum,Suriname|sr|Paramaribo,Sweden|se|Stockholm,Switzerland|ch|Bern,Syria|sy|Damascus," +
+    "Taiwan|tw|Taipei,Tajikistan|tj|Dushanbe,Tanzania|tz|Dodoma,Thailand|th|Bangkok,Timor-Leste|tl|Dili,Togo|tg|Lomé,Tonga|to|Nukuʻalofa,Trinidad and Tobago|tt|Port of Spain,Tunisia|tn|Tunis,Turkey|tr|Ankara,Turkmenistan|tm|Ashgabat,Tuvalu|tv|Funafuti," +
+    "Uganda|ug|Kampala,Ukraine|ua|Kyiv,United Arab Emirates|ae|Abu Dhabi,United Kingdom|gb|London,United States|us|Washington D.C.,Uruguay|uy|Montevideo,Uzbekistan|uz|Tashkent,Vanuatu|vu|Port Vila,Vatican City|va|Vatican City,Venezuela|ve|Caracas,Vietnam|vn|Hanoi,Yemen|ye|Sana'a,Zambia|zm|Lusaka,Zimbabwe|zw|Harare"
+  ).split(",").map(r => { const [name, code, cap] = r.split("|"); return { name, code, cap }; });
+
+  // ಆ್ಯಪ್ ತೆರೆದ ತಕ್ಷಣ ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಭಾರತ ಮತ್ತು ಬಳಕೆದಾರರ ದೇಶದ ರಾಜ್ಯ/ಜಿಲ್ಲೆಗಳ ಡೇಟಾ ಆಟೋಮ್ಯಾಟಿಕ್ ಪ್ರಿ-ಲೋಡ್
+  (async function preloadAutoGeo() {
+    try {
+      if (typeof fetchSplitCountry === "function") {
+        fetchSplitCountry("IN", "India");
+        const r = await fetch("https://" + "ipapi" + ".co/json/");
+        const g = await r.json();
+        if (g && g.country_code && !["PK", "KP", "CN"].includes(g.country_code.toUpperCase())) {
+          window.detectedCountryName = g.country_name;
+          fetchSplitCountry(g.country_code.toUpperCase(), g.country_name);
+        }
+      }
+    } catch (e) {}
+  })();
+</script>
+<script>
+  // ಪ್ರತಿಯೊಂದು ದೇಶದ ಎಲ್ಲಾ ರಾಜ್ಯಗಳು & ಪ್ರತಿಯೊಂದು ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳು/ನಗರಗಳನ್ನು ತಕ್ಷಣವೇ ಲೋಡ್ ಮಾಡುವ ಎಂಜಿನ್
+  window.fetchSplitCountry = async function(iso, cname) {
+    const k = (iso || "").toUpperCase();
+    if (geoCache[k]) return geoCache[k];
+    try {
+      const r = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json");
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.states) && d.states.length > 0) {
+          geoCache[k] = d.states;
+          return d.states;
+        }
+      }
+    } catch (e) {}
+    try {
+      const r2 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ country: cname })
+      });
+      const j2 = await r2.json();
+      if (j2 && j2.data && Array.isArray(j2.data.states) && j2.data.states.length > 0) {
+        geoCache[k] = j2.data.states.map(s => ({ name: s.name, cities: [] }));
+        return geoCache[k];
+      }
+    } catch (e) {}
+    return null;
+  };
+
+  window.pickCountry = async function(cname) {
+    selC = allC.find(x => x.name === cname); if (!selC) return;
+    selS = ""; selD = ""; curDists = [];
+    document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+    document.getElementById("txtState").innerText = "Loading All States...";
+    document.getElementById("txtDist").innerText = "Select District / City";
+    document.getElementById("listCountry").style.display = "none";
+    document.getElementById("inpCountry").style.display = "none";
+    document.getElementById("arrCountry").innerText = "⌄";
+    drawC(allC);
+
+    if (selC.name === "India") {
+      curStates = inStates36;
+    } else {
+      const tr = await fetchSplitCountry(selC.code, selC.name);
+      curStates = (tr && tr.length) ? tr.map(s => s.name).sort((a, b) => a.localeCompare(b)) : [selC.cap || (selC.name + " Central")];
+    }
+    document.getElementById("txtState").innerText = "Select State / Province (" + curStates.length + ")";
+    drawS(curStates); drawD([]);
+  };
+
+  window.pickState = async function(sname) {
+    selS = sname; selD = "";
+    document.getElementById("txtState").innerText = "🗺️ " + sname;
+    document.getElementById("txtDist").innerText = "Loading All Districts / Cities...";
+    document.getElementById("listState").style.display = "none";
+    document.getElementById("inpState").style.display = "none";
+    document.getElementById("arrState").innerText = "⌄";
+    drawS(curStates);
+
+    const tr = await fetchSplitCountry(selC.code, selC.name);
+    const stObj = tr ? tr.find(s => s.name.toLowerCase() === sname.toLowerCase()) : null;
+
+    if (selC.name === "India" && inDistMap[sname]) {
+      curDists = inDistMap[sname];
+    } else if (stObj && Array.isArray(stObj.cities) && stObj.cities.length > 0) {
+      curDists = stObj.cities.map(c => c.name).sort((a, b) => a.localeCompare(b));
+    } else {
+      try {
+        const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ country: selC.name, state: sname })
+        });
+        const j = await r.json();
+        curDists = (j && Array.isArray(j.data) && j.data.length > 0) ? j.data.sort((a, b) => a.localeCompare(b)) : [sname + " Central"];
+      } catch (e) {
+        curDists = [sname + " Central"];
+      }
+    }
+    document.getElementById("txtDist").innerText = "Select District / City (" + curDists.length + ")";
+    drawD(curDists);
+  };
+
+  // ಕೀಬೋರ್ಡ್ Left/Right ಬಾಣದ ಗುರುತುಗಳಿಂದಲೂ 0.00s ವೇಗದಲ್ಲಿ ಸಬ್-ಆ್ಯಪ್ ಬದಲಾವಣೆ (PC/Tablet)
+  document.addEventListener("keydown", function(e) {
+    if (document.getElementById("page4Home").style.display === "flex" && document.getElementById("subAppFullPage").style.display !== "flex") {
+      if (e.key === "ArrowRight") stepSubApp(1);
+      if (e.key === "ArrowLeft") stepSubApp(-1);
+    }
+  });
+</script>
 </body>
 </html>
