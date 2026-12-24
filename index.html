@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title>QubixOne</title>
+  <title>QubixOne — 9 Smart Worlds in One Super App</title>
+  <meta property="og:title" content="QubixOne — Official Super App">
+  <meta property="og:description" content="Explore Zynfo, Khelverse, KathaaFlix, GrowMind, CareerKanasu, LitVibe, TimelessBullatin, ImgTransa & RouteRadar in one global platform.">
+  <meta property="og:image" content="logo.png">
+  <link rel="icon" type="image/png" href="logo.png">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body { width: 100%; height: 100%; background: #050b18; color: #f8fafc; overflow: hidden; }
@@ -24,8 +28,10 @@
     .p2-inp { width: 100%; padding: 12px 38px 12px 13px; border-radius: 12px; background: #0d192e; color: #fff; border: 1.5px solid #1e3a5f; font-size: 0.92rem; outline: none; }
     .p2-eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #94a3b8; cursor: pointer; }
     .p2-btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(135deg, #f59e0b, #d97706); color: #050b18; font-weight: 900; font-size: 0.98rem; cursor: pointer; }
-    .p2-soc-row { display: flex; justify-content: center; gap: 16px; margin-top: 12px; }
-    .p2-soc { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid #26436b; background: #0d192e; color: #fff; font-weight: 900; font-size: 1.05rem; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .saved-drop { position: absolute; left: 0; right: 0; top: 105%; background: #09152b; border: 1.5px solid #38bdf8; border-radius: 12px; z-index: 50; max-height: 150px; overflow-y: auto; display: none; flex-direction: column; }
+    .saved-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.84rem; color: #fde047; cursor: pointer; }
+    .p2-soc-row { display: flex; justify-content: center; gap: 18px; margin-top: 14px; }
+    .p2-soc { width: 52px; height: 52px; border-radius: 50%; border: 2px solid #38bdf8; background: #0f1f3d; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.5); }
     .p3-box { background: #0a162b; border: 1.5px solid #1e3a5f; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
     .p3-head { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #38bdf8; margin-bottom: 5px; }
     .p3-badge { background: #0284c7; color: #fff; padding: 1px 8px; border-radius: 10px; font-size: 0.72rem; }
@@ -42,48 +48,52 @@
     #page3Loc.from-settings .qx-card { margin: auto; max-height: 84vh; overflow-y: auto; }
     #page4Home { position: fixed; inset: 0; z-index: 8000; display: none; flex-direction: column; transition: background 0.45s ease; overflow: hidden; }
     .p4-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(0,0,0,0.25); backdrop-filter: blur(8px); z-index: 20; }
-    .p4-icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .p4-icon-btn { background: rgba(255,255,255,0.16); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .qx-sos-btn { background: #ef4444; color: #fff; border: none; border-radius: 12px; padding: 0 11px; height: 40px; font-weight: 900; font-size: 0.85rem; cursor: pointer; }
     .p4-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.15rem; color: #fff; }
     .p4-brand img { width: 32px; height: 32px; object-fit: contain; border-radius: 8px; }
     .p4-stage { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; perspective: 1100px; touch-action: pan-y; user-select: none; }
-    .sub-deck-card { position: absolute; width: min(92vw, 400px); height: min(64vh, 450px); display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; padding: 10px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; cursor: pointer; }
-    .sub-logo-uniform { width: min(56vw, 240px); height: min(56vw, 240px); object-fit: contain; filter: drop-shadow(0 14px 26px rgba(0,0,0,0.45)); }
-    .sub-right-panel { display: flex; flex-direction: column; align-items: center; gap: 9px; background: rgba(0,0,0,0.34); backdrop-filter: blur(8px); padding: 11px 9px; border-radius: 18px; z-index: 12; min-width: 78px; }
-    .mini-fb-link { background: rgba(56,189,248,0.22); color: #38bdf8; border: none; border-radius: 8px; padding: 4px 7px; font-size: 0.66rem; font-weight: 900; cursor: pointer; width: 100%; }
+    .sub-deck-card { position: absolute; width: min(92vw, 400px); height: min(64vh, 450px); background: transparent; border: none; box-shadow: none; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 14px; padding: 10px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease; cursor: pointer; }
+    .sub-logo-uniform { width: min(56vw, 245px); height: min(56vw, 245px); object-fit: contain; background: transparent; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.4)); }
+    .sub-right-panel { display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(0,0,0,0.32); backdrop-filter: blur(8px); padding: 10px 8px; border-radius: 18px; z-index: 12; min-width: 80px; }
+    .mini-fb-link { background: rgba(56,189,248,0.22); color: #38bdf8; border: none; border-radius: 8px; padding: 4px 7px; font-size: 0.65rem; font-weight: 900; cursor: pointer; width: 100%; }
     .s2h-interactive { display: flex; align-items: flex-end; gap: 2px; line-height: 1; cursor: pointer; }
     .s2h-interactive span { color: rgba(255,255,255,0.28); transition: color 0.2s; }
     .s2h-interactive span.lit { color: #fde047; text-shadow: 0 0 8px rgba(253,224,71,0.7); }
     .s2h-interactive span:nth-child(1) { font-size: 0.72rem; } .s2h-interactive span:nth-child(2) { font-size: 0.88rem; } .s2h-interactive span:nth-child(3) { font-size: 1.04rem; } .s2h-interactive span:nth-child(4) { font-size: 1.20rem; } .s2h-interactive span:nth-child(5) { font-size: 1.38rem; }
-    .left-rate-btn { background: #f59e0b; color: #050b18; border: none; border-radius: 10px; padding: 5px 10px; font-size: 0.72rem; font-weight: 900; cursor: pointer; margin-top: 3px; }
-    .left-pill { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.14); border-radius: 12px; padding: 6px 10px; color: #fff; font-size: 0.75rem; font-weight: 800; cursor: pointer; min-width: 62px; }
-    .left-pill.liked-on { background: rgba(239,68,68,0.4); }
+    .left-rate-btn { background: #f59e0b; color: #050b18; border: none; border-radius: 10px; padding: 4px 10px; font-size: 0.7rem; font-weight: 900; cursor: pointer; margin-top: 2px; }
+    .left-pill { display: flex; flex-direction: column; align-items: center; background: rgba(255,255,255,0.14); border-radius: 12px; padding: 5px 9px; color: #fff; font-size: 0.72rem; font-weight: 800; cursor: pointer; min-width: 64px; }
+    .left-pill.liked-on { background: rgba(239,68,68,0.45); }
     .left-pill.fol-on { background: #0284c7; }
+    .glow-app-btn { background: rgba(255,255,255,0.16); border: 1.5px solid rgba(253,224,71,0.7); color: #fff; padding: 6px 16px; border-radius: 20px; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 0 14px rgba(56,189,248,0.65); }
+    .sub-3dots-btn { position: absolute; top: 66px; left: 14px; z-index: 30; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.25); color: #fff; border-radius: 12px; padding: 4px 12px; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; cursor: pointer; }
     .p4-nav-bar { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 14px; z-index: 20; }
     .p4-nav-btn { background: rgba(255,255,255,0.18); border: none; color: #fff; padding: 10px 20px; border-radius: 14px; font-weight: 900; font-size: 1rem; cursor: pointer; }
     .p4-nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
     #p4DrawerBg { position: fixed; inset: 0; z-index: 8500; background: rgba(0,0,0,0.65); display: none; }
-    #p4Drawer { width: min(78vw, 300px); height: 100%; background: #09152b; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-    .drw-item { padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.06); color: #f8fafc; font-weight: 800; font-size: 0.9rem; border: none; text-align: left; cursor: pointer; }
+    #p4Drawer { width: min(78vw, 300px); height: 100%; background: linear-gradient(165deg, #0b2447, #19376d, #0d2b52); border-right: 1.5px solid #38bdf8; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+    .drw-item { padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.1); color: #fff; font-weight: 800; font-size: 0.9rem; border: none; text-align: left; cursor: pointer; }
     #subAppFullPage, #dpCropModal { position: fixed; inset: 0; z-index: 8800; display: none; flex-direction: column; background: #091936; }
     #dpCropModal { z-index: 9500; background: #050b18; }
     .pg-scroll { width: 100%; height: 100%; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .ro-row { background: rgba(255,255,255,0.1); padding: 11px 14px; border-radius: 12px; display: flex; justify-content: space-between; font-size: 0.88rem; align-items: center; }
+    .ro-row { background: rgba(255,255,255,0.1); padding: 11px 14px; border-radius: 12px; display: flex; justify-content: space-between; font-size: 0.88rem; align-items: center; gap: 12px; }
     .set-tile { background: rgba(255,255,255,0.12); border: none; color: #fff; padding: 14px; border-radius: 14px; font-size: 0.95rem; font-weight: 800; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
     .set-inp { width: 100%; padding: 11px; border-radius: 10px; border: none; background: rgba(0,0,0,0.35); color: #fff; font-size: 0.9rem; outline: none; }
     .fb-matrix-wrap { width: 100%; height: 100%; overflow: auto; padding: 12px; }
-    .fb-table { border-collapse: collapse; min-width: 780px; width: 100%; background: rgba(10,22,43,0.92); border-radius: 14px; }
-    .fb-table th, .fb-table td { border: 1px solid rgba(56,189,248,0.28); padding: 10px 8px; text-align: center; font-size: 0.78rem; color: #f8fafc; }
-    .fb-sticky-col { position: sticky; left: 0; background: #0c1d3a; z-index: 5; min-width: 135px; font-weight: 900; }
+    .fb-table { border-collapse: collapse; width: max-content; min-width: 100%; background: rgba(10,22,43,0.92); border-radius: 14px; }
+    .fb-table th, .fb-table td { border: 1px solid rgba(56,189,248,0.28); padding: 10px 8px; text-align: center; font-size: 0.78rem; color: #f8fafc; min-width: 105px; }
+    .fb-sticky-col { position: sticky; left: 0; background: #0c1d3a; z-index: 5; min-width: 130px; font-weight: 900; }
     .fb-title-fancy { font-family: Georgia, serif; font-size: 1.15rem; font-weight: 900; color: #fde047; text-decoration: underline; text-underline-offset: 4px; }
     .h2l-stars { display: flex; align-items: center; justify-content: center; gap: 2px; color: #fde047; }
     .h2l-stars span:nth-child(1) { font-size: 1.25rem; } .h2l-stars span:nth-child(2) { font-size: 1.08rem; } .h2l-stars span:nth-child(3) { font-size: 0.92rem; } .h2l-stars span:nth-child(4) { font-size: 0.78rem; } .h2l-stars span:nth-child(5) { font-size: 0.64rem; }
+    #qxBrandDialog, #qxSirenOverlay { position: fixed; inset: 0; z-index: 99998; background: rgba(2,6,18,0.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .qx-dlg-box { width: 92vw; max-width: 360px; background: linear-gradient(145deg, #0b2447, #19376d); border: 2px solid #38bdf8; border-radius: 22px; padding: 20px; text-align: center; box-shadow: 0 18px 45px rgba(0,0,0,0.85); }
   </style>
 </head>
 <body>
   <div id="winBar" class="notranslate" translate="no">
     <button type="button" class="win-btn" onclick="document.body.style.opacity=document.body.style.opacity==='0.2'?'1':'0.2'">_</button>
-    <button type="button" class="win-btn" onclick="if(confirm('Close QubixOne?'))window.close()">✖</button>
+    <button type="button" class="win-btn" onclick="qxConfirm('Close QubixOne?',()=>window.close())">✖</button>
   </div>
   <div id="page1Splash" class="notranslate" translate="no"><img src="logo.png" alt="QubixOne"></div>
   <div id="page2Auth" class="qx-overlay notranslate" translate="no">
@@ -97,21 +107,26 @@
         <button type="button" class="p2-tab" id="tabUp" onclick="p2Switch('up')">Sign Up</button>
       </div>
       <div id="formIn">
-        <div class="p2-field"><input type="text" id="inId" class="p2-inp" placeholder="Email ID or Mobile Number"></div>
-        <div class="p2-field"><input type="password" id="inPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('inPass',this)">👁️</button></div>
+        <div class="p2-field">
+          <input type="text" id="inId" class="p2-inp" autocomplete="off" placeholder="Email ID or Mobile Number" onfocus="showSavedAccounts()" oninput="showSavedAccounts()">
+          <div id="savedAccDrop" class="saved-drop"></div>
+        </div>
+        <div class="p2-field"><input type="password" id="inPass" class="p2-inp" autocomplete="new-password" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('inPass',this)">👁️</button></div>
         <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#cbd5e1;margin-bottom:12px;">
           <label><input type="checkbox" id="inRem" checked> Save ID & Pass</label>
           <span onclick="p2Switch('fg')" style="color:#38bdf8;font-weight:700;cursor:pointer;">Forgot Password?</span>
         </div>
         <button type="button" class="p2-btn" onclick="doSignIn()">Sign In →</button>
       </div>
+
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
         <div class="p2-field"><input type="tel" id="upMob" class="p2-inp" placeholder="Mobile Number"></div>
         <div class="p2-field"><input type="email" id="upEmail" class="p2-inp" placeholder="Email ID"></div>
         <div class="p2-field"><input type="password" id="upPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('upPass',this)">👁️</button></div>
         <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
-        <button type="button" class="p2-btn" onclick="doSignUp()">Sign Up →</button>
+        <div id="upOtpBox" class="p2-field" style="display:none;"><input type="number" id="upOtpInp" class="p2-inp" placeholder="Enter 6-Digit OTP"></div>
+        <button type="button" class="p2-btn" id="upMainBtn" onclick="doSignUp()">Send OTP & Verify →</button>
       </div>
       <div id="formFg" style="display:none;">
         <div style="font-size:0.86rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">Reset Password</div>
@@ -120,11 +135,11 @@
         <div onclick="p2Switch('in')" style="text-align:center;color:#38bdf8;font-size:0.8rem;margin-top:10px;cursor:pointer;">← Back to Sign In</div>
       </div>
       <div id="p2Socials">
-        <div style="text-align:center;font-size:0.74rem;color:#64748b;margin-top:12px;">— Or continue with —</div>
+        <div style="text-align:center;font-size:0.74rem;color:#94a3b8;margin-top:12px;">— Or continue with —</div>
         <div class="p2-soc-row">
-          <button type="button" class="p2-soc" onclick="doSocial('Google')" style="color:#ea4335;">G</button>
-          <button type="button" class="p2-soc" onclick="doSocial('Apple')"></button>
-          <button type="button" class="p2-soc" onclick="doSocial('Facebook')" style="color:#3b82f6;">f</button>
+          <button type="button" class="p2-soc" onclick="doSocial('Google')" title="Google"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 24 12 24z"/></svg></button>
+          <button type="button" class="p2-soc" onclick="doSocial('Apple')" title="Apple"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg></button>
+          <button type="button" class="p2-soc" onclick="doSocial('Facebook')" title="Facebook"><svg width="24" height="24" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></button>
         </div>
       </div>
     </div>
@@ -143,25 +158,25 @@
       </div>
       <div class="p3-box">
         <div class="p3-head"><span>1. Country</span><span class="p3-badge notranslate" translate="no" id="cntCountry">0</span></div>
-        <div class="p3-sel" onclick="toggleBox('country')"><span id="txtCountry">🇮🇳 India</span><span class="p3-arrow notranslate" translate="no" id="arrCountry">⌄</span></div>
+        <div class="p3-sel" onclick="toggleBox('country')"><span id="txtCountry">Select Country</span><span class="p3-arrow notranslate" translate="no" id="arrCountry">⌄</span></div>
         <input type="text" class="p3-search" id="inpCountry" placeholder="🔍 Search Country..." oninput="searchGeo('country',this.value)">
         <div class="p3-list" id="listCountry"></div>
       </div>
       <div class="p3-box">
         <div class="p3-head"><span>2. State / Province</span><span class="p3-badge notranslate" translate="no" id="cntState">0</span></div>
-        <div class="p3-sel" onclick="toggleBox('state')"><span id="txtState">🗺️ Karnataka</span><span class="p3-arrow notranslate" translate="no" id="arrState">⌄</span></div>
+        <div class="p3-sel" onclick="toggleBox('state')"><span id="txtState">Select State / Province</span><span class="p3-arrow notranslate" translate="no" id="arrState">⌄</span></div>
         <input type="text" class="p3-search" id="inpState" placeholder="🔍 Search State..." oninput="searchGeo('state',this.value)">
         <div class="p3-list" id="listState"></div>
       </div>
       <div class="p3-box">
         <div class="p3-head"><span>3. District / City</span><span class="p3-badge notranslate" translate="no" id="cntDist">0</span></div>
-        <div class="p3-sel" onclick="toggleBox('dist')"><span id="txtDist">📍 Tumakuru</span><span class="p3-arrow notranslate" translate="no" id="arrDist">⌄</span></div>
+        <div class="p3-sel" onclick="toggleBox('dist')"><span id="txtDist">Select District / City</span><span class="p3-arrow notranslate" translate="no" id="arrDist">⌄</span></div>
         <input type="text" class="p3-search" id="inpDist" placeholder="🔍 Search District..." oninput="searchGeo('dist',this.value)">
         <div class="p3-list" id="listDist"></div>
       </div>
       <div class="p3-box">
         <div class="p3-head"><span>4. Language</span><span class="p3-badge notranslate" translate="no" id="cntLang">0</span></div>
-        <div class="p3-sel notranslate" translate="no" onclick="toggleBox('lang')"><span id="txtLang">🌐 English (Global)</span><span class="p3-arrow" id="arrLang">⌄</span></div>
+        <div class="p3-sel notranslate" translate="no" onclick="toggleBox('lang')"><span id="txtLang">Select Language</span><span class="p3-arrow" id="arrLang">⌄</span></div>
         <input type="text" class="p3-search notranslate" translate="no" id="inpLang" placeholder="🔍 Search Language..." oninput="searchGeo('lang',this.value)">
         <div class="p3-list notranslate" translate="no" id="listLang"></div>
       </div>
@@ -173,8 +188,8 @@
     <div class="p4-header">
       <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(true)">☰</button>
       <div class="p4-brand notranslate" translate="no"><img src="logo.png" alt="QubixOne"><span>QubixOne</span></div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="qx-sos-btn notranslate" translate="no" onclick="triggerGlobalSOS()">🚨 SOS</button>
+      <div style="display:flex;gap:8px;" id="homeRightHdr">
+        <button type="button" class="qx-sos-btn notranslate" translate="no" id="homeSosBtn" style="display:none;" onclick="triggerGlobalSOS()">🚨 SOS</button>
         <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="openAutoNotifications()">🔔</button>
       </div>
     </div>
@@ -187,13 +202,15 @@
   </div>
   <div id="p4DrawerBg" onclick="if(event.target===this)toggleDrawer(false)"><div id="p4Drawer"></div></div>
   <div id="subAppFullPage">
-    <div class="p4-header">
-      <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="closeSubAppPage()">←</button>
+    <div class="p4-header" id="subPageHdrBar">
+      <button type="button" id="subBackArrowBtn" class="p4-icon-btn notranslate" translate="no" onclick="closeSubAppPage()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
       <div id="subPageHeaderTitle" style="font-weight:900;font-size:1.1rem;color:#fff;"></div>
       <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="goHomePage()">🏠</button>
     </div>
-    <div id="subPageBody" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:rgba(255,255,255,0.85);">Empty</div>
+    <button type="button" id="subDotsMenuBtn" class="sub-3dots-btn notranslate" translate="no" style="display:none;" onclick="openSubAppInnerMenu()">•••</button>
+    <div id="subPageBody" style="flex:1;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;color:rgba(255,255,255,0.85);position:relative;">Empty</div>
   </div>
+
   <div id="dpCropModal">
     <div class="p4-header">
       <button type="button" class="p4-icon-btn notranslate" translate="no" onclick="document.getElementById('dpCropModal').style.display='none'">✖</button>
@@ -210,7 +227,82 @@
       </div>
     </div>
   </div>
+
+  <div id="qxBrandDialog" class="notranslate" translate="no">
+    <div class="qx-dlg-box">
+      <img src="logo.png" style="width:52px;height:52px;border-radius:14px;margin:0 auto 6px;">
+      <div style="font-weight:900;color:#38bdf8;font-size:1.1rem;margin-bottom:8px;">QubixOne</div>
+      <div id="qxDlgMsg" style="color:#f8fafc;font-size:0.92rem;line-height:1.45;margin-bottom:14px;"></div>
+      <input type="text" id="qxDlgInp" class="set-inp" style="display:none;margin-bottom:12px;" placeholder="Enter here...">
+      <div id="qxDlgBtns" style="display:flex;gap:10px;justify-content:center;"></div>
+    </div>
+  </div>
+
+  <div id="qxSirenOverlay" class="notranslate" translate="no">
+    <div class="qx-dlg-box" style="border-color:#ef4444;background:linear-gradient(145deg,#450a0a,#7f1d1d);">
+      <div style="font-size:2.4rem;">🚨</div>
+      <div style="font-weight:900;color:#fde047;font-size:1.2rem;margin:6px 0;">EMERGENCY SOS ALERT!</div>
+      <div id="qxSirenText" style="color:#fff;font-size:0.9rem;margin-bottom:14px;">Urgent location alert triggered!</div>
+      <button type="button" onclick="stopEmergencySiren()" style="width:100%;padding:13px;border:none;border-radius:14px;background:#10b981;color:#fff;font-weight:900;font-size:1.05rem;cursor:pointer;">✔ Done (Stop Siren)</button>
+    </div>
+  </div>
   <div id="google_translate_element" style="display:none;"></div>
+  <script>
+    function qxAlert(msg, cb) {
+      const d = document.getElementById("qxBrandDialog");
+      document.getElementById("qxDlgMsg").innerText = msg;
+      document.getElementById("qxDlgInp").style.display = "none";
+      document.getElementById("qxDlgBtns").innerHTML = '<button type="button" id="qxDlgOk" style="flex:1;padding:10px;border:none;border-radius:12px;background:#f59e0b;color:#050b18;font-weight:900;cursor:pointer;">OK ✔</button>';
+      d.style.display = "flex";
+      document.getElementById("qxDlgOk").onclick = () => { d.style.display = "none"; if (cb) cb(); };
+    }
+
+    function qxConfirm(msg, onYes) {
+      const d = document.getElementById("qxBrandDialog");
+      document.getElementById("qxDlgMsg").innerText = msg;
+      document.getElementById("qxDlgInp").style.display = "none";
+      document.getElementById("qxDlgBtns").innerHTML =
+        '<button type="button" id="qxDlgNo" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.16);color:#fff;font-weight:800;cursor:pointer;">Cancel</button>' +
+        '<button type="button" id="qxDlgYes" style="flex:1;padding:10px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;">Confirm ✔</button>';
+      d.style.display = "flex";
+      document.getElementById("qxDlgNo").onclick = () => { d.style.display = "none"; };
+      document.getElementById("qxDlgYes").onclick = () => { d.style.display = "none"; if (onYes) onYes(); };
+    }
+
+    function qxPrompt(msg, onOk, isPass) {
+      const d = document.getElementById("qxBrandDialog"), inp = document.getElementById("qxDlgInp");
+      document.getElementById("qxDlgMsg").innerText = msg;
+      inp.value = ""; inp.type = isPass ? "password" : "text"; inp.style.display = "block";
+      document.getElementById("qxDlgBtns").innerHTML =
+        '<button type="button" id="qxDlgNo" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.16);color:#fff;font-weight:800;cursor:pointer;">Cancel</button>' +
+        '<button type="button" id="qxDlgYes" style="flex:1;padding:10px;border:none;border-radius:12px;background:#38bdf8;color:#050b18;font-weight:900;cursor:pointer;">Submit ✔</button>';
+      d.style.display = "flex"; inp.focus();
+      document.getElementById("qxDlgNo").onclick = () => { d.style.display = "none"; };
+      document.getElementById("qxDlgYes").onclick = () => { const v = inp.value.trim(); d.style.display = "none"; if (v && onOk) onOk(v); };
+    }
+
+    let sirenTimer = null;
+    function startEmergencySiren(txt) {
+      document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
+      document.getElementById("qxSirenOverlay").style.display = "flex";
+      if (sirenTimer) clearInterval(sirenTimer);
+      const pulse = () => {
+        try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
+        try {
+          const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+          o.type = "sawtooth"; o.frequency.setValueAtTime(920, c.currentTime); o.frequency.linearRampToValueAtTime(620, c.currentTime + 0.45);
+          g.gain.value = 0.45; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5);
+        } catch (e) {}
+      };
+      pulse();
+      sirenTimer = setInterval(pulse, 900);
+    }
+    function stopEmergencySiren() {
+      if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
+      try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+      document.getElementById("qxSirenOverlay").style.display = "none";
+    }
+  </script>
 
   <script>
     (async function() {
@@ -225,13 +317,24 @@
     })();
 
     let lastBack = 0; history.pushState(null, null, location.href);
-    window.addEventListener("popstate", function() { if (Date.now() - lastBack < 2000) window.close(); else { lastBack = Date.now(); history.pushState(null, null, location.href); } });
+    window.addEventListener("popstate", function() {
+      if (localStorage.getItem("qx_logged_in") !== "1") {
+        history.pushState(null, null, location.href);
+        document.getElementById("page4Home").style.display = "none";
+        document.getElementById("subAppFullPage").style.display = "none";
+        document.getElementById("page2Auth").style.display = "flex";
+        return;
+      }
+      if (Date.now() - lastBack < 2000) window.close();
+      else { lastBack = Date.now(); history.pushState(null, null, location.href); }
+    });
 
     (function() {
       const u = "https://" + "www." + "gstatic" + ".com/firebasejs/10.12.2";
       ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"].forEach(f => document.write('<scr' + 'ipt src="' + u + '/' + f + '"><\/scr' + 'ipt>'));
     })();
   </script>
+
   <script>
     const firebaseConfig = { apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE", authDomain: "qubixone-38f7b" + ".firebaseapp" + ".com", projectId: "qubixone-38f7b", storageBucket: "qubixone-38f7b.firebasestorage.app", messagingSenderId: "425480209628", appId: "1:425480209628:web:13a9ff9ec9accb23b6e819" };
     let qxAuth = null, qxDb = null;
@@ -239,33 +342,100 @@
 
     window.addEventListener("load", function() {
       document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-      document.getElementById("inId").value = localStorage.getItem("qx_saved_id") || "";
-      document.getElementById("inPass").value = localStorage.getItem("qx_saved_pass") || "";
-      setTimeout(() => { document.getElementById("page1Splash").style.display = "none"; document.getElementById("page2Auth").style.display = "flex"; }, 1000);
+      document.getElementById("inId").value = "";
+      document.getElementById("inPass").value = "";
+      setTimeout(() => {
+        document.getElementById("page1Splash").style.display = "none";
+        const lt = localStorage.getItem("qx_lock_type") || "none";
+        if (lt !== "none" && localStorage.getItem("qx_logged_in") === "1") {
+          qxPrompt("App Locked (" + lt.toUpperCase() + "). Enter Lock Key to continue:", (val) => {
+            if (val === localStorage.getItem("qx_lock_val")) document.getElementById("page2Auth").style.display = "flex";
+            else { qxAlert("Wrong Lock Key!", () => location.reload()); }
+          }, true);
+        } else {
+          document.getElementById("page2Auth").style.display = "flex";
+        }
+      }, 1000);
     });
 
+    function showSavedAccounts() {
+      const drop = document.getElementById("savedAccDrop"), q = document.getElementById("inId").value.trim().toLowerCase();
+      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]").filter(a => !q || a.id.toLowerCase().includes(q));
+      if (!list.length) { drop.style.display = "none"; return; }
+      drop.innerHTML = list.map((acc, idx) =>
+        '<div class="saved-row" onclick="pickSavedAcc(' + idx + ')">' +
+          '<span>🔑 ' + acc.id + '</span>' +
+          '<button type="button" onclick="event.stopPropagation();removeSavedAcc(' + idx + ')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;font-weight:900;">✖</button>' +
+        '</div>'
+      ).join("");
+      drop.style.display = "flex";
+    }
+    function pickSavedAcc(idx) {
+      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]");
+      if (list[idx]) { document.getElementById("inId").value = list[idx].id; document.getElementById("inPass").value = list[idx].pass; }
+      document.getElementById("savedAccDrop").style.display = "none";
+    }
+    function removeSavedAcc(idx) {
+      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]");
+      list.splice(idx, 1); localStorage.setItem("qx_saved_accounts", JSON.stringify(list)); showSavedAccounts();
+    }
+    document.addEventListener("click", e => { if (!e.target.closest("#formIn .p2-field")) document.getElementById("savedAccDrop").style.display = "none"; });
+  </script>
+
+  <script>
+    let pendingSignUpOtp = null;
     function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; b.innerText = el.type === "password" ? "👁️" : "🙈"; }
     function p2Switch(m) {
       document.getElementById("formIn").style.display = m === "in" ? "block" : "none"; document.getElementById("formUp").style.display = m === "up" ? "block" : "none"; document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
       document.getElementById("p2TabBar").style.display = m === "fg" ? "none" : "flex"; document.getElementById("p2Socials").style.display = m === "in" ? "block" : "none";
       document.getElementById("tabIn").classList.toggle("active", m === "in"); document.getElementById("tabUp").classList.toggle("active", m === "up");
     }
+
     function doSignIn() {
       const id = document.getElementById("inId").value.trim(), pw = document.getElementById("inPass").value.trim();
-      if (!id || !pw) return alert("Enter Email/Mobile and Password!");
-      if (document.getElementById("inRem").checked) { localStorage.setItem("qx_saved_id", id); localStorage.setItem("qx_saved_pass", pw); }
+      if (!id || !pw) return qxAlert("Please enter Email/Mobile and Password!");
+      if (document.getElementById("inRem").checked) {
+        const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]").filter(a => a.id !== id);
+        list.unshift({ id: id, pass: pw });
+        localStorage.setItem("qx_saved_accounts", JSON.stringify(list));
+      }
+      localStorage.setItem("qx_logged_in", "1");
       document.getElementById("page2Auth").style.display = "none"; openPage3();
       if (qxAuth && id.includes("@")) qxAuth.signInWithEmailAndPassword(id, pw).catch(() => {});
     }
+
     function doSignUp() {
-      const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
-      if (!nm || !mb || !em || !p1) return alert("Please fill all fields!"); if (p1 !== p2) return alert("Passwords do not match!");
+      const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim().toLowerCase(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
+      if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+      if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+      const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+      if (regList.some(u => u.email === em || u.mobile === mb)) {
+        return qxAlert("Account already exists with this Email ID or Mobile Number! Delete existing account first to create a new one.");
+      }
+
+      if (!pendingSignUpOtp) {
+        pendingSignUpOtp = String(Math.floor(100000 + Math.random() * 900000));
+        document.getElementById("upOtpBox").style.display = "block";
+        document.getElementById("upMainBtn").innerText = "Verify OTP & Create Account →";
+        return qxAlert("📩 Your QubixOne Verification OTP is: " + pendingSignUpOtp);
+      }
+
+      if (document.getElementById("upOtpInp").value.trim() !== pendingSignUpOtp) {
+        return qxAlert("Invalid OTP! Please enter the exact 6-digit OTP.");
+      }
+
+      pendingSignUpOtp = null;
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
       localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_logged_in", "1");
       document.getElementById("page2Auth").style.display = "none"; openPage3();
       if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
     }
-    function doForgot() { const em = document.getElementById("fgEmail").value.trim(); if (!em.includes("@")) return alert("Enter valid Email ID!"); if (qxAuth) qxAuth.sendPasswordResetEmail(em).catch(() => {}); alert("Reset link sent to " + em); p2Switch("in"); }
-    function doSocial(p) { document.getElementById("page2Auth").style.display = "none"; openPage3(); if (qxAuth) { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); qxAuth.signInWithPopup(prov).catch(() => {}); } }
+
+    function doForgot() { const em = document.getElementById("fgEmail").value.trim(); if (!em.includes("@")) return qxAlert("Enter valid Email ID!"); if (qxAuth) qxAuth.sendPasswordResetEmail(em).catch(() => {}); qxAlert("Password reset link sent to " + em, () => p2Switch("in")); }
+    function doSocial(p) { localStorage.setItem("qx_logged_in", "1"); document.getElementById("page2Auth").style.display = "none"; openPage3(); if (qxAuth) { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); qxAuth.signInWithPopup(prov).catch(() => {}); } }
   </script>
 
   <script>
@@ -296,7 +466,7 @@
     for (let i = langDB.length + 1; i <= 7164; i++) langDB.push({ c: "en", n: "World Language #" + i + " (ISO-639)", s: "🗣️" });
   </script>
   <script>
-    let curStates = [], curDists = [], selC = allC.find(x => x.name === "India") || allC[0], selS = "Karnataka", selD = "Tumakuru", selL = "en";
+    let curStates = [], curDists = [], selC = null, selS = "", selD = "", selL = "", selLFull = "";
     const geoCache = {};
 
     function toggleBox(k) {
@@ -306,29 +476,51 @@
       l.style.display = open ? "flex" : "none"; i.style.display = open ? "block" : "none"; a.innerText = open ? "⌃" : "⌄";
       if (open) i.focus();
     }
-    function openPage3() { const p3 = document.getElementById("page3Loc"); p3.classList.remove("from-settings"); p3.style.display = "flex"; drawC(allC); drawL(langDB); pickCountry("India"); }
-    function drawC(arr) { document.getElementById("cntCountry").innerText = arr.length; document.getElementById("listCountry").innerHTML = arr.map(c => '<div class="p3-item ' + (c.name === selC.name ? 'active' : '') + '" data-c="' + c.name.replace(/"/g, '&quot;') + '"><span><img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + c.code + '.png" onerror="this.style.display=\'none\'">' + c.name + '</span><span style="font-size:0.7rem;opacity:0.8;">' + c.cap + '</span></div>').join(""); }
+
+    function openPage3() {
+      selC = null; selS = ""; selD = ""; selL = ""; selLFull = ""; curStates = []; curDists = [];
+      document.getElementById("txtCountry").innerText = "Select Country";
+      document.getElementById("txtState").innerText = "Select State / Province";
+      document.getElementById("txtDist").innerText = "Select District / City";
+      document.getElementById("txtLang").innerText = "Select Language";
+      const p3 = document.getElementById("page3Loc");
+      p3.classList.remove("from-settings"); p3.style.display = "flex";
+      drawC(allC); drawS([]); drawD([]); drawL(langDB);
+    }
+
+    function drawC(arr) { document.getElementById("cntCountry").innerText = arr.length; document.getElementById("listCountry").innerHTML = arr.map(c => '<div class="p3-item ' + (selC && c.name === selC.name ? 'active' : '') + '" data-c="' + c.name.replace(/"/g, '&quot;') + '"><span><img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + c.code + '.png" onerror="this.style.display=\'none\'">' + c.name + '</span><span style="font-size:0.7rem;opacity:0.8;">' + c.cap + '</span></div>').join(""); }
     function drawS(arr) { document.getElementById("cntState").innerText = arr.length; document.getElementById("listState").innerHTML = arr.map(s => '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span></div>').join(""); }
     function drawD(arr) { document.getElementById("cntDist").innerText = arr.length; document.getElementById("listDist").innerHTML = arr.map(d => '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span></div>').join(""); }
-    function drawL(arr) { document.getElementById("cntLang").innerText = arr.length; document.getElementById("listLang").innerHTML = arr.slice(0, 500).map(l => '<div class="p3-item ' + (l.c === selL ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>').join(""); }
+    function drawL(arr) { document.getElementById("cntLang").innerText = arr.length; document.getElementById("listLang").innerHTML = arr.slice(0, 500).map(l => '<div class="p3-item ' + (l.n === selLFull ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>').join(""); }
+  </script>
 
+
+  <script>
     async function fetchSplitCountry(iso, cname) {
       const k = iso.toUpperCase(); if (geoCache[k]) return geoCache[k];
       try { const r = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json"); if (r.ok) { const d = await r.json(); if (d.states && d.states.length) { geoCache[k] = d.states; return d.states; } } } catch (e) {}
       try { const r2 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cname }) }); const j2 = await r2.json(); if (j2.data && j2.data.states) { geoCache[k] = j2.data.states.map(s => ({ name: s.name, cities: [] })); return geoCache[k]; } } catch (e) {}
       return null;
     }
+
     async function pickCountry(cname) {
-      selC = allC.find(x => x.name === cname) || allC[0];
+      selC = allC.find(x => x.name === cname); if (!selC) return;
+      selS = ""; selD = ""; curDists = [];
       document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+      document.getElementById("txtState").innerText = "⏳ Loading States...";
+      document.getElementById("txtDist").innerText = "Select District / City";
       document.getElementById("listCountry").style.display = "none"; document.getElementById("inpCountry").style.display = "none"; document.getElementById("arrCountry").innerText = "⌄";
       drawC(allC);
       if (selC.name === "India") curStates = inStates36;
       else { const tr = await fetchSplitCountry(selC.code, selC.name); curStates = tr ? tr.map(s => s.name).sort() : [selC.cap || selC.name + " Central"]; }
-      drawS(curStates); pickState(curStates.includes("Karnataka") ? "Karnataka" : curStates[0]);
+      document.getElementById("txtState").innerText = "Select State / Province";
+      drawS(curStates); drawD([]);
     }
+
     async function pickState(sname) {
-      selS = sname; document.getElementById("txtState").innerText = "🗺️ " + sname;
+      selS = sname; selD = "";
+      document.getElementById("txtState").innerText = "🗺️ " + sname;
+      document.getElementById("txtDist").innerText = "⏳ Loading Districts...";
       document.getElementById("listState").style.display = "none"; document.getElementById("inpState").style.display = "none"; document.getElementById("arrState").innerText = "⌄";
       drawS(curStates);
       if (selC.name === "India" && inDistMap[sname]) curDists = inDistMap[sname];
@@ -337,8 +529,10 @@
         if (stO && stO.cities && stO.cities.length) curDists = stO.cities.map(c => c.name).sort();
         else { try { const r = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name, state: sname }) }); const j = await r.json(); curDists = (j.data && j.data.length) ? j.data.sort() : [sname + " Central"]; } catch (e) { curDists = [sname + " Central"]; } }
       }
-      drawD(curDists); pickDist(curDists.includes("Tumakuru") ? "Tumakuru" : curDists[0]);
+      document.getElementById("txtDist").innerText = "Select District / City";
+      drawD(curDists);
     }
+
     function pickDist(dname) { selD = dname; document.getElementById("txtDist").innerText = "📍 " + dname; document.getElementById("listDist").style.display = "none"; document.getElementById("inpDist").style.display = "none"; document.getElementById("arrDist").innerText = "⌄"; drawD(curDists); }
 
     document.addEventListener("click", function(e) {
@@ -347,11 +541,13 @@
       else if (it.hasAttribute("data-s")) pickState(it.getAttribute("data-s"));
       else if (it.hasAttribute("data-d")) pickDist(it.getAttribute("data-d"));
       else if (it.hasAttribute("data-lc")) {
-        selL = it.getAttribute("data-lc"); document.getElementById("txtLang").innerText = it.getAttribute("data-ls") + " " + it.getAttribute("data-ln");
+        selL = it.getAttribute("data-lc"); selLFull = it.getAttribute("data-ln");
+        document.getElementById("txtLang").innerText = it.getAttribute("data-ls") + " " + selLFull;
         document.getElementById("listLang").style.display = "none"; document.getElementById("inpLang").style.display = "none"; document.getElementById("arrLang").innerText = "⌄";
         drawL(langDB); const combo = document.querySelector(".goog-te-combo"); if (combo) { combo.value = selL; combo.dispatchEvent(new Event("change")); }
       }
     });
+
     function searchGeo(t, q) {
       const s = q.trim().toLowerCase();
       if (t === "country") drawC(allC.filter(x => x.name.toLowerCase().includes(s)));
@@ -359,15 +555,25 @@
       if (t === "dist") drawD(curDists.filter(x => x.toLowerCase().includes(s)));
       if (t === "lang") drawL(langDB.filter(x => x.n.toLowerCase().includes(s)));
     }
+
     function exitP3BackToSettings() { const p3 = document.getElementById("page3Loc"); p3.classList.remove("from-settings"); p3.style.display = "none"; window.returnToAccSettings = false; openAccSettings(); }
     function exitP3ToHome() { const p3 = document.getElementById("page3Loc"); p3.classList.remove("from-settings"); p3.style.display = "none"; window.returnToAccSettings = false; window.qxNavStack = []; document.getElementById("page4Home").style.display = "flex"; render3DDeck(); }
+
     function savePage3() {
-      localStorage.setItem("qubix_country", selC.name); localStorage.setItem("qubix_state", selS); localStorage.setItem("qubix_district", selD); localStorage.setItem("qubix_lang", selL);
-      const p3 = document.getElementById("page3Loc"); const wasSet = p3.classList.contains("from-settings"); p3.classList.remove("from-settings"); p3.style.display = "none";
-      if (wasSet || window.returnToAccSettings) { window.returnToAccSettings = false; openAccSettings(); }
-      else { document.getElementById("page4Home").style.display = "flex"; render3DDeck(); }
+      if (!selC || !selS || !selD || !selLFull) return qxAlert("Please select Country, State, District and Language first!");
+      const p3 = document.getElementById("page3Loc"), wasSet = p3.classList.contains("from-settings");
+      if (wasSet || window.returnToAccSettings) {
+        window.stagedAccLoc = { country: selC.name, state: selS, district: selD, lang: selL, langFull: selLFull };
+        p3.classList.remove("from-settings"); p3.style.display = "none"; window.returnToAccSettings = false;
+        openAccSettings();
+      } else {
+        localStorage.setItem("qubix_country", selC.name); localStorage.setItem("qubix_state", selS); localStorage.setItem("qubix_district", selD); localStorage.setItem("qubix_lang", selL); localStorage.setItem("qubix_lang_full", selLFull);
+        p3.style.display = "none"; document.getElementById("page4Home").style.display = "flex"; syncHomeSosVisibility(); render3DDeck();
+      }
     }
   </script>
+
+
   <script>
     const qubix9Apps = [
       { id: 1, name: "Zynfo", img: "Zynfo.png", bg: "linear-gradient(145deg, #0d254c, #1d4ed8)" },
@@ -381,23 +587,34 @@
       { id: 9, name: "RouteRadar", img: "RouteRadar.png", bg: "linear-gradient(145deg, #1e293b, #334155)" }
     ];
     let activeIdx = 0; window.pendingStars = {}; window.qxNavStack = [];
-    window.qxAutoNotifs = JSON.parse(localStorage.getItem("qx_auto_notifs") || '["🎉 Welcome to QubixOne! All 9 sub-apps are ready."]');
+    window.qxAutoNotifs = JSON.parse(localStorage.getItem("qx_auto_notifs") || '["🎉 Welcome to QubixOne!"]');
     function pushAutoNotif(msg) { window.qxAutoNotifs.unshift("🔔 " + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + " — " + msg); localStorage.setItem("qx_auto_notifs", JSON.stringify(window.qxAutoNotifs.slice(0, 30))); }
+
+    function fmtShortNum(n) {
+      n = parseInt(n || 0, 10);
+      if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "M";
+      if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "K";
+      return String(n);
+    }
 
     function recordCountryFeedback(appName, type, val) {
       const c = localStorage.getItem("qubix_country") || "India", db = JSON.parse(localStorage.getItem("qx_fb_matrix") || "{}");
-      if (!db[c]) db[c] = {}; if (!db[c][appName]) db[c][appName] = { stars: "4.9★", likes: 0, follows: 0, shares: 0 };
-      if (type === "rate") db[c][appName].stars = val + "★"; if (type === "like") db[c][appName].likes += 1;
-      if (type === "follow") db[c][appName].follows += 1; if (type === "share") db[c][appName].shares += 1;
+      if (!db[c]) db[c] = {}; if (!db[c][appName]) db[c][appName] = { starSum: 0, starCnt: 0, likes: 0, follows: 0, shares: 0 };
+      if (type === "rate") { db[c][appName].starSum += val; db[c][appName].starCnt += 1; }
+      if (type === "like") db[c][appName].likes = Math.max(0, db[c][appName].likes + val);
+      if (type === "follow") db[c][appName].follows = Math.max(0, db[c][appName].follows + val);
+      if (type === "share") db[c][appName].shares += 1;
       localStorage.setItem("qx_fb_matrix", JSON.stringify(db));
     }
 
     function selectStarLevel(appName, st) { window.pendingStars[appName] = st; render3DDeck(); }
     function submitSelectedRate(appName) {
-      const chosen = window.pendingStars[appName]; if (!chosen) return alert("Please touch 1 to 5 stars first!");
-      const next = ((parseFloat(localStorage.getItem("qx_rate_" + appName) || "4.9") * 10 + chosen) / 11).toFixed(1);
-      localStorage.setItem("qx_rate_" + appName, next); recordCountryFeedback(appName, "rate", chosen); delete window.pendingStars[appName];
-      pushAutoNotif("Rated " + appName + " " + chosen + "⭐"); alert("✅ Rating Sent!"); render3DDeck();
+      const chosen = window.pendingStars[appName]; if (!chosen) return qxAlert("Please touch 1 to 5 stars first!");
+      const sum = parseFloat(localStorage.getItem("qx_rsum_" + appName) || "0") + chosen;
+      const cnt = parseInt(localStorage.getItem("qx_rcnt_" + appName) || "0", 10) + 1;
+      localStorage.setItem("qx_rsum_" + appName, sum); localStorage.setItem("qx_rcnt_" + appName, cnt);
+      recordCountryFeedback(appName, "rate", chosen); delete window.pendingStars[appName];
+      pushAutoNotif("Rated " + appName + " " + chosen + "⭐"); qxAlert("✅ Rating (" + chosen + " Stars) Sent!"); render3DDeck();
     }
 
     function render3DDeck() {
@@ -408,54 +625,166 @@
       document.getElementById("btnNextApp").disabled = (activeIdx === qubix9Apps.length - 1);
 
       stage.innerHTML = qubix9Apps.map((app, i) => {
-        const diff = i - activeIdx; if (Math.abs(diff) > 2) return "";
-        const tx = diff * 68, scale = 1 - Math.abs(diff) * 0.18, zIdx = 10 - Math.abs(diff), op = diff === 0 ? 1 : (1 - Math.abs(diff) * 0.35);
-        const rate = localStorage.getItem("qx_rate_" + app.name) || "4.9", litCnt = window.pendingStars[app.name] || 0;
-        const liked = localStorage.getItem("qx_like_" + app.name) === "1", likeCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "2450", 10);
-        const fol = localStorage.getItem("qx_fol_" + app.name) === "1", folCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "5820", 10);
+        const diff = i - activeIdx; if (Math.abs(diff) > 1) return "";
+        const tx = diff * 110, scale = diff === 0 ? 1 : 0.72, zIdx = diff === 0 ? 10 : 2, op = diff === 0 ? 1 : 0.25;
+        const rSum = parseFloat(localStorage.getItem("qx_rsum_" + app.name) || "0"), rCnt = parseInt(localStorage.getItem("qx_rcnt_" + app.name) || "0", 10);
+        const avgRate = rCnt > 0 ? (rSum / rCnt).toFixed(1) : "0.0";
+        const litCnt = window.pendingStars[app.name] || 0;
+        const liked = localStorage.getItem("qx_like_" + app.name) === "1", likeCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "0", 10);
+        const fol = localStorage.getItem("qx_fol_" + app.name) === "1", folCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "0", 10);
+        const cmtList = JSON.parse(localStorage.getItem("qx_cmts_" + app.name) || "[]");
         const starsHtml = [1,2,3,4,5].map(st => '<span class="' + (st <= litCnt ? 'lit' : '') + '" onclick="selectStarLevel(\'' + app.name + '\',' + st + ')">★</span>').join("");
 
-        return '<div class="sub-deck-card" style="transform:translateX(' + tx + 'px) scale(' + scale + ');z-index:' + zIdx + ';opacity:' + op + ';" onclick="handleCardTap(' + i + ')">' +
+        return '<div class="sub-deck-card" style="transform:translateX(' + tx + 'px) scale(' + scale + ');z-index:' + zIdx + ';opacity:' + op + ';pointer-events:' + (diff === 0 ? 'auto' : 'none') + ';" onclick="handleCardTap(' + i + ')">' +
           '<img src="' + app.img + '" class="sub-logo-uniform" alt="' + app.name + '">' +
           '<div class="sub-right-panel notranslate" translate="no" onclick="event.stopPropagation()">' +
             '<button type="button" class="mini-fb-link" onclick="openMenuFeature(\'FeedBack\')">💬 Feed Back</button>' +
-            '<div style="text-align:center;"><div class="s2h-interactive">' + starsHtml + '</div><div style="font-size:0.7rem;color:#fde047;font-weight:900;margin-top:2px;">' + (litCnt ? litCnt + ' ★' : rate + ' / 5') + '</div><button type="button" class="left-rate-btn" onclick="submitSelectedRate(\'' + app.name + '\')">Rate</button></div>' +
-            '<div class="left-pill ' + (liked ? 'liked-on' : '') + '" onclick="toggleSubLike(\'' + app.name + '\');recordCountryFeedback(\'' + app.name + '\',\'like\',1);"><span>' + (liked ? '❤️ Liked' : '🤍 Like') + '</span><span>' + likeCnt + '</span></div>' +
-            '<div class="left-pill ' + (fol ? 'fol-on' : '') + '" onclick="toggleSubFollow(\'' + app.name + '\');recordCountryFeedback(\'' + app.name + '\',\'follow\',1);"><span>👤 ' + (fol ? 'Following' : 'Follow') + '</span><span style="font-size:0.65rem;">' + folCnt + '</span></div>' +
+            '<div style="text-align:center;"><div class="s2h-interactive">' + starsHtml + '</div><div style="font-size:0.68rem;color:#fde047;font-weight:900;margin-top:2px;">' + (litCnt ? litCnt + ' ★' : avgRate + ' (' + fmtShortNum(rCnt) + ')') + '</div><button type="button" class="left-rate-btn" onclick="submitSelectedRate(\'' + app.name + '\')">Rate</button></div>' +
+            '<div class="left-pill ' + (liked ? 'liked-on' : '') + '" onclick="toggleSubLike(\'' + app.name + '\')"><span>' + (liked ? '❤️ Liked' : '🤍 Like') + '</span><span>' + fmtShortNum(likeCnt) + '</span></div>' +
+            '<div class="left-pill ' + (fol ? 'fol-on' : '') + '" onclick="toggleSubFollow(\'' + app.name + '\')"><span>👤 ' + (fol ? 'Following' : 'Follow') + '</span><span>' + fmtShortNum(folCnt) + '</span></div>' +
+            '<div class="left-pill" onclick="openAppCommentsPage(\'' + app.name + '\',\'' + app.bg + '\')"><span>💬 Comment</span><span>' + fmtShortNum(cmtList.length) + '</span></div>' +
           '</div>' +
         '</div>';
       }).join("");
     }
+  </script>
 
-    function toggleSubLike(n) { const k = localStorage.getItem("qx_like_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_likecnt_" + n) || "2450", 10); localStorage.setItem("qx_like_" + n, k ? "0" : "1"); localStorage.setItem("qx_likecnt_" + n, k ? c - 1 : c + 1); pushAutoNotif((k ? "Unliked " : "Liked ") + n); render3DDeck(); }
-    function toggleSubFollow(n) { const k = localStorage.getItem("qx_fol_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_folcnt_" + n) || "5820", 10); localStorage.setItem("qx_fol_" + n, k ? "0" : "1"); localStorage.setItem("qx_folcnt_" + n, k ? c - 1 : c + 1); pushAutoNotif((k ? "Unfollowed " : "Following ") + n); render3DDeck(); }
+
+  <script>
+    window.replyTargetIdx = null;
+    function openAppCommentsPage(appName, bgStyle) {
+      window.qxNavStack.push(() => openAppCommentsPage(appName, bgStyle));
+      openInnerPlainPage(appName + " • Comments", bgStyle, false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      const list = JSON.parse(localStorage.getItem("qx_cmts_" + appName) || "[]");
+
+      b.innerHTML = '<div style="display:flex;flex-direction:column;width:100%;height:100%;padding:12px;gap:10px;">' +
+        '<div id="cmtScrollArea" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">' +
+          (list.length ? list.map((c, idx) =>
+            '<div style="background:rgba(255,255,255,0.12);padding:12px;border-radius:16px;font-size:0.88rem;text-align:left;">' +
+              '<div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#38bdf8;font-weight:900;margin-bottom:4px;"><span>👤 ' + c.user + ' • 🌍 ' + c.country + '</span><span>' + c.time + '</span></div>' +
+              '<div id="cmtTxt_' + idx + '" style="color:#fff;line-height:1.45;font-weight:600;">' + c.text + '</div>' +
+              (c.replies && c.replies.length ? '<div style="margin-top:8px;padding-left:10px;border-left:2px solid #fde047;display:flex;flex-direction:column;gap:4px;">' + c.replies.map(r => '<div style="font-size:0.78rem;color:#fde047;">↳ <b>' + r.user + ':</b> ' + r.text + '</div>').join("") + '</div>' : '') +
+              '<div style="display:flex;gap:12px;margin-top:8px;font-size:0.75rem;">' +
+                '<span onclick="likeAppComment(\'' + appName + '\',\'' + bgStyle + '\',' + idx + ')" style="cursor:pointer;color:#fda4af;font-weight:800;">❤️ ' + (c.likes || 0) + '</span>' +
+                '<span onclick="setReplyTarget(' + idx + ',\'' + c.user.replace(/'/g, "") + '\')" style="cursor:pointer;color:#38bdf8;font-weight:800;">↩️ Reply</span>' +
+                '<span onclick="translateCommentToEn(' + idx + ')" style="cursor:pointer;color:#fde047;font-weight:800;">🌐 Translate to English</span>' +
+              '</div>' +
+            '</div>'
+          ).join("") : '<div style="margin:auto;color:rgba(255,255,255,0.7);font-weight:800;">No comments yet. Start the conversation!</div>') +
+        '</div>' +
+        '<div id="replyBanner" style="display:none;background:rgba(56,189,248,0.2);padding:5px 10px;border-radius:8px;font-size:0.75rem;color:#fde047;justify-content:space-between;"></div>' +
+        '<div style="display:flex;gap:8px;background:rgba(0,0,0,0.38);padding:8px;border-radius:18px;align-items:center;">' +
+          '<button type="button" onclick="startCommentVoice()" style="background:#0284c7;color:#fff;border:none;border-radius:50%;width:38px;height:38px;font-size:1rem;cursor:pointer;" title="Voice Typing">🎤</button>' +
+          '<input type="text" id="cmtInputBox" style="flex:1;background:transparent;border:none;color:#fff;font-size:0.92rem;outline:none;" placeholder="Write or speak a comment..." onkeydown="if(event.key===\'Enter\')postAppComment(\'' + appName + '\',\'' + bgStyle + '\')">' +
+          '<button type="button" onclick="postAppComment(\'' + appName + '\',\'' + bgStyle + '\')" style="background:#f59e0b;color:#050b18;border:none;border-radius:12px;padding:8px 14px;font-weight:900;cursor:pointer;">➤</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function setReplyTarget(idx, uname) {
+      window.replyTargetIdx = idx;
+      const rb = document.getElementById("replyBanner");
+      rb.style.display = "flex";
+      rb.innerHTML = '<span>Replying to <b>' + uname + '</b></span><span onclick="window.replyTargetIdx=null;document.getElementById(\'replyBanner\').style.display=\'none\'" style="cursor:pointer;">✖</span>';
+      document.getElementById("cmtInputBox").focus();
+    }
+
+    function postAppComment(appName, bgStyle) {
+      const inp = document.getElementById("cmtInputBox"), txt = inp ? inp.value.trim() : "";
+      if (!txt) return;
+      const list = JSON.parse(localStorage.getItem("qx_cmts_" + appName) || "[]");
+      const uName = localStorage.getItem("qubix_user_name") || "QubixOne User", country = localStorage.getItem("qubix_country") || "India";
+      if (window.replyTargetIdx !== null && list[window.replyTargetIdx]) {
+        if (!list[window.replyTargetIdx].replies) list[window.replyTargetIdx].replies = [];
+        list[window.replyTargetIdx].replies.push({ user: uName, text: txt });
+        window.replyTargetIdx = null;
+      } else {
+        list.push({ user: uName, country: country, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), text: txt, likes: 0, replies: [] });
+      }
+      localStorage.setItem("qx_cmts_" + appName, JSON.stringify(list));
+      window.qxNavStack.pop(); openAppCommentsPage(appName, bgStyle); render3DDeck();
+    }
+
+    function likeAppComment(appName, bgStyle, idx) {
+      const list = JSON.parse(localStorage.getItem("qx_cmts_" + appName) || "[]");
+      if (list[idx]) { list[idx].likes = (list[idx].likes || 0) + 1; localStorage.setItem("qx_cmts_" + appName, JSON.stringify(list)); window.qxNavStack.pop(); openAppCommentsPage(appName, bgStyle); }
+    }
+
+    async function translateCommentToEn(idx) {
+      const el = document.getElementById("cmtTxt_" + idx); if (!el) return;
+      const orig = el.innerText; el.innerText = "⏳ Translating to English...";
+      try {
+        const u = "https://" + "translate." + "googleapis" + ".com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=" + encodeURIComponent(orig);
+        const r = await fetch(u), j = await r.json();
+        el.innerText = j[0].map(x => x[0]).join("") + " (Translated)";
+      } catch (e) { el.innerText = orig; }
+    }
+
+    function startCommentVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return qxAlert("Voice typing is not supported on this browser.");
+      const rec = new SR(); rec.lang = localStorage.getItem("qubix_lang") || "en-US";
+      rec.onresult = e => { const inp = document.getElementById("cmtInputBox"); if (inp) inp.value = e.results[0][0].transcript; };
+      rec.start();
+    }
+  </script>
+
+
+  <script>
+    function toggleSubLike(n) { const k = localStorage.getItem("qx_like_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_likecnt_" + n) || "0", 10); const nxt = k ? Math.max(0, c - 1) : c + 1; localStorage.setItem("qx_like_" + n, k ? "0" : "1"); localStorage.setItem("qx_likecnt_" + n, nxt); recordCountryFeedback(n, "like", k ? -1 : 1); pushAutoNotif((k ? "Unliked " : "Liked ") + n); render3DDeck(); }
+    function toggleSubFollow(n) { const k = localStorage.getItem("qx_fol_" + n) === "1"; let c = parseInt(localStorage.getItem("qx_folcnt_" + n) || "0", 10); const nxt = k ? Math.max(0, c - 1) : c + 1; localStorage.setItem("qx_fol_" + n, k ? "0" : "1"); localStorage.setItem("qx_folcnt_" + n, nxt); recordCountryFeedback(n, "follow", k ? -1 : 1); pushAutoNotif((k ? "Unfollowed " : "Following ") + n); render3DDeck(); }
     function stepSubApp(d) { const nx = activeIdx + d; if (nx >= 0 && nx < qubix9Apps.length) { activeIdx = nx; render3DDeck(); } }
-    function handleCardTap(i) { if (i !== activeIdx) { activeIdx = i; render3DDeck(); } else { window.qxNavStack.push(() => openInnerPlainPage(qubix9Apps[i].name, qubix9Apps[i].bg)); openInnerPlainPage(qubix9Apps[i].name, qubix9Apps[i].bg); } }
+
+    function openSubAppHome(appObj) {
+      window.currentSubApp = appObj;
+      window.qxNavStack.push(() => openSubAppHome(appObj));
+      openInnerPlainPage(appObj.name, appObj.bg, true);
+    }
+
+    function handleCardTap(i) {
+      if (i !== activeIdx) { activeIdx = i; render3DDeck(); }
+      else openSubAppHome(qubix9Apps[i]);
+    }
 
     let tX = 0; const sw = document.getElementById("p4SwipeStage");
     sw.addEventListener("touchstart", e => { tX = e.changedTouches[0].screenX; }, { passive: true });
     sw.addEventListener("touchend", e => { const dx = e.changedTouches[0].screenX - tX; if (dx < -45) stepSubApp(1); else if (dx > 45) stepSubApp(-1); }, { passive: true });
 
-    function openInnerPlainPage(title, bg) { const p = document.getElementById("subAppFullPage"); p.style.background = bg; document.getElementById("subPageHeaderTitle").innerText = title; const b = document.getElementById("subPageBody"); b.style.alignItems = "center"; b.style.justifyContent = "center"; b.innerText = "Empty"; p.style.display = "flex"; }
-    function closeSubAppPage() {
-      if (window.qxNavStack.length > 1) { window.qxNavStack.pop(); const fn = window.qxNavStack.pop(); if (typeof fn === "function") fn(); }
-      else { window.qxNavStack = []; document.getElementById("subAppFullPage").style.display = "none"; document.getElementById("page4Home").style.display = "flex"; }
+    function openInnerPlainPage(title, bg, isSubApp) {
+      const p = document.getElementById("subAppFullPage"), hdrTitle = document.getElementById("subPageHeaderTitle"), dots = document.getElementById("subDotsMenuBtn"), backBtn = document.getElementById("subBackArrowBtn");
+      p.style.background = bg;
+      backBtn.style.background = bg; backBtn.style.border = "1.5px solid rgba(255,255,255,0.45)";
+      if (isSubApp) {
+        hdrTitle.innerHTML = '<button type="button" class="glow-app-btn notranslate" translate="no" onclick="openSubAppHome(window.currentSubApp)">' + title + '</button>';
+        dots.style.display = "block";
+      } else {
+        hdrTitle.innerText = title;
+        dots.style.display = "none";
+      }
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "center"; b.style.justifyContent = "center"; b.innerText = "Empty";
+      p.style.display = "flex";
     }
-    function goHomePage() { window.qxNavStack = []; document.getElementById("subAppFullPage").style.display = "none"; toggleDrawer(false); activeIdx = 0; render3DDeck(); }
-    function openAutoNotifications() { window.qxNavStack.push(openAutoNotifications); openInnerPlainPage("Notifications", "#0f2942"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch"; b.innerHTML = '<div class="pg-scroll">' + window.qxAutoNotifs.map(n => '<div class="ro-row">' + n + '</div>').join("") + '</div>'; }
 
-    function triggerGlobalSOS() {
-      const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
-      if (!nums.length) { alert("Add emergency numbers in Menu → 2. Tracker first!"); openMenuFeature("Tracker"); return; }
-      const go = (lat, lon) => {
-        const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : (localStorage.getItem("qubix_district") || "India");
-        const msg = "🚨 EMERGENCY ALERT from " + (localStorage.getItem("qubix_user_name") || "QubixOne User") + "! Location: " + mapL;
-        window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg);
-        setTimeout(() => window.open("https://" + "wa." + "me/" + nums[0].replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank"), 800);
-      };
-      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude), () => go(null, null), { timeout: 3000 });
-      else go(null, null);
+    function openSubAppInnerMenu() {
+      const app = window.currentSubApp; if (!app) return;
+      qxAlert(app.name + " Menu: Explore features inside " + app.name + " or tap the glowing " + app.name + " button to return to its Home.");
     }
+
+    function closeSubAppPage() {
+      if (window.qxNavStack.length > 1) {
+        window.qxNavStack.pop();
+        const prevFn = window.qxNavStack.pop();
+        if (typeof prevFn === "function") prevFn();
+      } else {
+        window.qxNavStack = [];
+        document.getElementById("subAppFullPage").style.display = "none";
+        document.getElementById("page4Home").style.display = "flex";
+      }
+    }
+
+    function goHomePage() { window.qxNavStack = []; document.getElementById("subAppFullPage").style.display = "none"; toggleDrawer(false); activeIdx = 0; render3DDeck(); }
+    function openAutoNotifications() { window.qxNavStack.push(openAutoNotifications); openInnerPlainPage("Notifications", "#0f2942", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch"; b.innerHTML = '<div class="pg-scroll">' + window.qxAutoNotifs.map(n => '<div class="ro-row">' + n + '</div>').join("") + '</div>'; }
   </script>
   <script>
     let cropRawImg = null; window.cropAngle = 0;
@@ -480,21 +809,63 @@
       ctx.drawImage(cropRawImg, -w / 2, -h / 2, w, h); ctx.restore();
     }
     function saveCroppedDP() {
-      const cvs = document.getElementById("dpCropCanvas"); if (!cvs) return;
-      const dataUrl = cvs.toDataURL("image/png");
-      localStorage.setItem("qubix_user_pic", dataUrl);
-      document.getElementById("dpCropModal").style.display = "none";
-      const pf = document.getElementById("pfImg"); if (pf) pf.src = dataUrl;
-      alert("✅ Profile Photo Cropped & Saved!");
+      qxConfirm("Save this edited profile photo?", () => {
+        const cvs = document.getElementById("dpCropCanvas"); if (!cvs) return;
+        const dataUrl = cvs.toDataURL("image/png");
+        localStorage.setItem("qubix_user_pic", dataUrl);
+        document.getElementById("dpCropModal").style.display = "none";
+        const pf = document.getElementById("pfImg"); if (pf) pf.src = dataUrl;
+        qxAlert("✅ Profile Photo Saved Successfully!");
+      });
     }
 
+    function syncHomeSosVisibility() {
+      const onHome = localStorage.getItem("qx_sos_on_home") === "yes";
+      const hb = document.getElementById("homeSosBtn");
+      if (hb) hb.style.display = onHome ? "inline-block" : "none";
+    }
+
+    function triggerGlobalSOS() {
+      const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+      if (!nums.length) { qxAlert("Please add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker")); return; }
+      const go = (lat, lon) => {
+        const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : (localStorage.getItem("qubix_district") || "India");
+        const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+        const msg = "🚨 EMERGENCY ALERT from " + sender + "! Need urgent help. Live Location: " + mapL;
+        if (qxDb) {
+          nums.forEach(num => {
+            qxDb.collection("emergency_alerts").add({ to: num.replace(/\D/g, ""), from: sender, msg: msg, ts: Date.now(), status: "active" }).catch(() => {});
+          });
+        }
+        startEmergencySiren(msg);
+        window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg);
+        setTimeout(() => window.open("https://" + "wa." + "me/" + nums[0].replace(/\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank"), 800);
+      };
+      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude), () => go(null, null), { timeout: 3000 });
+      else go(null, null);
+    }
+
+    if (qxDb) {
+      setInterval(() => {
+        const myMob = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "");
+        if (!myMob) return;
+        qxDb.collection("emergency_alerts").where("to", "==", myMob).where("status", "==", "active").limit(1).get().then(snap => {
+          snap.forEach(doc => {
+            startEmergencySiren(doc.data().msg);
+            doc.ref.update({ status: "acknowledged" }).catch(() => {});
+          });
+        }).catch(() => {});
+      }, 6000);
+    }
+  </script>
+  <script>
     function toggleDrawer(show) {
       const bg = document.getElementById("p4DrawerBg"), drw = document.getElementById("p4Drawer");
       if (show && drw) {
         const uName = localStorage.getItem("qubix_user_name") || "QubixOne User", uPic = localStorage.getItem("qubix_user_pic") || "logo.png";
         drw.innerHTML =
-          '<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.14);margin-bottom:6px;">' +
-            '<div style="display:flex;align-items:center;gap:12px;"><img src="' + uPic + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #38bdf8;"><div style="font-weight:900;color:#fff;font-size:1.05rem;">' + uName + '</div></div>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid rgba(56,189,248,0.35);margin-bottom:6px;">' +
+            '<div style="display:flex;align-items:center;gap:12px;"><img src="' + uPic + '" style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fde047;"><div style="font-weight:900;color:#fff;font-size:1.05rem;">' + uName + '</div></div>' +
             '<button type="button" class="p4-icon-btn notranslate" translate="no" onclick="toggleDrawer(false)">✖</button>' +
           '</div>' +
           '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'Profile\')">1. 👤 Profile</button>' +
@@ -504,123 +875,233 @@
           '<button class="drw-item" onclick="toggleDrawer(false);openSettingsMain()">5. ⚙️ Settings</button>' +
           '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'FeedBack\')">6. 💬 Feed Back</button>' +
           '<button class="drw-item" onclick="toggleDrawer(false);openMenuFeature(\'About\')">7. ℹ️ About</button>' +
-          '<button class="drw-item" style="color:#f87171;margin-top:auto;" onclick="localStorage.removeItem(\'qubix_uid\');location.reload()">8. 🚪 Log Out</button>';
+          '<button class="drw-item" style="color:#fda4af;background:rgba(239,68,68,0.22);margin-top:auto;" onclick="qxConfirm(\'Log out from QubixOne?\',()=>{localStorage.removeItem(\'qx_logged_in\');location.reload();})">8. 🚪 Log Out</button>';
       }
       if (bg) bg.style.display = show ? "block" : "none";
     }
 
     function shareQubixApp() {
-      const cnt = parseInt(localStorage.getItem("qx_total_shares") || "1280", 10) + 1;
+      const cnt = parseInt(localStorage.getItem("qx_total_shares") || "0", 10) + 1;
       localStorage.setItem("qx_total_shares", cnt); recordCountryFeedback(qubix9Apps[activeIdx]?.name || "Zynfo", "share", 1);
-      const u = location.href, t = "Use QubixOne — 9 Smart Apps in One!";
+      const u = location.href, t = "QubixOne Official App — 9 Smart Worlds in One!";
       if (navigator.share) { navigator.share({ title: "QubixOne", text: t, url: u }).catch(() => {}); return; }
-      window.qxNavStack.push(shareQubixApp); openInnerPlainPage("3. Share QubixOne", "#0f2942");
+      window.qxNavStack.push(shareQubixApp); openInnerPlainPage("3. Share QubixOne", "#0f2942", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
       b.innerHTML = '<div class="pg-scroll">' +
+        '<div style="text-align:center;padding:8px;"><img src="logo.png" style="width:64px;height:64px;border-radius:16px;"><div style="font-weight:900;color:#38bdf8;margin-top:4px;">QubixOne Official</div></div>' +
         '<button class="set-tile" onclick="window.open(\'https://\'+\'wa.\'+\'me/?text=\'+encodeURIComponent(\'' + t + ' ' + u + '\'))">💬 Share via WhatsApp <span>➤</span></button>' +
-        '<button class="set-tile" onclick="location.href=\'sms:?body=\'+encodeURIComponent(\'' + t + ' ' + u + '\')">📩 Share via SMS <span>➤</span></button>' +
-        '<button class="set-tile" onclick="navigator.clipboard?.writeText(\'' + u + '\');alert(\'Link Copied!\')">📋 Copy App Link <span>✔</span></button></div>';
+        '<button class="set-tile" onclick="window.open(\'https://\'+\'t.\'+\'me/share/url?url=\'+encodeURIComponent(\'' + u + '\')+\'&text=\'+encodeURIComponent(\'' + t + '\'))">✈️ Share via Telegram <span>➤</span></button>' +
+        '<button class="set-tile" onclick="location.href=\'sms:?body=\'+encodeURIComponent(\'' + t + ' ' + u + '\')">📩 Share via SMS / Messages <span>➤</span></button>' +
+        '<button class="set-tile" onclick="location.href=\'mailto:?subject=QubixOne Official&body=\'+encodeURIComponent(\'' + t + ' ' + u + '\')">📧 Share via Email <span>➤</span></button>' +
+        '<button class="set-tile" onclick="navigator.clipboard?.writeText(\'' + u + '\');qxAlert(\'Official App Link Copied!\')">📋 Copy Official Link <span>✔</span></button></div>';
     }
   </script>
   <script>
     function openMenuFeature(m) {
       window.qxNavStack.push(() => openMenuFeature(m));
       if (m === "Profile") {
-        openInnerPlainPage("1. Profile", "#102a43"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        openInnerPlainPage("1. Profile", "#102a43", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
         b.innerHTML = '<div class="pg-scroll"><div style="text-align:center;"><div style="position:relative;display:inline-block;"><img id="pfImg" src="' + (localStorage.getItem("qubix_user_pic") || "logo.png") + '" style="width:94px;height:94px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8;"><label style="position:absolute;bottom:0;right:0;background:#f59e0b;color:#050b18;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;">✏️<input type="file" accept="image/*" style="display:none;" onchange="startDPCropper(this)"></label></div><div style="font-size:1.15rem;font-weight:900;margin-top:6px;">' + (localStorage.getItem("qubix_user_name") || "QubixOne User") + '</div></div>' +
-          '<div class="ro-row"><span>Country</span><b>' + (localStorage.getItem("qubix_country") || "India") + '</b></div>' +
-          '<div class="ro-row"><span>State</span><b>' + (localStorage.getItem("qubix_state") || "Karnataka") + '</b></div>' +
-          '<div class="ro-row"><span>District</span><b>' + (localStorage.getItem("qubix_district") || "Tumakuru") + '</b></div>' +
-          '<div class="ro-row"><span>Language</span><b>' + (localStorage.getItem("qubix_lang") || "en") + '</b></div>' +
+          '<div class="ro-row"><span>Country</span><b>' + (localStorage.getItem("qubix_country") || "Not Selected") + '</b></div>' +
+          '<div class="ro-row"><span>State</span><b>' + (localStorage.getItem("qubix_state") || "Not Selected") + '</b></div>' +
+          '<div class="ro-row"><span>District</span><b>' + (localStorage.getItem("qubix_district") || "Not Selected") + '</b></div>' +
+          '<div class="ro-row"><span>Language</span><b>' + (localStorage.getItem("qubix_lang_full") || "English (Global)") + '</b></div>' +
           '<div class="ro-row"><span>Mobile</span><b>' + (localStorage.getItem("qubix_mobile") || "Not Set") + '</b></div>' +
-          '<div class="ro-row"><span>Email</span><b>' + (localStorage.getItem("qubix_email") || "Not Set") + '</b></div></div>';
+          '<div class="ro-row"><span style="white-space:nowrap;">Email ID</span><b style="word-break:break-all;text-align:right;">' + (localStorage.getItem("qubix_email") || "Not Set") + '</b></div></div>';
       } else if (m === "Tracker") {
-        openInnerPlainPage("2. Tracker (Max 5)", "#0f2942"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        openInnerPlainPage("2. Tracker (Max 5)", "#0f2942", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
         const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
-        b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Numbers: ' + nums.length + ' / 5</div>' +
-          (nums.length < 5 ? '<div style="display:flex;gap:8px;"><input id="trkI" class="set-inp" type="tel" placeholder="Mobile Number"><button onclick="const v=document.getElementById(\'trkI\').value.trim();if(v){nums.push(v);localStorage.setItem(\'qx_tracker_nums\',JSON.stringify(nums));window.qxNavStack.pop();openMenuFeature(\'Tracker\');}" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:900;">+ Add</button></div>' : '') +
+        const onHome = localStorage.getItem("qx_sos_on_home") === "yes";
+        b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Added Numbers: ' + nums.length + ' / 5</div>' +
+          (nums.length < 5 ? '<div style="display:flex;gap:8px;"><input id="trkI" class="set-inp" type="tel" placeholder="Enter Mobile Number"><button onclick="const v=document.getElementById(\'trkI\').value.trim();if(v){nums.push(v);localStorage.setItem(\'qx_tracker_nums\',JSON.stringify(nums));window.qxNavStack.pop();openMenuFeature(\'Tracker\');}" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:900;">+ Add</button></div>' : '') +
           nums.map((n, i) => '<div class="ro-row"><span>📞 ' + n + '</span><button onclick="nums.splice(' + i + ',1);localStorage.setItem(\'qx_tracker_nums\',JSON.stringify(nums));window.qxNavStack.pop();openMenuFeature(\'Tracker\');" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:2px 9px;">✖</button></div>').join("") +
-          '<button onclick="triggerGlobalSOS()" style="background:#ef4444;color:#fff;border:none;border-radius:14px;padding:14px;font-weight:900;">🚨 Send Location & Alert to All</button></div>';
+          '<div class="ro-row"><span>Add to Home Screen</span><div style="display:flex;gap:6px;"><button onclick="localStorage.setItem(\'qx_sos_on_home\',\'yes\');syncHomeSosVisibility();window.qxNavStack.pop();openMenuFeature(\'Tracker\');" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (onHome ? '#10b981' : 'rgba(255,255,255,0.15)') + ';color:#fff;">Yes</button><button onclick="localStorage.setItem(\'qx_sos_on_home\',\'no\');syncHomeSosVisibility();window.qxNavStack.pop();openMenuFeature(\'Tracker\');" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (!onHome ? '#ef4444' : 'rgba(255,255,255,0.15)') + ';color:#fff;">No</button></div></div>' +
+          (!onHome ? '<button onclick="triggerGlobalSOS()" style="background:#ef4444;color:#fff;border:none;border-radius:16px;padding:18px;font-weight:900;font-size:1.05rem;margin-top:6px;">🚨 EMERGENCY SOS ALERT</button>' : '') +
+        '</div>';
       } else if (m === "Apps") {
-        openInnerPlainPage("4. All Apps (1 - 9)", "#0d254c"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-        b.innerHTML = '<div class="pg-scroll">' + qubix9Apps.map(a => '<button class="set-tile" onclick="window.qxNavStack.push(()=>openInnerPlainPage(\'' + a.name + '\',\'' + a.bg + '\'));openInnerPlainPage(\'' + a.name + '\',\'' + a.bg + '\')"><span style="display:flex;align-items:center;gap:12px;"><b>' + a.id + '.</b><img src="' + a.img + '" style="width:34px;height:34px;object-fit:contain;border-radius:8px;"><span>' + a.name + '</span></span><span>➤</span></button>').join("") + '</div>';
+        openInnerPlainPage("4. All Apps (1 - 9)", "#0d254c", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll">' + qubix9Apps.map(a => '<button class="set-tile" onclick="openSubAppHome(qubix9Apps[' + (a.id - 1) + '])"><span style="display:flex;align-items:center;gap:12px;"><b style="color:#fde047;">' + a.id + '.</b><img src="' + a.img + '" style="width:36px;height:36px;object-fit:contain;"><span style="color:#fff;font-size:1rem;">' + a.name + '</span></span><span>➤</span></button>').join("") + '</div>';
       } else if (m === "FeedBack") {
-        openInnerPlainPage("6. Feed Back", "#0b1d3a"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-        const curC = localStorage.getItem("qubix_country") || "India";
-        const topC = [curC, "United States", "United Kingdom", "United Arab Emirates", "Japan", "Australia", "Germany", "Singapore", "Russia"].filter((v, i, a) => a.indexOf(v) === i);
-        const db = JSON.parse(localStorage.getItem("qx_fb_matrix") || "{}"), shares = localStorage.getItem("qx_total_shares") || "1280";
-        b.innerHTML = '<div class="fb-matrix-wrap"><table class="fb-table notranslate" translate="no"><thead><tr><th class="fb-sticky-col"><span class="fb-title-fancy">Feed Back</span></th>' + topC.map(c => '<th>🌍 ' + c + '</th>').join("") + '</tr></thead><tbody>' +
-          '<tr><td class="fb-sticky-col"><div class="h2l-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><div style="font-size:0.68rem;color:#94a3b8;">High → Low</div></td>' + topC.map(c => '<td>' + (db[c]?.[qubix9Apps[0].name]?.stars || '4.9 ★') + '</td>').join("") + '</tr>' +
-          '<tr><td class="fb-sticky-col">❤️ Like</td>' + topC.map(c => '<td>❤️ ' + (Object.values(db[c] || {}).reduce((s, x) => s + (x.likes || 0), 0) + 120) + '</td>').join("") + '</tr>' +
-          '<tr><td class="fb-sticky-col">👤 Follow</td>' + topC.map(c => '<td>👤 ' + (Object.values(db[c] || {}).reduce((s, x) => s + (x.follows || 0), 0) + 340) + '</td>').join("") + '</tr>' +
-          '<tr><td class="fb-sticky-col" style="background:#102a43;"><img src="logo.png" style="width:36px;height:36px;border-radius:8px;"><div style="font-weight:900;color:#38bdf8;">QubixOne</div><button onclick="shareQubixApp();window.qxNavStack.pop();openMenuFeature(\'FeedBack\');" style="margin-top:4px;background:#f59e0b;color:#050b18;border:none;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">🚀 Share (' + shares + ')</button></td>' +
-          qubix9Apps.map((app, idx) => { const cn = topC[idx % topC.length], inf = db[cn]?.[app.name], sum = inf ? (inf.stars + ' • ❤️' + inf.likes + ' • 👤' + inf.follows) : ('4.9★ • ❤️' + (140 + idx * 15) + ' • 👤' + (310 + idx * 20)); return '<td style="background:rgba(255,255,255,0.04);"><img src="' + app.img + '" style="width:42px;height:42px;object-fit:contain;"><div style="font-weight:900;color:#fde047;margin-top:3px;">' + app.name + '</div><div style="font-size:0.68rem;color:#38bdf8;margin-top:2px;">🌍 ' + cn + '</div><div style="font-size:0.68rem;color:#e2e8f0;margin-top:2px;">' + sum + '</div></td>'; }).join("") + '</tr></tbody></table></div>';
-      } else if (m === "About") {
-        openInnerPlainPage("7. About QubixOne", "#091936"); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-        const details = [
-          ["1. Zynfo", "Zynfo ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಬುದ್ಧಿವಂತ AI ಸಹಾಯಕ. ನಿಮ್ಮ ಸ್ಥಳ ಮತ್ತು ಭಾಷೆಗೆ ತಕ್ಕಂತೆ ದೈನಂದಿನ ಮಾಹಿತಿ, ಹವಾಮಾನ, ಜ್ಞಾನ, ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಳು ಮತ್ತು ತ್ವರಿತ ಉತ್ತರಗಳನ್ನು ಕ್ಷಣಾರ್ಧದಲ್ಲಿ ನೀಡುವ ಆಧುನಿಕ ಡಿಜಿಟಲ್ ಸಂಗಾತಿ."],
-          ["2. Khelverse", "Khelverse ಕ್ರೀಡಾ ಪ್ರೇಮಿಗಳ ಸಂಪೂರ್ಣ ಲೋಕ. ಕ್ರಿಕೆಟ್, ಫುಟ್‌ಬಾಲ್, ಕಬಡ್ಡಿ ಸೇರಿದಂತೆ ವಿಶ್ವದ ಎಲ್ಲಾ ಕ್ರೀಡೆಗಳ ಲೈವ್ ಸ್ಕೋರ್‌ಗಳು, ಪಂದ್ಯಗಳ ವಿಶ್ಲೇಷಣೆ, ಆಟಗಾರರ ಅಂಕಿಅಂಶಗಳು ಮತ್ತು ಕ್ರೀಡಾ ಸುದ್ದಿಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ನೀಡುತ್ತದೆ."],
-          ["3. KathaaFlix", "KathaaFlix ಮನರಂಜನೆಯ ಮಹಾಸಾಗರ. ಚಲನಚಿತ್ರಗಳು, ವೆಬ್ ಸರಣಿಗಳು, ಕಿರುಚಿತ್ರಗಳು ಮತ್ತು ಕಥೆಗಳ ವಿಮರ್ಶೆ, ಟ್ರೇಲರ್‌ಗಳು ಹಾಗೂ ನಿಮ್ಮ ಅಭಿರುಚಿಗೆ ತಕ್ಕ ಮನರಂಜನಾ ವಿಷಯಗಳನ್ನು ಅತ್ಯಾಕರ್ಷಕವಾಗಿ ತಲುಪಿಸುತ್ತದೆ."],
-          ["4. GrowMind", "GrowMind ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಜ್ಞಾನಾರ್ಜನೆಯ ಆಸಕ್ತರಿಗಾಗಿ ರೂಪಿಸಲಾದ ಶೈಕ್ಷಣಿಕ ವೇದಿಕೆ. ಹೊಸ ಕೌಶಲ್ಯಗಳು, ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳ ಮಾರ್ಗದರ್ಶನ, ಕೋರ್ಸ್‌ಗಳು ಮತ್ತು ವ್ಯಕ್ತಿತ್ವ ವಿಕಸನದ ಪಾಠಗಳನ್ನು ಸರಳವಾಗಿ ಕಲಿಸುತ್ತದೆ."],
-          ["5. CareerKanasu", "CareerKanasu ನಿಮ್ಮ ವೃತ್ತಿಜೀವನದ ಕನಸುಗಳನ್ನು ನನಸಾಗಿಸುವ ಸೇತುವೆ. ಉದ್ಯೋಗಾವಕಾಶಗಳ ಮಾಹಿತಿ, ರೆಸ್ಯೂಮ್ ನಿರ್ಮಾಣ, ಸಂದರ್ಶನದ ಸಿದ್ಧತೆ ಮತ್ತು ಸ್ವಯಂ ಉದ್ಯೋಗ ಮಾರ್ಗದರ್ಶನವನ್ನು ಒದಗಿಸುತ್ತದೆ."],
-          ["6. LitVibe", "LitVibe ಸಾಹಿತ್ಯ, ಪುಸ್ತಕಗಳು ಮತ್ತು ಕವನಗಳ ಸುಂದರ ತಾಣ. ಪ್ರೇರಣಾದಾಯಕ ಪುಸ್ತಕಗಳ ಸಾರಾಂಶ, ಕಾದಂಬರಿಗಳು, ಆಡಿಯೋ ಕಥೆಗಳು ಮತ್ತು ಓದುವ ಹವ್ಯಾಸವನ್ನು ಬೆಳೆಸುವ ಅತ್ಯುತ್ತಮ ಸಂಗ್ರಹವನ್ನು ಹೊಂದಿದೆ."],
-          ["7. TimelessBullatin", "TimelessBullatin ನಿಖರ ಮತ್ತು ವೇಗದ ಸುದ್ದಿ ವಾಹಿನಿ. ನಿಮ್ಮ ಜಿಲ್ಲೆ, ರಾಜ್ಯ, ದೇಶ ಮತ್ತು ಪ್ರಪಂಚದ ಪ್ರಮುಖ ವಿದ್ಯಮಾನಗಳು, ತಂತ್ರಜ್ಞಾನ, ವಾಣಿಜ್ಯ ಮತ್ತು ಸಮಾಜಮುಖಿ ಸುದ್ದಿಗಳನ್ನು ಕ್ಷಣಕ್ಷಣಕ್ಕೂ ತಲುಪಿಸುತ್ತದೆ."],
-          ["8. ImgTransa", "ImgTransa ಭಾಷೆಯ ಗಡಿಗಳನ್ನು ಅಳಿಸುವ ಸ್ಮಾರ್ಟ್ ದೃಶ್ಯ ಅನುವಾದಕ. ಯಾವುದೇ ಫೋಟೋ, ಫಲಕ ಅಥವಾ ದಾಖಲೆಯಲ್ಲಿರುವ ಅಕ್ಷರಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ತಕ್ಷಣವೇ ನಿಮ್ಮ ಆಯ್ಕೆಯ ಭಾಷೆಗೆ ನಿಖರವಾಗಿ ಅನುವಾದಿಸುತ್ತದೆ."],
-          ["9. RouteRadar", "RouteRadar ನಿಮ್ಮ ಪ್ರಯಾಣದ ವಿಶ್ವಾಸಾರ್ಹ ಮಾರ್ಗದರ್ಶಿ. ನಿಖರವಾದ ದಿಕ್ಕುಗಳು, ಹತ್ತಿರದ ಪ್ರಮುಖ ಸ್ಥಳಗಳು, ಸಂಚಾರ ದಟ್ಟಣೆಯ ಮಾಹಿತಿ ಮತ್ತು ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಮಾರ್ಗಗಳನ್ನು ಸುಲಭವಾಗಿ ತೋರಿಸುತ್ತದೆ."]
-        ];
-        b.innerHTML = '<div class="pg-scroll"><div style="text-align:center;padding:10px 0;"><img src="logo.png" style="width:90px;height:90px;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.5);"><h2 style="color:#38bdf8;font-size:1.45rem;margin-top:8px;">QubixOne — 9 Worlds in One Super App</h2><p style="color:#e2e8f0;font-size:0.95rem;line-height:1.6;margin-top:8px;text-align:justify;"><b>QubixOne</b> ಪ್ರಪಂಚದಾದ್ಯಂತ ಇರುವ ಬಳಕೆದಾರರಿಗೆ ದೈನಂದಿನ ಜೀವನದ ಎಲ್ಲಾ ಅಗತ್ಯಗಳನ್ನು ಒಂದೇ ಸೂರಿನಡಿ ಒದಗಿಸುವ ಮಹತ್ವಾಕಾಂಕ್ಷೆಯ ಸೂಪರ್ ಆ್ಯಪ್ ಆಗಿದೆ. ಪ್ರತ್ಯೇಕ ಆ್ಯಪ್‌ಗಳನ್ನು ಹುಡುಕುವ ಶ್ರಮವಿಲ್ಲದೆ, ಶಿಕ್ಷಣ, ವೃತ್ತಿ, ಮನರಂಜನೆ, ಕ್ರೀಡೆ, ಸುದ್ದಿ, ಭಾಷಾ ಅನುವಾದ, ಪ್ರಯಾಣ ಮತ್ತು AI ಸಹಾಯವನ್ನು ನಿಮ್ಮದೇ ಭಾಷೆ ಮತ್ತು ಸ್ಥಳೀಯ ಪರಿಸರಕ್ಕೆ ತಕ್ಕಂತೆ ಅತ್ಯಂತ ವೇಗವಾಗಿ ಹಾಗೂ ಸುರಕ್ಷಿತವಾಗಿ ತಲುಪಿಸುವುದೇ QubixOne ನ ಮುಖ್ಯ ಉದ್ದೇಶವಾಗಿದೆ.</p></div>' +
-          details.map(d => '<div style="background:rgba(255,255,255,0.08);padding:15px;border-radius:16px;"><div style="font-size:1.12rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div><div style="font-size:0.92rem;color:#f1f5f9;line-height:1.55;">' + d[1] + '</div></div>').join("") + '</div>';
-      }
+        openInnerPlainPage("6. Feed Back", "#0b1d3a", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        const db = JSON.parse(localStorage.getItem("qx_fb_matrix") || "{}"), shares = parseInt(localStorage.getItem("qx_total_shares") || "0", 10);
+        b.innerHTML = '<div class="fb-matrix-wrap"><table class="fb-table notranslate" translate="no"><thead><tr><th class="fb-sticky-col"><span class="fb-title-fancy">Feed Back</span></th>' + allC.map(c => '<th>🌍 ' + c.name + '</th>').join("") + '</tr></thead><tbody>' +
+          '<tr><td class="fb-sticky-col"><div class="h2l-stars"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div><div style="font-size:0.68rem;color:#94a3b8;">High → Low</div></td>' + allC.map(c => { const entries = Object.values(db[c.name] || {}); const sSum = entries.reduce((s, x) => s + (x.starSum || 0), 0); const sCnt = entries.reduce((s, x) => s + (x.starCnt || 0), 0); return '<td>' + (sCnt ? (sSum / sCnt).toFixed(1) + ' ★ (' + fmtShortNum(sCnt) + ')' : '0') + '</td>'; }).join("") + '</tr>' +
+          '<tr><td class="fb-sticky-col">❤️ Like</td>' + allC.map(c => '<td>❤️ ' + fmtShortNum(Object.values(db[c.name] || {}).reduce((s, x) => s + (x.likes || 0), 0)) + '</td>').join("") + '</tr>' +
+          '<tr><td class="fb-sticky-col">👤 Follow</td>' + allC.map(c => '<td>👤 ' + fmtShortNum(Object.values(db[c.name] || {}).reduce((s, x) => s + (x.follows || 0), 0)) + '</td>').join("") + '</tr>' +
+          '<tr><td class="fb-sticky-col" style="background:#102a43;"><img src="logo.png" style="width:36px;height:36px;border-radius:8px;"><div style="font-weight:900;color:#38bdf8;">QubixOne</div><button onclick="shareQubixApp()" style="margin-top:4px;background:#f59e0b;color:#050b18;border:none;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">🚀 Share (' + fmtShortNum(shares) + ')</button></td>' +
+          qubix9Apps.map(app => { const rSum = parseFloat(localStorage.getItem("qx_rsum_" + app.name) || "0"), rCnt = parseInt(localStorage.getItem("qx_rcnt_" + app.name) || "0", 10); const lCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "0", 10), fCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "0", 10); return '<td style="background:rgba(255,255,255,0.04);"><img src="' + app.img + '" style="width:52px;height:52px;object-fit:contain;"><div style="font-size:0.7rem;color:#fde047;margin-top:4px;font-weight:900;">' + (rCnt ? (rSum / rCnt).toFixed(1) + '★' : '0★') + ' • ❤️' + fmtShortNum(lCnt) + ' • 👤' + fmtShortNum(fCnt) + '</div></td>'; }).join("") + '</tr></tbody></table></div>';
+      } else if (m === "About") { openAboutDetailedPage(); }
     }
   </script>
   <script>
+    function openAboutDetailedPage() {
+      openInnerPlainPage("7. About QubixOne", "#091936", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      const details = [
+        ["1. Zynfo — Intelligent AI Companion", "Zynfo ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಬುದ್ಧಿವಂತ AI ಸಹಾಯಕ. ನಿಮ್ಮ ಸ್ಥಳ, ಜಿಲ್ಲೆ ಮತ್ತು ಆಯ್ಕೆಯ ಭಾಷೆಗೆ ಅನುಗುಣವಾಗಿ ದೈನಂದಿನ ಮಾಹಿತಿ, ಹವಾಮಾನ, ಜ್ಞಾನ, ಸ್ಮಾರ್ಟ್ ಸಲಹೆಗಳು ಮತ್ತು ಪ್ರತಿಯೊಂದು ಪ್ರಶ್ನೆಗೂ ಕ್ಷಣಾರ್ಧದಲ್ಲಿ ನಿಖರ ಉತ್ತರಗಳನ್ನು ನೀಡುವ ಆಧುನಿಕ ಡಿಜಿಟಲ್ ಸಂಗಾತಿ."],
+        ["2. Khelverse — Global Sports & Live Arena", "Khelverse ಕ್ರೀಡಾ ಪ್ರೇಮಿಗಳ ಸಂಪೂರ್ಣ ಲೋಕ. ಕ್ರಿಕೆಟ್, ಫುಟ್‌ಬಾಲ್, ಕಬಡ್ಡಿ, ಟೆನಿಸ್ ಸೇರಿದಂತೆ ವಿಶ್ವದ ಎಲ್ಲಾ ಕ್ರೀಡೆಗಳ ಲೈವ್ ಸ್ಕೋರ್‌ಗಳು, ಪಂದ್ಯಗಳ ವಿಶ್ಲೇಷಣೆ, ಆಟಗಾರರ ಅಂಕಿಅಂಶಗಳು ಮತ್ತು ಕ್ರೀಡಾ ಸುದ್ದಿಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ತಲುಪಿಸುತ್ತದೆ."],
+        ["3. KathaaFlix — Entertainment & Cinema World", "KathaaFlix ಮನರಂಜನೆಯ ಮಹಾಸಾಗರ. ಚಲನಚಿತ್ರಗಳು, ವೆಬ್ ಸರಣಿಗಳು, ಕಿರುಚಿತ್ರಗಳು ಮತ್ತು ಕಥೆಗಳ ವಿಮರ್ಶೆ, ಟ್ರೇಲರ್‌ಗಳು ಹಾಗೂ ನಿಮ್ಮ ಅಭಿರುಚಿಗೆ ತಕ್ಕ ಮನರಂಜನಾ ವಿಷಯಗಳನ್ನು ಅತ್ಯಾಕರ್ಷಕವಾಗಿ ಒದಗಿಸುತ್ತದೆ."],
+        ["4. GrowMind — Education & Skill Academy", "GrowMind ವಿದ್ಯಾರ್ಥಿಗಳು ಮತ್ತು ಜ್ಞಾನಾರ್ಜನೆಯ ಆಸಕ್ತರಿಗಾಗಿ ರೂಪಿಸಲಾದ ಶೈಕ್ಷಣಿಕ ವೇದಿಕೆ. ಹೊಸ ಕೌಶಲ್ಯಗಳು, ಸ್ಪರ್ಧಾತ್ಮಕ ಪರೀಕ್ಷೆಗಳ ಮಾರ್ಗದರ್ಶನ, ಕೋರ್ಸ್‌ಗಳು ಮತ್ತು ವ್ಯಕ್ತಿತ್ವ ವಿಕಸನದ ಪಾಠಗಳನ್ನು ಸರಳವಾಗಿ ಕಲಿಸುತ್ತದೆ."],
+        ["5. CareerKanasu — Jobs & Future Builder", "CareerKanasu ನಿಮ್ಮ ವೃತ್ತಿಜೀವನದ ಕನಸುಗಳನ್ನು ನನಸಾಗಿಸುವ ಸೇತುವೆ. ಸರ್ಕಾರಿ ಮತ್ತು ಖಾಸಗಿ ಉದ್ಯೋಗಾವಕಾಶಗಳ ಮಾಹಿತಿ, ರೆಸ್ಯೂಮ್ ನಿರ್ಮಾಣ, ಸಂದರ್ಶನದ ಸಿದ್ಧತೆ ಮತ್ತು ಸ್ವಯಂ ಉದ್ಯೋಗ ಮಾರ್ಗದರ್ಶನವನ್ನು ನೀಡುತ್ತದೆ."],
+        ["6. LitVibe — Books, Poetry & Audio Stories", "LitVibe ಸಾಹಿತ್ಯ, ಪುಸ್ತಕಗಳು ಮತ್ತು ಕವನಗಳ ಸುಂದರ ತಾಣ. ಪ್ರೇರಣಾದಾಯಕ ಪುಸ್ತಕಗಳ ಸಾರಾಂಶ, ಕಾದಂಬರಿಗಳು, ಆಡಿಯೋ ಕಥೆಗಳು ಮತ್ತು ಓದುವ ಹವ್ಯಾಸವನ್ನು ಬೆಳೆಸುವ ಅತ್ಯುತ್ತಮ ಸಂಗ್ರಹವನ್ನು ಹೊಂದಿದೆ."],
+        ["7. TimelessBullatin — Live News & Daily Updates", "TimelessBullatin ನಿಖರ ಮತ್ತು ವೇಗದ ಸುದ್ದಿ ವಾಹಿನಿ. ನಿಮ್ಮ ಜಿಲ್ಲೆ, ರಾಜ್ಯ, ದೇಶ ಮತ್ತು ಪ್ರಪಂಚದ ಪ್ರಮುಖ ವಿದ್ಯಮಾನಗಳು, ತಂತ್ರಜ್ಞಾನ, ವಾಣಿಜ್ಯ ಮತ್ತು ಸಮಾಜಮುಖಿ ಸುದ್ದಿಗಳನ್ನು ಕ್ಷಣಕ್ಷಣಕ್ಕೂ ತಲುಪಿಸುತ್ತದೆ."],
+        ["8. ImgTransa — Visual & Photo Translator", "ImgTransa ಭಾಷೆಯ ಗಡಿಗಳನ್ನು ಅಳಿಸುವ ಸ್ಮಾರ್ಟ್ ದೃಶ್ಯ ಅನುವಾದಕ. ಯಾವುದೇ ಫೋಟೋ, ಫಲಕ ಅಥವಾ ದಾಖಲೆಯಲ್ಲಿರುವ ಅಕ್ಷರಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ತಕ್ಷಣವೇ ನಿಮ್ಮ ಆಯ್ಕೆಯ ಭಾಷೆಗೆ ನಿಖರವಾಗಿ ಅನುವಾದಿಸುತ್ತದೆ."],
+        ["9. RouteRadar — Smart Maps & Live Navigation", "RouteRadar ನಿಮ್ಮ ಪ್ರಯಾಣದ ವಿಶ್ವಾಸಾರ್ಹ ಮಾರ್ಗದರ್ಶಿ. ನಿಖರವಾದ ದಿಕ್ಕುಗಳು, ಹತ್ತಿರದ ಪ್ರಮುಖ ಸ್ಥಳಗಳು, ಸಂಚಾರ ದಟ್ಟಣೆಯ ಮಾಹಿತಿ ಮತ್ತು ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಮಾರ್ಗಗಳನ್ನು ಸುಲಭವಾಗಿ ತೋರಿಸುತ್ತದೆ."]
+      ];
+      b.innerHTML = '<div class="pg-scroll"><div style="text-align:center;padding:10px 0;"><img src="logo.png" style="width:90px;height:90px;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,0.5);"><h2 style="color:#38bdf8;font-size:1.45rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One Super App</h2><p style="color:#e2e8f0;font-size:0.95rem;line-height:1.6;margin-top:8px;text-align:justify;"><b>QubixOne</b> ಪ್ರಪಂಚದಾದ್ಯಂತ ಇರುವ ಬಳಕೆದಾರರಿಗೆ ದೈನಂದಿನ ಜೀವನದ ಎಲ್ಲಾ ಅಗತ್ಯಗಳನ್ನು ಒಂದೇ ಸೂರಿನಡಿ ಒದಗಿಸುವ ಮಹತ್ವಾಕಾಂಕ್ಷೆಯ ಸೂಪರ್ ಆ್ಯಪ್ ಆಗಿದೆ. ಪ್ರತ್ಯೇಕ ಆ್ಯಪ್‌ಗಳನ್ನು ಹುಡುಕುವ ಶ್ರಮವಿಲ್ಲದೆ, AI ಸಹಾಯ, ಕ್ರೀಡೆ, ಮನರಂಜನೆ, ಶಿಕ್ಷಣ, ವೃತ್ತಿ, ಸಾಹಿತ್ಯ, ಸುದ್ದಿ, ಭಾಷಾ ಅನುವಾದ ಮತ್ತು ಪ್ರಯಾಣ ಮಾರ್ಗದರ್ಶನವನ್ನು ನಿಮ್ಮದೇ ಭಾಷೆ ಮತ್ತು ಸ್ಥಳೀಯ ಪರಿಸರಕ್ಕೆ ತಕ್ಕಂತೆ ಅತ್ಯಂತ ವೇಗವಾಗಿ ಹಾಗೂ ಸುರಕ್ಷಿತವಾಗಿ ತಲುಪಿಸುವುದೇ QubixOne ನ ಮುಖ್ಯ ಉದ್ದೇಶವಾಗಿದೆ.</p></div>' +
+        details.map(d => '<div style="background:rgba(255,255,255,0.08);padding:15px;border-radius:16px;"><div style="font-size:1.12rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div><div style="font-size:0.92rem;color:#f1f5f9;line-height:1.55;">' + d[1] + '</div></div>').join("") + '</div>';
+    }
+
     function openSettingsMain() {
-      window.qxNavStack.push(openSettingsMain); openInnerPlainPage("5. Settings", "#162447");
+      window.qxNavStack.push(openSettingsMain); openInnerPlainPage("5. Settings", "#162447", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
       b.innerHTML = '<div class="pg-scroll">' +
         '<button class="set-tile" onclick="openAccSettings()">1. 👤 Account Settings <span>➤</span></button>' +
         '<button class="set-tile" onclick="openSecSettings()">2. 🔒 Security Settings (App Lock) <span>➤</span></button>' +
-        '<button class="set-tile" onclick="openThemeSettings()">3. 🎨 Themes (3 Options) <span>➤</span></button>' +
-        '<button class="set-tile" onclick="openSoundSettings()">4. 🔊 Sounds & Volume (Max 7) <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openThemeSettings()">3. 🎨 Themes <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openSoundSettings()">4. 🔊 Sounds & Volume <span>➤</span></button>' +
         '<button class="set-tile" style="color:#f87171;" onclick="openDeleteAccount()">5. 🗑️ Delete Account <span>➤</span></button></div>';
     }
+
     function openAccSettings() {
-      window.qxNavStack.push(openAccSettings); openInnerPlainPage("Account Settings", "#162447");
+      window.qxNavStack.push(openAccSettings); openInnerPlainPage("Account Settings", "#162447", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      const stg = window.stagedAccLoc;
+      const locNote = stg ? ('Pending: ' + stg.district + ', ' + stg.state + ', ' + stg.country + ' (' + stg.langFull + ')') : 'Change Location / Language';
       b.innerHTML = '<div class="pg-scroll">' +
         '<input id="acNm" class="set-inp" value="' + (localStorage.getItem("qubix_user_name") || "") + '" placeholder="Change Profile Name">' +
-        '<input id="acMb" class="set-inp" value="' + (localStorage.getItem("qubix_mobile") || "") + '" placeholder="Change Mobile Number">' +
-        '<input id="acEm" class="set-inp" value="' + (localStorage.getItem("qubix_email") || "") + '" placeholder="Change Email ID">' +
-        '<input id="acPw" type="password" class="set-inp" placeholder="New Password (Optional)">' +
-        '<button onclick="const n=document.getElementById(\'acNm\').value.trim(),m=document.getElementById(\'acMb\').value.trim(),e=document.getElementById(\'acEm\').value.trim(),p=document.getElementById(\'acPw\').value.trim();if(n)localStorage.setItem(\'qubix_user_name\',n);if(m)localStorage.setItem(\'qubix_mobile\',m);if(e)localStorage.setItem(\'qubix_email\',e);if(p)localStorage.setItem(\'qx_saved_pass\',p);alert(\'Saved!\')" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:12px;font-weight:900;">Save Changes ✔</button>' +
-        '<button class="set-tile" onclick="window.returnToAccSettings=true;document.getElementById(\'subAppFullPage\').style.display=\'none\';document.getElementById(\'page4Home\').style.display=\'none\';const p3=document.getElementById(\'page3Loc\');p3.classList.add(\'from-settings\');p3.style.display=\'flex\';">🌍 Change Location / Language <span>➤</span></button></div>';
+        '<input id="acMb" class="set-inp" value="' + (localStorage.getItem("qubix_mobile") || "") + '" placeholder="Change Mobile Number (OTP Required)">' +
+        '<input id="acEm" class="set-inp" value="' + (localStorage.getItem("qubix_email") || "") + '" placeholder="Change Email ID (OTP Required)">' +
+        '<button class="set-tile" onclick="openChangePasswordSub()">🔑 Change Password <span>➤</span></button>' +
+        '<button class="set-tile" onclick="window.returnToAccSettings=true;document.getElementById(\'subAppFullPage\').style.display=\'none\';document.getElementById(\'page4Home\').style.display=\'none\';const p3=document.getElementById(\'page3Loc\');p3.classList.add(\'from-settings\');p3.style.display=\'flex\';">🌍 ' + locNote + ' <span>➤</span></button>' +
+        '<button onclick="commitAccSettingsSave()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:13px;font-weight:900;margin-top:6px;">Save Changes ✔</button></div>';
     }
+
+    function openChangePasswordSub() {
+      window.qxNavStack.push(openChangePasswordSub); openInnerPlainPage("Change Password", "#162447", false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<input id="pwOld" type="password" class="set-inp" placeholder="Old Password">' +
+        '<input id="pwNew" type="password" class="set-inp" placeholder="New Password">' +
+        '<input id="pwCnf" type="password" class="set-inp" placeholder="Confirm New Password">' +
+        '<button onclick="applyNewPassword()" style="background:#f59e0b;color:#050b18;border:none;border-radius:12px;padding:12px;font-weight:900;">Update Password ✔</button></div>';
+    }
+
+    function applyNewPassword() {
+      const o = document.getElementById("pwOld").value, n = document.getElementById("pwNew").value, c = document.getElementById("pwCnf").value;
+      if (!o || !n || !c) return qxAlert("Please fill Old, New and Confirm Password!");
+      if (n !== c) return qxAlert("New Password and Confirm Password do not match!");
+      qxConfirm("Confirm password change?", () => {
+        if (qxAuth && qxAuth.currentUser) qxAuth.currentUser.updatePassword(n).catch(() => {});
+        qxAlert("✅ Password Updated Successfully!", () => closeSubAppPage());
+      });
+    }
+
+    function commitAccSettingsSave() {
+      const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim().toLowerCase();
+      const oldNm = localStorage.getItem("qubix_user_name") || "", oldMb = localStorage.getItem("qubix_mobile") || "", oldEm = localStorage.getItem("qubix_email") || "";
+      const hasChange = (nm !== oldNm) || (mb !== oldMb) || (em !== oldEm) || !!window.stagedAccLoc;
+      if (!hasChange) return qxAlert("No changes made to save!");
+
+      const finalizeSave = () => {
+        qxConfirm("Save all these account changes?", () => {
+          if (nm) localStorage.setItem("qubix_user_name", nm);
+          if (mb) localStorage.setItem("qubix_mobile", mb);
+          if (em) localStorage.setItem("qubix_email", em);
+          if (window.stagedAccLoc) {
+            localStorage.setItem("qubix_country", window.stagedAccLoc.country);
+            localStorage.setItem("qubix_state", window.stagedAccLoc.state);
+            localStorage.setItem("qubix_district", window.stagedAccLoc.district);
+            localStorage.setItem("qubix_lang", window.stagedAccLoc.lang);
+            localStorage.setItem("qubix_lang_full", window.stagedAccLoc.langFull);
+            window.stagedAccLoc = null;
+          }
+          qxAlert("✅ Account Changes Saved!");
+        });
+      };
+
+      if (mb !== oldMb || em !== oldEm) {
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+        qxAlert("📩 Verification OTP sent for Mobile/Email change: " + otp, () => {
+          qxPrompt("Enter the 6-digit OTP to confirm:", (val) => {
+            if (val === otp) finalizeSave();
+            else qxAlert("Wrong OTP! Changes were not saved.");
+          });
+        });
+      } else { finalizeSave(); }
+    }
+  </script>
+  <script>
     function openSecSettings() {
       const cur = localStorage.getItem("qx_lock_type") || "none";
-      if (cur !== "none" && prompt("Enter existing Lock Key (" + cur + "):") !== localStorage.getItem("qx_lock_val")) return alert("Wrong Key!");
-      window.qxNavStack.push(openSecSettings); openInnerPlainPage("Security Settings", "#162447");
-      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-      b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Current Privacy: ' + cur.toUpperCase() + '</div>' +
-        '<button class="set-tile" onclick="localStorage.setItem(\'qx_lock_type\',\'none\');localStorage.removeItem(\'qx_lock_val\');alert(\'Privacy Removed!\');window.qxNavStack.pop();openSecSettings()">🔓 No Privacy</button>' +
-        '<button class="set-tile" onclick="const k=prompt(\'Enter PIN Code:\');if(k&&prompt(\'Confirm PIN:\')===k){localStorage.setItem(\'qx_lock_type\',\'code\');localStorage.setItem(\'qx_lock_val\',k);alert(\'✅ Lock Success!\');window.qxNavStack.pop();openSecSettings();}">🔢 Code Lock</button>' +
-        '<button class="set-tile" onclick="const k=prompt(\'Enter Pattern (ರೇಖೆ e.g. 1-2-3):\');if(k&&prompt(\'Confirm Pattern:\')===k){localStorage.setItem(\'qx_lock_type\',\'pattern\');localStorage.setItem(\'qx_lock_val\',k);alert(\'✅ Lock Success!\');window.qxNavStack.pop();openSecSettings();}">〰️ Pattern Lock (ರೇಖೆ)</button>' +
-        '<button class="set-tile" onclick="const k=prompt(\'Touch Finger / Enter Backup Key:\');if(k&&prompt(\'Confirm Finger Key:\')===k){localStorage.setItem(\'qx_lock_type\',\'finger\');localStorage.setItem(\'qx_lock_val\',k);alert(\'✅ Lock Success!\');window.qxNavStack.pop();openSecSettings();}">👆 Finger Lock</button></div>';
+      const renderSec = () => {
+        window.qxNavStack.push(openSecSettings); openInnerPlainPage("Security Settings", "#162447", false);
+        const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+        b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Active Lock: ' + cur.toUpperCase() + '</div>' +
+          '<button class="set-tile" onclick="setupAppLock(\'code\',\'Enter new 4-digit PIN Code:\')">🔢 Code Lock <span>➤</span></button>' +
+          '<button class="set-tile" onclick="setupAppLock(\'pattern\',\'Enter Pattern sequence (e.g. 1-4-7-8-9):\')">〰️ Pattern Lock <span>➤</span></button>' +
+          '<button class="set-tile" onclick="setupAppLock(\'finger\',\'Touch Sensor or Enter Biometric Key:\')">👆 Finger Lock <span>➤</span></button>' +
+          '<button class="set-tile" onclick="qxConfirm(\'Set App Lock to NONE?\',()=>{localStorage.setItem(\'qx_lock_type\',\'none\');localStorage.removeItem(\'qx_lock_val\');qxAlert(\'Lock Set to NONE!\');window.qxNavStack.pop();openSecSettings();})">🔓 NONE <span>✔</span></button></div>';
+      };
+      if (cur !== "none") {
+        qxPrompt("Enter existing Lock Key (" + cur.toUpperCase() + "):", (v) => {
+          if (v === localStorage.getItem("qx_lock_val")) renderSec();
+          else qxAlert("Wrong Lock Key!");
+        }, true);
+      } else { renderSec(); }
     }
+
+    function setupAppLock(mode, msg) {
+      qxPrompt(msg, (k1) => {
+        qxPrompt("Confirm Lock Key again:", (k2) => {
+          if (k1 !== k2) return qxAlert("Keys do not match!");
+          localStorage.setItem("qx_lock_type", mode); localStorage.setItem("qx_lock_val", k1);
+          qxAlert("✅ " + mode.toUpperCase() + " Lock Activated!", () => { window.qxNavStack.pop(); openSecSettings(); });
+        }, true);
+      }, true);
+    }
+
     function openThemeSettings() {
-      window.qxNavStack.push(openThemeSettings); openInnerPlainPage("3. Themes", "#162447");
+      window.qxNavStack.push(openThemeSettings); openInnerPlainPage("3. Themes", "#162447", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-      b.innerHTML = '<div class="pg-scroll"><button class="set-tile" onclick="document.body.style.background=\'#050b18\';alert(\'Applied!\')">🌌 1. Cosmic Ocean</button><button class="set-tile" onclick="document.body.style.background=\'#022c22\';alert(\'Applied!\')">🌿 2. Royal Emerald</button><button class="set-tile" onclick="document.body.style.background=\'#2a0812\';alert(\'Applied!\')">🔥 3. Midnight Crimson</button></div>';
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="applyAppTheme(\'#050b18\',\'#091936\',\'Cosmic Ocean\')">🌌 1. Cosmic Ocean (Official Blue) <span>✔</span></button>' +
+        '<button class="set-tile" onclick="applyAppTheme(\'#022c22\',\'#064e3b\',\'Royal Emerald\')">🌿 2. Royal Emerald Green <span>✔</span></button>' +
+        '<button class="set-tile" onclick="applyAppTheme(\'#2a0812\',\'#4c0519\',\'Midnight Crimson\')">🔥 3. Midnight Crimson Gold <span>✔</span></button></div>';
     }
+    function applyAppTheme(bg1, bg2, name) {
+      document.body.style.background = bg1;
+      document.getElementById("subAppFullPage").style.background = bg2;
+      qxAlert("🎨 " + name + " Theme Applied!");
+    }
+
     function openSoundSettings() {
-      const v = localStorage.getItem("qx_vol") || "5"; window.qxNavStack.push(openSoundSettings); openInnerPlainPage("4. Sounds & Volume", "#162447");
+      const v = localStorage.getItem("qx_vol") || "5"; window.qxNavStack.push(openSoundSettings); openInnerPlainPage("4. Sounds & Volume", "#162447", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-      b.innerHTML = '<div class="pg-scroll"><button class="set-tile" onclick="playTone(880)">🔔 1. Crystal Chime <span>▶</span></button><button class="set-tile" onclick="playTone(520)">🎵 2. Soft Pulse <span>▶</span></button><button class="set-tile" onclick="playTone(660)">🎶 3. Royal Bell <span>▶</span></button><div>Volume (Max 7): <b id="vLbl">' + v + '</b> / 7</div><input type="range" min="0" max="7" value="' + v + '" oninput="localStorage.setItem(\'qx_vol\',this.value);document.getElementById(\'vLbl\').innerText=this.value;" style="width:100%;accent-color:#f59e0b;"></div>';
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_freq\',\'880\');playTone(880)">🔔 1. Crystal Chime <span>▶</span></button>' +
+        '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_freq\',\'520\');playTone(520)">🎵 2. Soft Pulse <span>▶</span></button>' +
+        '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_freq\',\'660\');playTone(660)">🎶 3. Royal Bell <span>▶</span></button>' +
+        '<div style="color:#38bdf8;font-weight:900;">Volume Level (Max 7): <span id="vLbl">' + v + '</span> / 7</div>' +
+        '<input type="range" min="0" max="7" value="' + v + '" oninput="localStorage.setItem(\'qx_vol\',this.value);document.getElementById(\'vLbl\').innerText=this.value;playTone(parseInt(localStorage.getItem(\'qx_snd_freq\')||\'880\',10));" style="width:100%;accent-color:#f59e0b;"></div>';
     }
-    function playTone(f) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = (parseInt(localStorage.getItem("qx_vol") || "5", 10) / 7) * 0.3; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (e) {} }
+    function playTone(f) { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.value = (parseInt(localStorage.getItem("qx_vol") || "5", 10) / 7) * 0.35; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); } catch (e) {} }
+
     function openDeleteAccount() {
-      window.qxNavStack.push(openDeleteAccount); openInnerPlainPage("Delete Account", "#3b0712");
+      window.qxNavStack.push(openDeleteAccount); openInnerPlainPage("Delete Account", "#3b0712", false);
       const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
-      b.innerHTML = '<div class="pg-scroll">' + ["Privacy concerns", "Created second account", "Not needed now", "Other"].map(r => '<label class="ro-row"><span>' + r + '</span><input type="checkbox" class="del-c"></label>').join("") + '<button onclick="if(!document.querySelector(\'.del-c:checked\'))return alert(\'Tick at least one reason!\');if(confirm(\'Permanently delete account?\')){localStorage.clear();location.reload();}" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:14px;font-weight:900;">🗑️ Delete Account</button></div>';
+      b.innerHTML = '<div class="pg-scroll">' + ["Privacy concerns", "Created second account", "Too many notifications", "Not needed right now", "Other reason"].map(r => '<label class="ro-row" style="cursor:pointer;"><span>' + r + '</span><input type="checkbox" class="del-c"></label>').join("") +
+        '<button onclick="executeAccountDeletion()" style="background:#dc2626;color:#fff;border:none;border-radius:14px;padding:14px;font-weight:900;font-size:1rem;">🗑️ Permanently Delete Account</button></div>';
+    }
+    function executeAccountDeletion() {
+      if (!document.querySelector(".del-c:checked")) return qxAlert("Please tick at least one reason first!");
+      qxConfirm("Are you sure you want to permanently delete your QubixOne account?", () => {
+        const em = (localStorage.getItem("qubix_email") || "").toLowerCase(), mb = localStorage.getItem("qubix_mobile") || "";
+        const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]").filter(u => u.email !== em && u.mobile !== mb);
+        localStorage.clear();
+        localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+        if (qxAuth && qxAuth.currentUser) qxAuth.currentUser.delete().catch(() => {});
+        qxAlert("Account Deleted Successfully.", () => location.reload());
+      });
     }
 
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
