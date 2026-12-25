@@ -1665,5 +1665,110 @@
     p.style.display = "flex";
   };
 </script>
+  <script>
+  window.mySentAlertIds = new Set();
+
+  // 1. ನೈಜ WAV Siren Audio ಫೈಲ್ ಸೃಷ್ಟಿಸುವುದು (ಎಲ್ಲಾ ಮೊಬೈಲ್ ಬ್ರೌಸರ್‌ಗಳಲ್ಲಿ 100% ಕೆಲಸ ಮಾಡುತ್ತದೆ)
+  window.qxSirenAudio = (function() {
+    try {
+      const sr = 8000, len = sr * 1, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
+      const wStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      wStr(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); wStr(8, "WAVE"); wStr(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      wStr(36, "data"); v.setUint32(40, len * 2, true);
+      for (let i = 0; i < len; i++) {
+        const freq = (i < sr * 0.5) ? 980 : 1320;
+        const sample = Math.sin(2 * Math.PI * freq * (i / sr)) * 32767;
+        v.setInt16(44 + i * 2, sample, true);
+      }
+      const blob = new Blob([buf], { type: "audio/wav" });
+      const aud = new Audio(URL.createObjectURL(blob));
+      aud.loop = true;
+      aud.volume = 1.0;
+      return aud;
+    } catch (e) { return null; }
+  })();
+
+  // ಮೊದಲ ಟಚ್ ಆದ ತಕ್ಷಣ ಆಡಿಯೋ ಅನ್‌ಲಾಕ್ ಮಾಡುವುದು
+  document.addEventListener("touchstart", function() {
+    if (window.qxSirenAudio && window.qxSirenAudio.paused && document.getElementById("qxSirenOverlay").style.display !== "flex") {
+      window.qxSirenAudio.play().then(() => { window.qxSirenAudio.pause(); window.qxSirenAudio.currentTime = 0; }).catch(() => {});
+    }
+  }, { once: true, passive: true });
+
+  // 2. ಸೈರನ್ ಆನ್ & ಆಫ್
+  window.startEmergencySiren = function(txt) {
+    document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
+    document.getElementById("qxSirenOverlay").style.display = "flex";
+    if (window.qxSirenAudio) {
+      window.qxSirenAudio.currentTime = 0;
+      window.qxSirenAudio.play().catch(() => {});
+    }
+    if (sirenTimer) clearInterval(sirenTimer);
+    const vib = () => { try { if (navigator.vibrate) navigator.vibrate([700, 200, 700]); } catch (e) {} };
+    vib();
+    sirenTimer = setInterval(vib, 1600);
+  };
+
+  window.stopEmergencySiren = function() {
+    if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
+    if (window.qxSirenAudio) { window.qxSirenAudio.pause(); window.qxSirenAudio.currentTime = 0; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    document.getElementById("qxSirenOverlay").style.display = "none";
+  };
+
+  // 3. ಕಳುಹಿಸುವವರು ಕಳುಹಿಸಿದ ID ಮಾತ್ರ ಸೈಲೆಂಟ್ ಆಗಿಟ್ಟು, Recipient ಫೋನ್‌ನಲ್ಲಿ 100% ಸೈರನ್ ಮೊಳಗಿಸುವುದು
+  window.triggerGlobalSOS = function() {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums.length) { qxAlert("Add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker")); return; }
+    const dispatchAll = function(lat, lon) {
+      const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : ((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India"));
+      const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+      const msg = "🚨 EMERGENCY ALERT from " + sender + "! Live Location: " + mapL;
+      if (qxDb) {
+        nums.forEach(function(num) {
+          const clean10 = num.replace(/\D/g, "").slice(-10);
+          if (clean10.length >= 10) {
+            qxDb.collection("emergency_alerts").add({
+              to10: clean10,
+              from: sender,
+              msg: msg,
+              ts: Date.now(),
+              status: "active"
+            }).then(ref => window.mySentAlertIds.add(ref.id)).catch(() => {});
+          }
+        });
+      }
+      try { window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg); } catch (e) {}
+      showMultiWhatsAppSender(nums, msg);
+    };
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => dispatchAll(p.coords.latitude, p.coords.longitude), () => dispatchAll(null, null), { timeout: 3000 });
+    else dispatchAll(null, null);
+  };
+
+  // 4. ಸ್ವೀಕರಿಸುವವರ (Recipient) ಫೋನ್‌ನಲ್ಲಿ ತಕ್ಷಣ ಸೈರನ್ ಹಿಡಿಯುವ Live Listener
+  setTimeout(function() {
+    if (!qxDb) return;
+    qxDb.collection("emergency_alerts").where("status", "==", "active").onSnapshot(function(snap) {
+      const authMob = (qxAuth && qxAuth.currentUser && qxAuth.currentUser.phoneNumber) ? qxAuth.currentUser.phoneNumber : "";
+      const savedMob = localStorage.getItem("qubix_mobile") || "";
+      const my10 = (authMob || savedMob).replace(/\D/g, "").slice(-10);
+      if (my10.length < 10) return;
+
+      snap.docChanges().forEach(function(chg) {
+        if (chg.type === "added" && !window.mySentAlertIds.has(chg.doc.id)) {
+          const d = chg.doc.data();
+          const target10 = (d.to10 || d.to || "").replace(/\D/g, "").slice(-10);
+          if (target10 === my10 && (Date.now() - (d.ts || 0)) < 300000) {
+            try { if ("Notification" in window && Notification.permission === "granted") new Notification("🚨 QubixOne EMERGENCY SOS!", { body: d.msg, icon: "logo.png" }); } catch (e) {}
+            window.startEmergencySiren(d.msg);
+            qxDb.collection("emergency_alerts").doc(chg.doc.id).update({ status: "received" }).catch(() => {});
+          }
+        }
+      });
+    });
+  }, 1500);
+</script>
 </body>
 </html>
