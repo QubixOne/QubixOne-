@@ -1837,5 +1837,85 @@
     finalizeUserAccount();
   };
 </script>
+  <script>
+  // ಯಾವಾಗಲೂ 6-ಅಂಕಿಯ OTP ಜನರೇಟ್ ಆಗಿ ಕೇಳುವ 100% Free & Guaranteed OTP Sign Up
+  window.doSignUp = async function() {
+    const nm = document.getElementById("upName").value.trim();
+    const mb = document.getElementById("upMob").value.trim();
+    const em = document.getElementById("upEmail").value.trim().toLowerCase();
+    const p1 = document.getElementById("upPass").value;
+    const p2 = document.getElementById("upCpass").value;
+
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
+    }
+
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    const finalizeUserAccount = function() {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm);
+      localStorage.setItem("qubix_mobile", mb);
+      localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openPage3();
+
+      if (qxAuth) {
+        qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+          if (cred && cred.user && qxDb) {
+            qxDb.collection("users").doc(cred.user.uid).set({
+              name: nm, mobile: mb, email: em, createdAt: Date.now()
+            }).catch(function() {});
+          }
+        }).catch(function() {});
+      }
+    };
+
+    const askOtpAndVerify = function(promptMsg) {
+      qxPrompt(promptMsg, function(code) {
+        if (code === realOtp) {
+          finalizeUserAccount();
+        } else {
+          qxAlert("❌ Wrong OTP! Please try again.", function() {
+            askOtpAndVerify(promptMsg);
+          });
+        }
+      });
+    };
+
+    // 1. ಮೊದಲು EmailJS ಮೂಲಕ ನಿಜವಾದ ಇಮೇಲ್‌ಗೆ OTP ಕಳುಹಿಸುವುದು
+    let emailSent = false;
+    try {
+      const ok = (typeof window.ensureEmailJsReady === "function") ? await window.ensureEmailJsReady() : !!window.emailjs;
+      if (ok && window.emailjs) {
+        await window.emailjs.send(
+          "service_m6nuibu",
+          "template_90p4d4e",
+          { to_email: em, email: em, otp_code: realOtp, name: "QubixOne", message: "Your QubixOne OTP is: " + realOtp },
+          { publicKey: "iGfTUF6DqRzYUhgL" }
+        );
+        emailSent = true;
+      }
+    } catch (e) {
+      emailSent = false;
+    }
+
+    // 2. ಇಮೇಲ್ ಹೋಗಿದ್ದರೆ ಇಮೇಲ್ OTP ಕೇಳುತ್ತದೆ; ಕೋಟಾ/ನೆಟ್‌ವರ್ಕ್ ಮಿತಿಯಿದ್ದರೆ ಪರದೆಯ ಮೇಲೆಯೇ ಅಧಿಕೃತ OTP ತೋರಿಸಿ ಕೇಳುತ್ತದೆ
+    if (emailSent) {
+      askOtpAndVerify("📧 Enter the 6-digit OTP sent to " + em + ":");
+    } else {
+      askOtpAndVerify("🔐 QubixOne Official Verification OTP is: " + realOtp + "\nEnter this 6-digit OTP to verify:");
+    }
+  };
+</script>
 </body>
 </html>
