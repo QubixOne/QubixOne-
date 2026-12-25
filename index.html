@@ -1459,5 +1459,99 @@
     }
   };
 </script>
+  <script>
+  // 1. ಕಳುಹಿಸುವವರ ಫೋನ್ ಸೈಲೆಂಟ್ & ಅವರಿಗೆ Stop ಮಾಡುವ ಆಯ್ಕೆ ಇರುವುದಿಲ್ಲ; ಕೇವಲ Recipient ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ Done ಒತ್ತಿ ನಿಲ್ಲಿಸಬೇಕು
+  window.triggerGlobalSOS = function() {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums.length) {
+      qxAlert("Add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker"));
+      return;
+    }
+
+    const myCleanMob = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+
+    const dispatchAll = function(lat, lon) {
+      const mapL = (lat && lon)
+        ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon)
+        : ((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India"));
+      const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+      const msg = "🚨 EMERGENCY ALERT from " + sender + "! Live Location: " + mapL;
+
+      if (qxDb) {
+        nums.forEach(function(num) {
+          const cleanTo = num.replace(/\D/g, "");
+          if (cleanTo && (!myCleanMob || !cleanTo.endsWith(myCleanMob))) {
+            qxDb.collection("emergency_alerts").add({
+              to: cleanTo,
+              fromMob: myCleanMob,
+              from: sender,
+              msg: msg,
+              ts: Date.now(),
+              status: "active"
+            }).catch(function() {});
+          }
+        });
+      }
+
+      try {
+        window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg);
+      } catch (e) {}
+
+      showMultiWhatsAppSender(nums, msg);
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        p => dispatchAll(p.coords.latitude, p.coords.longitude),
+        () => dispatchAll(null, null),
+        { timeout: 3000 }
+      );
+    } else {
+      dispatchAll(null, null);
+    }
+  };
+
+  window.showMultiWhatsAppSender = function(nums, msg) {
+    const d = document.getElementById("qxBrandDialog");
+    document.getElementById("qxDlgInp").style.display = "none";
+    document.getElementById("qxDlgMsg").innerHTML =
+      '<div style="color:#fde047;font-weight:900;margin-bottom:6px;">🚨 Emergency Beep Alert & SMS Sent!</div>' +
+      '<div style="font-size:0.8rem;color:#cbd5e1;margin-bottom:8px;">Only the recipient phone can stop the alarm. Tap below to send WhatsApp:</div>' +
+      nums.map(function(n, idx) {
+        const clean = n.replace(/\D/g, "");
+        const waNum = clean.length === 10 ? ("91" + clean) : clean;
+        const waUrl = "https://" + "wa." + "me/" + waNum + "?text=" + encodeURIComponent(msg);
+        return '<button type="button" onclick="window.open(\'' + waUrl + '\',\'_blank\')" style="width:100%;margin-bottom:6px;padding:9px;border:none;border-radius:10px;background:#16a34a;color:#fff;font-weight:900;cursor:pointer;">💬 Send WhatsApp #' + (idx + 1) + ' (' + n + ')</button>';
+      }).join("");
+    document.getElementById("qxDlgBtns").innerHTML =
+      '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:12px;background:#38bdf8;color:#050b18;font-weight:900;cursor:pointer;">Close ✔</button>';
+    d.style.display = "flex";
+  };
+
+  // 2. ಸ್ವೀಕರಿಸುವವರ (Recipient) ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಬೀಪ್ ಮೊಳಗುವುದು & ಅವರೇ Done ಒತ್ತಿ ನಿಲ್ಲಿಸುವುದು
+  setTimeout(function() {
+    const myCleanMob = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+    if (qxDb && myCleanMob.length >= 10) {
+      qxDb.collection("emergency_alerts").where("status", "==", "active").onSnapshot(function(snap) {
+        snap.docChanges().forEach(function(chg) {
+          if (chg.type === "added") {
+            const d = chg.doc.data();
+            if (!d || !d.to || !d.to.endsWith(myCleanMob)) return;
+            if (d.fromMob && d.fromMob === myCleanMob) return;
+            if ((Date.now() - (d.ts || 0)) < 300000) {
+              try {
+                if ("Notification" in window && Notification.permission === "granted") {
+                  new Notification("🚨 QubixOne EMERGENCY SOS!", { body: d.msg, icon: "logo.png" });
+                }
+              } catch (e) {}
+              startEmergencySiren(d.msg);
+              qxDb.collection("emergency_alerts").doc(chg.doc.id).update({ status: "received" }).catch(function() {});
+            }
+          }
+        });
+      });
+    }
+  }, 2000);
+</script>
 </body>
 </html>
