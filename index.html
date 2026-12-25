@@ -987,5 +987,101 @@
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
   </script>
+  <div id="qxRecaptchaBox" style="display:none;"></div>
+<script>
+  (function() {
+    const s = document.createElement("script");
+    s.src = "https://" + "cdn." + "jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+    s.onload = function() { try { if (window.emailjs) emailjs.init("iGfTUF6DqRzYUhgL"); } catch (e) {} };
+    document.head.appendChild(s);
+  })();
+
+  window.sendRealEmailOTP = async function(targetEmail, onVerified) {
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+    try {
+      await emailjs.send("service_m6nuibu", "template_90p4d4e", {
+        to_email: targetEmail,
+        otp_code: realOtp
+      });
+      qxPrompt("📧 Enter the 6-digit OTP sent to " + targetEmail + ":", (code) => {
+        if (code === realOtp) onVerified();
+        else qxAlert("❌ Invalid Email OTP! Please try again.");
+      });
+    } catch (e) {
+      qxAlert("❌ Could not send Email OTP. Please check internet connection.");
+    }
+  };
+
+  window.sendRealMobileSMSOTP = async function(phoneNumber, onVerified) {
+    const clean = phoneNumber.replace(/\D/g, "");
+    const fullPhone = phoneNumber.startsWith("+") ? phoneNumber : (clean.length === 10 ? "+91" + clean : "+" + clean);
+    try {
+      if (!window.qxRecaptcha) {
+        window.qxRecaptcha = new firebase.auth.RecaptchaVerifier("qxRecaptchaBox", { size: "invisible" });
+      }
+      const confirmation = await qxAuth.signInWithPhoneNumber(fullPhone, window.qxRecaptcha);
+      qxPrompt("📱 Enter the 6-digit SMS OTP sent to " + fullPhone + ":", async (code) => {
+        try {
+          await confirmation.confirm(code);
+          onVerified();
+        } catch (err) {
+          qxAlert("❌ Invalid SMS OTP! Please try again.");
+        }
+      });
+    } catch (e) {
+      qxAlert("❌ SMS OTP failed. Ensure phone number includes country code (e.g. +91...) and try again.");
+    }
+  };
+</script>
+<script>
+  window.doSignUp = function() {
+    const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim().toLowerCase(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) return qxAlert("Account already exists with this Email ID or Mobile Number!");
+
+    const completeRegistration = () => {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1); localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none"; openPage3();
+      if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
+    };
+
+    window.sendRealEmailOTP(em, () => {
+      window.sendRealMobileSMSOTP(mb, completeRegistration);
+    });
+  };
+
+  window.commitAccSettingsSave = function() {
+    const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim().toLowerCase();
+    const oldNm = localStorage.getItem("qubix_user_name") || "", oldMb = localStorage.getItem("qubix_mobile") || "", oldEm = localStorage.getItem("qubix_email") || "";
+    if (nm === oldNm && mb === oldMb && em === oldEm && !window.stagedAccLoc) return qxAlert("No changes made to save!");
+
+    const finalizeSave = () => qxConfirm("Save all these account changes?", () => {
+      if (nm) localStorage.setItem("qubix_user_name", nm);
+      if (mb) localStorage.setItem("qubix_mobile", mb);
+      if (em) localStorage.setItem("qubix_email", em);
+      if (window.stagedAccLoc) {
+        localStorage.setItem("qubix_country", window.stagedAccLoc.country); localStorage.setItem("qubix_state", window.stagedAccLoc.state);
+        localStorage.setItem("qubix_district", window.stagedAccLoc.district); localStorage.setItem("qubix_lang", window.stagedAccLoc.lang);
+        localStorage.setItem("qubix_lang_full", window.stagedAccLoc.langFull); window.stagedAccLoc = null;
+      }
+      qxAlert("✅ Account Changes Saved!");
+    });
+
+    if (mb !== oldMb && em !== oldEm) {
+      window.sendRealEmailOTP(em, () => window.sendRealMobileSMSOTP(mb, finalizeSave));
+    } else if (mb !== oldMb) {
+      window.sendRealMobileSMSOTP(mb, finalizeSave);
+    } else if (em !== oldEm) {
+      window.sendRealEmailOTP(em, finalizeSave);
+    } else {
+      finalizeSave();
+    }
+  };
+</script>
 </body>
 </html>
