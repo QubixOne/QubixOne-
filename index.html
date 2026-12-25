@@ -2014,5 +2014,65 @@
     langDB.splice(36, extraRealLangs.length, ...extraRealLangs);
   }
 </script>
+  <link rel="preload" as="image" href="logo.png">
+<style>
+  /* 0.00s Zero-Flash Instant HD Icon Screen */
+  #page1Splash {
+    display: flex !important;
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    background: linear-gradient(135deg, #0b2447, #19376d, #0f4c75) !important;
+  }
+  #page1Splash img {
+    animation: none !important;
+    transition: none !important;
+    mix-blend-mode: normal !important;
+    opacity: 1 !important;
+    filter: contrast(1.06) saturate(1.12) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55)) !important;
+    border-radius: 28px !important;
+  }
+  #page2Auth, #page3Loc, #page4Home {
+    animation: none !important;
+    transition: none !important;
+  }
+</style>
+
+<script>
+  (function() {
+    const startTs = Date.now();
+    const p1 = document.getElementById("page1Splash");
+    const p2 = document.getElementById("page2Auth");
+    if (p1) p1.style.display = "flex";
+    if (p2) p2.style.display = "none";
+
+    // ಹಳೆಯ 1000ms ಟೈಮರ್‌ನಿಂದ 1.5s ಗಿಂತ ಮೊದಲೇ page2 ತೆರೆಯದಂತೆ ತಡೆಯುವುದು
+    const guardTimer = setInterval(() => {
+      if (Date.now() - startTs < 1480) {
+        if (p1) p1.style.display = "flex";
+        if (p2) p2.style.display = "none";
+      } else {
+        clearInterval(guardTimer);
+      }
+    }, 30);
+
+    // ಸರಿಯಾಗಿ 1.5 sec (1500ms) ಆದ ತಕ್ಷಣವೇ Instant Login Page
+    setTimeout(() => {
+      clearInterval(guardTimer);
+      if (p1) p1.style.display = "none";
+      if (p2) p2.style.display = "flex";
+    }, 1500);
+  })();
+
+  // Login / Sign Up ಒತ್ತಿದ ತಕ್ಷಣವೇ 0.00s Instant Next Page (Location & Language)
+  const prevDoSignIn = window.doSignIn;
+  window.doSignIn = function() {
+    if (typeof prevDoSignIn === "function") prevDoSignIn();
+    if (localStorage.getItem("qx_logged_in") === "1") {
+      document.getElementById("page2Auth").style.display = "none";
+      document.getElementById("page3Loc").style.display = "flex";
+    }
+  };
+</script>
 </body>
 </html>
