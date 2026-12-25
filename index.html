@@ -1487,5 +1487,103 @@
     } catch (e) {}
   })();
 </script>
+  <script>
+  window.fetchSplitCountry = async function(iso, cname) {
+    const k = (iso || "").toUpperCase();
+    if (geoCache[k]) return geoCache[k];
+
+    try {
+      const u1 = "https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json";
+      const r1 = await fetch(u1);
+      if (r1.ok) {
+        const d1 = await r1.json();
+        if (d1 && Array.isArray(d1.states) && d1.states.length > 0) {
+          geoCache[k] = d1.states;
+          return d1.states;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const u2 = "https://" + "countriesnow" + ".space/api/v0.1/countries/states";
+      const r2 = await fetch(u2, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ iso2: k })
+      });
+      const j2 = await r2.json();
+      if (j2 && j2.data && Array.isArray(j2.data.states) && j2.data.states.length > 0) {
+        geoCache[k] = j2.data.states.map(s => ({ name: s.name, cities: [] }));
+        return geoCache[k];
+      }
+    } catch (e) {}
+
+    return null;
+  };
+</script>
+<script>
+  window.pickCountry = async function(cname) {
+    selC = allC.find(x => x.name === cname);
+    if (!selC) return;
+    selS = ""; selD = ""; curDists = [];
+    document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+    document.getElementById("txtState").innerText = "Loading All States...";
+    document.getElementById("txtDist").innerText = "Select District / City";
+    document.getElementById("listCountry").style.display = "none";
+    document.getElementById("inpCountry").style.display = "none";
+    document.getElementById("arrCountry").innerText = "⌄";
+    drawC(allC);
+
+    const tr = await fetchSplitCountry(selC.code, selC.name);
+    if (selC.name === "India") {
+      curStates = inStates36;
+    } else if (tr && tr.length > 0) {
+      curStates = tr.map(s => s.name).sort((a, b) => a.localeCompare(b));
+    } else {
+      curStates = [selC.cap || (selC.name + " Central")];
+    }
+    document.getElementById("txtState").innerText = "Select State / Province (" + curStates.length + ")";
+    drawS(curStates);
+    drawD([]);
+  };
+
+  window.pickState = async function(sname) {
+    selS = sname; selD = "";
+    document.getElementById("txtState").innerText = "🗺️ " + sname;
+    document.getElementById("txtDist").innerText = "Loading All Districts / Cities...";
+    document.getElementById("listState").style.display = "none";
+    document.getElementById("inpState").style.display = "none";
+    document.getElementById("arrState").innerText = "⌄";
+    drawS(curStates);
+
+    const tr = await fetchSplitCountry(selC.code, selC.name);
+    const stObj = tr ? tr.find(s => s.name.toLowerCase() === sname.toLowerCase()) : null;
+
+    if (selC.name === "India" && inDistMap[sname]) {
+      curDists = inDistMap[sname];
+    } else if (stObj && Array.isArray(stObj.cities) && stObj.cities.length > 0) {
+      curDists = stObj.cities.map(c => c.name).sort((a, b) => a.localeCompare(b));
+    } else {
+      try {
+        const u3 = "https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities";
+        const r3 = await fetch(u3, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ country: selC.name, state: sname })
+        });
+        const j3 = await r3.json();
+        if (j3 && Array.isArray(j3.data) && j3.data.length > 0) {
+          curDists = j3.data.sort((a, b) => a.localeCompare(b));
+        } else {
+          curDists = [sname + " Central"];
+        }
+      } catch (e) {
+        curDists = [sname + " Central"];
+      }
+    }
+    document.getElementById("txtDist").innerText = "Select District / City (" + curDists.length + ")";
+    drawD(curDists);
+  };
+</script>
 </body>
 </html>
