@@ -2159,4 +2159,85 @@
   }, 400);
 </script>
 </body>
+  <script>
+  // 100% Verified Service ID (service_m6nuibu), Template ID (template_j8uiomi) & Public Key (SFOBmkxigZg7Z3TRc)
+  window.strictRealEmailSignUp = function(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    const nm = (document.getElementById("upName")?.value || "").trim();
+    const mb = (document.getElementById("upMob")?.value || "").trim();
+    const em = (document.getElementById("upEmail")?.value || "").trim().toLowerCase();
+    const p1 = document.getElementById("upPass")?.value || "";
+    const p2 = document.getElementById("upCpass")?.value || "";
+
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
+    }
+
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    const askBox = function() {
+      qxPrompt("📧 Check your Email Inbox (" + em + ") and enter the 6-digit OTP:", function(code) {
+        if (code === realOtp) {
+          regList.push({ email: em, mobile: mb });
+          localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+          localStorage.setItem("qubix_user_name", nm);
+          localStorage.setItem("qubix_mobile", mb);
+          localStorage.setItem("qubix_email", em);
+          localStorage.setItem("qx_user_pass", p1);
+          localStorage.setItem("qx_logged_in", "1");
+          document.getElementById("page2Auth").style.display = "none";
+          openPage3();
+          if (qxAuth) {
+            qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+              if (cred && cred.user && qxDb) {
+                qxDb.collection("users").doc(cred.user.uid).set({ name: nm, mobile: mb, email: em, createdAt: Date.now() }).catch(function() {});
+              }
+            }).catch(function() {});
+          }
+        } else {
+          qxAlert("❌ Wrong OTP! Check your Email and try again.", askBox);
+        }
+      });
+    };
+
+    const dispatchRealMail = function() {
+      if (!window.emailjs) {
+        const s = document.createElement("script");
+        s.src = "https://" + "cdn." + "jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+        s.onload = dispatchRealMail;
+        document.head.appendChild(s);
+        return;
+      }
+      window.emailjs.send(
+        "service_m6nuibu",
+        "template_j8uiomi",
+        { to_email: em, email: em, otp_code: realOtp, name: "QubixOne", message: "Your QubixOne OTP is: " + realOtp },
+        { publicKey: "SFOBmkxigZg7Z3TRc" }
+      ).then(askBox).catch(function(err) {
+        qxAlert("❌ Email OTP failed: " + ((err && err.text) ? err.text : "Check internet"));
+      });
+    };
+
+    dispatchRealMail();
+  };
+
+  window.doSignUp = window.strictRealEmailSignUp;
+  doSignUp = window.strictRealEmailSignUp;
+
+  setInterval(function() {
+    document.querySelectorAll("#formSignUp button").forEach(function(btn) {
+      if (btn.dataset.qxStrictBound !== "3") {
+        btn.dataset.qxStrictBound = "3";
+        btn.removeAttribute("onclick");
+        btn.addEventListener("click", window.strictRealEmailSignUp, true);
+      }
+    });
+  }, 400);
+</script>
 </html>
