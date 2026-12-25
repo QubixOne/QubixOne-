@@ -1553,5 +1553,117 @@
     }
   }, 2000);
 </script>
+  <script>
+  // 1. ಪರದೆಯ ಮೇಲೆ ಮೊದಲ ಟಚ್ ಆದ ಕ್ಷಣವೇ Audio Engine ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅನ್‌ಲಾಕ್ ಮಾಡುವುದು
+  window.qxSharedAudioCtx = null;
+  function unlockQubixAudioEngine() {
+    try {
+      if (!window.qxSharedAudioCtx) {
+        window.qxSharedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (window.qxSharedAudioCtx.state === "suspended") {
+        window.qxSharedAudioCtx.resume();
+      }
+    } catch (e) {}
+  }
+  ["touchstart", "touchend", "click", "keydown"].forEach(function(evt) {
+    document.addEventListener(evt, unlockQubixAudioEngine, { passive: true });
+  });
+
+  // 2. ಗರಿಷ್ಠ ವಾಲ್ಯೂಮ್ (100% Loud Dual-Tone Alarm) & ನಿರಂತರ Vibration ಎಂಜಿನ್
+  window.startEmergencySiren = function(txt) {
+    document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
+    document.getElementById("qxSirenOverlay").style.display = "flex";
+    if (sirenTimer) clearInterval(sirenTimer);
+
+    const pulseAlarm = function() {
+      // ನಿರಂತರ ಜೋರಾದ ವೈಬ್ರೇಷನ್
+      try { if (navigator.vibrate) navigator.vibrate([700, 200, 700, 200]); } catch (e) {}
+
+      // 100% ಗರಿಷ್ಠ ಶಬ್ದದ Dual-Tone Emergency Siren
+      try {
+        unlockQubixAudioEngine();
+        const c = window.qxSharedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (c.state === "suspended") c.resume();
+
+        const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+        o1.type = "sawtooth";
+        o2.type = "square";
+        o1.frequency.setValueAtTime(980, c.currentTime);
+        o1.frequency.linearRampToValueAtTime(1350, c.currentTime + 0.35);
+        o2.frequency.setValueAtTime(740, c.currentTime);
+        o2.frequency.linearRampToValueAtTime(1020, c.currentTime + 0.35);
+
+        g.gain.setValueAtTime(1.0, c.currentTime); // 100% Max Volume
+        o1.connect(g);
+        o2.connect(g);
+        g.connect(c.destination);
+
+        o1.start(); o2.start();
+        o1.stop(c.currentTime + 0.65);
+        o2.stop(c.currentTime + 0.65);
+      } catch (e) {}
+    };
+
+    pulseAlarm();
+    sirenTimer = setInterval(pulseAlarm, 850);
+  };
+</script>
+<style>
+  /* ನಿಮ್ಮ QubixOne ಐಕಾನ್‌ಗೆ ತಕ್ಕನಾದ ಒಂದೇ ಏಕರೂಪದ ಪ್ರೀಮಿಯಂ ಬಣ್ಣ (Unified Brand Navy Theme) */
+  :root {
+    --qx-brand-bg: linear-gradient(145deg, #0b2447, #19376d, #0f4c75);
+  }
+  html, body, #page1Splash, .qx-overlay, #p4Drawer, #dpCropModal, .qx-dlg-box, .lock-box {
+    background: var(--qx-brand-bg) !important;
+  }
+  .qx-card {
+    background: rgba(11, 36, 71, 0.96) !important;
+    border-color: #38bdf8 !important;
+  }
+</style>
+
+<script>
+  // 1. Back Button ಅದೇ ದುಂಡಾದ Curved Arrow ಆಕಾರದಲ್ಲಿ, ಮಲ್ಟಿ-ಕಲರ್ ಇಲ್ಲದೆ ಆಯಾ ಪುಟಕ್ಕೆ ತಕ್ಕ ಒಂದೇ ಬಣ್ಣದಲ್ಲಿ ಬರುವಂತೆ
+  window.getPageAdaptiveBackSvg = function(accentColor) {
+    const col = accentColor || "#ffffff";
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none">' +
+      '<path d="M10.5 4.2L3.2 10.5c-.6.5-.6 1.5 0 2l7.3 6.3c.8.7 2 .1 2-1v-3.3c4.2 0 7.1 1.3 9.1 4.2.3.5 1 .2.9-.4-.8-5.6-4.1-9.4-10-10.1V5.2c0-1.1-1.2-1.7-2-1z" fill="' + col + '"/>' +
+    '</svg>';
+  };
+
+  window.openInnerPlainPage = function(title, bg, isSubApp) {
+    const p = document.getElementById("subAppFullPage");
+    const hdrTitle = document.getElementById("subPageHeaderTitle");
+    const dots = document.getElementById("subDotsMenuBtn");
+    const backBtn = document.getElementById("subBackArrowBtn");
+
+    // ಸಬ್-ಆ್ಯಪ್ ಆಗಿದ್ದರೆ ಆಯಾ ಆ್ಯಪ್‌ನ ಬಣ್ಣ, ಇಲ್ಲದಿದ್ದರೆ QubixOne ಐಕಾನ್‌ನ ಒಂದೇ ಬಣ್ಣ
+    const finalBg = isSubApp ? bg : "linear-gradient(145deg, #0b2447, #19376d, #0f4c75)";
+    p.style.background = finalBg;
+
+    // ಪುಟದ ಬಣ್ಣಕ್ಕೆ ತಕ್ಕಂತೆ Back Button ಬಣ್ಣ ಹೊಂದಿಸುವುದು (Single Clean Adaptive Color)
+    const btnAccent = isSubApp ? "#fde047" : "#38bdf8";
+    if (backBtn) {
+      backBtn.innerHTML = window.getPageAdaptiveBackSvg(btnAccent);
+      backBtn.style.background = "rgba(255, 255, 255, 0.16)";
+      backBtn.style.border = "1px solid rgba(255, 255, 255, 0.25)";
+    }
+
+    if (isSubApp) {
+      hdrTitle.innerHTML = '<button type="button" class="glow-app-btn notranslate" translate="no" onclick="openSubAppHome(window.currentSubApp)">' + title + '</button>';
+      if (dots) dots.style.display = "block";
+    } else {
+      hdrTitle.innerText = title;
+      if (dots) dots.style.display = "none";
+    }
+
+    const b = document.getElementById("subPageBody");
+    b.style.alignItems = "center";
+    b.style.justifyContent = "center";
+    b.innerText = "Empty";
+    p.style.display = "flex";
+  };
+</script>
 </body>
 </html>
