@@ -1198,5 +1198,266 @@
     drawD(curDists);
   };
 </script>
+  <script>
+  window.drawS = function(arr) {
+    document.getElementById("cntState").innerText = arr.length;
+    const natCap = (selC && selC.cap) ? selC.cap.toLowerCase() : "";
+    document.getElementById("listState").innerHTML = arr.map(s => {
+      const sl = s.toLowerCase();
+      const isNatCap = natCap && (sl === natCap || sl.includes(natCap) || natCap.includes(sl));
+      const bgStyle = isNatCap ? 'background:linear-gradient(90deg,#92400e,#d97706);border:1.5px solid #fde047;color:#fff;' : '';
+      const badge = isNatCap ? '<span style="background:#fde047;color:#050b18;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">👑 Capital</span>' : '';
+      return '<div class="p3-item ' + (s === selS ? 'active' : '') + '" style="' + bgStyle + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span>' + badge + '</div>';
+    }).join("");
+  };
+
+  window.drawD = function(arr) {
+    document.getElementById("cntDist").innerText = arr.length;
+    const stCap = (window.currentStateCapitalCity || "").toLowerCase();
+    document.getElementById("listDist").innerHTML = arr.map(d => {
+      const dl = d.toLowerCase();
+      const isStCap = stCap && (dl === stCap || dl.includes(stCap) || stCap.includes(dl));
+      const bgStyle = isStCap ? 'background:linear-gradient(90deg,#5b21b6,#4f46e5);border:1.5px solid #c4b5fd;color:#fff;' : '';
+      const badge = isStCap ? '<span style="background:#fde047;color:#050b18;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">⭐ Capital</span>' : '';
+      return '<div class="p3-item ' + (d === selD ? 'active' : '') + '" style="' + bgStyle + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span>' + badge + '</div>';
+    }).join("");
+  };
+
+  const baseMenuEditFix = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    if (m === "Profile") {
+      pushStep("menu_Profile", () => openMenuFeature("Profile"));
+      openInnerPlainPage("1. Profile", "#102a43", false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<div style="text-align:center;">' +
+          '<div style="position:relative;display:inline-block;">' +
+            '<img id="pfImg" src="' + (localStorage.getItem("qubix_user_pic") || "logo.png") + '" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8;">' +
+            '<input type="file" id="pfFileInp" accept="image/*" style="display:none;" onchange="startDPCropper(this)">' +
+            '<button type="button" onclick="document.getElementById(\'pfFileInp\').click()" style="position:absolute;bottom:0;right:0;background:#f59e0b;color:#050b18;border:2px solid #050b18;width:32px;height:32px;border-radius:50%;font-size:0.95rem;cursor:pointer;">✏️</button>' +
+          '</div>' +
+          '<div style="font-size:1.15rem;font-weight:900;margin-top:6px;">' + (localStorage.getItem("qubix_user_name") || "QubixOne User") + '</div>' +
+        '</div>' +
+        '<div class="ro-row"><span>Country</span><b>' + (localStorage.getItem("qubix_country") || "Not Selected") + '</b></div>' +
+        '<div class="ro-row"><span>State</span><b>' + (localStorage.getItem("qubix_state") || "Not Selected") + '</b></div>' +
+        '<div class="ro-row"><span>District</span><b>' + (localStorage.getItem("qubix_district") || "Not Selected") + '</b></div>' +
+        '<div class="ro-row"><span>Language</span><b>' + (localStorage.getItem("qubix_lang_full") || "English (Global)") + '</b></div>' +
+        '<div class="ro-row"><span>Mobile</span><b>' + (localStorage.getItem("qubix_mobile") || "Not Set") + '</b></div>' +
+        '<div class="ro-row"><span style="white-space:nowrap;">Email ID</span><b style="word-break:break-all;text-align:right;">' + (localStorage.getItem("qubix_email") || "Not Set") + '</b></div>' +
+      '</div>';
+      return;
+    }
+    if (m === "Tracker") {
+      window.renderTrackerScreen();
+      return;
+    }
+    if (typeof baseMenuEditFix === "function") baseMenuEditFix(m);
+  };
+</script>
+<script>
+  window.addTrackerNum = function() {
+    const inp = document.getElementById("trkI");
+    const v = inp ? inp.value.trim() : "";
+    if (!v) return qxAlert("Please enter a valid mobile number!");
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (nums.length >= 5) return qxAlert("Maximum 5 numbers allowed!");
+    nums.push(v);
+    localStorage.setItem("qx_tracker_nums", JSON.stringify(nums));
+    window.renderTrackerScreen();
+  };
+
+  window.editTrackerNum = function(idx) {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums[idx]) return;
+    qxPrompt("Edit Emergency Number (" + nums[idx] + "):", (newVal) => {
+      nums[idx] = newVal;
+      localStorage.setItem("qx_tracker_nums", JSON.stringify(nums));
+      window.renderTrackerScreen();
+      qxAlert("✅ Number Updated!");
+    });
+  };
+
+  window.delTrackerNum = function(idx) {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    nums.splice(idx, 1);
+    localStorage.setItem("qx_tracker_nums", JSON.stringify(nums));
+    window.renderTrackerScreen();
+  };
+
+  window.renderTrackerScreen = function() {
+    pushStep("menu_Tracker", window.renderTrackerScreen);
+    openInnerPlainPage("2. Tracker (Max 5)", "#0f2942", false);
+    const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    const onHome = localStorage.getItem("qx_sos_on_home") === "yes";
+    b.innerHTML = '<div class="pg-scroll">' +
+      '<div style="color:#fde047;font-weight:800;">Added Numbers: ' + nums.length + ' / 5</div>' +
+      (nums.length < 5 ? '<div style="display:flex;gap:8px;"><input id="trkI" class="set-inp" type="tel" placeholder="Enter Mobile Number"><button type="button" onclick="window.addTrackerNum()" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:900;cursor:pointer;">+ Add</button></div>' : '') +
+      nums.map((n, i) => '<div class="ro-row"><span>📞 ' + n + '</span><div style="display:flex;gap:6px;"><button type="button" onclick="window.editTrackerNum(' + i + ')" style="background:#f59e0b;color:#050b18;border:none;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">✏️ Edit</button><button type="button" onclick="window.delTrackerNum(' + i + ')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:4px 9px;font-weight:900;cursor:pointer;">✖</button></div></div>').join("") +
+      '<div class="ro-row"><span>Add to Home Screen</span><div style="display:flex;gap:6px;">' +
+        '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'yes\');syncHomeSosVisibility();window.renderTrackerScreen();" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (onHome ? '#10b981' : 'rgba(255,255,255,0.15)') + ';color:#fff;">Yes</button>' +
+        '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'no\');syncHomeSosVisibility();window.renderTrackerScreen();" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (!onHome ? '#ef4444' : 'rgba(255,255,255,0.15)') + ';color:#fff;">No</button>' +
+      '</div></div>' +
+      (!onHome ? '<button type="button" onclick="triggerGlobalSOS()" style="background:#ef4444;color:#fff;border:none;border-radius:16px;padding:18px;font-weight:900;font-size:1.05rem;margin-top:6px;cursor:pointer;">🚨 EMERGENCY SOS ALERT</button>' : '') +
+    '</div>';
+  };
+
+  setTimeout(function() {
+    const myCleanMob = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+    if (qxDb && myCleanMob.length >= 10) {
+      qxDb.collection("emergency_alerts").where("status", "==", "active").onSnapshot(snap => {
+        snap.docChanges().forEach(chg => {
+          if (chg.type === "added") {
+            const d = chg.doc.data();
+            if (d && d.to && d.to.endsWith(myCleanMob) && (Date.now() - (d.ts || 0)) < 300000) {
+              startEmergencySiren(d.msg);
+              qxDb.collection("emergency_alerts").doc(chg.doc.id).update({ status: "received" }).catch(() => {});
+            }
+          }
+        });
+      });
+    }
+  }, 2500);
+</script>
+<script>
+  // 1. ನೀವು ತೋರಿಸಿದ ಚಿತ್ರದಂತೆಯೇ ನಿಖರವಾದ Two-Tone Blue Curved Back Arrow
+  const exactBlueCurvedBackSvg = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none">' +
+    '<path d="M10.5 4.2L3.2 10.5c-.6.5-.6 1.5 0 2l7.3 6.3c.8.7 2 .1 2-1v-3.3c4.2 0 7.1 1.3 9.1 4.2.3.5 1 .2.9-.4-.8-5.6-4.1-9.4-10-10.1V5.2c0-1.1-1.2-1.7-2-1z" fill="#2563eb"/>' +
+    '<path d="M10.5 4.2L3.2 10.5c-.3.25-.45.6-.45.95h18.8c-1.5-3.2-4.6-5.2-9.05-5.75V5.2c0-1.1-1.2-1.7-2-1z" fill="#38bdf8"/>' +
+  '</svg>';
+
+  window.openInnerPlainPage = function(title, bg, isSubApp) {
+    const p = document.getElementById("subAppFullPage");
+    const hdrTitle = document.getElementById("subPageHeaderTitle");
+    const dots = document.getElementById("subDotsMenuBtn");
+    const backBtn = document.getElementById("subBackArrowBtn");
+    p.style.background = bg;
+    if (backBtn) {
+      backBtn.innerHTML = exactBlueCurvedBackSvg;
+      backBtn.style.background = "rgba(255,255,255,0.16)";
+    }
+    if (isSubApp) {
+      hdrTitle.innerHTML = '<button type="button" class="glow-app-btn notranslate" translate="no" onclick="openSubAppHome(window.currentSubApp)">' + title + '</button>';
+      if (dots) dots.style.display = "block";
+    } else {
+      hdrTitle.innerText = title;
+      if (dots) dots.style.display = "none";
+    }
+    const b = document.getElementById("subPageBody");
+    b.style.alignItems = "center";
+    b.style.justifyContent = "center";
+    b.innerText = "Empty";
+    p.style.display = "flex";
+  };
+
+  // 2. 7. About QubixOne ನಲ್ಲಿ ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಸಂಪೂರ್ಣ, ವಿಸ್ತೃತ ವಿವರಣೆ
+  window.openAboutDetailedPage = function() {
+    openInnerPlainPage("7. About QubixOne", "#091936", false);
+    const b = document.getElementById("subPageBody");
+    b.style.alignItems = "stretch";
+    const aboutAll9 = [
+      ["1. Zynfo — Next-Generation Intelligent AI Companion", "Zynfo is your personal smart AI assistant built into QubixOne. Tailored directly to your selected country, state, district, and native language, Zynfo delivers instant answers, daily weather intelligence, general knowledge, smart productivity tips, and conversational guidance anytime you need it."],
+      ["2. Khelverse — Complete Global Sports & Live Arena", "Khelverse is a dedicated universe for sports lovers worldwide. Follow live scores, real-time match commentary, tournament schedules, player statistics, team rankings, and breaking sports news across cricket, football, kabaddi, tennis, athletics, and global championships."],
+      ["3. KathaaFlix — Cinema, Web Series & Storytelling Hub", "KathaaFlix brings the magic of entertainment to your fingertips. Discover trending movies, original web series, short films, authentic reviews, trailers, and curated storytelling tailored to your regional language and personal taste."],
+      ["4. GrowMind — Digital Academy & Skill Development", "GrowMind empowers students, learners, and curious minds with structured educational content. Access interactive courses, competitive exam preparation guides, language learning, personal growth lessons, and practical life skills in a simple, engaging format."],
+      ["5. CareerKanasu — Jobs, Resumes & Career Launchpad", "CareerKanasu turns your career dreams into reality. Explore verified government and private job openings, build professional resumes, prepare for interviews with expert tips, and discover entrepreneurship and self-employment opportunities near your district."],
+      ["6. LitVibe — Books, Poetry, Novels & Audio Literature", "LitVibe is a peaceful sanctuary for readers and writers. Enjoy inspiring book summaries, classic and modern novels, regional poetry, motivational essays, and soothing audio stories designed to nurture a lifelong reading habit."],
+      ["7. TimelessBullatin — Verified Hyper-Local & Global News", "TimelessBullatin keeps you informed with fast, accurate, and unbiased news coverage. Stay updated on breaking headlines from your own district, state, nation, and across the world—covering technology, business, science, culture, and community developments."],
+      ["8. ImgTransa — Instant Visual & Camera Language Translator", "ImgTransa breaks down every language barrier around you. Simply capture or upload any photo, street sign, menu, book page, or official document, and ImgTransa instantly recognizes the text and translates it accurately into your chosen language."],
+      ["9. RouteRadar — Smart Maps, Traffic & Safe Navigation", "RouteRadar is your reliable travel and navigation partner. Find accurate turn-by-turn directions, discover nearby essential services, check live traffic conditions, and plan safe, time-saving journeys wherever you travel."]
+    ];
+    b.innerHTML = '<div class="pg-scroll">' +
+      '<div style="text-align:center;padding:8px 0;">' +
+        '<img src="logo.png" style="width:88px;height:88px;border-radius:20px;">' +
+        '<h2 style="color:#38bdf8;font-size:1.35rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One Super App</h2>' +
+        '<p style="color:#e2e8f0;font-size:0.92rem;line-height:1.6;margin-top:8px;text-align:justify;">' +
+          '<b>QubixOne</b> is an all-in-one global super application designed to simplify digital life by uniting nine essential worlds under a single, fast, and secure roof. Instead of downloading and switching between dozens of separate apps, QubixOne brings Artificial Intelligence, Sports, Entertainment, Education, Career Growth, Literature, Hyper-Local News, Visual Translation, and Smart Navigation together—automatically adapting to your exact district and native language.' +
+        '</p>' +
+      '</div>' +
+      aboutAll9.map(d => '<div style="background:rgba(255,255,255,0.08);padding:14px;border-radius:16px;border:1px solid rgba(56,189,248,0.22);"><div style="font-size:1.05rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div><div style="font-size:0.88rem;color:#f1f5f9;line-height:1.55;">' + d[1] + '</div></div>').join("") +
+    '</div>';
+  };
+</script>
+<style>
+  .p3-nat-cap {
+    background: linear-gradient(90deg, #92400e, #d97706) !important;
+    border: 1.5px solid #fde047 !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.55) !important;
+  }
+  .p3-st-cap {
+    background: linear-gradient(90deg, #5b21b6, #4f46e5) !important;
+    border: 1.5px solid #c4b5fd !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.55) !important;
+  }
+</style>
+
+<script>
+  window.drawS = function(arr) {
+    document.getElementById("cntState").innerText = arr.length;
+    const natCap = (selC && selC.cap) ? selC.cap.toLowerCase() : "";
+    document.getElementById("listState").innerHTML = arr.map(s => {
+      const sl = s.toLowerCase();
+      const isNatCap = natCap && (sl === natCap || sl.includes(natCap) || natCap.includes(sl));
+      const cls = isNatCap ? "p3-nat-cap" : "";
+      const badge = isNatCap ? '<span style="background:#fde047;color:#050b18;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">👑 Capital</span>' : '';
+      return '<div class="p3-item ' + cls + ' ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span>' + badge + '</div>';
+    }).join("");
+  };
+
+  window.drawD = function(arr) {
+    document.getElementById("cntDist").innerText = arr.length;
+    const stCap = (window.currentStateCapitalCity || "").toLowerCase();
+    document.getElementById("listDist").innerHTML = arr.map(d => {
+      const dl = d.toLowerCase();
+      const isStCap = stCap && (dl === stCap || dl.includes(stCap) || stCap.includes(dl));
+      const cls = isStCap ? "p3-st-cap" : "";
+      const badge = isStCap ? '<span style="background:#fde047;color:#050b18;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">⭐ Capital</span>' : '';
+      return '<div class="p3-item ' + cls + ' ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span>' + badge + '</div>';
+    }).join("");
+  };
+</script>
+<style>
+  /* ಇಡೀ ಆ್ಯಪ್ 0.00s Zero-Lag Instant Speed */
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+    touch-action: manipulation !important;
+  }
+  .p4-stage {
+    touch-action: pan-y !important;
+    will-change: contents;
+  }
+  .sub-logo-uniform {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+</style>
+
+<script>
+  // 1. ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್ ಲೋಗೋಗಳನ್ನು GPU ಮೆಮೊರಿಯಲ್ಲಿ ಮುಂಚಿತವಾಗಿಯೇ ಡಿಕೋಡ್ ಮಾಡಿ 0.00s Instant ಲೋಡ್ ಆಗುವಂತೆ ಮಾಡುವುದು
+  (function preloadAll9LogosInstant() {
+    if (typeof qubix9Apps === "undefined") return;
+    window.qxPreloadedImgs = [];
+    qubix9Apps.forEach(function(app) {
+      const im = new Image();
+      im.src = app.img;
+      if (im.decode) im.decode().catch(function() {});
+      window.qxPreloadedImgs.push(im);
+    });
+  })();
+
+  // 2. ಸಬ್-ಆ್ಯಪ್ ಸ್ಲೈಡ್ & ಕ್ಲಿಕ್ 0.00s ವೇಗದಲ್ಲಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವಂತೆ ಅಪ್‌ಗ್ರೇಡ್
+  window.stepSubApp = function(d) {
+    const nx = activeIdx + d;
+    if (nx >= 0 && nx < qubix9Apps.length) {
+      activeIdx = nx;
+      render3DDeck();
+    }
+  };
+</script>
 </body>
 </html>
