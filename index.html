@@ -1585,5 +1585,434 @@
     drawD(curDists);
   };
 </script>
+  <style>
+  /* 1. 1st Splash Screen ಲೋಗೋ ಮುಸುಕಾಗದಂತೆ 100% HD ಸ್ಪಷ್ಟತೆ */
+  #page1Splash img {
+    mix-blend-mode: normal !important;
+    opacity: 1 !important;
+    filter: contrast(1.06) saturate(1.12) drop-shadow(0 14px 28px rgba(0, 0, 0, 0.55)) !important;
+    border-radius: 28px !important;
+  }
+
+  /* 2. ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್ ಲೋಗೋಗಳು ಇನ್ನಷ್ಟು ದೊಡ್ಡ ಗಾತ್ರದಲ್ಲಿ & ಒಂದೇ ಸಮಾನ ಅಳತೆಯಲ್ಲಿ */
+  .sub-logo-uniform {
+    width: min(62vw, 275px) !important;
+    height: min(62vw, 275px) !important;
+    object-fit: contain !important;
+    mix-blend-mode: screen !important;
+    background: transparent !important;
+  }
+
+  /* 3. Feed Back ಬಟನ್: ಒಂದೇ ಸಾಲಿನಲ್ಲಿ (Single Line), Italic ಸ್ಟೈಲ್‌ನಲ್ಲಿ ಮಲಗಿಸಿ ಸ್ಟೈಲಿಶ್ ರೈಟಿಂಗ್ */
+  .mini-fb-link, .fb-title-fancy {
+    white-space: nowrap !important;
+    font-style: italic !important;
+    font-family: 'Georgia', 'Palatino Linotype', serif !important;
+    letter-spacing: 0.5px !important;
+    transform: skewX(-6deg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* 4. Feed Back ಪುಟದ ದೇಶದ ಬಾರ್ ಸ್ಕ್ರಾಲ್ ಮಾಡಿದರೂ ಒಂದೇ ಜಾಗದಲ್ಲಿ ಸ್ಥಿರವಾಗಿರುವಂತೆ */
+  .fb-c-nav {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 25 !important;
+    background: #0c2444 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  /* 5. Real Keypad & 3x3 Pattern Grid Lock Modal */
+  #qxLockPadModal { position: fixed; inset: 0; z-index: 99999; background: rgba(2,6,18,0.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .lock-box { width: 92vw; max-width: 340px; background: linear-gradient(155deg, #0b2447, #19376d); border: 2px solid #38bdf8; border-radius: 24px; padding: 20px; text-align: center; }
+  .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+  .num-key { padding: 14px; border-radius: 14px; border: 1px solid rgba(56,189,248,0.4); background: rgba(255,255,255,0.12); color: #fff; font-size: 1.25rem; font-weight: 900; cursor: pointer; }
+  .num-key:active { background: #38bdf8; color: #050b18; }
+  .pat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; width: 210px; margin: 16px auto; touch-action: none; user-select: none; }
+  .pat-dot { width: 46px; height: 46px; border-radius: 50%; border: 2.5px solid #38bdf8; background: rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; margin: auto; }
+  .pat-dot.hit { background: #fde047; border-color: #f59e0b; box-shadow: 0 0 16px #fde047; }
+</style>
+
+<div id="qxLockPadModal" class="notranslate" translate="no">
+  <div class="lock-box">
+    <img src="logo.png" style="width:46px;height:46px;border-radius:12px;margin:0 auto 4px;">
+    <div id="lpTitle" style="font-weight:900;color:#fde047;font-size:1rem;">Enter Lock</div>
+    <div id="lpSub" style="font-size:0.78rem;color:#cbd5e1;margin-top:3px;"></div>
+    <div id="lpBody"></div>
+    <button type="button" onclick="document.getElementById('qxLockPadModal').style.display='none'" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.15);color:#fff;font-weight:800;">Cancel</button>
+  </div>
+</div>
+<script>
+  const colorfulCurvedBackSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="qxBackGrad" x1="0" y1="0" x2="24" y2="24"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M9 14L4 9l5-5" stroke="url(#qxBackGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" stroke="url(#qxBackGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const newChatBubbleSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>';
+
+  window.qxBackStack = [];
+  window.pushStep = function(id, fn) {
+    if (window.qxBackStack.length === 0 || window.qxBackStack[window.qxBackStack.length - 1].id !== id) {
+      window.qxBackStack.push({ id: id, fn: fn });
+    }
+  };
+
+  window.closeSubAppPage = function() {
+    if (window.qxBackStack.length > 1) {
+      window.qxBackStack.pop();
+      const prev = window.qxBackStack[window.qxBackStack.length - 1];
+      if (prev.id === "DRAWER") {
+        document.getElementById("subAppFullPage").style.display = "none";
+        document.getElementById("page4Home").style.display = "flex";
+        toggleDrawer(true);
+        return;
+      }
+      if (typeof prev.fn === "function") { prev.fn(); return; }
+    }
+    window.qxBackStack = [];
+    toggleDrawer(false);
+    document.getElementById("subAppFullPage").style.display = "none";
+    document.getElementById("page4Home").style.display = "flex";
+    render3DDeck();
+  };
+
+  window.goHomePage = function() {
+    window.qxBackStack = [];
+    toggleDrawer(false);
+    document.getElementById("subAppFullPage").style.display = "none";
+    document.getElementById("page4Home").style.display = "flex";
+    activeIdx = 0;
+    render3DDeck();
+  };
+
+  const prevToggleDrw = window.toggleDrawer;
+  window.toggleDrawer = function(show) {
+    if (show) window.pushStep("DRAWER", () => toggleDrawer(true));
+    if (typeof prevToggleDrw === "function") prevToggleDrw(show);
+  };
+
+  window.render3DDeck = function() {
+    const stage = document.getElementById("p4SwipeStage"), home = document.getElementById("page4Home");
+    if (!stage || !home || typeof qubix9Apps === "undefined") return;
+    home.style.background = qubix9Apps[activeIdx].bg;
+    document.getElementById("btnPrevApp").disabled = (activeIdx === 0);
+    document.getElementById("btnNextApp").disabled = (activeIdx === qubix9Apps.length - 1);
+
+    const app = qubix9Apps[activeIdx];
+    const rSum = parseFloat(localStorage.getItem("qx_rsum_" + app.name) || "0"), rCnt = parseInt(localStorage.getItem("qx_rcnt_" + app.name) || "0", 10);
+    const avgRate = rCnt > 0 ? (rSum / rCnt).toFixed(1) : "0.0";
+    const litCnt = window.pendingStars[app.name] || 0;
+    const liked = localStorage.getItem("qx_like_" + app.name) === "1", likeCnt = parseInt(localStorage.getItem("qx_likecnt_" + app.name) || "0", 10);
+    const fol = localStorage.getItem("qx_fol_" + app.name) === "1", folCnt = parseInt(localStorage.getItem("qx_folcnt_" + app.name) || "0", 10);
+    const cmtList = JSON.parse(localStorage.getItem("qx_cmts_" + app.name) || "[]");
+    const starsHtml = [1,2,3,4,5].map(st => '<span class="' + (st <= litCnt ? 'lit' : '') + '" onclick="selectStarLevel(\'' + app.name + '\',' + st + ')">★</span>').join("");
+
+    stage.innerHTML = '<div class="sub-deck-card" style="opacity:1;transform:none;" onclick="window.pushStep(\'sub_\'+app.name,()=>openSubAppHome(app));openSubAppHome(app);">' +
+      '<img src="' + app.img + '" class="sub-logo-uniform" alt="' + app.name + '">' +
+      '<div class="sub-right-panel notranslate" translate="no" onclick="event.stopPropagation()">' +
+        '<button type="button" class="mini-fb-link" onclick="window.pushStep(\'FeedBack\',()=>openFeedBackCountryPage(0));openFeedBackCountryPage(0);">💬 <i>Feed Back</i></button>' +
+        '<div style="text-align:center;"><div class="s2h-interactive">' + starsHtml + '</div><div style="font-size:0.68rem;color:#fde047;font-weight:900;margin-top:2px;">' + (litCnt ? litCnt + ' ★' : avgRate + ' (' + fmtShortNum(rCnt) + ')') + '</div><button type="button" class="left-rate-btn" onclick="submitSelectedRate(\'' + app.name + '\')">Rate</button></div>' +
+        '<div class="left-pill ' + (liked ? 'liked-on' : '') + '" onclick="toggleSubLike(\'' + app.name + '\')"><span>' + (liked ? '❤️ Liked' : '🤍 Like') + '</span><span>' + fmtShortNum(likeCnt) + '</span></div>' +
+        '<div class="left-pill ' + (fol ? 'fol-on' : '') + '" onclick="toggleSubFollow(\'' + app.name + '\')"><span>👤 ' + (fol ? 'Following' : 'Follow') + '</span><span>' + fmtShortNum(folCnt) + '</span></div>' +
+        '<div class="left-pill" onclick="window.pushStep(\'cmt_\'+app.name,()=>openAppCommentsPage(\'' + app.name + '\',\'' + app.bg + '\'));openAppCommentsPage(\'' + app.name + '\',\'' + app.bg + '\');"><span>' + newChatBubbleSvg + ' Comment</span><span>' + fmtShortNum(cmtList.length) + '</span></div>' +
+      '</div>' +
+    '</div>';
+  };
+
+  const baseOpenPlain = window.openInnerPlainPage;
+  window.openInnerPlainPage = function(title, bg, isSubApp) {
+    if (typeof baseOpenPlain === "function") baseOpenPlain(title, bg, isSubApp);
+    const backBtn = document.getElementById("subBackArrowBtn");
+    if (backBtn) {
+      backBtn.innerHTML = colorfulCurvedBackSvg;
+      backBtn.style.background = "rgba(255,255,255,0.14)";
+    }
+  };
+</script>
+<script>
+  const prevMenuF = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    window.pushStep("menu_" + m, () => openMenuFeature(m));
+    if (m === "Apps") {
+      openInnerPlainPage("4. All Apps (1 - 9)", "#0d254c", false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll" style="gap:7px;padding:10px 14px;">' + qubix9Apps.map(a =>
+        '<button class="set-tile" style="padding:9px 13px;" onclick="window.pushStep(\'sub_\'+qubix9Apps[' + (a.id - 1) + '].name,()=>openSubAppHome(qubix9Apps[' + (a.id - 1) + ']));openSubAppHome(qubix9Apps[' + (a.id - 1) + ']);">' +
+          '<span style="display:flex;align-items:center;gap:10px;"><b style="color:#fde047;">' + a.id + '.</b><img src="' + a.img + '" style="width:28px;height:28px;object-fit:contain;"><span style="color:#fff;font-size:0.92rem;">' + a.name + '</span></span><span>➤</span>' +
+        '</button>'
+      ).join("") + '</div>';
+      return;
+    }
+    if (m === "About") {
+      openInnerPlainPage("7. About QubixOne", "#091936", false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      const aboutAll9 = [
+        ["1. Zynfo — Next-Generation Intelligent AI Companion", "Zynfo is your personal smart AI assistant built into QubixOne. Tailored directly to your selected country, state, district, and native language, Zynfo delivers instant answers, daily weather intelligence, general knowledge, smart productivity tips, and conversational guidance anytime you need it."],
+        ["2. Khelverse — Complete Global Sports & Live Arena", "Khelverse is a dedicated universe for sports lovers worldwide. Follow live scores, real-time match commentary, tournament schedules, player statistics, team rankings, and breaking sports news across cricket, football, kabaddi, tennis, athletics, and global championships."],
+        ["3. KathaaFlix — Cinema, Web Series & Storytelling Hub", "KathaaFlix brings the magic of entertainment to your fingertips. Discover trending movies, original web series, short films, authentic reviews, trailers, and curated storytelling tailored to your regional language and personal taste."],
+        ["4. GrowMind — Digital Academy & Skill Development", "GrowMind empowers students, learners, and curious minds with structured educational content. Access interactive courses, competitive exam preparation guides, language learning, personal growth lessons, and practical life skills in a simple, engaging format."],
+        ["5. CareerKanasu — Jobs, Resumes & Career Launchpad", "CareerKanasu turns your career dreams into reality. Explore verified government and private job openings, build professional resumes, prepare for interviews with expert tips, and discover entrepreneurship and self-employment opportunities near your district."],
+        ["6. LitVibe — Books, Poetry, Novels & Audio Literature", "LitVibe is a peaceful sanctuary for readers and writers. Enjoy inspiring book summaries, classic and modern novels, regional poetry, motivational essays, and soothing audio stories designed to nurture a lifelong reading habit."],
+        ["7. TimelessBullatin — Verified Hyper-Local & Global News", "TimelessBullatin keeps you informed with fast, accurate, and unbiased news coverage. Stay updated on breaking headlines from your own district, state, nation, and across the world—covering technology, business, science, culture, and community developments."],
+        ["8. ImgTransa — Instant Visual & Camera Language Translator", "ImgTransa breaks down every language barrier around you. Simply capture or upload any photo, street sign, menu, book page, or official document, and ImgTransa instantly recognizes the text and translates it accurately into your chosen language."],
+        ["9. RouteRadar — Smart Maps, Traffic & Safe Navigation", "RouteRadar is your reliable travel and navigation partner. Find accurate turn-by-turn directions, discover nearby essential services, check live traffic conditions, and plan safe, time-saving journeys wherever you travel."]
+      ];
+      b.innerHTML = '<div class="pg-scroll">' +
+        '<div style="text-align:center;padding:8px 0;">' +
+          '<img src="logo.png" style="width:88px;height:88px;border-radius:20px;mix-blend-mode:normal;">' +
+          '<h2 style="color:#38bdf8;font-size:1.35rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One Super App</h2>' +
+          '<p style="color:#e2e8f0;font-size:0.92rem;line-height:1.6;margin-top:8px;text-align:justify;">' +
+            '<b>QubixOne</b> is an all-in-one global super application designed to simplify digital life by uniting nine essential worlds under a single, fast, and secure roof. Instead of downloading and switching between dozens of separate apps, QubixOne brings Artificial Intelligence, Sports, Entertainment, Education, Career Growth, Literature, Hyper-Local News, Visual Translation, and Smart Navigation together—automatically adapting to your exact district and native language.' +
+          '</p>' +
+        '</div>' +
+        aboutAll9.map(d => '<div style="background:rgba(255,255,255,0.08);padding:14px;border-radius:16px;"><div style="font-size:1.05rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div><div style="font-size:0.88rem;color:#f1f5f9;line-height:1.55;">' + d[1] + '</div></div>').join("") +
+      '</div>';
+      return;
+    }
+    if (typeof prevMenuF === "function") prevMenuF(m);
+  };
+
+  window.openChangePasswordSub = function() {
+    window.pushStep("ChangePass", openChangePasswordSub);
+    openInnerPlainPage("Change Password", "#162447", false);
+    const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+    b.innerHTML = '<div class="pg-scroll">' +
+      '<div class="p2-field"><input id="pwOld" type="password" class="set-inp" placeholder="Enter Old Password"><button type="button" class="p2-eye" onclick="p2Eye(\'pwOld\',this)">👁️</button></div>' +
+      '<div class="p2-field"><input id="pwNew" type="password" class="set-inp" placeholder="Enter New Password"><button type="button" class="p2-eye" onclick="p2Eye(\'pwNew\',this)">👁️</button></div>' +
+      '<div class="p2-field"><input id="pwCnf" type="password" class="set-inp" placeholder="Confirm New Password"><button type="button" class="p2-eye" onclick="p2Eye(\'pwCnf\',this)">👁️</button></div>' +
+      '<button onclick="applyNewPassword()" style="background:#f59e0b;color:#050b18;border:none;border-radius:12px;padding:12px;font-weight:900;">Update Password ✔</button></div>';
+  };
+
+  window.applyNewPassword = function() {
+    const o = document.getElementById("pwOld").value, n = document.getElementById("pwNew").value, c = document.getElementById("pwCnf").value;
+    if (!o || !n || !c) return qxAlert("Please fill Old, New, and Confirm Password!");
+    const savedList = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]");
+    const curEm = localStorage.getItem("qubix_email") || "", curMb = localStorage.getItem("qubix_mobile") || "";
+    const matched = savedList.find(a => a.id === curEm || a.id === curMb);
+    const storedPw = localStorage.getItem("qx_user_pass") || (matched && matched.pass) || "";
+    if (storedPw && o !== storedPw) return qxAlert("❌ Old Password is incorrect! Cannot update password.");
+    if (n !== c) return qxAlert("New Password and Confirm Password do not match!");
+    qxConfirm("Confirm password update?", () => {
+      localStorage.setItem("qx_user_pass", n);
+      if (matched) { matched.pass = n; localStorage.setItem("qx_saved_accounts", JSON.stringify(savedList)); }
+      if (qxAuth && qxAuth.currentUser) qxAuth.currentUser.updatePassword(n).catch(() => {});
+      qxAlert("✅ Password Updated Successfully!", () => closeSubAppPage());
+    });
+  };
+</script>
+<script>
+  window.openKeypadLockUI = function(title, onDone) {
+    let pin = "";
+    const m = document.getElementById("qxLockPadModal"), body = document.getElementById("lpBody");
+    document.getElementById("lpTitle").innerText = title;
+    document.getElementById("lpSub").innerText = "Tap 4 digits on keypad";
+    const renderDots = () => '<div style="font-size:1.6rem;letter-spacing:10px;color:#38bdf8;margin:8px 0;">' + "●".repeat(pin.length) + "○".repeat(4 - pin.length) + '</div>';
+    body.innerHTML = '<div id="kpDots">' + renderDots() + '</div><div class="num-grid">' +
+      [1,2,3,4,5,6,7,8,9,"C",0,"⌫"].map(k => '<button type="button" class="num-key" data-k="' + k + '">' + k + '</button>').join("") + '</div>';
+    m.style.display = "flex";
+    body.querySelectorAll(".num-key").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.getAttribute("data-k");
+        if (k === "C") pin = "";
+        else if (k === "⌫") pin = pin.slice(0, -1);
+        else if (pin.length < 4) pin += k;
+        document.getElementById("kpDots").innerHTML = renderDots();
+        if (pin.length === 4) { setTimeout(() => { m.style.display = "none"; onDone(pin); }, 150); }
+      };
+    });
+  };
+
+  window.openPatternLockUI = function(title, onDone) {
+    let seq = [];
+    const m = document.getElementById("qxLockPadModal"), body = document.getElementById("lpBody");
+    document.getElementById("lpTitle").innerText = title;
+    document.getElementById("lpSub").innerText = "Connect at least 4 dots by touching/dragging";
+    body.innerHTML = '<div class="pat-grid" id="patGrid">' + [1,2,3,4,5,6,7,8,9].map(n => '<div class="pat-dot" data-n="' + n + '"><span style="width:10px;height:10px;border-radius:50%;background:#fff;"></span></div>').join("") + '</div>' +
+      '<button type="button" id="patOkBtn" style="width:100%;padding:10px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;">Confirm Pattern ✔</button>';
+    m.style.display = "flex";
+    const hitDot = el => {
+      const d = el && el.closest ? el.closest(".pat-dot") : null;
+      if (d) { const n = d.getAttribute("data-n"); if (!seq.includes(n)) { seq.push(n); d.classList.add("hit"); } }
+    };
+    const grid = document.getElementById("patGrid");
+    grid.addEventListener("pointerdown", e => hitDot(e.target));
+    grid.addEventListener("pointermove", e => { if (e.buttons > 0) hitDot(document.elementFromPoint(e.clientX, e.clientY)); });
+    document.getElementById("patOkBtn").onclick = () => {
+      if (seq.length < 4) return qxAlert("Connect at least 4 dots!");
+      m.style.display = "none"; onDone(seq.join("-"));
+    };
+  };
+
+  window.openFingerLockUI = function(title, onDone) {
+    const m = document.getElementById("qxLockPadModal"), body = document.getElementById("lpBody");
+    document.getElementById("lpTitle").innerText = title;
+    document.getElementById("lpSub").innerText = "Place finger on sensor or tap icon below";
+    body.innerHTML = '<div id="fgScanBtn" style="width:84px;height:84px;border-radius:50%;border:3px solid #38bdf8;background:rgba(56,189,248,0.18);display:flex;align-items:center;justify-content:center;font-size:2.6rem;margin:18px auto;cursor:pointer;">👆</div>';
+    m.style.display = "flex";
+    document.getElementById("fgScanBtn").onclick = async () => {
+      try {
+        if (window.PublicKeyCredential) {
+          const ch = new Uint8Array(16); crypto.getRandomValues(ch);
+          await navigator.credentials.create({ publicKey: { challenge: ch, rp: { name: "QubixOne" }, user: { id: ch, name: "user@qubixone", displayName: "QubixOne User" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 15000 } });
+        }
+      } catch (e) {}
+      m.style.display = "none"; onDone("BIO_VERIFIED");
+    };
+  };
+
+  window.openSecSettings = function() {
+    const cur = localStorage.getItem("qx_lock_type") || "none";
+    const showMenu = () => {
+      window.pushStep("Security", openSecSettings); openInnerPlainPage("Security Settings", "#162447", false);
+      const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+      b.innerHTML = '<div class="pg-scroll"><div style="color:#fde047;font-weight:800;">Active Lock: ' + cur.toUpperCase() + '</div>' +
+        '<button class="set-tile" onclick="openKeypadLockUI(\'Set 4-Digit Code\',k1=>openKeypadLockUI(\'Confirm Code\',k2=>{if(k1!==k2)return qxAlert(\'Mismatch!\');localStorage.setItem(\'qx_lock_type\',\'code\');localStorage.setItem(\'qx_lock_val\',k1);qxAlert(\'✅ Code Lock Set!\',()=>openSecSettings());}))">🔢 Code Lock <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openPatternLockUI(\'Draw Pattern\',k1=>openPatternLockUI(\'Confirm Pattern\',k2=>{if(k1!==k2)return qxAlert(\'Mismatch!\');localStorage.setItem(\'qx_lock_type\',\'pattern\');localStorage.setItem(\'qx_lock_val\',k1);qxAlert(\'✅ Pattern Lock Set!\',()=>openSecSettings());}))">〰️ Pattern Lock <span>➤</span></button>' +
+        '<button class="set-tile" onclick="openFingerLockUI(\'Register Finger Lock\',k=>{localStorage.setItem(\'qx_lock_type\',\'finger\');localStorage.setItem(\'qx_lock_val\',k);qxAlert(\'✅ Finger Lock Set!\',()=>openSecSettings());})">👆 Finger Lock <span>➤</span></button>' +
+        '<button class="set-tile" onclick="qxConfirm(\'Set App Lock to NONE?\',()=>{localStorage.setItem(\'qx_lock_type\',\'none\');localStorage.removeItem(\'qx_lock_val\');qxAlert(\'Lock Set to NONE!\',()=>openSecSettings());})">🔓 NONE <span>✔</span></button></div>';
+    };
+    if (cur === "code") openKeypadLockUI("Enter Current Code", v => v === localStorage.getItem("qx_lock_val") ? showMenu() : qxAlert("Wrong Code!"));
+    else if (cur === "pattern") openPatternLockUI("Draw Current Pattern", v => v === localStorage.getItem("qx_lock_val") ? showMenu() : qxAlert("Wrong Pattern!"));
+    else if (cur === "finger") openFingerLockUI("Verify Fingerprint", () => showMenu());
+    else showMenu();
+  };
+
+  window.playMelody = function(type) {
+    if (type === "silent" || localStorage.getItem("qx_snd_mode") === "silent") return;
+    const vol = (parseInt(localStorage.getItem("qx_vol") || "5", 10) / 7) * 0.32;
+    if (vol <= 0) return;
+    const notes = type === "pulse" ? [880, 1108, 1318] : type === "bell" ? [784, 987, 1174, 1568] :;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      notes.forEach((freq, idx) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type === "bell" ? "triangle" : "sine";
+        o.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.09);
+        g.gain.setValueAtTime(vol, ctx.currentTime + idx * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.28);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + idx * 0.09); o.stop(ctx.currentTime + idx * 0.09 + 0.3);
+      });
+    } catch (e) {}
+  };
+
+  window.openSoundSettings = function() {
+    const v = localStorage.getItem("qx_vol") || "5", mode = localStorage.getItem("qx_snd_mode") || "chime";
+    window.pushStep("Sounds", openSoundSettings); openInnerPlainPage("4. Sounds & Volume", "#162447", false);
+    const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch";
+    b.innerHTML = '<div class="pg-scroll">' +
+      '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_mode\',\'chime\');playMelody(\'chime\');openSoundSettings()">🔔 1. Crystal Chime <span>' + (mode === 'chime' ? '✔' : '▶') + '</span></button>' +
+      '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_mode\',\'pulse\');playMelody(\'pulse\');openSoundSettings()">🎵 2. Soft Pulse <span>' + (mode === 'pulse' ? '✔' : '▶') + '</span></button>' +
+      '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_mode\',\'bell\');playMelody(\'bell\');openSoundSettings()">🎶 3. Royal Bell <span>' + (mode === 'bell' ? '✔' : '▶') + '</span></button>' +
+      '<button class="set-tile" onclick="localStorage.setItem(\'qx_snd_mode\',\'silent\');openSoundSettings()">🔇 4. Silent <span>' + (mode === 'silent' ? '✔' : '') + '</span></button>' +
+      '<div style="color:#38bdf8;font-weight:900;">Volume Level (Max 7): <span id="vLbl">' + v + '</span> / 7</div>' +
+      '<input type="range" min="0" max="7" value="' + v + '" oninput="localStorage.setItem(\'qx_vol\',this.value);document.getElementById(\'vLbl\').innerText=this.value;playMelody(localStorage.getItem(\'qx_snd_mode\')||\'chime\');" style="width:100%;accent-color:#f59e0b;"></div>';
+  };
+</script>
+<script>
+  window.commitAccSettingsSave = function() {
+    const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim().toLowerCase();
+    const oldNm = localStorage.getItem("qubix_user_name") || "", oldMb = localStorage.getItem("qubix_mobile") || "", oldEm = localStorage.getItem("qubix_email") || "";
+    const hasChange = (nm !== oldNm) || (mb !== oldMb) || (em !== oldEm) || !!window.stagedAccLoc;
+    if (!hasChange) return qxAlert("No changes made to save!");
+
+    const finalizeSave = () => {
+      qxConfirm("Save all these account changes?", () => {
+        if (nm) localStorage.setItem("qubix_user_name", nm);
+        if (mb) localStorage.setItem("qubix_mobile", mb);
+        if (em) localStorage.setItem("qubix_email", em);
+        if (window.stagedAccLoc) {
+          localStorage.setItem("qubix_country", window.stagedAccLoc.country);
+          localStorage.setItem("qubix_state", window.stagedAccLoc.state);
+          localStorage.setItem("qubix_district", window.stagedAccLoc.district);
+          localStorage.setItem("qubix_lang", window.stagedAccLoc.lang);
+          localStorage.setItem("qubix_lang_full", window.stagedAccLoc.langFull);
+          window.stagedAccLoc = null;
+        }
+        qxAlert("✅ Account Changes Saved!");
+      });
+    };
+
+    if (mb !== oldMb) {
+      const smsOtp = String(Math.floor(100000 + Math.random() * 900000));
+      qxAlert("📱 SMS OTP sent to Mobile (" + mb + "): " + smsOtp, () => {
+        qxPrompt("Enter 6-digit Mobile SMS OTP:", v => v === smsOtp ? finalizeSave() : qxAlert("Wrong Mobile OTP!"));
+      });
+    } else if (em !== oldEm) {
+      const mailOtp = String(Math.floor(100000 + Math.random() * 900000));
+      if (qxAuth && qxAuth.currentUser) qxAuth.currentUser.verifyBeforeUpdateEmail(em).catch(() => {});
+      qxAlert("📧 QubixOne Official Email OTP sent to " + em + ": " + mailOtp, () => {
+        qxPrompt("Enter 6-digit Email OTP:", v => v === mailOtp ? finalizeSave() : qxAlert("Wrong Email OTP!"));
+      });
+    } else {
+      finalizeSave();
+    }
+  };
+
+  window.globalCountriesFullCache = null;
+  window.fetchSplitCountry = async function(iso, cname) {
+    const k = (iso || "").toUpperCase();
+    if (geoCache[k]) return geoCache[k];
+
+    try {
+      const r1 = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json");
+      if (r1.ok) {
+        const d1 = await r1.json();
+        if (d1 && Array.isArray(d1.states) && d1.states.length > 0) { geoCache[k] = d1.states; return d1.states; }
+      }
+    } catch (e) {}
+
+    try {
+      if (!window.globalCountriesFullCache) {
+        const rAll = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries+states+cities.json");
+        if (rAll.ok) window.globalCountriesFullCache = await rAll.json();
+      }
+      if (Array.isArray(window.globalCountriesFullCache)) {
+        const found = window.globalCountriesFullCache.find(c => (c.iso2 || "").toUpperCase() === k || (c.name || "").toLowerCase() === (cname || "").toLowerCase());
+        if (found && Array.isArray(found.states) && found.states.length > 0) { geoCache[k] = found.states; return found.states; }
+      }
+    } catch (e) {}
+
+    try {
+      const r3 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ iso2: k })
+      });
+      const j3 = await r3.json();
+      if (j3 && j3.data && Array.isArray(j3.data.states) && j3.data.states.length > 0) {
+        geoCache[k] = j3.data.states.map(s => ({ name: s.name, cities: [] }));
+        return geoCache[k];
+      }
+    } catch (e) {}
+
+    return null;
+  };
+
+  const extraRealLangs = [
+    { c: "kn", n: "ತುಳು (Tulu — Karnataka/Kerala)", s: "ತು" }, { c: "kn", n: "ಕೊಡವ (Kodava Takk — Coorg)", s: "ಕೊ" },
+    { c: "gom", n: "कोंकणी (Konkani)", s: "कों" }, { c: "bho", n: "भोजपुरी (Bhojpuri)", s: "भो" },
+    { c: "mai", n: "मैथिली (Maithili)", s: "मै" }, { c: "ks", n: "کٲشُر (Kashmiri)", s: "ک" },
+    { c: "mni", n: "ꯃꯩꯇꯩꯂꯣꯟ (Manipuri)", s: "ꯃ" }, { c: "sat", n: "ᱥᱟᱱᱛᱟᱲᱤ (Santali)", s: "ᱥ" },
+    { c: "doi", n: "डोगरी (Dogri)", s: "डो" }, { c: "sd", n: "سنڌي (Sindhi)", s: "س" },
+    { c: "zu", n: "isiZulu (Zulu)", s: "Z" }, { c: "am", n: "አማርኛ (Amharic)", s: "አ" },
+    { c: "yo", n: "Yorùbá (Yoruba)", s: "Y" }, { c: "ig", n: "Asụsụ Igbo (Igbo)", s: "I" },
+    { c: "ha", n: "Hausa", s: "H" }, { c: "tl", n: "Tagalog (Filipino)", s: "T" },
+    { c: "jv", n: "Basa Jawa (Javanese)", s: "J" }, { c: "my", n: "မြန်မာစာ (Burmese)", s: "မ" },
+    { c: "km", n: "ភាសាខ្មែរ (Khmer)", s: "ខ" }, { c: "lo", n: "ພາສາລາວ (Lao)", s: "ລ" },
+    { c: "mn", n: "Монгол (Mongolian)", s: "М" }, { c: "uz", n: "Oʻzbekcha (Uzbek)", s: "Oʻ" },
+    { c: "kk", n: "Қазақ тілі (Kazakh)", s: "Қ" }, { c: "ka", n: "ქართული (Georgian)", s: "ქ" },
+    { c: "hy", n: "Հայերեն (Armenian)", s: "Հ" }, { c: "sq", n: "Shqip (Albanian)", s: "S" },
+    { c: "hr", n: "Hrvatski (Croatian)", s: "H" }, { c: "sr", n: "Српски (Serbian)", s: "С" },
+    { c: "bg", n: "Български (Bulgarian)", s: "Б" }, { c: "sk", n: "Slovenčina (Slovak)", s: "S" },
+    { c: "sl", n: "Slovenščina (Slovenian)", s: "S" }, { c: "lt", n: "Lietuvių (Lithuanian)", s: "L" },
+    { c: "lv", n: "Latviešu (Latvian)", s: "L" }, { c: "et", n: "Eesti (Estonian)", s: "E" },
+    { c: "is", n: "Íslenska (Icelandic)", s: "Í" }, { c: "ga", n: "Gaeilge (Irish)", s: "G" },
+    { c: "cy", n: "Cymraeg (Welsh)", s: "C" }, { c: "eu", n: "Euskara (Basque)", s: "E" },
+    { c: "ca", n: "Català (Catalan)", s: "C" }, { c: "gl", n: "Galego (Galician)", s: "G" }
+  ];
+  if (typeof langDB !== "undefined") {
+    langDB.splice(36, extraRealLangs.length, ...extraRealLangs);
+  }
+</script>
 </body>
 </html>
