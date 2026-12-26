@@ -4195,5 +4195,109 @@ self.addEventListener("notificationclick", function(event) {
     }, true);
   })();
 </script>
+        <input type="file" id="qxRealPhotoPicker" accept="image/*" style="display:none;">
+
+<script>
+  (function fixPhotoUploadAndDrawerClean() {
+    // 1. ಗ್ಯಾಲರಿಯಿಂದ ಆಯ್ಕೆ ಮಾಡಿದ ಫೋಟೋವನ್ನು ಕಂಪ್ರೆಸ್ ಮಾಡಿ ಸೇವ್ ಮಾಡುವುದು
+    const picker = document.getElementById("qxRealPhotoPicker");
+    if (picker) {
+      picker.onchange = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            const size = 240;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+            localStorage.setItem("qubix_user_pic", dataUrl);
+            applyProfileAvatarEverywhere();
+            qxAlert("✅ Profile photo updated!");
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        picker.value = "";
+      };
+    }
+
+    // 2. ಫೋಟೋ ಇದ್ದರೆ ಫೋಟೋ ತೋರಿಸುವುದು; ಇಲ್ಲದಿದ್ದರೆ ಮುರಿದ ಐಕಾನ್ ಬದಲು ಸ್ವಚ್ಛವಾದ 👤 ತೋರಿಸುವುದು
+    const applyProfileAvatarEverywhere = function() {
+      const saved = localStorage.getItem("qubix_user_pic");
+      const hasPic = saved && saved.startsWith("data:image/jpeg");
+
+      ["pfImg", "drawerUserImg", "p4ProfilePic"].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const parent = el.parentElement;
+        if (hasPic) {
+          el.style.display = "block";
+          el.src = saved;
+          const oldFallback = parent && parent.querySelector(".qx-user-emoji-fallback");
+          if (oldFallback) oldFallback.remove();
+        } else {
+          el.style.display = "none";
+          if (parent && !parent.querySelector(".qx-user-emoji-fallback")) {
+            parent.style.display = "flex";
+            parent.style.alignItems = "center";
+            parent.style.justifyContent = "center";
+            const sp = document.createElement("span");
+            sp.className = "qx-user-emoji-fallback";
+            sp.innerText = "👤";
+            sp.style.cssText = "font-size:1.7rem;line-height:1;user-select:none;";
+            parent.appendChild(sp);
+          }
+        }
+      });
+    };
+
+    // 3. Upload New Photo & Delete Photo ಮೆನು
+    window.openProfilePhotoOptionsMenu = function() {
+      const d = document.getElementById("qxBrandDialog");
+      if (!d) return;
+      document.getElementById("qxDlgInp").style.display = "none";
+      document.getElementById("qxDlgMsg").innerHTML =
+        '<div style="color:#fde047;font-weight:900;font-size:1.05rem;margin-bottom:12px;">🖼️ Profile Photo Options</div>' +
+        '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\';document.getElementById(\'qxRealPhotoPicker\').click();" style="width:100%;padding:12px;margin-bottom:8px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">📷 Upload New Photo</button>' +
+        '<button type="button" onclick="localStorage.removeItem(\'qubix_user_pic\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';qxAlert(\'🗑️ Profile photo deleted!\');" style="width:100%;padding:12px;margin-bottom:4px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">🗑️ Delete Photo</button>';
+      document.getElementById("qxDlgBtns").innerHTML =
+        '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>';
+      d.style.display = "flex";
+    };
+
+    // 4. ಮೆನುವಿನ ಕೆಳಗಿರುವ ಹಳೆಯ 8. Log Out ತೆಗೆದು 7. About ತಕ್ಷಣ ಕೆಳಗೆ ಜೋಡಿಸುವುದು
+    const moveLogoutUnderAbout = function() {
+      const drawer = document.getElementById("p4Drawer");
+      if (!drawer) return;
+      const btns = Array.from(drawer.querySelectorAll("button"));
+      const aboutBtn = btns.find(b => b.innerText && b.innerText.includes("7. About"));
+      const allLogouts = btns.filter(b => b.innerText && b.innerText.toLowerCase().includes("log out"));
+      if (aboutBtn && allLogouts.length > 0) {
+        allLogouts.forEach(b => { if (b.id !== "qxTop8Logout") b.style.display = "none"; });
+        if (!document.getElementById("qxTop8Logout")) {
+          const clone = aboutBtn.cloneNode(true);
+          clone.id = "qxTop8Logout";
+          clone.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+          clone.onclick = function() { if (typeof window.doLogOut === "function") window.doLogOut(); };
+          aboutBtn.parentNode.insertBefore(clone, aboutBtn.nextSibling);
+        }
+      }
+    };
+
+    setInterval(function() {
+      applyProfileAvatarEverywhere();
+      moveLogoutUnderAbout();
+    }, 300);
+  })();
+</script>
 </body>
 </html>
