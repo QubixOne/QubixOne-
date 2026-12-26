@@ -3995,5 +3995,69 @@ self.addEventListener("notificationclick", function(event) {
     }
   }, 400);
 </script>
+<style>
+  /* 6. Feed Back ಟೇಬಲ್‌ನ ಎಡಭಾಗದ ಕಾಲಮ್ ಸ್ಥಿರವಾಗಿರುವಂತೆ ಮಾಡಿ, ಹಿಂದೆ ಸ್ಕ್ರಾಲ್ ಇಣುಕದಂತೆ ತಡೆಯುವುದು */
+  #subPageBody table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+  }
+  #subPageBody th:first-child,
+  #subPageBody td:first-child {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 99 !important;
+    background-color: #0b2447 !important;
+    border-right: 2px solid #38bdf8 !important;
+  }
+</style>
+
+<script>
+  (function finalMasterUiFix() {
+    // 1. ಮೆನುವಿನಲ್ಲಿ 7. About ತಕ್ಷಣ ಕೆಳಗೆ '8. Log Out' ಜೋಡಿಸುವುದು (ಹಳೆಯ ಕೆಳಗಿನ Log Out ಮರೆಮಾಚಿ)
+    const fixDrawerLogout = function() {
+      const drawer = document.getElementById("p4Drawer");
+      if (!drawer) return;
+      const btns = Array.from(drawer.querySelectorAll("button"));
+      const aboutBtn = btns.find(b => b.innerText && b.innerText.includes("7. About"));
+      const oldOutBtn = btns.find(b => b.id !== "qxCustom8Logout" && b.innerText && b.innerText.toLowerCase().includes("log out"));
+
+      if (aboutBtn && !document.getElementById("qxCustom8Logout")) {
+        if (oldOutBtn) oldOutBtn.style.display = "none";
+        const newOut = aboutBtn.cloneNode(true);
+        newOut.id = "qxCustom8Logout";
+        newOut.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+        newOut.onclick = function() {
+          if (typeof window.doLogOut === "function") window.doLogOut();
+        };
+        aboutBtn.parentNode.insertBefore(newOut, aboutBtn.nextSibling);
+      }
+    };
+
+    // 2. ಮುಖ್ಯ ಪುಟದ ಬಲಭಾಗದ Feed Back ಬಾಕ್ಸ್‌ನ 'Comment' ಬಟನ್ ಒತ್ತಿದ ತಕ್ಷಣ ಕಾಮೆಂಟ್ ಬಾಕ್ಸ್ ತೆರೆಯುವುದು
+    const bindRightSideCommentBtn = function() {
+      const home = document.getElementById("page4Home");
+      if (!home) return;
+      home.querySelectorAll("button, div").forEach(function(el) {
+        if (el.innerText && el.innerText.trim().startsWith("Comment") && el.dataset.qxComHooked !== "1") {
+          el.dataset.qxComHooked = "1";
+          el.removeAttribute("onclick");
+          el.style.cursor = "pointer";
+          el.addEventListener("click", function(e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (typeof window.openQxSideCommentModal === "function") {
+              window.openQxSideCommentModal();
+            }
+          }, true);
+        }
+      });
+    };
+
+    setInterval(function() {
+      fixDrawerLogout();
+      bindRightSideCommentBtn();
+    }, 350);
+  })();
+</script>
 </body>
 </html>
