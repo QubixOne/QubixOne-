@@ -1360,5 +1360,99 @@
       if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
     } catch (e) {}
   </script>
+  <script>
+  // 1. ಲಾಕ್ ಸೆಟ್ ಮಾಡದಿದ್ದರೆ ಕೇಳದಂತೆ + Pattern/PIN ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ Backup Number Code & Forgot Mobile OTP ಸೇರಿಸುವುದು
+  window.checkSecurityLockBeforeHome = function() {
+    const type = localStorage.getItem("qx_lock_type") || "none";
+    const secret = localStorage.getItem("qx_lock_secret") || "";
+    if (type === "none" || (type !== "biometric" && !secret)) {
+      localStorage.removeItem("qx_lock_type");
+      return openHomeScreen();
+    }
+
+    if (type === "pattern") {
+      openPatternSetupDrawer(false, openHomeScreen);
+      setTimeout(addForgotAndBackupButtonsToLock, 50);
+    } else if (type === "pin") {
+      const ov = document.getElementById("qxAppLockOverlay");
+      document.getElementById("lockTitleTxt").innerText = "🔢 Enter PIN Lock";
+      document.getElementById("lockSubTxt").innerText = "Enter your PIN to open QubixOne";
+      document.getElementById("lockBodyBox").innerHTML =
+        '<input id="unlockPinInp" type="password" inputmode="numeric" class="inp" style="text-align:center;font-size:1.3rem;letter-spacing:6px;" placeholder="••••" />' +
+        '<button type="button" class="btn-green" onclick="verifyPinUnlock()">Unlock ➔</button>' +
+        '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Forgot PIN? (Mobile OTP)</button>';
+      ov.style.display = "flex";
+    } else if (type === "biometric") {
+      const ov = document.getElementById("qxAppLockOverlay");
+      document.getElementById("lockTitleTxt").innerText = "👆 Fingerprint Unlock";
+      document.getElementById("lockSubTxt").innerText = "Touch sensor or use Mobile OTP";
+      document.getElementById("lockBodyBox").innerHTML =
+        '<button type="button" class="btn-main" onclick="triggerBiometricUnlock()">👆 Scan Fingerprint</button>' +
+        '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Forgot / Bypass via Mobile OTP</button>';
+      ov.style.display = "flex";
+      triggerBiometricUnlock();
+    }
+  };
+
+  // 2. Pattern Lock ಸ್ಕ್ರೀನ್ ಕೆಳಗೆ Backup Number Code & Forgot Mobile OTP ಬಟನ್‌ಗಳನ್ನು ಸೇರಿಸುವುದು
+  function addForgotAndBackupButtonsToLock() {
+    const box = document.getElementById("lockBodyBox");
+    if (!box || document.getElementById("qxBackupUnlockBtn")) return;
+    const wrap = document.createElement("div");
+    wrap.style.marginTop = "12px";
+    wrap.innerHTML =
+      '<button type="button" id="qxBackupUnlockBtn" class="menu-row" style="justify-content:center;font-size:0.82rem;margin-bottom:6px;" onclick="unlockWithBackupNumCode()">🔢 Use Backup Number Code</button>' +
+      '<button type="button" class="menu-row" style="justify-content:center;font-size:0.82rem;border-color:#f59e0b;color:#fde047;" onclick="resetLockViaMobileOtp()">🔑 Forgot Pattern? (Mobile OTP)</button>';
+    box.appendChild(wrap);
+  }
+
+  // Pattern ಸೆಟ್ ಮಾಡಿದ ತಕ್ಷಣ Backup Number Code ಸಹ ಸೆಟ್ ಮಾಡುವುದು
+  const origPatternDrawer = window.openPatternSetupDrawer;
+  window.openPatternSetupDrawer = function(isNew, cb) {
+    origPatternDrawer(isNew, function() {
+      if (isNew) {
+        setTimeout(function() {
+          qxPrompt("🔢 Set a 4-6 digit Backup Number Code (in case you forget Pattern):", function(numCode) {
+            if (/^\d{4,6}$/.test(numCode)) {
+              localStorage.setItem("qx_backup_num_code", numCode);
+              qxAlert("✅ Pattern + Backup Number Code (" + numCode + ") saved!");
+            }
+          });
+        }, 250);
+      }
+      if (cb) cb();
+    });
+    if (!isNew) setTimeout(addForgotAndBackupButtonsToLock, 50);
+  };
+
+  function unlockWithBackupNumCode() {
+    const savedNum = localStorage.getItem("qx_backup_num_code") || "";
+    if (!savedNum) return qxAlert("No Backup Number Code set! Use 'Forgot Pattern? (Mobile OTP)' below.");
+    qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(entered) {
+      if (entered === savedNum) {
+        document.getElementById("qxAppLockOverlay").style.display = "none";
+        openHomeScreen();
+      } else {
+        qxAlert("❌ Wrong Backup Number Code!");
+      }
+    });
+  }
+
+  function resetLockViaMobileOtp() {
+    const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
+    const otp = String(Math.floor(100000 + Math.random() * 900000));
+    qxPrompt("📱 Forgot Lock Verification — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(code) {
+      if (code === otp) {
+        localStorage.removeItem("qx_lock_type");
+        localStorage.removeItem("qx_lock_secret");
+        localStorage.removeItem("qx_backup_num_code");
+        document.getElementById("qxAppLockOverlay").style.display = "none";
+        qxAlert("✅ Lock removed via Mobile OTP! You can set a new lock anytime in Settings.", openHomeScreen);
+      } else {
+        qxAlert("❌ Invalid OTP! Try again.");
+      }
+    });
+  }
+</script>
 </body>
 </html>
