@@ -2766,5 +2766,253 @@
     }
   };
 </script>
+  <style>
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+    touch-action: manipulation !important;
+  }
+  #page1Splash { display: none !important; }
+  .sub-logo-uniform, #p4Drawer img, #subPageBody img {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+</style>
+
+<script>
+  (function zeroSecondInstantEntry() {
+    const sp = document.getElementById("page1Splash");
+    const p2 = document.getElementById("page2Auth");
+    const p3 = document.getElementById("page3Loc");
+    const p4 = document.getElementById("page4Home");
+    if (sp) sp.style.display = "none";
+
+    const isLogged = localStorage.getItem("qx_logged_in") === "1";
+    const hasLoc = !!localStorage.getItem("qubix_country") && !!localStorage.getItem("qubix_lang_full");
+
+    if (isLogged && hasLoc) {
+      const st = document.createElement("style");
+      st.id = "qxSessionLockCss";
+      st.innerHTML = "#page2Auth, #page3Loc { display: none !important; }";
+      document.head.appendChild(st);
+      if (p4) p4.style.display = "flex";
+      try { if (typeof syncHomeSosVisibility === "function") syncHomeSosVisibility(); } catch (e) {}
+      try { if (typeof window.render3DDeck === "function") window.render3DDeck(); } catch (e) {}
+    } else {
+      if (p4) p4.style.display = "none";
+      if (p3) p3.style.display = "none";
+      if (p2) p2.style.display = "flex";
+    }
+  })();
+
+  const origLogoutZero = window.doLogOut;
+  window.doLogOut = function() {
+    const lk = document.getElementById("qxSessionLockCss");
+    if (lk) lk.remove();
+    localStorage.removeItem("qx_logged_in");
+    if (typeof origLogoutZero === "function") origLogoutZero();
+    else location.reload();
+  };
+
+  window.openInnerPlainPage = function(title, bg, isSubApp) {
+    const p = document.getElementById("subAppFullPage");
+    const hdrTitle = document.getElementById("subPageHeaderTitle");
+    const dots = document.getElementById("subDotsMenuBtn");
+    const backBtn = document.getElementById("subBackArrowBtn");
+
+    p.style.background = isSubApp ? bg : "linear-gradient(145deg, #0b2447, #19376d, #0f4c75)";
+    if (backBtn && typeof window.getPageAdaptiveBackSvg === "function") {
+      backBtn.innerHTML = window.getPageAdaptiveBackSvg(isSubApp ? "#fde047" : "#38bdf8");
+    }
+    if (isSubApp) {
+      hdrTitle.innerHTML = '<button type="button" class="glow-app-btn notranslate" translate="no" onclick="openSubAppHome(window.currentSubApp)">' + title + '</button>';
+      if (dots) dots.style.display = "block";
+    } else {
+      hdrTitle.innerText = title;
+      if (dots) dots.style.display = "none";
+    }
+
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:flex !important; align-items:center !important; justify-content:center !important; width:100% !important; height:calc(100vh - 64px) !important; min-height:calc(100vh - 64px) !important; text-align:center !important; padding:0 !important; margin:0 !important; font-size:1.15rem; font-weight:800; color:rgba(255,255,255,0.75);";
+    b.innerHTML = '<div style="margin:auto;text-align:center;">Empty</div>';
+    p.style.display = "flex";
+  };
+</script>
+<script>
+  setInterval(function() {
+    document.querySelectorAll("#p4Drawer button, #p4Drawer .menu-item, #p4Drawer div").forEach(function(el) {
+      if (el.children.length === 0 && el.innerText.includes("4. Apps")) {
+        el.innerHTML = '<img src="logo.png" style="width:22px;height:22px;border-radius:6px;vertical-align:middle;margin-right:8px;object-fit:contain;">4. All In One';
+      }
+    });
+  }, 500);
+
+  window.renderAllInOneCleanList = function() {
+    pushStep("menu_AllInOne", window.renderAllInOneCleanList);
+    openInnerPlainPage("4. All In One", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:block !important; overflow-y:auto !important; height:calc(100vh - 64px); padding:14px 16px 80px 16px; width:100%; box-sizing:border-box; text-align:left;";
+    const apps = (typeof qubix9Apps !== "undefined") ? qubix9Apps : [];
+    b.innerHTML = apps.map(function(app, idx) {
+      return '<div onclick="openSubAppHome(qubix9Apps[' + idx + '])" style="display:flex;align-items:center;gap:14px;background:rgba(255,255,255,0.09);border:1px solid rgba(56,189,248,0.28);border-radius:16px;padding:12px 14px;margin-bottom:10px;cursor:pointer;">' +
+        '<img src="' + app.img + '" style="width:44px;height:44px;object-fit:contain;background:transparent !important;">' +
+        '<div style="flex:1;"><div style="font-weight:900;font-size:1.05rem;color:#fde047;">' + (idx + 1) + '. ' + app.name + '</div><div style="font-size:0.78rem;color:#cbd5e1;">Tap to open ' + app.name + '</div></div>' +
+        '<span style="color:#38bdf8;font-weight:900;font-size:1.1rem;">➔</span>' +
+      '</div>';
+    }).join("");
+  };
+
+  window.renderFullAbout9Apps = function() {
+    pushStep("menu_About", window.renderFullAbout9Apps);
+    openInnerPlainPage("7. About QubixOne", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:block !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; height:calc(100vh - 64px); padding:14px 16px 80px 16px; width:100%; box-sizing:border-box; text-align:left;";
+    const list9 = [
+      ["1. Zynfo — Intelligent AI Assistant & Daily Companion", "Zynfo is your personal smart AI assistant inside QubixOne. Automatically tailored to your selected country, state, district, and native language, Zynfo provides instant answers, daily weather intelligence, general knowledge, and smart guidance anytime."],
+      ["2. Khelverse — Global Sports & Live Match Arena", "Khelverse is built for passionate sports fans worldwide. Track live match scores, real-time commentary, tournament schedules, player statistics, team standings, and breaking sports updates across cricket, football, kabaddi, and global championships."],
+      ["3. KathaaFlix — Movies, Web Series & Entertainment Hub", "KathaaFlix brings cinema and storytelling together in one place. Discover trending movies, original web series, short films, authentic reviews, trailers, and curated entertainment tailored to your language."],
+      ["4. GrowMind — Digital Learning & Skill Academy", "GrowMind empowers students, professionals, and lifelong learners with structured knowledge. Explore interactive courses, exam preparation guides, language learning, and practical life skills."],
+      ["5. CareerKanasu — Jobs, Resumes & Career Launchpad", "CareerKanasu turns career ambitions into real opportunities. Browse verified government and private job openings, build clean resumes, prepare for interviews, and explore self-employment near your district."],
+      ["6. LitVibe — Books, Poetry, Novels & Audio Stories", "LitVibe is a calm digital library for readers and writers. Enjoy inspiring book summaries, classic and modern novels, regional poetry, motivational essays, and soothing audio literature."],
+      ["7. TimelessBullatin — Verified Hyper-Local & Global News", "TimelessBullatin delivers fast, accurate, and trustworthy news coverage from your own district, state, nation, and across the world covering technology, science, business, and culture."],
+      ["8. ImgTransa — Instant Camera & Photo Language Translator", "ImgTransa removes every language barrier around you. Capture or upload any photo, signboard, menu, book page, or document, and ImgTransa instantly extracts and translates the text into your language."],
+      ["9. RouteRadar — Smart Maps, Traffic & Safe Navigation", "RouteRadar is your dependable travel and navigation partner. Get accurate turn-by-turn directions, find nearby essential services, check live traffic updates, and plan safe journeys anywhere."]
+    ];
+    b.innerHTML =
+      '<div style="text-align:center;padding:8px 0 14px 0;">' +
+        '<img src="logo.png" style="width:84px;height:84px;border-radius:20px;background:transparent !important;">' +
+        '<h2 style="color:#fde047;font-size:1.28rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One App</h2>' +
+        '<p style="color:#f1f5f9;font-size:0.9rem;line-height:1.6;margin-top:8px;text-align:justify;"><b>QubixOne</b> unites nine essential digital worlds under one fast, secure roof—automatically adapting to your district and native language.</p>' +
+      '</div>' +
+      list9.map(d => '<div style="background:rgba(255,255,255,0.09);padding:14px;border-radius:16px;border:1px solid rgba(56,189,248,0.28);margin-bottom:12px;"><div style="font-size:1.02rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div><div style="font-size:0.88rem;color:#e2e8f0;line-height:1.55;">' + d[1] + '</div></div>').join("");
+  };
+
+  const masterMenuRouter = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    if (m === "Apps" || m === "All In One") return window.renderAllInOneCleanList();
+    if (m === "About") return window.renderFullAbout9Apps();
+    if (typeof masterMenuRouter === "function") return masterMenuRouter(m);
+  };
+</script>
+<script>
+  window.getUserCountryShort = function() {
+    const cn = (localStorage.getItem("qubix_country") || "India").trim();
+    if (typeof allC !== "undefined" && Array.isArray(allC)) {
+      const f = allC.find(x => x.name.toLowerCase() === cn.toLowerCase());
+      if (f && f.code) return f.code.toUpperCase();
+    }
+    return cn.slice(0, 2).toUpperCase();
+  };
+
+  window.postHomeCommentNow = function() {
+    const inp = document.getElementById("qxHomeFbInput");
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return qxAlert("Please type your comment first!");
+    const entry = {
+      name: localStorage.getItem("qubix_user_name") || "QubixOne User",
+      countryCode: window.getUserCountryShort(),
+      pic: localStorage.getItem("qubix_user_pic") || "logo.png",
+      text: txt,
+      ts: Date.now()
+    };
+    const list = JSON.parse(localStorage.getItem("qx_home_deck_comments") || "[]");
+    list.unshift(entry);
+    localStorage.setItem("qx_home_deck_comments", JSON.stringify(list));
+    if (inp) inp.value = "";
+    if (qxDb) qxDb.collection("qubix_home_comments").add(entry).catch(function() {});
+    window.drawHomeCommentCards();
+  };
+
+  window.drawHomeCommentCards = function() {
+    const box = document.getElementById("qxHomeFbCommentsBox");
+    if (!box) return;
+    const list = JSON.parse(localStorage.getItem("qx_home_deck_comments") || "[]");
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center;color:#cbd5e1;font-size:0.84rem;padding:18px;">No comments yet. Write the first comment!</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(c) {
+      const shortC = c.countryCode ? (" (" + c.countryCode + ")") : "";
+      return '<div style="background:rgba(255,255,255,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:9px 11px;text-align:left;">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+          '<img src="' + (c.pic || "logo.png") + '" onerror="this.src=\'logo.png\'" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;">' +
+          '<span style="font-weight:900;font-size:0.86rem;color:#fde047;">' + (c.name || "User") + '<span style="color:#38bdf8;">' + shortC + '</span></span>' +
+        '</div>' +
+        '<div style="font-size:0.85rem;color:#ffffff;line-height:1.4;word-break:break-word;">' + c.text + '</div>' +
+      '</div>';
+    }).join("");
+  };
+
+  window.openHomeDeckCommentModal = function() {
+    pushStep("home_feedback_modal", window.openHomeDeckCommentModal);
+    openInnerPlainPage("💬 Feed Back & Comments", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:flex !important; flex-direction:column !important; height:calc(100vh - 64px); padding:14px; gap:10px; width:100%; box-sizing:border-box; text-align:left;";
+    b.innerHTML =
+      '<div style="display:flex;gap:8px;">' +
+        '<input id="qxHomeFbInput" type="text" placeholder="Write your comment here..." style="flex:1;padding:12px;border-radius:12px;border:1.5px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fff;font-size:0.95rem;outline:none;">' +
+        '<button type="button" onclick="window.postHomeCommentNow()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:900;font-size:0.95rem;cursor:pointer;">Post</button>' +
+      '</div>' +
+      '<div id="qxHomeFbCommentsBox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:20px;"></div>';
+
+    window.drawHomeCommentCards();
+    if (qxDb) {
+      qxDb.collection("qubix_home_comments").orderBy("ts", "desc").limit(50).get().then(function(snap) {
+        const cloud = [];
+        snap.forEach(d => cloud.push(d.data()));
+        if (cloud.length > 0) {
+          localStorage.setItem("qx_home_deck_comments", JSON.stringify(cloud));
+          window.drawHomeCommentCards();
+        }
+      }).catch(function() {});
+    }
+  };
+
+  (function bindStageFeedBackClick() {
+    const stage = document.getElementById("p4Stage");
+    if (stage && !stage.dataset.qxFbStageBound) {
+      stage.dataset.qxFbStageBound = "1";
+      stage.addEventListener("click", function(e) {
+        if (typeof activeIdx !== "undefined" && activeIdx === 9) {
+          e.stopImmediatePropagation();
+          window.openHomeDeckCommentModal();
+        }
+      }, true);
+    }
+  })();
+
+  window.render3DDeck = (function(prevFn) {
+    return function() {
+      const total = (typeof qubix9Apps !== "undefined" ? qubix9Apps.length : 9) + 1;
+      if (activeIdx >= total) activeIdx = total - 1;
+      if (activeIdx < 0) activeIdx = 0;
+
+      if (activeIdx === 9) {
+        const stage = document.getElementById("p4Stage");
+        if (stage) {
+          stage.innerHTML =
+            '<div onclick="window.openHomeDeckCommentModal()" style="width:84%;max-width:320px;background:rgba(11,36,71,0.96);border:2px solid #38bdf8;border-radius:26px;padding:26px 18px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,0.55);cursor:pointer;z-index:50;position:relative;">' +
+              '<div style="font-size:3.2rem;margin-bottom:8px;">💬</div>' +
+              '<div style="font-size:1.38rem;font-weight:900;color:#fde047;margin-bottom:6px;">Feed Back</div>' +
+              '<div style="font-size:0.86rem;color:#e2e8f0;margin-bottom:16px;">Share your thoughts with your Name & Country Code</div>' +
+              '<button type="button" onclick="event.stopPropagation();window.openHomeDeckCommentModal();" style="background:#10b981;color:#fff;border:none;border-radius:14px;padding:12px 24px;font-weight:900;font-size:0.98rem;cursor:pointer;">✍️ Open Comment Box</button>' +
+            '</div>';
+        }
+        return;
+      }
+      if (typeof prevFn === "function") prevFn();
+    };
+  })(window.render3DDeck);
+
+  window.stepSubApp = function(d) {
+    const total = (typeof qubix9Apps !== "undefined" ? qubix9Apps.length : 9) + 1;
+    const nx = activeIdx + d;
+    if (nx >= 0 && nx < total) {
+      activeIdx = nx;
+      window.render3DDeck();
+    }
+  };
+</script>
 </body>
 </html>
