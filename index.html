@@ -1378,5 +1378,18 @@
       if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
     } catch (e) {}
   </script>
+  <script>
+  setTimeout(function() {
+    const sp = document.getElementById("page1Splash");
+    if (sp && sp.style.display !== "none") {
+      sp.style.display = "none";
+      if (localStorage.getItem("qx_logged_in") === "1" && localStorage.getItem("qubix_country")) {
+        document.getElementById("page4Home").style.display = "flex";
+      } else {
+        document.getElementById("page2Auth").style.display = "flex";
+      }
+    }
+  }, 1500);
+</script>
 </body>
 </html>
