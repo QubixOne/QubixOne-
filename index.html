@@ -3837,5 +3837,44 @@ self.addEventListener("notificationclick", function(event) {
     });
   }
 </script>
+        <script>
+  window.startEmergencySiren = function(txt, liveMapUrl) {
+    const ov = document.getElementById("qxSirenOverlay");
+    if (!ov) return;
+
+    let cleanUrl = "";
+    const coordMatch = ((txt || "") + " " + (liveMapUrl || "")).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (coordMatch) {
+      cleanUrl = "https://" + "www.google" + ".com/maps?q=" + coordMatch[1] + "," + coordMatch[2];
+    } else if (liveMapUrl && liveMapUrl.startsWith("http")) {
+      cleanUrl = liveMapUrl;
+    } else {
+      const fallbackLoc = (localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India");
+      cleanUrl = "https://" + "www.google" + ".com/maps/search/?api=1&query=" + encodeURIComponent(fallbackLoc);
+    }
+
+    const cleanTxt = (txt || "🚨 QubixOne App — EMERGENCY SOS! Tap 'Done' to stop alarm.")
+      .replace(/https?:\/\/[^\s]+/g, "")
+      .replace("📍 Live Location:", "")
+      .trim();
+
+    ov.style.cssText = "display:flex !important; position:fixed; inset:0; background:rgba(5,11,24,0.92); z-index:999999; align-items:center; justify-content:center; padding:18px;";
+    ov.innerHTML =
+      '<div style="width:92%;max-width:355px;background:linear-gradient(160deg,#0f294a,#1d4ed8,#0b2447);border:2.5px solid #ef4444;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 0 28px rgba(239,68,68,0.65);">' +
+        '<div style="font-size:2.8rem;line-height:1;margin-bottom:8px;">🚨</div>' +
+        '<div style="font-size:1.18rem;font-weight:900;color:#fde047;letter-spacing:0.5px;margin-bottom:8px;">EMERGENCY SOS ALERT!</div>' +
+        '<div style="font-size:0.86rem;color:#ffffff;line-height:1.45;margin-bottom:8px;">' + cleanTxt + '</div>' +
+        '<div style="font-size:0.78rem;color:#e0f2fe;word-break:break-all;margin-bottom:14px;">📍 Live Location:<br><a href="' + cleanUrl + '" target="_blank" style="color:#fde047;text-decoration:underline;">' + cleanUrl + '</a></div>' +
+        '<button type="button" onclick="window.open(\'' + cleanUrl + '\',\'_blank\')" style="display:block;width:100%;border:none;background:#fde047;color:#050b18;padding:13px;border-radius:14px;font-weight:900;font-size:0.96rem;margin-bottom:10px;cursor:pointer;box-shadow:0 4px 12px rgba(253,224,71,0.4);">📍 Open Updated Live Map</button>' +
+        '<button type="button" onclick="window.stopEmergencySiren()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#10b981;color:#ffffff;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.4);">✔ Done (Stop Siren)</button>' +
+      '</div>';
+
+    if (window.qxBeepLoop) clearInterval(window.qxBeepLoop);
+    if (typeof window.playLoudEmergencyPulse === "function") {
+      window.playLoudEmergencyPulse();
+      window.qxBeepLoop = setInterval(window.playLoudEmergencyPulse, 800);
+    }
+  };
+</script>
 </body>
 </html>
