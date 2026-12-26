@@ -4431,6 +4431,120 @@ self.addEventListener("notificationclick", function(event) {
     }, 300);
   })();
 </script>
+<input type="file" id="qxDirectPhotoInput" accept="image/*" style="display:none;">
 
+<script>
+  (function directFixThreeIssues() {
+    // 1. ಸ್ವಚ್ಛವಾದ ದುಂಡಾದ ವ್ಯಕ್ತಿ ಐಕಾನ್ (Clean Vector Person Avatar)
+    const cleanAvatarSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+      '<svg xmlns="http://w3.org" viewBox="0 0 100 100">' +
+        '<rect width="100" height="100" rx="50" fill="#dbeafe"/>' +
+        '<circle cx="50" cy="36" r="17" fill="#1e3a8a"/>' +
+        '<path d="M20 84 C20 64, 80 64, 80 84 Z" fill="#1e3a8a"/>' +
+      '</svg>'
+    );
+
+    // 2. ಗ್ಯಾಲರಿಯಿಂದ ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿದ ತಕ್ಷಣ ಸೇವ್ ಮಾಡಿ ಎಲ್ಲಾ ಕಡೆ ತೋರಿಸುವುದು
+    const inp = document.getElementById("qxDirectPhotoInput");
+    if (inp) {
+      inp.onchange = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = function(e) {
+          const im = new Image();
+          im.onload = function() {
+            const c = document.createElement("canvas");
+            c.width = 240; c.height = 240;
+            const ctx = c.getContext("2d");
+            const s = Math.min(im.width, im.height);
+            ctx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 240, 240);
+            localStorage.setItem("qubix_user_pic", c.toDataURL("image/jpeg", 0.85));
+            refreshAllThree();
+            qxAlert("✅ Profile photo uploaded!");
+          };
+          im.src = e.target.result;
+        };
+        r.readAsDataURL(file);
+        inp.value = "";
+      };
+    }
+
+    // 3. ಮೆನು ವೃತ್ತದ ಅವತಾರ + 1. Profile ಹಳದಿ ಪೆನ್ಸಿಲ್ ಬಟನ್ + 7. About ಕೆಳಗೆ 8. Log Out ಸರಿಪಡಿಸುವುದು
+    const refreshAllThree = function() {
+      const saved = localStorage.getItem("qubix_user_pic");
+      const hasPic = saved && saved.startsWith("data:image/jpeg");
+      const finalPic = hasPic ? saved : cleanAvatarSvg;
+
+      // A. ಮೆನು ವೃತ್ತದಲ್ಲಿರುವ ಮುರಿದ ಚಿತ್ರ ತೆಗೆದು ಸ್ವಚ್ಛವಾದ ವ್ಯಕ್ತಿ ಐಕಾನ್ / ಫೋಟೋ ಹಾಕುವುದು
+      const drawer = document.getElementById("p4Drawer");
+      if (drawer) {
+        drawer.querySelectorAll("img").forEach(function(img) {
+          if (!img.closest("button") && (img.id === "drawerUserImg" || img.style.borderRadius.includes("50%") || img.parentElement.style.borderRadius.includes("50%"))) {
+            img.style.cssText = "width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;";
+            if (img.src !== finalPic) img.src = finalPic;
+          }
+        });
+
+        // B. ಅತಿ ಕೆಳಗಿದ್ದ Log Out ಮರೆಮಾಚಿ 7. About ತಕ್ಷಣ ಕೆಳಗೆ 8. Log Out ಜೋಡಿಸುವುದು
+        const btns = Array.from(drawer.querySelectorAll("button"));
+        const aboutBtn = btns.find(b => b.innerText && b.innerText.includes("7. About"));
+        if (aboutBtn) {
+          btns.forEach(b => {
+            if (b.id !== "qxRow8Logout" && b.innerText && b.innerText.toLowerCase().includes("log out")) {
+              b.style.display = "none";
+            }
+          });
+          if (!document.getElementById("qxRow8Logout")) {
+            const b8 = document.createElement("button");
+            b8.type = "button";
+            b8.id = "qxRow8Logout";
+            b8.className = aboutBtn.className;
+            b8.style.cssText = aboutBtn.style.cssText;
+            b8.style.display = "flex";
+            b8.style.marginTop = "8px";
+            b8.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+            b8.onclick = function() { if (typeof window.doLogOut === "function") window.doLogOut(); };
+            aboutBtn.parentNode.insertBefore(b8, aboutBtn.nextSibling);
+          }
+        }
+      }
+
+      // C. 1. Profile ಪುಟದಲ್ಲಿ ಹಳದಿ ವೃತ್ತದ ಪೆನ್ಸಿಲ್ ಬಟನ್ ಸರಿಪಡಿಸುವುದು & ಫೋಟೋ ಹಾಕಿದ್ದರೆ ತೋರಿಸುವುದು
+      const sub = document.getElementById("subPageBody");
+      if (sub) {
+        if (hasPic) {
+          sub.querySelectorAll("img").forEach(function(im) {
+            if (im.id === "pfImg" || im.style.borderRadius.includes("50%")) im.src = saved;
+          });
+        }
+        sub.querySelectorAll("button, div, span").forEach(function(el) {
+          const st = (el.getAttribute("style") || "").toLowerCase();
+          if ((st.includes("f59e0b") || st.includes("fbbf24") || st.includes("eab308") || st.includes("orange") || st.includes("#ff") || el.innerText.includes("✏") || el.innerText.includes("✎")) && el.offsetWidth > 20 && el.offsetWidth < 70) {
+            if (!el.innerText.trim()) el.innerHTML = "✏️";
+            el.style.cursor = "pointer";
+            el.style.zIndex = "50";
+            el.onclick = function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              const d = document.getElementById("qxBrandDialog");
+              if (!d) return;
+              document.getElementById("qxDlgInp").style.display = "none";
+              document.getElementById("qxDlgMsg").innerHTML =
+                '<div style="color:#fde047;font-weight:900;font-size:1.05rem;margin-bottom:12px;">🖼️ Profile Photo</div>' +
+                '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\';document.getElementById(\'qxDirectPhotoInput\').click();" style="width:100%;padding:12px;margin-bottom:8px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">📷 Upload New Photo</button>' +
+                '<button type="button" onclick="localStorage.removeItem(\'qubix_user_pic\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';qxAlert(\'🗑️ Photo deleted!\');" style="width:100%;padding:12px;margin-bottom:4px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">🗑️ Delete Photo</button>';
+              document.getElementById("qxDlgBtns").innerHTML =
+                '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>';
+              d.style.display = "flex";
+            };
+          }
+        });
+      }
+    };
+
+    setInterval(refreshAllThree, 300);
+  })();
+</script>
 </body>
 </html>
