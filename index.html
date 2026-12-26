@@ -3118,5 +3118,175 @@
       }).catch(() => {});
   }, 1500);
 </script>
+  <script>
+  window.qxLiveWatchId = null;
+  window.qxActiveAlertDocIds = [];
+  window.qxMySentDocs = new Set();
+
+  // 1. SOS ಒತ್ತಿದ 0.00s ಕ್ಷಣದಲ್ಲೇ QubixOne App ಹೆಸರು + ನಿಖರ GPS ಲೊಕೇಶನ್ ಕಳುಹಿಸಿ, ಚಲಿಸಿದಂತೆ ಲೈವ್ ಅಪ್‌ಡೇಟ್ ಮಾಡುವುದು
+  window.triggerGlobalSOS = function() {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums.length) {
+      qxAlert("Add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker"));
+      return;
+    }
+
+    const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+    const appLink = "https://github.io";
+    window.qxActiveAlertDocIds = [];
+
+    const sendWithCoords = function(lat, lon) {
+      const gpsUrl = (lat && lon)
+        ? ("https://google.com" + lat.toFixed(6) + "," + lon.toFixed(6))
+        : ("https://google.com" + encodeURIComponent((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India")));
+
+      const msg = "🚨 QubixOne App — LIVE EMERGENCY ALERT from " + sender + "!\n📍 Live Moving Location: " + gpsUrl + "\n🔗 Track Live in QubixOne: " + appLink;
+
+      // A. 0.00s ಕ್ಷಣದಲ್ಲೇ Firebase Real-Time ಮೂಲಕ Added Numbers ಗೆ Live Beep & Live GPS Track ಕಳುಹಿಸುವುದು
+      if (qxDb) {
+        nums.forEach(function(num) {
+          const d10 = num.replace(/\D/g, "").slice(-10);
+          if (d10.length === 10) {
+            qxDb.collection("emergency_alerts").add({
+              to10: d10,
+              from: sender,
+              app: "QubixOne",
+              lat: lat || null,
+              lon: lon || null,
+              mapUrl: gpsUrl,
+              msg: msg,
+              ts: Date.now(),
+              status: "active"
+            }).then(function(ref) {
+              window.qxMySentDocs.add(ref.id);
+              window.qxActiveAlertDocIds.push(ref.id);
+            }).catch(function() {});
+          }
+        });
+      }
+
+      // B. Normal SMS ಕಳುಹಿಸುವುದು
+      try {
+        window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg);
+      } catch (e) {}
+
+      // C. WhatsApp ಕಳುಹಿಸುವ ಆಯ್ಕೆ ತೋರಿಸುವುದು
+      if (typeof showMultiWhatsAppSender === "function") showMultiWhatsAppSender(nums, msg);
+
+      // D. ಕಳುಹಿಸುವವರು ಚಲಿಸಿದಂತೆ (Moving) ಪ್ರತಿ ಕ್ಷಣ ಲೈವ್ ಲೊಕೇಶನ್ ಅಪ್‌ಡೇಟ್ ಮಾಡುವುದು
+      if (navigator.geolocation && !window.qxLiveWatchId) {
+        window.qxLiveWatchId = navigator.geolocation.watchPosition(function(pos) {
+          const nLat = pos.coords.latitude, nLon = pos.coords.longitude;
+          const nUrl = "https://google.com" + nLat.toFixed(6) + "," + nLon.toFixed(6);
+          const nMsg = "🚨 QubixOne App — LIVE MOVING ALERT from " + sender + "!\n📍 Updated Live Location: " + nUrl;
+          if (qxDb && window.qxActiveAlertDocIds.length > 0) {
+            window.qxActiveAlertDocIds.forEach(function(docId) {
+              qxDb.collection("emergency_alerts").doc(docId).update({
+                lat: nLat,
+                lon: nLon,
+                mapUrl: nUrl,
+                msg: nMsg,
+                updatedAt: Date.now()
+              }).catch(function() {});
+            });
+          }
+        }, function() {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 });
+      }
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        function(p) { sendWithCoords(p.coords.latitude, p.coords.longitude); },
+        function() { sendWithCoords(null, null); },
+        { enableHighAccuracy: true, timeout: 4000, maximumAge: 0 }
+      );
+    } else {
+      sendWithCoords(null, null);
+    }
+  };
+</script>
+<script>
+  window.qxHeardDocs = new Set();
+  window.qxBeepCtx = null;
+  window.qxBeepLoop = null;
+
+  window.unlockQxBeepNow = function() {
+    try {
+      if (!window.qxBeepCtx) window.qxBeepCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (window.qxBeepCtx.state === "suspended") window.qxBeepCtx.resume();
+    } catch (e) {}
+  };
+  ["touchstart", "touchend", "click"].forEach(ev => document.addEventListener(ev, window.unlockQxBeepNow, { passive: true }));
+
+  window.playLoudEmergencyPulse = function() {
+    try { if (navigator.vibrate) navigator.vibrate([850, 150, 850, 150]); } catch (e) {}
+    try {
+      window.unlockQxBeepNow();
+      const c = window.qxBeepCtx;
+      if (!c) return;
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+      o1.type = "sawtooth"; o2.type = "square";
+      o1.frequency.setValueAtTime(1020, c.currentTime);
+      o1.frequency.linearRampToValueAtTime(1480, c.currentTime + 0.35);
+      o2.frequency.setValueAtTime(760, c.currentTime);
+      o2.frequency.linearRampToValueAtTime(1120, c.currentTime + 0.35);
+      g.gain.setValueAtTime(1.0, c.currentTime);
+      o1.connect(g); o2.connect(g); g.connect(c.destination);
+      o1.start(); o2.start();
+      o1.stop(c.currentTime + 0.65); o2.stop(c.currentTime + 0.65);
+    } catch (e) {}
+  };
+
+  window.startEmergencySiren = function(txt, liveMapUrl) {
+    const ov = document.getElementById("qxSirenOverlay");
+    const tx = document.getElementById("qxSirenText");
+    if (tx) {
+      tx.innerHTML = '<div style="margin-bottom:10px;">' + (txt || "🚨 QubixOne App EMERGENCY SOS!") + '</div>' +
+        (liveMapUrl ? '<a href="' + liveMapUrl + '" target="_blank" style="display:inline-block;background:#fde047;color:#050b18;padding:10px 18px;border-radius:12px;font-weight:900;text-decoration:none;margin-top:6px;">📍 Open Live Moving Map</a>' : '');
+    }
+    if (ov) ov.style.display = "flex";
+    if (window.qxBeepLoop) clearInterval(window.qxBeepLoop);
+    window.playLoudEmergencyPulse();
+    window.qxBeepLoop = setInterval(window.playLoudEmergencyPulse, 800);
+  };
+
+  window.stopEmergencySiren = function() {
+    if (window.qxBeepLoop) { clearInterval(window.qxBeepLoop); window.qxBeepLoop = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    const ov = document.getElementById("qxSirenOverlay");
+    if (ov) ov.style.display = "none";
+  };
+
+  // 0.00s Real-Time Snapshot Listener — ಅಲರ್ಟ್ ಬಂದ ತಕ್ಷಣ ಸೈರನ್ & ಚಲಿಸಿದಂತೆ ಲೈವ್ ಲೊಕೇಶನ್ ಅಪ್‌ಡೇಟ್
+  (function startZeroSecondAlertListener() {
+    const attach = function() {
+      if (!qxDb) return setTimeout(attach, 300);
+      const my10 = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+      if (my10.length !== 10) return setTimeout(attach, 1000);
+
+      qxDb.collection("emergency_alerts").where("to10", "==", my10).onSnapshot(function(snap) {
+        snap.docChanges().forEach(function(chg) {
+          if (window.qxMySentDocs.has(chg.doc.id)) return;
+          const d = chg.doc.data();
+          if (!d || (Date.now() - (d.ts || 0)) > 900000) return;
+
+          if (chg.type === "added" && d.status === "active" && !window.qxHeardDocs.has(chg.doc.id)) {
+            window.qxHeardDocs.add(chg.doc.id);
+            window.startEmergencySiren(d.msg, d.mapUrl);
+            qxDb.collection("emergency_alerts").doc(chg.doc.id).update({ status: "received" }).catch(() => {});
+          } else if (chg.type === "modified" && window.qxHeardDocs.has(chg.doc.id)) {
+            // ಕಳುಹಿಸುವವರು ಚಲಿಸಿದಂತೆ (Moving) ಸ್ವೀಕರಿಸುವವರ ಪರದೆಯ ಮೇಲೂ ಲೈವ್ ಲೊಕೇಶನ್ ಲಿಂಕ್ ತಕ್ಷಣ ಬದಲಾಗುತ್ತದೆ
+            const tx = document.getElementById("qxSirenText");
+            if (tx && document.getElementById("qxSirenOverlay").style.display === "flex") {
+              tx.innerHTML = '<div style="margin-bottom:10px;">' + d.msg + '</div>' +
+                (d.mapUrl ? '<a href="' + d.mapUrl + '" target="_blank" style="display:inline-block;background:#fde047;color:#050b18;padding:10px 18px;border-radius:12px;font-weight:900;text-decoration:none;margin-top:6px;">📍 Open Updated Live Map</a>' : '');
+            }
+          }
+        });
+      });
+    };
+    attach();
+  })();
+</script>
 </body>
 </html>
