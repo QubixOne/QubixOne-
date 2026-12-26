@@ -2585,5 +2585,186 @@
     }
   };
 </script>
+  <script>
+  // 1. ಒಮ್ಮೆ ಲಾಗಿನ್ ಆದರೆ Sign Out ಮಾಡುವವರೆಗೂ Login & Location ಪುಟಗಳು ಒಂದು ಕ್ಷಣವೂ ಕಾಣದಂತೆ ಲಾಕ್ ಮಾಡುವುದು
+  (function enforcePersistentSession() {
+    const isLogged = localStorage.getItem("qx_logged_in") === "1";
+    const hasLoc = !!localStorage.getItem("qubix_country") && !!localStorage.getItem("qubix_lang_full");
+    if (isLogged && hasLoc) {
+      const st = document.createElement("style");
+      st.id = "qxSessionLockCss";
+      st.innerHTML = "#page2Auth, #page3Loc { display: none !important; }";
+      document.head.appendChild(st);
+
+      setTimeout(function() {
+        const sp = document.getElementById("page1Splash");
+        const p4 = document.getElementById("page4Home");
+        if (sp) sp.style.display = "none";
+        if (p4) p4.style.display = "flex";
+        try { if (typeof syncHomeSosVisibility === "function") syncHomeSosVisibility(); } catch (e) {}
+        try { if (typeof window.render3DDeck === "function") window.render3DDeck(); } catch (e) {}
+      }, 1500);
+    }
+  })();
+
+  // Sign Out / Log Out ಒತ್ತಿದಾಗ ಮಾತ್ರ ಲಾಕ್ ತೆಗೆದು Login ಪುಟ ತೋರಿಸುವುದು
+  const origLogoutFn = window.doLogOut;
+  window.doLogOut = function() {
+    const lk = document.getElementById("qxSessionLockCss");
+    if (lk) lk.remove();
+    localStorage.removeItem("qx_logged_in");
+    if (typeof origLogoutFn === "function") {
+      origLogoutFn();
+    } else {
+      location.reload();
+    }
+  };
+
+  // 2. 7. About QubixOne — ಬೆರಳಿನಿಂದ ಕೆಳಗೆ ಸ್ಕ್ರಾಲ್ ಮಾಡಿ ಎಲ್ಲಾ 9 ಸಬ್-ಆ್ಯಪ್‌ಗಳ ವಿವರಣೆ ಪೂರ್ಣವಾಗಿ ಓದುವಂತೆ ಸರಿಪಡಿಸುವುದು
+  window.renderFullAbout9Apps = function() {
+    pushStep("menu_About", window.renderFullAbout9Apps);
+    openInnerPlainPage("7. About QubixOne", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:block !important; overflow-y:auto !important; -webkit-overflow-scrolling:touch; height:calc(100vh - 64px); padding:14px 16px 80px 16px; width:100%; box-sizing:border-box;";
+
+    const list9 = [
+      ["1. Zynfo — Intelligent AI Assistant & Daily Companion", "Zynfo is your personal smart AI assistant inside QubixOne. Automatically tailored to your selected country, state, district, and native language, Zynfo provides instant answers, daily weather intelligence, general knowledge, productivity support, and smart guidance anytime."],
+      ["2. Khelverse — Global Sports & Live Match Arena", "Khelverse is built for passionate sports fans worldwide. Track live match scores, real-time commentary, tournament schedules, player statistics, team standings, and breaking sports updates across cricket, football, kabaddi, tennis, and global championships."],
+      ["3. KathaaFlix — Movies, Web Series & Entertainment Hub", "KathaaFlix brings cinema and storytelling together in one place. Discover trending movies, original web series, short films, authentic reviews, trailers, and curated entertainment tailored to your language and interests."],
+      ["4. GrowMind — Digital Learning & Skill Academy", "GrowMind empowers students, professionals, and lifelong learners with structured knowledge. Explore interactive courses, exam preparation guides, language learning, personal development lessons, and practical skills."],
+      ["5. CareerKanasu — Jobs, Resumes & Career Launchpad", "CareerKanasu turns career ambitions into real opportunities. Browse verified government and private job openings, build clean resumes, prepare for interviews with expert guidance, and explore self-employment opportunities near your district."],
+      ["6. LitVibe — Books, Poetry, Novels & Audio Stories", "LitVibe is a calm digital library for readers and writers. Enjoy inspiring book summaries, classic and modern novels, regional poetry, motivational essays, and soothing audio literature designed for daily reading."],
+      ["7. TimelessBullatin — Verified Hyper-Local & Global News", "TimelessBullatin delivers fast, accurate, and trustworthy news coverage. Stay updated on breaking headlines from your own district, state, nation, and across the world covering technology, science, business, and culture."],
+      ["8. ImgTransa — Instant Camera & Photo Language Translator", "ImgTransa removes every language barrier around you. Capture or upload any photo, signboard, menu, book page, or document, and ImgTransa instantly extracts and translates the text into your chosen language."],
+      ["9. RouteRadar — Smart Maps, Traffic & Safe Navigation", "RouteRadar is your dependable travel and navigation partner. Get accurate turn-by-turn directions, find nearby essential services, check live traffic updates, and plan safe, time-saving routes anywhere."]
+    ];
+
+    b.innerHTML =
+      '<div style="text-align:center;padding:8px 0 14px 0;">' +
+        '<img src="logo.png" style="width:84px;height:84px;border-radius:20px;">' +
+        '<h2 style="color:#fde047;font-size:1.28rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One App</h2>' +
+        '<p style="color:#f1f5f9;font-size:0.9rem;line-height:1.6;margin-top:8px;text-align:justify;"><b>QubixOne</b> is a next-generation global super app uniting nine essential digital worlds under one fast, secure roof—automatically adapting to your district and native language.</p>' +
+      '</div>' +
+      list9.map(function(d) {
+        return '<div style="background:rgba(255,255,255,0.09);padding:14px;border-radius:16px;border:1px solid rgba(56,189,248,0.28);margin-bottom:12px;">' +
+          '<div style="font-size:1.02rem;font-weight:900;color:#fde047;margin-bottom:6px;">' + d[0] + '</div>' +
+          '<div style="font-size:0.88rem;color:#e2e8f0;line-height:1.55;">' + d[1] + '</div>' +
+        '</div>';
+      }).join("");
+  };
+
+  const hookAboutMenu = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    if (m === "About") return window.renderFullAbout9Apps();
+    if (typeof hookAboutMenu === "function") return hookAboutMenu(m);
+  };
+</script>
+<script>
+  window.getUserCountryShort = function() {
+    const cn = (localStorage.getItem("qubix_country") || "India").trim();
+    if (typeof allC !== "undefined" && Array.isArray(allC)) {
+      const f = allC.find(x => x.name.toLowerCase() === cn.toLowerCase());
+      if (f && f.code) return f.code.toUpperCase();
+    }
+    return cn.slice(0, 2).toUpperCase();
+  };
+
+  window.postHomeCommentNow = function() {
+    const inp = document.getElementById("qxHomeFbInput");
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return qxAlert("Please type your comment first!");
+    const entry = {
+      name: localStorage.getItem("qubix_user_name") || "QubixOne User",
+      countryCode: window.getUserCountryShort(),
+      pic: localStorage.getItem("qubix_user_pic") || "logo.png",
+      text: txt,
+      ts: Date.now()
+    };
+    const list = JSON.parse(localStorage.getItem("qx_home_deck_comments") || "[]");
+    list.unshift(entry);
+    localStorage.setItem("qx_home_deck_comments", JSON.stringify(list));
+    if (inp) inp.value = "";
+    if (qxDb) qxDb.collection("qubix_home_comments").add(entry).catch(function() {});
+    window.drawHomeCommentCards();
+  };
+
+  window.drawHomeCommentCards = function() {
+    const box = document.getElementById("qxHomeFbCommentsBox");
+    if (!box) return;
+    const list = JSON.parse(localStorage.getItem("qx_home_deck_comments") || "[]");
+    if (!list.length) {
+      box.innerHTML = '<div style="text-align:center;color:#cbd5e1;font-size:0.84rem;padding:18px;">No comments yet. Write the first comment!</div>';
+      return;
+    }
+    box.innerHTML = list.map(function(c) {
+      const shortC = c.countryCode ? (" (" + c.countryCode + ")") : "";
+      return '<div style="background:rgba(255,255,255,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:9px 11px;text-align:left;">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+          '<img src="' + (c.pic || "logo.png") + '" onerror="this.src=\'logo.png\'" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;">' +
+          '<span style="font-weight:900;font-size:0.86rem;color:#fde047;">' + (c.name || "User") + '<span style="color:#38bdf8;">' + shortC + '</span></span>' +
+        '</div>' +
+        '<div style="font-size:0.85rem;color:#ffffff;line-height:1.4;word-break:break-word;">' + c.text + '</div>' +
+      '</div>';
+    }).join("");
+  };
+
+  // ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಪಕ್ಕದ 10ನೇ Feed Back ಸ್ಲೈಡ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿದಾಗ ಪೂರ್ಣ-ಪರದೆಯ ಕಾಮೆಂಟ್ ಬಾಕ್ಸ್ ತೆರೆಯುವುದು (ಟೈಪಿಂಗ್ ತಡೆಯಿಲ್ಲದೆ!)
+  window.openHomeDeckCommentModal = function() {
+    pushStep("home_feedback_modal", window.openHomeDeckCommentModal);
+    openInnerPlainPage("💬 Feed Back & Comments", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:flex !important; flex-direction:column !important; height:calc(100vh - 64px); padding:14px; gap:10px; width:100%; box-sizing:border-box;";
+    b.innerHTML =
+      '<div style="display:flex;gap:8px;">' +
+        '<input id="qxHomeFbInput" type="text" placeholder="Write your comment here..." style="flex:1;padding:12px;border-radius:12px;border:1.5px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fff;font-size:0.95rem;outline:none;">' +
+        '<button type="button" onclick="window.postHomeCommentNow()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:900;font-size:0.95rem;cursor:pointer;">Post</button>' +
+      '</div>' +
+      '<div id="qxHomeFbCommentsBox" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:20px;"></div>';
+
+    window.drawHomeCommentCards();
+    if (qxDb) {
+      qxDb.collection("qubix_home_comments").orderBy("ts", "desc").limit(50).get().then(function(snap) {
+        const cloud = [];
+        snap.forEach(d => cloud.push(d.data()));
+        if (cloud.length > 0) {
+          localStorage.setItem("qx_home_deck_comments", JSON.stringify(cloud));
+          window.drawHomeCommentCards();
+        }
+      }).catch(function() {});
+    }
+  };
+
+  // ಸಬ್-ಆ್ಯಪ್‌ಗಳ ಪಕ್ಕದಲ್ಲಿ 10ನೇ ಕಾರ್ಡ್ (Feed Back) ಕಾಣಿಸುವಂತೆ ಮತ್ತು ಟ್ಯಾಪ್ ಮಾಡಿದ ತಕ್ಷಣ ಕಾಮೆಂಟ್ ಬಾಕ್ಸ್ ತೆರೆಯುವಂತೆ ಜೋಡಿಸುವುದು
+  const baseDeckRender = window.render3DDeck;
+  window.render3DDeck = function() {
+    const total = (typeof qubix9Apps !== "undefined" ? qubix9Apps.length : 9) + 1;
+    if (activeIdx >= total) activeIdx = total - 1;
+    if (activeIdx < 0) activeIdx = 0;
+
+    if (activeIdx === 9) {
+      const stage = document.getElementById("p4Stage");
+      if (stage) {
+        stage.innerHTML =
+          '<div onclick="window.openHomeDeckCommentModal()" style="width:82%;max-width:310px;background:rgba(11,36,71,0.95);border:2px solid #38bdf8;border-radius:26px;padding:24px 18px;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,0.55);cursor:pointer;">' +
+            '<div style="font-size:3rem;margin-bottom:8px;">💬</div>' +
+            '<div style="font-size:1.35rem;font-weight:900;color:#fde047;margin-bottom:6px;">Feed Back</div>' +
+            '<div style="font-size:0.86rem;color:#e2e8f0;margin-bottom:14px;">Tap here to read & post comments with your Name & Country</div>' +
+            '<button type="button" onclick="event.stopPropagation();window.openHomeDeckCommentModal();" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:11px 22px;font-weight:900;font-size:0.95rem;cursor:pointer;">✍️ Open Comment Box</button>' +
+          '</div>';
+      }
+      return;
+    }
+    if (typeof baseDeckRender === "function") baseDeckRender();
+  };
+
+  window.stepSubApp = function(d) {
+    const total = (typeof qubix9Apps !== "undefined" ? qubix9Apps.length : 9) + 1;
+    const nx = activeIdx + d;
+    if (nx >= 0 && nx < total) {
+      activeIdx = nx;
+      window.render3DDeck();
+    }
+  };
+</script>
 </body>
 </html>
