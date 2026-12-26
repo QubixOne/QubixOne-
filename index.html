@@ -4546,5 +4546,135 @@ self.addEventListener("notificationclick", function(event) {
     setInterval(refreshAllThree, 300);
   })();
 </script>
+        <script>
+  (function ultimateAvatarAndGalleryFix() {
+    // 1. ಯಾವುದೇ URL ಇಲ್ಲದ 100% ನೈಜ Canvas PNG ವ್ಯಕ್ತಿ ಐಕಾನ್ ಸೃಷ್ಟಿಸುವುದು
+    const avatarCanvas = document.createElement("canvas");
+    avatarCanvas.width = 160;
+    avatarCanvas.height = 160;
+    const actx = avatarCanvas.getContext("2d");
+    actx.fillStyle = "#dbeafe";
+    actx.beginPath();
+    actx.arc(80, 80, 80, 0, Math.PI * 2);
+    actx.fill();
+    actx.fillStyle = "#1e3a8a";
+    actx.beginPath();
+    actx.arc(80, 56, 26, 0, Math.PI * 2);
+    actx.fill();
+    actx.beginPath();
+    actx.arc(80, 145, 52, Math.PI, 0, false);
+    actx.fill();
+    const realPersonPng = avatarCanvas.toDataURL("image/png");
+
+    // 2. ಆಯ್ಕೆ ಮಾಡಿದ ಗ್ಯಾಲರಿ ಫೋಟೋವನ್ನು ಸೇವ್ ಮಾಡುವ ಫಂಕ್ಷನ್
+    window.handleQxGalleryPicked = function(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const im = new Image();
+        im.onload = function() {
+          const c = document.createElement("canvas");
+          c.width = 240; c.height = 240;
+          const ctx = c.getContext("2d");
+          const s = Math.min(im.width, im.height);
+          ctx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 240, 240);
+          localStorage.setItem("qubix_user_pic", c.toDataURL("image/jpeg", 0.85));
+          const dlg = document.getElementById("qxBrandDialog");
+          if (dlg) dlg.style.display = "none";
+          applyEverythingNow();
+          qxAlert("✅ Profile photo updated!");
+        };
+        im.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // 3. ಹಳದಿ ಪೆನ್ಸಿಲ್ ಬಟನ್ ಒತ್ತಿದಾಗ ನೇರವಾಗಿ ಬೆರಳಿನ ಕೆಳಗೆ <input type="file"> ಇರುವ Upload ಬಟನ್ ತೋರಿಸುವುದು
+    window.openDirectTouchPhotoMenu = function() {
+      const d = document.getElementById("qxBrandDialog");
+      if (!d) return;
+      document.getElementById("qxDlgInp").style.display = "none";
+      document.getElementById("qxDlgMsg").innerHTML =
+        '<div style="color:#fde047;font-weight:900;font-size:1.05rem;margin-bottom:12px;">🖼️ Profile Photo</div>' +
+        '<div style="position:relative;width:100%;height:46px;margin-bottom:8px;border-radius:12px;background:#10b981;color:#fff;font-weight:900;font-size:0.95rem;display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
+          '<span>📷 Upload New Photo</span>' +
+          '<input type="file" accept="image/*" onchange="window.handleQxGalleryPicked(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:10;">' +
+        '</div>' +
+        '<button type="button" onclick="localStorage.removeItem(\'qubix_user_pic\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';qxAlert(\'🗑️ Photo deleted!\');" style="width:100%;padding:12px;margin-bottom:4px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">🗑️ Delete Photo</button>';
+      document.getElementById("qxDlgBtns").innerHTML =
+        '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>';
+      d.style.display = "flex";
+    };
+
+    // 4. ವೃತ್ತಗಳ ಚಿತ್ರ + 8. Log Out ಸ್ಥಾನವನ್ನು ನಿರಂತರವಾಗಿ ಸರಿಯಾಗಿಡುವುದು
+    const applyEverythingNow = function() {
+      const saved = localStorage.getItem("qubix_user_pic");
+      const hasPic = saved && saved.startsWith("data:image/jpeg");
+      const targetPng = hasPic ? saved : realPersonPng;
+
+      // ಮೆನುವಿನ ಮೇಲ್ಭಾಗದ ವೃತ್ತ
+      const drawer = document.getElementById("p4Drawer");
+      if (drawer) {
+        drawer.querySelectorAll("img").forEach(function(img) {
+          if (!img.closest("button") && (img.id === "drawerUserImg" || img.style.borderRadius.includes("50%") || img.parentElement.style.borderRadius.includes("50%"))) {
+            img.style.cssText = "width:46px;height:46px;min-width:46px;min-height:46px;border-radius:50%;object-fit:cover;display:block;";
+            if (img.src !== targetPng) img.src = targetPng;
+          }
+        });
+
+        // 7. About ತಕ್ಷಣ ಕೆಳಗೆ 8. Log Out
+        const allBtns = Array.from(drawer.querySelectorAll("button"));
+        const aboutBtn = allBtns.find(b => b.innerText && b.innerText.includes("7. About"));
+        if (aboutBtn) {
+          allBtns.forEach(b => {
+            if (b.id !== "qxUltra8Logout" && b.innerText && b.innerText.toLowerCase().includes("log out")) {
+              const p = b.parentElement;
+              b.remove();
+              if (p && p !== aboutBtn.parentElement && p.children.length === 0) p.remove();
+            }
+          });
+          if (!document.getElementById("qxUltra8Logout")) {
+            const b8 = document.createElement("button");
+            b8.type = "button";
+            b8.id = "qxUltra8Logout";
+            b8.className = aboutBtn.className;
+            b8.style.cssText = aboutBtn.style.cssText;
+            b8.style.display = "flex";
+            b8.style.marginTop = "8px";
+            b8.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+            b8.onclick = function() { if (typeof window.doLogOut === "function") window.doLogOut(); };
+            aboutBtn.parentNode.insertBefore(b8, aboutBtn.nextSibling);
+          }
+        }
+      }
+
+      // 1. Profile ಪುಟದ ವೃತ್ತ & ಹಳದಿ ಪೆನ್ಸಿಲ್ ಬಟನ್
+      const sub = document.getElementById("subPageBody");
+      if (sub) {
+        sub.querySelectorAll("img").forEach(function(im) {
+          if (im.id === "pfImg" || (im.style.borderRadius && im.style.borderRadius.includes("50%"))) {
+            im.style.display = "block";
+            im.style.objectFit = "cover";
+            if (im.src !== targetPng) im.src = targetPng;
+          }
+        });
+        sub.querySelectorAll("button, div, span").forEach(function(el) {
+          const st = (el.getAttribute("style") || "").toLowerCase();
+          if ((st.includes("f59e0b") || st.includes("fbbf24") || st.includes("eab308") || st.includes("orange") || st.includes("#ff") || el.innerText.includes("✏")) && el.offsetWidth > 20 && el.offsetWidth < 70) {
+            if (!el.innerText.trim()) el.innerHTML = "✏️";
+            el.onclick = function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+              window.openDirectTouchPhotoMenu();
+            };
+          }
+        });
+      }
+    };
+
+    setInterval(applyEverythingNow, 250);
+  })();
+</script>
 </body>
 </html>
