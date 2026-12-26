@@ -3876,44 +3876,124 @@ self.addEventListener("notificationclick", function(event) {
     }
   };
 </script>
-        <script>
-  window.startEmergencySiren = function(txt, liveMapUrl) {
-    const ov = document.getElementById("qxSirenOverlay");
-    if (!ov) return;
+        <style>
+  /* 6. Feed Back ಟೇಬಲ್‌ನ ಎಡಭಾಗದ ಕಾಲಮ್ ಹಿಂದೆ ಸ್ಕ್ರಾಲ್ ಇಣುಕದಂತೆ ಗಾಢ ನೀಲಿ ಹಿನ್ನೆಲೆ */
+  #subPageBody th:first-child,
+  #subPageBody td:first-child {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 25 !important;
+    background: #0b2447 !important;
+    border-right: 2px solid #38bdf8 !important;
+  }
+</style>
 
-    let cleanUrl = "";
-    const coordMatch = ((txt || "") + " " + (liveMapUrl || "")).match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-    if (coordMatch) {
-      cleanUrl = "https://" + "www.google" + ".com/maps?q=" + coordMatch[1] + "," + coordMatch[2];
-    } else if (liveMapUrl && liveMapUrl.startsWith("http")) {
-      cleanUrl = liveMapUrl;
-    } else {
-      const fallbackLoc = (localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India");
-      cleanUrl = "https://" + "www.google" + ".com/maps/search/?api=1&query=" + encodeURIComponent(fallbackLoc);
+<script>
+  // 1. ಬಲಭಾಗದ Feed Back ಬಾಕ್ಸ್‌ನಲ್ಲಿರುವ Comment ಬಟನ್ ಒತ್ತಿದ ತಕ್ಷಣ ಕಾಮೆಂಟ್ ಬಾಕ್ಸ್ ತೆರೆಯುವುದು + Name (IN)
+  window.getQxCountryCode = function() {
+    const cn = (localStorage.getItem("qubix_country") || "India").trim();
+    if (typeof allC !== "undefined" && Array.isArray(allC)) {
+      const f = allC.find(x => x.name.toLowerCase() === cn.toLowerCase());
+      if (f && f.code) return f.code.toUpperCase();
     }
+    return cn.slice(0, 2).toUpperCase();
+  };
 
-    const cleanTxt = (txt || "🚨 QubixOne App — EMERGENCY SOS! Tap 'Done' to stop alarm.")
-      .replace(/https?:\/\/[^\s]+/g, "")
-      .replace("📍 Live Location:", "")
-      .trim();
+  window.saveQxSideComment = function() {
+    const inp = document.getElementById("qxSideFbInput");
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return qxAlert("Please write a comment first!");
+    const appName = (typeof qubix9Apps !== "undefined" && qubix9Apps[activeIdx]) ? qubix9Apps[activeIdx].name : "QubixOne";
+    const item = {
+      app: appName,
+      name: localStorage.getItem("qubix_user_name") || "QubixOne User",
+      code: window.getQxCountryCode(),
+      pic: localStorage.getItem("qubix_user_pic") || "logo.png",
+      text: txt,
+      ts: Date.now()
+    };
+    const key = "qx_comments_" + appName;
+    const arr = JSON.parse(localStorage.getItem(key) || "[]");
+    arr.unshift(item);
+    localStorage.setItem(key, JSON.stringify(arr));
+    if (inp) inp.value = "";
+    if (qxDb) qxDb.collection("qubix_app_comments").add(item).catch(function() {});
+    window.renderQxSideCommentList(appName);
+  };
 
-    ov.style.cssText = "display:flex !important; position:fixed; inset:0; background:rgba(5,11,24,0.92); z-index:999999; align-items:center; justify-content:center; padding:18px;";
-    ov.innerHTML =
-      '<div style="width:92%;max-width:355px;background:linear-gradient(160deg,#0f294a,#1d4ed8,#0b2447);border:2.5px solid #ef4444;border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 0 28px rgba(239,68,68,0.65);">' +
-        '<div style="font-size:2.8rem;line-height:1;margin-bottom:8px;">🚨</div>' +
-        '<div style="font-size:1.18rem;font-weight:900;color:#fde047;letter-spacing:0.5px;margin-bottom:8px;">EMERGENCY SOS ALERT!</div>' +
-        '<div style="font-size:0.86rem;color:#ffffff;line-height:1.45;margin-bottom:8px;">' + cleanTxt + '</div>' +
-        '<div style="font-size:0.78rem;color:#e0f2fe;word-break:break-all;margin-bottom:14px;">📍 Live Location:<br><a href="' + cleanUrl + '" target="_blank" style="color:#fde047;text-decoration:underline;">' + cleanUrl + '</a></div>' +
-        '<button type="button" onclick="window.open(\'' + cleanUrl + '\',\'_blank\')" style="display:block;width:100%;border:none;background:#fde047;color:#050b18;padding:13px;border-radius:14px;font-weight:900;font-size:0.96rem;margin-bottom:10px;cursor:pointer;box-shadow:0 4px 12px rgba(253,224,71,0.4);">📍 Open Updated Live Map</button>' +
-        '<button type="button" onclick="window.stopEmergencySiren()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#10b981;color:#ffffff;font-weight:900;font-size:1rem;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,0.4);">✔ Done (Stop Siren)</button>' +
+  window.renderQxSideCommentList = function(appName) {
+    const box = document.getElementById("qxSideFbList");
+    if (!box) return;
+    const arr = JSON.parse(localStorage.getItem("qx_comments_" + appName) || "[]");
+    if (!arr.length) {
+      box.innerHTML = '<div style="text-align:center;color:#cbd5e1;padding:20px;">No comments yet for ' + appName + '. Be the first!</div>';
+      return;
+    }
+    box.innerHTML = arr.map(function(c) {
+      return '<div style="background:rgba(255,255,255,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:12px;padding:10px;text-align:left;">' +
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
+          '<img src="' + (c.pic || "logo.png") + '" onerror="this.src=\'logo.png\'" style="width:26px;height:26px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;">' +
+          '<span style="font-weight:900;font-size:0.88rem;color:#fde047;">' + (c.name || "User") + ' <span style="color:#38bdf8;">(' + (c.code || "IN") + ')</span></span>' +
+        '</div>' +
+        '<div style="font-size:0.86rem;color:#ffffff;line-height:1.4;">' + c.text + '</div>' +
       '</div>';
+    }).join("");
+  };
 
-    if (window.qxBeepLoop) clearInterval(window.qxBeepLoop);
-    if (typeof window.playLoudEmergencyPulse === "function") {
-      window.playLoudEmergencyPulse();
-      window.qxBeepLoop = setInterval(window.playLoudEmergencyPulse, 800);
+  window.openQxSideCommentModal = function() {
+    const appName = (typeof qubix9Apps !== "undefined" && qubix9Apps[activeIdx]) ? qubix9Apps[activeIdx].name : "QubixOne";
+    pushStep("side_comment_" + appName, window.openQxSideCommentModal);
+    openInnerPlainPage("💬 " + appName + " Comments", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:flex !important; flex-direction:column !important; height:calc(100vh - 64px); padding:14px; gap:10px; width:100%; box-sizing:border-box; text-align:left;";
+    b.innerHTML =
+      '<div style="display:flex;gap:8px;">' +
+        '<input id="qxSideFbInput" type="text" placeholder="Write your comment..." style="flex:1;padding:12px;border-radius:12px;border:1.5px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fff;font-size:0.95rem;outline:none;">' +
+        '<button type="button" onclick="window.saveQxSideComment()" style="background:#10b981;color:#fff;border:none;border-radius:12px;padding:0 18px;font-weight:900;font-size:0.95rem;cursor:pointer;">Post</button>' +
+      '</div>' +
+      '<div id="qxSideFbList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-bottom:20px;"></div>';
+
+    window.renderQxSideCommentList(appName);
+    if (qxDb) {
+      qxDb.collection("qubix_app_comments").where("app", "==", appName).limit(50).get().then(function(snap) {
+        const cloud = [];
+        snap.forEach(d => cloud.push(d.data()));
+        cloud.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+        if (cloud.length > 0) {
+          localStorage.setItem("qx_comments_" + appName, JSON.stringify(cloud));
+          window.renderQxSideCommentList(appName);
+        }
+      }).catch(function() {});
     }
   };
+
+  // ಬಲಭಾಗದ Feed Back ಬಾಕ್ಸ್‌ನಲ್ಲಿರುವ Comment ಬಟನ್ ಮೇಲೆ ಕ್ಲಿಕ್ ಹಿಡಿಯುವುದು
+  document.addEventListener("click", function(e) {
+    const target = e.target.closest("button, div");
+    if (target && target.closest("#page4Home") && target.innerText && target.innerText.includes("Comment")) {
+      e.stopImmediatePropagation();
+      window.openQxSideCommentModal();
+    }
+  }, true);
+
+  // 2. ಮೆನುವಿನಲ್ಲಿ 7. About ತಕ್ಷಣ ಕೆಳಗೆ 8. Log Out ಜೋಡಿಸುವುದು
+  setInterval(function() {
+    const drawer = document.getElementById("p4Drawer");
+    if (!drawer || drawer.dataset.qx8Done === "1") return;
+    const els = Array.from(drawer.querySelectorAll("button, div")).filter(el => el.children.length === 0 && el.innerText.trim().length > 0);
+    const ab = els.find(el => el.innerText.includes("7. About"));
+    const lo = els.find(el => el.innerText.toLowerCase().includes("log out") || el.innerText.toLowerCase().includes("logout"));
+    if (ab && lo) {
+      const r1 = ab.closest("button") || ab;
+      const r2 = lo.closest("button") || lo;
+      r2.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+      r2.className = r1.className;
+      r2.style.cssText = r1.style.cssText;
+      r2.style.marginTop = "0px";
+      r1.parentNode.insertBefore(r2, r1.nextSibling);
+      drawer.dataset.qx8Done = "1";
+    }
+  }, 400);
 </script>
 </body>
 </html>
