@@ -3613,5 +3613,229 @@ self.addEventListener("notificationclick", function(event) {
     if (typeof origOpenPage3 === "function") origOpenPage3(fromSettings);
   };
 </script>
+        <script>
+  window.qxOutgoingLinks = [];
+  window.qxIncomingLinks = [];
+
+  window.getMy10DigitMob = function() {
+    return (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+  };
+
+  // 1. ಹೊಸ ನಂಬರ್ ಸೇರಿಸಿದಾಗ ನೇರವಾಗಿ ಆ್ಯಡ್ ಆಗದೆ ಪರ್ಮಿಷನ್ ನೋಟಿಫಿಕೇಶನ್ ಕಳುಹಿಸುವುದು
+  window.addTrackerNum = function() {
+    const inp = document.getElementById("trkI");
+    const raw = inp ? inp.value.trim() : "";
+    const target10 = raw.replace(/\D/g, "").slice(-10);
+    const my10 = window.getMy10DigitMob();
+    const myName = localStorage.getItem("qubix_user_name") || "QubixOne User";
+
+    if (target10.length !== 10) return qxAlert("Please enter a valid 10-digit mobile number!");
+    if (my10.length !== 10) return qxAlert("Please set your own Mobile Number in Settings first!");
+    if (target10 === my10) return qxAlert("You cannot add your own mobile number!");
+    if (window.qxOutgoingLinks.length >= 5) return qxAlert("Maximum 5 contacts allowed in your list!");
+    if (window.qxOutgoingLinks.some(x => x.to10 === target10)) {
+      return qxAlert("Permission request already sent or active for this number!");
+    }
+
+    if (qxDb) {
+      qxDb.collection("tracker_links").add({
+        from10: my10,
+        fromName: myName,
+        to10: target10,
+        toDisplay: raw,
+        status: "pending",
+        ts: Date.now()
+      }).then(function() {
+        if (inp) inp.value = "";
+        qxAlert("📩 Permission request sent to " + raw + "! They will be added once they Accept.");
+      }).catch(function() {
+        qxAlert("❌ Could not send request. Check internet connection.");
+      });
+    }
+  };
+
+  // 2. ಪರ್ಮಿಷನ್ Accept ಮಾಡುವುದು ಅಥವಾ ಇಬ್ಬರಲ್ಲಿ ಯಾರಾದರೂ Remove ಮಾಡುವುದು
+  window.acceptTrackerPermission = function(docId) {
+    if (!qxDb || !docId) return;
+    const myName = localStorage.getItem("qubix_user_name") || "QubixOne User";
+    qxDb.collection("tracker_links").doc(docId).update({
+      status: "accepted",
+      toName: myName,
+      acceptedAt: Date.now()
+    }).then(function() {
+      qxAlert("✅ Permission Accepted! You will now receive their Emergency SOS alerts.");
+    }).catch(function() {});
+  };
+
+  window.removeTrackerConnection = function(docId) {
+    if (!qxDb || !docId) return;
+    qxDb.collection("tracker_links").doc(docId).delete().then(function() {
+      qxAlert("🗑️ Removed successfully!");
+    }).catch(function() {});
+  };
+
+  // 3. 2. Tracker ಪರದೆ: ನಾನು ಸೇರಿಸಿದವರು + ನನ್ನನ್ನು ಸೇರಿಸಿದವರು (Who Added Me) + Mutual Remove
+  window.renderTrackerScreen = function() {
+    pushStep("menu_Tracker", window.renderTrackerScreen);
+    openInnerPlainPage("2. Tracker (Permission & Live SOS)", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:block !important; overflow-y:auto !important; height:calc(100vh - 64px); padding:14px 16px 90px 16px; width:100%; box-sizing:border-box; text-align:left;";
+
+    const onHome = localStorage.getItem("qx_sos_on_home") === "yes";
+    const outList = window.qxOutgoingLinks || [];
+    const inList = window.qxIncomingLinks || [];
+
+    b.innerHTML =
+      '<div style="color:#fde047;font-weight:900;margin-bottom:6px;">📤 My Emergency Contacts (' + outList.length + ' / 5)</div>' +
+      (outList.length < 5 ? '<div style="display:flex;gap:8px;margin-bottom:10px;"><input id="trkI" class="set-inp" type="tel" placeholder="Enter 10-digit Mobile Number"><button type="button" onclick="window.addTrackerNum()" style="background:#10b981;color:#fff;border:none;border-radius:10px;padding:0 16px;font-weight:900;cursor:pointer;">+ Send Request</button></div>' : '') +
+      (outList.length === 0 ? '<div style="font-size:0.82rem;color:#cbd5e1;margin-bottom:12px;">No contacts added yet. Send a permission request above.</div>' : outList.map(function(item) {
+        const isAcc = item.status === "accepted";
+        const badge = isAcc
+          ? '<span style="background:#10b981;color:#fff;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">✅ Active</span>'
+          : '<span style="background:#f59e0b;color:#050b18;padding:2px 8px;border-radius:8px;font-size:0.7rem;font-weight:900;">⏳ Waiting Permission</span>';
+        return '<div class="ro-row" style="margin-bottom:8px;"><div><div style="font-weight:900;">📞 ' + (item.toDisplay || item.to10) + '</div><div style="margin-top:3px;">' + badge + '</div></div><button type="button" onclick="window.removeTrackerConnection(\'' + item.id + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:900;cursor:pointer;">🗑️ Remove</button></div>';
+      }).join("")) +
+
+      '<div style="color:#38bdf8;font-weight:900;margin:14px 0 6px 0;border-top:1px solid rgba(56,189,248,0.25);padding-top:12px;">📥 Who Added Me (' + inList.length + ')</div>' +
+      (inList.length === 0 ? '<div style="font-size:0.82rem;color:#cbd5e1;margin-bottom:12px;">No one has added your number yet.</div>' : inList.map(function(item) {
+        const isPend = item.status === "pending";
+        return '<div class="ro-row" style="margin-bottom:8px;">' +
+          '<div><div style="font-weight:900;color:#fde047;">👤 ' + (item.fromName || "User") + ' (' + item.from10 + ')</div>' +
+          '<div style="font-size:0.75rem;color:#cbd5e1;">' + (isPend ? "⏳ Wants to add you for Emergency SOS" : "✅ Connected (You receive their SOS)") + '</div></div>' +
+          '<div style="display:flex;gap:6px;">' +
+            (isPend ? '<button type="button" onclick="window.acceptTrackerPermission(\'' + item.id + '\')" style="background:#10b981;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:900;cursor:pointer;">✔ Accept</button>' : '') +
+            '<button type="button" onclick="window.removeTrackerConnection(\'' + item.id + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:6px 10px;font-weight:900;cursor:pointer;">' + (isPend ? '✖' : '🗑️ Remove') + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("")) +
+
+      '<div class="ro-row" style="margin-top:12px;"><span>Add SOS to Home Screen</span><div style="display:flex;gap:6px;">' +
+        '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'yes\');syncHomeSosVisibility();window.renderTrackerScreen();" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (onHome ? '#10b981' : 'rgba(255,255,255,0.15)') + ';color:#fff;">Yes</button>' +
+        '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'no\');syncHomeSosVisibility();window.renderTrackerScreen();" style="padding:5px 12px;border:none;border-radius:8px;font-weight:900;background:' + (!onHome ? '#ef4444' : 'rgba(255,255,255,0.15)') + ';color:#fff;">No</button>' +
+      '</div></div>' +
+      (!onHome ? '<button type="button" onclick="triggerGlobalSOS()" style="width:100%;background:#ef4444;color:#fff;border:none;border-radius:16px;padding:16px;font-weight:900;font-size:1.05rem;margin-top:10px;cursor:pointer;">🚨 EMERGENCY SOS ALERT</button>' : '');
+  };
+</script>
+<script>
+  window.qxNotifiedReqIds = new Set();
+
+  // 1. ನನ್ನ ನಂಬರ್ ಅನ್ನು ಯಾರಾದರೂ ಸೇರಿಸಿದ ತಕ್ಷಣ ಪರ್ಮಿಷನ್ ನೋಟಿಫಿಕೇಶನ್ ತೋರಿಸುವುದು
+  (function listenTrackerPermissionsLive() {
+    const init = function() {
+      if (!qxDb) return setTimeout(init, 300);
+      const my10 = window.getMy10DigitMob();
+      if (my10.length !== 10) return setTimeout(init, 1000);
+
+      qxDb.collection("tracker_links").where("from10", "==", my10).onSnapshot(function(snap) {
+        const arr = [];
+        snap.forEach(d => arr.push(Object.assign({ id: d.id }, d.data())));
+        window.qxOutgoingLinks = arr;
+        if (document.getElementById("trkI")) window.renderTrackerScreen();
+      });
+
+      qxDb.collection("tracker_links").where("to10", "==", my10).onSnapshot(function(snap) {
+        const arr = [];
+        snap.forEach(function(d) {
+          const data = Object.assign({ id: d.id }, d.data());
+          arr.push(data);
+          if (data.status === "pending" && !window.qxNotifiedReqIds.has(d.id)) {
+            window.qxNotifiedReqIds.add(d.id);
+            const reqTitle = "🔔 QubixOne Tracker Permission Request";
+            const reqBody = (data.fromName || "Someone") + " (" + data.from10 + ") wants to add your number for Emergency SOS. Open Tracker to Accept.";
+            if ("serviceWorker" in navigator && Notification.permission === "granted") {
+              navigator.serviceWorker.ready.then(function(reg) {
+                reg.showNotification(reqTitle, { body: reqBody, icon: "logo.png", badge: "logo.png", tag: "req-" + d.id, requireInteraction: true });
+              }).catch(function() {});
+            }
+            qxConfirm(reqBody + "\n\nDo you want to Accept now?", function() {
+              window.acceptTrackerPermission(d.id);
+            });
+          }
+        });
+        window.qxIncomingLinks = arr;
+        if (document.getElementById("trkI")) window.renderTrackerScreen();
+      });
+    };
+    init();
+  })();
+
+  // 2. ಕೇವಲ Permission Accept ಮಾಡಿದ Active ನಂಬರ್‌ಗಳಿಗೆ ಮಾತ್ರ SOS Alert + Done ನೋಟಿಫಿಕೇಶನ್ ಕಳುಹಿಸುವುದು
+  window.triggerGlobalSOS = function() {
+    const activeContacts = (window.qxOutgoingLinks || []).filter(x => x.status === "accepted");
+    if (!activeContacts.length) {
+      qxAlert("No accepted emergency contacts yet! Send a request in Menu → 2. Tracker and ask them to Accept.", () => window.renderTrackerScreen());
+      return;
+    }
+
+    const nums = activeContacts.map(x => x.toDisplay || x.to10);
+    const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+    const appLink = "https://github.io";
+    window.qxActiveAlertDocIds = [];
+
+    const sendAll = function(lat, lon) {
+      const gpsUrl = (lat && lon)
+        ? ("https://google.com" + lat.toFixed(6) + "," + lon.toFixed(6))
+        : ("https://google.com" + encodeURIComponent((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India")));
+
+      const msg = "🚨 QubixOne App — EMERGENCY SOS from " + sender + "! Tap 'Done' to stop alarm.\n📍 Live Location: " + gpsUrl + "\n🔗 " + appLink;
+
+      if (qxDb) {
+        activeContacts.forEach(function(c) {
+          qxDb.collection("emergency_alerts").add({
+            to10: c.to10,
+            from: sender,
+            app: "QubixOne",
+            lat: lat || null,
+            lon: lon || null,
+            mapUrl: gpsUrl,
+            msg: msg,
+            ts: Date.now(),
+            status: "active"
+          }).then(function(ref) {
+            if (window.qxMySentDocs) window.qxMySentDocs.add(ref.id);
+            window.qxActiveAlertDocIds.push(ref.id);
+          }).catch(function() {});
+        });
+      }
+      try { window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg); } catch (e) {}
+      if (typeof showMultiWhatsAppSender === "function") showMultiWhatsAppSender(nums, msg);
+    };
+
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(p => sendAll(p.coords.latitude, p.coords.longitude), () => sendAll(null, null), { enableHighAccuracy: true, timeout: 4000 });
+    } else sendAll(null, null);
+  };
+
+  // 3. ಅಲರ್ಟ್ ಬಂದಾಗ ಬೀಪ್ ಜೊತೆಗೆ Done ಬಟನ್ ಇರುವ System Notification ತೋರಿಸುವುದು
+  const prevStartSiren = window.startEmergencySiren;
+  window.startEmergencySiren = function(txt, liveMapUrl) {
+    if (typeof prevStartSiren === "function") prevStartSiren(txt, liveMapUrl);
+    if ("serviceWorker" in navigator && Notification.permission === "granted") {
+      navigator.serviceWorker.ready.then(function(reg) {
+        reg.showNotification("🚨 QubixOne EMERGENCY SOS!", {
+          body: (txt || "Emergency Alert! Tap 'Done' to stop alarm."),
+          icon: "logo.png",
+          badge: "logo.png",
+          vibrate: new Array(900, 200, 900, 200, 900),
+          requireInteraction: true,
+          tag: "qubix-sos-alarm",
+          renotify: true,
+          actions: new Array(
+            { action: "done", title: "✔ Done (Stop Alarm)" },
+            { action: "open", title: "📍 Open Live Map" }
+          )
+        });
+      }).catch(function() {});
+    }
+  };
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", function(ev) {
+      if (ev.data && ev.data.type === "STOP_QUBIX_SIREN" && typeof window.stopEmergencySiren === "function") {
+        window.stopEmergencySiren();
+      }
+    });
+  }
+</script>
 </body>
 </html>
