@@ -4059,5 +4059,34 @@ self.addEventListener("notificationclick", function(event) {
     }, 350);
   })();
 </script>
+        <script>
+  // ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಹಾಕಿಲ್ಲದಿದ್ದರೆ QubixOne ಐಕಾನ್ ಬದಲಿಗೆ ಸಾಮಾನ್ಯ ವ್ಯಕ್ತಿ ಸಿಂಬಲ್ (👤) ತೋರಿಸುವುದು
+  window.qxDefaultAvatarSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://w3.org" viewBox="0 0 100 100">' +
+      '<circle cx="50" cy="50" r="50" fill="#1e3a8a"/>' +
+      '<circle cx="50" cy="36" r="18" fill="#cbd5e1"/>' +
+      '<path d="M18 88c0-18 14-30 32-30s32 12 32 30" fill="#cbd5e1"/>' +
+    '</svg>'
+  );
+
+  setInterval(function() {
+    const savedPic = localStorage.getItem("qubix_user_pic");
+    const hasCustomPic = savedPic && savedPic.startsWith("data:image/") && !savedPic.includes("circle cx=%2250%22");
+    const targetSrc = hasCustomPic ? savedPic : window.qxDefaultAvatarSvg;
+
+    ["pfImg", "drawerUserImg", "p4ProfilePic"].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el && el.src !== targetSrc) el.src = targetSrc;
+    });
+
+    document.querySelectorAll("#p4Drawer img, #subPageBody img").forEach(function(img) {
+      if (img.style.borderRadius && img.style.borderRadius.includes("50%")) {
+        if (!hasCustomPic && img.src.includes("logo.png")) {
+          img.src = window.qxDefaultAvatarSvg;
+        }
+      }
+    });
+  }, 400);
+</script>
 </body>
 </html>
