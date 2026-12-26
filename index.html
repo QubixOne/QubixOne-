@@ -4292,12 +4292,145 @@ self.addEventListener("notificationclick", function(event) {
         }
       }
     };
+<input type="file" id="qxGalleryFilePicker" accept="image/*" style="display:none;">
 
+<script>
+  (function completeProfileAndMenuFix() {
+    // 1. 3ನೇ ಫೋಟೋದಲ್ಲಿರುವಂತೆಯೇ ವೃತ್ತದ ಮಧ್ಯದಲ್ಲಿ ಸ್ವಚ್ಛವಾದ ವ್ಯಕ್ತಿ ಸಿಂಬಲ್ (Clean Vector Person Avatar)
+    const cleanPersonAvatarDataUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+      '<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">' +
+        '<rect width="120" height="120" rx="60" fill="#dbeafe"/>' +
+        '<circle cx="60" cy="44" r="20" fill="#1e3a8a"/>' +
+        '<path d="M26 98 C26 76, 94 76, 94 98 Z" fill="#1e3a8a"/>' +
+      '</svg>'
+    );
+
+    // 2. ಗ್ಯಾಲರಿಯಿಂದ ಫೋಟೋ ಆಯ್ಕೆ ಮಾಡಿ ಸೇವ್ ಮಾಡುವುದು
+    const fileInp = document.getElementById("qxGalleryFilePicker");
+    if (fileInp) {
+      fileInp.onchange = function(ev) {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const c = document.createElement("canvas");
+            c.width = 240; c.height = 240;
+            const ctx = c.getContext("2d");
+            const s = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 240, 240);
+            localStorage.setItem("qubix_user_pic", c.toDataURL("image/jpeg", 0.85));
+            syncAvatarsEverywhere();
+            qxAlert("✅ Profile photo uploaded successfully!");
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        fileInp.value = "";
+      };
+    }
+
+    // 3. ಮೆನು ವೃತ್ತ & 1. Profile ವೃತ್ತದಲ್ಲಿ ಫೋಟೋ ಅಥವಾ ಸ್ವಚ್ಛ ವ್ಯಕ್ತಿ ಐಕಾನ್ ತೋರಿಸುವುದು
+    const syncAvatarsEverywhere = function() {
+      const saved = localStorage.getItem("qubix_user_pic");
+      const hasCustom = saved && saved.startsWith("data:image/jpeg");
+      const finalImg = hasCustom ? saved : cleanPersonAvatarDataUrl;
+
+      // ಮೆನುವಿನ ಮೇಲ್ಭಾಗದ ಪ್ರೊಫೈಲ್ ವೃತ್ತ ಮತ್ತು 1. Profile ವೃತ್ತದ ಚಿತ್ರಗಳನ್ನು ಸರಿಪಡಿಸುವುದು
+      document.querySelectorAll("#p4Drawer img, #subPageBody img").forEach(function(img) {
+        if (img.closest(".menu-item") || img.src.includes("flagcdn") || (img.src.includes("logo.png") && !img.style.borderRadius.includes("50%"))) return;
+        const isCircle = (img.style.borderRadius && img.style.borderRadius.includes("50%")) || img.id === "pfImg" || img.id === "drawerUserImg";
+        if (isCircle) {
+          img.style.display = "block";
+          img.style.objectFit = "cover";
+          img.style.width = img.style.width || "46px";
+          img.style.height = img.style.height || "46px";
+          if (img.src !== finalImg) img.src = finalImg;
+        }
+      });
+
+      // ಮೆನುವಿನ ವೃತ್ತದಲ್ಲಿ img ಇಲ್ಲದೆ ಖಾಲಿ div ಇದ್ದರೆ ಅದಕ್ಕೂ ಚಿತ್ರ ಹಾಕುವುದು
+      const drawerHeader = document.querySelector("#p4Drawer > div:first-child");
+      if (drawerHeader) {
+        const circleDiv = Array.from(drawerHeader.querySelectorAll("div")).find(d => d.style.borderRadius && d.style.borderRadius.includes("50%"));
+        if (circleDiv) {
+          circleDiv.style.overflow = "hidden";
+          circleDiv.style.padding = "0";
+          let innerImg = circleDiv.querySelector("img");
+          if (!innerImg) {
+            circleDiv.innerHTML = '<img src="' + finalImg + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;">';
+          } else if (innerImg.src !== finalImg) {
+            innerImg.src = finalImg;
+          }
+        }
+      }
+    };
+
+    // 4. ಹಳದಿ ಪೆನ್ಸಿಲ್ ಬಟನ್ ಒತ್ತಿದಾಗ Upload New Photo & Delete Photo ಆಯ್ಕೆಗಳು ತೆರೆಯುವುದು
+    window.showPhotoChoiceDialog = function() {
+      const d = document.getElementById("qxBrandDialog");
+      if (!d) return;
+      document.getElementById("qxDlgInp").style.display = "none";
+      document.getElementById("qxDlgMsg").innerHTML =
+        '<div style="color:#fde047;font-weight:900;font-size:1.05rem;margin-bottom:12px;">🖼️ Profile Photo</div>' +
+        '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\';document.getElementById(\'qxGalleryFilePicker\').click();" style="width:100%;padding:12px;margin-bottom:8px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">📷 Upload New Photo</button>' +
+        '<button type="button" onclick="localStorage.removeItem(\'qubix_user_pic\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';qxAlert(\'🗑️ Photo deleted!\');" style="width:100%;padding:12px;margin-bottom:4px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;font-size:0.95rem;cursor:pointer;">🗑️ Delete Photo</button>';
+      document.getElementById("qxDlgBtns").innerHTML =
+        '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>';
+      d.style.display = "flex";
+    };
+
+    // 1. Profile ಪುಟದ ಹಳದಿ ಪೆನ್ಸಿಲ್ ಬಟನ್ ಕ್ಲಿಕ್ ಹಿಡಿಯುವುದು
+    document.addEventListener("click", function(e) {
+      const sub = document.getElementById("subPageBody");
+      if (!sub || !sub.contains(e.target)) return;
+      const el = e.target.closest("button, div, span");
+      if (!el) return;
+      const bg = (el.style.background || el.style.backgroundColor || "").toLowerCase();
+      if (bg.includes("f59e0b") || bg.includes("fbbf24") || bg.includes("eab308") || bg.includes("orange") || bg.includes("yellow") || el.innerText.includes("✏") || el.innerText.includes("✎")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.showPhotoChoiceDialog();
+      }
+    }, true);
+
+    // 5. ಮೆನುವಿನ ಕೆಳಗಿನ ಹಳೆಯ 8. Log Out ತೆಗೆದು 7. About ತಕ್ಷಣ ಕೆಳಗೆ ಜೋಡಿಸುವುದು
+    const placeLogoutUnder7About = function() {
+      const drawer = document.getElementById("p4Drawer");
+      if (!drawer) return;
+      const allBtns = Array.from(drawer.querySelectorAll("button"));
+      const aboutBtn = allBtns.find(b => b.innerText && b.innerText.includes("7. About"));
+      const oldOuts = allBtns.filter(b => b.id !== "qxClean8Logout" && b.innerText && b.innerText.toLowerCase().includes("log out"));
+      if (aboutBtn && oldOuts.length > 0) {
+        oldOuts.forEach(o => {
+          o.style.display = "none";
+          if (o.parentElement && o.parentElement !== aboutBtn.parentElement && o.parentElement.children.length === 1) {
+            o.parentElement.style.display = "none";
+          }
+        });
+        if (!document.getElementById("qxClean8Logout")) {
+          const btn8 = aboutBtn.cloneNode(true);
+          btn8.id = "qxClean8Logout";
+          btn8.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+          btn8.onclick = function() { if (typeof window.doLogOut === "function") window.doLogOut(); };
+          aboutBtn.parentNode.insertBefore(btn8, aboutBtn.nextSibling);
+        }
+      }
+    };
+
+    setInterval(function() {
+      syncAvatarsEverywhere();
+      placeLogoutUnder7About();
+    }, 300);
+  })();
+</script>
     setInterval(function() {
       applyProfileAvatarEverywhere();
       moveLogoutUnderAbout();
     }, 300);
   })();
 </script>
+
 </body>
 </html>
