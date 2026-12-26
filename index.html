@@ -3014,5 +3014,109 @@
     }
   };
 </script>
+  <script>
+  // 1. ಕಳುಹಿಸುವವರು (Sender) ಮತ್ತು ಸ್ವೀಕರಿಸುವವರು (Recipient) ಇಬ್ಬರಿಗೂ 100% ಮ್ಯಾಚ್ ಆಗುವ Unified Beep SOS System
+  window.qxMySentDocs = new Set();
+  window.qxHeardDocs = new Set();
+  window.qxBeepCtx = null;
+  window.qxBeepInterval = null;
+
+  window.unlockQxBeep = function() {
+    try {
+      if (!window.qxBeepCtx) window.qxBeepCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (window.qxBeepCtx.state === "suspended") window.qxBeepCtx.resume();
+    } catch (e) {}
+  };
+  ["touchstart", "touchend", "click"].forEach(ev => document.addEventListener(ev, window.unlockQxBeep, { passive: true }));
+
+  window.playSingleLoudBeep = function() {
+    try { if (navigator.vibrate) navigator.vibrate([800, 150, 800, 150]); } catch (e) {}
+    try {
+      window.unlockQxBeep();
+      const c = window.qxBeepCtx;
+      if (!c) return;
+      const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+      o1.type = "sawtooth"; o2.type = "square";
+      o1.frequency.setValueAtTime(1000, c.currentTime);
+      o1.frequency.linearRampToValueAtTime(1450, c.currentTime + 0.35);
+      o2.frequency.setValueAtTime(750, c.currentTime);
+      o2.frequency.linearRampToValueAtTime(1100, c.currentTime + 0.35);
+      g.gain.setValueAtTime(1.0, c.currentTime);
+      o1.connect(g); o2.connect(g); g.connect(c.destination);
+      o1.start(); o2.start();
+      o1.stop(c.currentTime + 0.65); o2.stop(c.currentTime + 0.65);
+    } catch (e) {}
+  };
+
+  window.startEmergencySiren = function(txt) {
+    const ov = document.getElementById("qxSirenOverlay");
+    const tx = document.getElementById("qxSirenText");
+    if (tx) tx.innerText = txt || "🚨 EMERGENCY SOS! Press Done to stop.";
+    if (ov) ov.style.display = "flex";
+    if (window.qxBeepInterval) clearInterval(window.qxBeepInterval);
+    window.playSingleLoudBeep();
+    window.qxBeepInterval = setInterval(window.playSingleLoudBeep, 800);
+  };
+
+  window.stopEmergencySiren = function() {
+    if (window.qxBeepInterval) { clearInterval(window.qxBeepInterval); window.qxBeepInterval = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    const ov = document.getElementById("qxSirenOverlay");
+    if (ov) ov.style.display = "none";
+  };
+
+  // 2. SOS ಒತ್ತಿದಾಗ ಸರಿಯಾದ 10-digit ನಂಬರ್ (to10) ಮೂಲಕ Firebase ಗೆ ಕಳುಹಿಸುವುದು
+  window.triggerGlobalSOS = function() {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums.length) return qxAlert("Add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker"));
+
+    const sendAll = function(lat, lon) {
+      const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : ((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India"));
+      const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+      const msg = "🚨 EMERGENCY ALERT from " + sender + "! Live Location: " + mapL;
+
+      if (qxDb) {
+        nums.forEach(function(num) {
+          const d10 = num.replace(/\D/g, "").slice(-10);
+          if (d10.length === 10) {
+            qxDb.collection("emergency_alerts").add({
+              to10: d10,
+              to: d10,
+              from: sender,
+              msg: msg,
+              ts: Date.now(),
+              status: "active"
+            }).then(ref => window.qxMySentDocs.add(ref.id)).catch(() => {});
+          }
+        });
+      }
+      try { window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg); } catch (e) {}
+      if (typeof showMultiWhatsAppSender === "function") showMultiWhatsAppSender(nums, msg);
+    };
+
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => sendAll(p.coords.latitude, p.coords.longitude), () => sendAll(null, null), { timeout: 2500 });
+    else sendAll(null, null);
+  };
+
+  // 3. ಸ್ವೀಕರಿಸುವವರ (Recipient) ಫೋನ್‌ನಲ್ಲಿ ಪ್ರತಿ 1.5 ಸೆಕೆಂಡ್‌ಗೆ ಅಲರ್ಟ್ ಹಿಡಿದು ಜೋರಾಗಿ ಬೀಪ್ ಮೊಳಗಿಸುವುದು
+  setInterval(function() {
+    if (!qxDb) return;
+    const my10 = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
+    if (my10.length !== 10) return;
+
+    qxDb.collection("emergency_alerts").where("to10", "==", my10).where("status", "==", "active").get()
+      .then(function(snap) {
+        snap.forEach(function(doc) {
+          if (window.qxHeardDocs.has(doc.id) || window.qxMySentDocs.has(doc.id)) return;
+          const d = doc.data();
+          if (d && (Date.now() - (d.ts || 0)) < 600000) {
+            window.qxHeardDocs.add(doc.id);
+            window.startEmergencySiren(d.msg);
+            qxDb.collection("emergency_alerts").doc(doc.id).update({ status: "received" }).catch(() => {});
+          }
+        });
+      }).catch(() => {});
+  }, 1500);
+</script>
 </body>
 </html>
