@@ -3394,5 +3394,170 @@ self.addEventListener("notificationclick", function(event) {
     }
   };
 </script>
+        <style>
+  /* ಎಡಭಾಗದ ಲೇಬಲ್ ಕಾಲಮ್ ಸ್ಥಿರವಾಗಿರುವಂತೆ ಮಾಡಿ, ಹಿಂದೆ ಸ್ಕ್ರಾಲ್ ಇಣುಕದಂತೆ ಸಂಪೂರ್ಣ ಮರೆಮಾಚುವುದು */
+  .qx-fb-scroll-area {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+  }
+  .qx-fb-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: max-content;
+    min-width: 100%;
+  }
+  .qx-fb-sticky-col {
+    position: sticky !important;
+    left: 0 !important;
+    z-index: 15 !important;
+    background: #0b2447 !important;
+    border-right: 2px solid #38bdf8 !important;
+    box-shadow: 4px 0 10px rgba(5, 11, 24, 0.85) !important;
+  }
+</style>
+
+<script>
+  window.qxGlobalStats = window.qxGlobalStats || { shares: 0, countries: {} };
+
+  // 1. 0.00s Real-Time Cloud Sync — ಪ್ರಪಂಚದ ಎಲ್ಲಾ ಫೋನ್‌ಗಳಲ್ಲೂ Share & Feed Back ಸಂಖ್ಯೆ ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಆಗುವುದು
+  (function syncGlobalFeedBackLive() {
+    const startSync = function() {
+      if (!qxDb) return setTimeout(startSync, 300);
+      qxDb.collection("qubix_global_metrics").doc("live_stats").onSnapshot(function(doc) {
+        if (doc.exists) {
+          const d = doc.data() || {};
+          window.qxGlobalStats.shares = d.shares || 0;
+          window.qxGlobalStats.countries = d.countries || {};
+          localStorage.setItem("qx_global_stats_cache", JSON.stringify(window.qxGlobalStats));
+          document.querySelectorAll(".qx-live-share-count, #p4ShareCnt").forEach(function(el) {
+            if (el.innerText.includes("Share")) el.innerText = "Share: " + window.qxGlobalStats.shares;
+            else el.innerText = window.qxGlobalStats.shares;
+          });
+          if (document.getElementById("qxFbMatrixContainer")) {
+            window.drawLiveFeedBackMatrix();
+          }
+        }
+      });
+    };
+    try {
+      const cached = JSON.parse(localStorage.getItem("qx_global_stats_cache") || "null");
+      if (cached) window.qxGlobalStats = cached;
+    } catch (e) {}
+    startSync();
+  })();
+
+  // Share ಒತ್ತಿದ ತಕ್ಷಣ 0.00s ಕ್ಷಣದಲ್ಲೇ ಎಲ್ಲಾ ಮೊಬೈಲ್‌ಗಳಲ್ಲೂ ಸಂಖ್ಯೆ ಹೆಚ್ಚಾಗುವುದು
+  window.incrementGlobalShareLive = function() {
+    window.qxGlobalStats.shares = (window.qxGlobalStats.shares || 0) + 1;
+    localStorage.setItem("qx_global_stats_cache", JSON.stringify(window.qxGlobalStats));
+    if (qxDb) {
+      qxDb.collection("qubix_global_metrics").doc("live_stats").set({
+        shares: firebase.firestore.FieldValue.increment(1)
+      }, { merge: true }).catch(function() {});
+    }
+  };
+
+  // ದೇಶದ Flag ಚಿತ್ರದ URL ಪಡೆಯುವುದು
+  window.getCountryFlagImg = function(countryName) {
+    const cn = (countryName || "India").trim();
+    let code = "in";
+    if (typeof allC !== "undefined" && Array.isArray(allC)) {
+      const found = allC.find(x => x.name.toLowerCase() === cn.toLowerCase());
+      if (found && found.code) code = found.code.toLowerCase();
+    }
+    return '<img src="https://' + 'flagcdn' + '.com/w40/' + code + '.png" onerror="this.style.display=\'none\'" style="width:22px;height:15px;border-radius:3px;object-fit:cover;vertical-align:middle;margin-right:6px;">';
+  };
+</script>
+<script>
+  window.qxFbCountryIdx = 0;
+
+  window.voteGlobalFeedBack = function(countryName, metricKey) {
+    const cKey = countryName.replace(/[.$/\[\]#]/g, "_");
+    if (!window.qxGlobalStats.countries[cKey]) window.qxGlobalStats.countries[cKey] = {};
+    window.qxGlobalStats.countries[cKey][metricKey] = (window.qxGlobalStats.countries[cKey][metricKey] || 0) + 1;
+    window.drawLiveFeedBackMatrix();
+
+    if (qxDb) {
+      const upd = {};
+      upd["countries." + cKey + "." + metricKey] = firebase.firestore.FieldValue.increment(1);
+      qxDb.collection("qubix_global_metrics").doc("live_stats").set(upd, { merge: true }).catch(function() {});
+    }
+  };
+
+  window.drawLiveFeedBackMatrix = function() {
+    const wrap = document.getElementById("qxFbMatrixContainer");
+    if (!wrap) return;
+
+    const cList = (typeof allC !== "undefined" && Array.isArray(allC) && allC.length > 0)
+      ? allC.map(x => x.name)
+      : ["India", "United States", "United Kingdom", "United Arab Emirates", "Canada", "Australia", "Germany", "Japan"];
+
+    if (window.qxFbCountryIdx < 0) window.qxFbCountryIdx = 0;
+    if (window.qxFbCountryIdx >= cList.length) window.qxFbCountryIdx = cList.length - 1;
+
+    const curCountry = cList[window.qxFbCountryIdx];
+    const cKey = curCountry.replace(/[.$/\[\]#]/g, "_");
+    const cData = (window.qxGlobalStats.countries && window.qxGlobalStats.countries[cKey]) ? window.qxGlobalStats.countries[cKey] : {};
+
+    let totalAll = 0;
+    Object.values(window.qxGlobalStats.countries || {}).forEach(function(obj) {
+      Object.values(obj || {}).forEach(function(v) { totalAll += (Number(v) || 0); });
+    });
+
+    const rows = [
+      ["s5", "⭐ (5★)"], ["s4", "⭐ (4★)"], ["s3", "⭐ (3★)"], ["s2", "⭐ (2★)"], ["s1", "⭐ (1★)"],
+      ["like", "❤️ Like"], ["follow", "👤 Follow"], ["comment", "💬 Comment"]
+    ];
+
+    wrap.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;background:rgba(56,189,248,0.12);border:1.5px solid #38bdf8;border-radius:14px;padding:8px 10px;margin-bottom:10px;">' +
+        '<button type="button" onclick="window.qxFbCountryIdx=Math.max(0,window.qxFbCountryIdx-1);window.drawLiveFeedBackMatrix();" style="background:rgba(255,255,255,0.15);border:none;color:#38bdf8;padding:6px 12px;border-radius:10px;font-weight:900;cursor:pointer;">◀ Prev</button>' +
+        '<div style="font-weight:900;font-size:0.95rem;color:#fff;display:flex;align-items:center;">' + window.getCountryFlagImg(curCountry) + '<span>' + curCountry + ' (' + (window.qxFbCountryIdx + 1) + ' / ' + cList.length + ')</span></div>' +
+        '<button type="button" onclick="window.qxFbCountryIdx=Math.min(' + (cList.length - 1) + ',window.qxFbCountryIdx+1);window.drawLiveFeedBackMatrix();" style="background:#0284c7;border:none;color:#fff;padding:6px 12px;border-radius:10px;font-weight:900;cursor:pointer;">Next ▶</button>' +
+      '</div>' +
+      '<div class="qx-fb-scroll-area">' +
+        '<table class="qx-fb-grid">' +
+          '<thead><tr>' +
+            '<th class="qx-fb-sticky-col" style="padding:10px 12px;text-align:left;color:#fde047;border-bottom:1px solid rgba(56,189,248,0.35);min-width:125px;">Feed Back</th>' +
+            '<th style="padding:10px 16px;text-align:center;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.35);border-right:1px solid rgba(56,189,248,0.2);min-width:125px;">' + window.getCountryFlagImg(curCountry) + curCountry + '</th>' +
+            '<th style="padding:10px 16px;text-align:center;color:#fde047;border-bottom:1px solid rgba(56,189,248,0.35);min-width:125px;">🌍 Global Total</th>' +
+          '</tr></thead>' +
+          '<tbody>' +
+            rows.map(function(r) {
+              const val = Number(cData[r[0]]) || 0;
+              let rowGlobal = 0;
+              Object.values(window.qxGlobalStats.countries || {}).forEach(o => { rowGlobal += (Number(o && o[r[0]]) || 0); });
+              return '<tr>' +
+                '<td class="qx-fb-sticky-col" onclick="window.voteGlobalFeedBack(\'' + curCountry.replace(/'/g, "\\'") + '\',\'' + r[0] + '\')" style="padding:11px 12px;font-weight:900;color:#fff;border-bottom:1px solid rgba(56,189,248,0.2);cursor:pointer;">' + r[1] + '</td>' +
+                '<td onclick="window.voteGlobalFeedBack(\'' + curCountry.replace(/'/g, "\\'") + '\',\'' + r[0] + '\')" style="padding:11px 16px;text-align:center;font-weight:900;color:#fff;border-bottom:1px solid rgba(56,189,248,0.2);border-right:1px solid rgba(56,189,248,0.2);cursor:pointer;">' + val + '</td>' +
+                '<td style="padding:11px 16px;text-align:center;font-weight:900;color:#38bdf8;border-bottom:1px solid rgba(56,189,248,0.2);">' + rowGlobal + '</td>' +
+              '</tr>';
+            }).join("") +
+          '</tbody>' +
+        '</table>' +
+      '</div>';
+  };
+
+  window.openCleanLiveFeedBackPage = function() {
+    pushStep("menu_FeedBack", window.openCleanLiveFeedBackPage);
+    openInnerPlainPage("6. Feed Back", "#0b2447", false);
+    const b = document.getElementById("subPageBody");
+    b.style.cssText = "display:block !important; overflow-y:auto !important; height:calc(100vh - 64px); padding:12px 12px 80px 12px; width:100%; box-sizing:border-box; text-align:left;";
+    b.innerHTML = '<div id="qxFbMatrixContainer"></div>';
+    window.drawLiveFeedBackMatrix();
+  };
+
+  const hookFbMatrixMenu = window.openMenuFeature;
+  window.openMenuFeature = function(m) {
+    if (m === "Feed Back" || m === "Feedback") return window.openCleanLiveFeedBackPage();
+    if (m === "Share") {
+      window.incrementGlobalShareLive();
+    }
+    if (typeof hookFbMatrixMenu === "function") return hookFbMatrixMenu(m);
+  };
+</script>
 </body>
 </html>
