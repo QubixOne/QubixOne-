@@ -3559,5 +3559,59 @@ self.addEventListener("notificationclick", function(event) {
     if (typeof hookFbMatrixMenu === "function") return hookFbMatrixMenu(m);
   };
 </script>
+        <style>
+  /* ಆ್ಯಪ್ ತೆರೆದ ತಕ್ಷಣ 1.5 ಸೆಕೆಂಡ್ QubixOne ಐಕಾನ್ ಲೋಗೋ ಕಾಣಿಸುವಂತೆ ಸಕ್ರಿಯಗೊಳಿಸುವುದು */
+  #page1Splash {
+    display: flex !important;
+  }
+</style>
+
+<script>
+  // 1. 1.5 ಸೆಕೆಂಡ್ QubixOne ಲೋಗೋ ತೋರಿಸಿ, ಲಾಗಿನ್ ಆಗಿದ್ದರೆ ನೇರವಾಗಿ Home Screen ತೆರೆಯುವುದು (Entry Login/Location ತೋರಿಸದೆ)
+  (function splash15SecAndSmartBoot() {
+    const sp = document.getElementById("page1Splash");
+    const p2 = document.getElementById("page2Auth");
+    const p3 = document.getElementById("page3Loc");
+    const p4 = document.getElementById("page4Home");
+
+    const oldLock = document.getElementById("qxSessionLockCss");
+    if (oldLock) oldLock.remove();
+
+    if (sp) sp.style.setProperty("display", "flex", "important");
+    if (p2) p2.style.display = "none";
+    if (p3) p3.style.display = "none";
+    if (p4) p4.style.display = "none";
+
+    setTimeout(function() {
+      if (sp) sp.style.setProperty("display", "none", "important");
+      const isLogged = localStorage.getItem("qx_logged_in") === "1";
+      const hasLoc = !!localStorage.getItem("qubix_country") && !!localStorage.getItem("qubix_lang_full");
+
+      if (isLogged && hasLoc) {
+        if (p2) p2.style.display = "none";
+        if (p3) p3.style.display = "none";
+        if (p4) p4.style.display = "flex";
+        try { if (typeof syncHomeSosVisibility === "function") syncHomeSosVisibility(); } catch (e) {}
+        try { if (typeof window.render3DDeck === "function") window.render3DDeck(); } catch (e) {}
+      } else {
+        if (p4) p4.style.display = "none";
+        if (p3) p3.style.display = "none";
+        if (p2) p2.style.display = "flex";
+      }
+    }, 1500);
+  })();
+
+  // 2. Settings ಒಳಗಿನ Location & Language ಪುಟ (#page3Loc) 100% ತೆರೆಯುವಂತೆ ಮಾಡುವುದು
+  const origOpenPage3 = window.openPage3;
+  window.openPage3 = function(fromSettings) {
+    const oldLock = document.getElementById("qxSessionLockCss");
+    if (oldLock) oldLock.remove();
+    const p3 = document.getElementById("page3Loc");
+    const subP = document.getElementById("subAppFullPage");
+    if (fromSettings && subP) subP.style.display = "none";
+    if (p3) p3.style.setProperty("display", "flex", "important");
+    if (typeof origOpenPage3 === "function") origOpenPage3(fromSettings);
+  };
+</script>
 </body>
 </html>
