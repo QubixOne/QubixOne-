@@ -4142,5 +4142,58 @@ self.addEventListener("notificationclick", function(event) {
     }
   }, true);
 </script>
+        <script>
+  (function realTimeGlobalShareSync() {
+    let liveGlobalShares = Number(localStorage.getItem("qx_live_share_total") || "0");
+
+    // 1. ಪರದೆಯ ಮೇಲಿನ ಎಲ್ಲಾ Share ಸಂಖ್ಯೆಗಳನ್ನು (ಮೆನುವಿನ '3. Share (X)' + ಮುಖ್ಯ ಪುಟದ Share ಬಟನ್) ತಕ್ಷಣ ಅಪ್‌ಡೇಟ್ ಮಾಡುವುದು
+    const paintShareNumbers = function(count) {
+      liveGlobalShares = count;
+      localStorage.setItem("qx_live_share_total", String(count));
+
+      const p4Cnt = document.getElementById("p4ShareCnt");
+      if (p4Cnt) p4Cnt.innerText = String(count);
+
+      document.querySelectorAll("#p4Drawer button, #p4Drawer div, .qx-live-share-count").forEach(function(el) {
+        if (el.children.length === 0 && el.innerText && el.innerText.includes("3. Share")) {
+          el.innerHTML = '<span style="margin-right:8px;">🚀</span>3. Share (' + count + ')';
+        }
+      });
+    };
+
+    paintShareNumbers(liveGlobalShares);
+
+    // 2. Firebase Real-Time onSnapshot — ಯಾರೇ Share ಮಾಡಿದರೂ 0.00s ಕ್ಷಣದಲ್ಲೇ ಎಲ್ಲಾ ಫೋನ್‌ಗಳಲ್ಲಿ ಸಂಖ್ಯೆ ಬದಲಾಗುವುದು
+    const connectLiveShareCloud = function() {
+      if (!qxDb) return setTimeout(connectLiveShareCloud, 300);
+      qxDb.collection("qubix_global_metrics").doc("live_stats").onSnapshot(function(doc) {
+        if (doc.exists) {
+          const val = Number((doc.data() || {}).shares) || 0;
+          paintShareNumbers(val);
+        }
+      });
+    };
+    connectLiveShareCloud();
+
+    // 3. ಬಳಕೆದಾರರು '3. Share' ಅಥವಾ ಯಾವುದೇ Share ಬಟನ್ ಒತ್ತಿದ ತಕ್ಷಣವೇ Cloud ಸಂಖ್ಯೆಯನ್ನು +1 ಹೆಚ್ಚಿಸುವುದು
+    const triggerShareIncrement = function() {
+      paintShareNumbers(liveGlobalShares + 1);
+      if (qxDb) {
+        qxDb.collection("qubix_global_metrics").doc("live_stats").set({
+          shares: firebase.firestore.FieldValue.increment(1)
+        }, { merge: true }).catch(function() {});
+      }
+    };
+
+    document.addEventListener("click", function(e) {
+      const btn = e.target.closest("button, div");
+      if (!btn) return;
+      const txt = (btn.innerText || "").trim();
+      if (txt.startsWith("3. Share") || btn.id === "p4ShareBtn" || btn.id === "p4ShareCnt") {
+        triggerShareIncrement();
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
