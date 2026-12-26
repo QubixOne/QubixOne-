@@ -3288,5 +3288,111 @@
     attach();
   })();
 </script>
+  self.addEventListener("install", function(e) {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function(e) {
+  e.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("push", function(event) {
+  let data = { title: "🚨 QubixOne EMERGENCY SOS!", body: "Emergency Alert! Open QubixOne immediately.", url: "./" };
+  try {
+    if (event.data) data = Object.assign(data, event.data.json());
+  } catch (e) {}
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: "logo.png",
+      badge: "logo.png",
+      vibrate: new Array(800, 200, 800, 200),
+      requireInteraction: true,
+      tag: "qubix-sos-alarm",
+      renotify: true,
+      data: { url: data.url }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", function(event) {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(list) {
+      for (let i = 0; i < list.length; i++) {
+        if ("focus" in list[i]) return list[i].focus();
+      }
+      if (clients.openWindow) return clients.openWindow("./");
+    })
+  );
+});
+<style>
+  #subPageBody table, .fb-matrix-wrap {
+    overflow: hidden !important;
+    border-collapse: collapse !important;
+  }
+</style>
+
+<script>
+  // 1. Feed Back ಟೇಬಲ್‌ನ ಎಡಭಾಗದಲ್ಲಿ ಹಿಂದಿನ ಕಾಲಮ್ ಇಣುಕದಂತೆ ಸರಿಪಡಿಸುವುದು
+  setInterval(function() {
+    const body = document.getElementById("subPageBody");
+    if (!body) return;
+    body.querySelectorAll("div").forEach(function(div) {
+      if (div.scrollWidth > div.clientWidth + 5) {
+        div.style.overflowX = "auto";
+        div.style.maxWidth = "100%";
+        div.style.marginLeft = "0";
+      }
+    });
+  }, 300);
+
+  // 2. Drawer ಮೆನುವಿನಲ್ಲಿ 7. About ತಕ್ಷಣ ಕೆಳಗೆ 8. Log Out ಜೋಡಿಸುವುದು
+  setInterval(function() {
+    const drawer = document.getElementById("p4Drawer");
+    if (!drawer || drawer.dataset.qx8Arranged === "1") return;
+    const allBtns = Array.from(drawer.querySelectorAll("button, .menu-item, div")).filter(el => el.children.length === 0 && el.innerText.trim().length > 0);
+    const aboutBtn = allBtns.find(el => el.innerText.includes("7. About"));
+    const logoutBtn = allBtns.find(el => el.innerText.toLowerCase().includes("log out") || el.innerText.toLowerCase().includes("logout"));
+    if (aboutBtn && logoutBtn) {
+      const targetRow = aboutBtn.closest("button") || aboutBtn;
+      const logoutRow = logoutBtn.closest("button") || logoutBtn;
+      logoutRow.innerHTML = '<span style="margin-right:8px;">🚪</span>8. Log Out';
+      logoutRow.style.cssText = targetRow.style.cssText;
+      logoutRow.className = targetRow.className;
+      logoutRow.style.marginTop = "0";
+      logoutRow.style.position = "static";
+      targetRow.parentNode.insertBefore(logoutRow, targetRow.nextSibling);
+      drawer.dataset.qx8Arranged = "1";
+    }
+  }, 400);
+
+  // 3. Service Worker ನೋಂದಣಿ & ಆ್ಯಪ್ ಕ್ಲೋಸ್ ಆಗಿದ್ದರೂ ನೋಟಿಫಿಕೇಶನ್ + ಸೈರನ್ ಅನುಮತಿ
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(function() {});
+  }
+  try {
+    if ("Notification" in window && Notification.permission !== "granted") {
+      Notification.requestPermission();
+    }
+  } catch (e) {}
+
+  window.triggerBackgroundSystemAlarm = function(msgText) {
+    if ("serviceWorker" in navigator && Notification.permission === "granted") {
+      navigator.serviceWorker.ready.then(function(reg) {
+        reg.showNotification("🚨 QubixOne EMERGENCY SOS!", {
+          body: msgText || "Emergency Alert! Tap to view Live Location.",
+          icon: "logo.png",
+          badge: "logo.png",
+          vibrate: new Array(800, 200, 800, 200),
+          requireInteraction: true,
+          tag: "qubix-sos-alarm",
+          renotify: true
+        });
+      }).catch(function() {});
+    }
+  };
+</script>
 </body>
 </html>
