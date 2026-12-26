@@ -2240,4 +2240,201 @@
     });
   }, 400);
 </script>
+  <div id="qxRecaptchaBox" style="display:none;"></div>
+<script>
+  // 1. Sign Up ಟೇಬಲ್‌ನಲ್ಲಿ Dual Verification ಬ್ಯಾಡ್ಜ್ ಮತ್ತು +91 ಸೂಚನೆ ತೋರಿಸುವುದು
+  (function enhanceSignUpTableUI() {
+    const mobInp = document.getElementById("upMob");
+    if (mobInp) mobInp.placeholder = "Mobile Number (e.g. 9876543210 or +91...)";
+    const form = document.getElementById("formSignUp");
+    if (form && !document.getElementById("dualOtpBadge")) {
+      const badge = document.createElement("div");
+      badge.id = "dualOtpBadge";
+      badge.style.cssText = "background:rgba(56,189,248,0.14);border:1px solid rgba(56,189,248,0.35);color:#fde047;font-size:0.76rem;font-weight:800;padding:7px 10px;border-radius:10px;text-align:center;margin-bottom:8px;";
+      badge.innerText = "🔐 Dual Verification: Separate Email OTP & Mobile SMS OTP";
+      form.insertBefore(badge, form.firstChild);
+    }
+  })();
+
+  // 2. ಪ್ರತ್ಯೇಕ Email OTP ಮತ್ತು ಪ್ರತ್ಯೇಕ Mobile SMS OTP ಮೂಲಕ ಖಾತೆ ತೆರೆಯುವುದು
+  window.strictDualOtpSignUp = function(e) {
+    if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    const nm = (document.getElementById("upName")?.value || "").trim();
+    const mb = (document.getElementById("upMob")?.value || "").trim();
+    const em = (document.getElementById("upEmail")?.value || "").trim().toLowerCase();
+    const p1 = document.getElementById("upPass")?.value || "";
+    const p2 = document.getElementById("upCpass")?.value || "";
+
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (mb.replace(/\D/g, "").length < 10) return qxAlert("Please enter a valid 10-digit Mobile Number!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
+    }
+
+    const emailOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    const completeAccount = function() {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm);
+      localStorage.setItem("qubix_mobile", mb);
+      localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openPage3();
+      if (qxAuth) {
+        qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+          if (cred && cred.user && qxDb) {
+            qxDb.collection("users").doc(cred.user.uid).set({ name: nm, mobile: mb, email: em, createdAt: Date.now() }).catch(function() {});
+          }
+        }).catch(function() {});
+      }
+    };
+
+    const startMobileSmsOtpStep = async function() {
+      const clean = mb.replace(/\D/g, "");
+      const fullPhone = mb.startsWith("+") ? mb : (clean.length === 10 ? "+91" + clean : "+" + clean);
+      try {
+        if (!window.qxRecaptcha) {
+          window.qxRecaptcha = new firebase.auth.RecaptchaVerifier("qxRecaptchaBox", { size: "invisible" });
+        }
+        const confirmation = await qxAuth.signInWithPhoneNumber(fullPhone, window.qxRecaptcha);
+        const askSms = function() {
+          qxPrompt("📱 Step 2/2: Enter the separate 6-digit SMS OTP sent to " + fullPhone + ":", async function(smsCode) {
+            try {
+              await confirmation.confirm(smsCode);
+              completeAccount();
+            } catch (err) {
+              qxAlert("❌ Wrong Mobile SMS OTP! Please try again.", askSms);
+            }
+          });
+        };
+        askSms();
+      } catch (err) {
+        qxAlert("❌ Mobile SMS OTP error: " + ((err && err.message) ? err.message : "Check number & try again"));
+      }
+    };
+
+    const askEmailStep = function() {
+      qxPrompt("📧 Step 1/2: Check your Email Inbox (" + em + ") and enter the 6-digit Email OTP:", function(code) {
+        if (code === emailOtp) {
+          startMobileSmsOtpStep();
+        } else {
+          qxAlert("❌ Wrong Email OTP! Check your Email and try again.", askEmailStep);
+        }
+      });
+    };
+
+    const sendEmailStep = function() {
+      if (!window.emailjs) {
+        const s = document.createElement("script");
+        s.src = "https://" + "cdn." + "jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+        s.onload = sendEmailStep;
+        document.head.appendChild(s);
+        return;
+      }
+      window.emailjs.send(
+        "service_m6nuibu",
+        "template_j8uiomi",
+        { to_email: em, email: em, otp_code: emailOtp, name: "QubixOne", message: "Your QubixOne Email OTP is: " + emailOtp },
+        { publicKey: "SFOBmkxigZg7Z3TRc" }
+      ).then(askEmailStep).catch(function(err) {
+        qxAlert("❌ Email OTP failed: " + ((err && err.text) ? err.text : "Check internet"));
+      });
+    };
+
+    sendEmailStep();
+  };
+
+  window.doSignUp = window.strictDualOtpSignUp;
+  doSignUp = window.strictDualOtpSignUp;
+  setInterval(function() {
+    document.querySelectorAll("#formSignUp button").forEach(function(btn) {
+      if (btn.dataset.qxStrictBound !== "5") {
+        btn.dataset.qxStrictBound = "5";
+        btn.removeAttribute("onclick");
+        btn.addEventListener("click", window.strictDualOtpSignUp, true);
+      }
+    });
+  }, 400);
+</script>
+<script>
+  window.qxMasterCtx = null;
+  window.qxMasterSirenLoop = null;
+  window.qxCaughtAlerts = new Set();
+
+  function initQxMasterAudio() {
+    try {
+      if (!window.qxMasterCtx) window.qxMasterCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (window.qxMasterCtx.state === "suspended") window.qxMasterCtx.resume();
+    } catch (e) {}
+  }
+  ["touchstart", "touchend", "click"].forEach(ev => document.addEventListener(ev, initQxMasterAudio, { passive: true }));
+
+  window.startEmergencySiren = function(txt) {
+    const ov = document.getElementById("qxSirenOverlay");
+    const tx = document.getElementById("qxSirenText");
+    if (tx) tx.innerText = txt || "🚨 EMERGENCY SOS! Press Done to stop.";
+    if (ov) ov.style.display = "flex";
+    if (window.qxMasterSirenLoop) clearInterval(window.qxMasterSirenLoop);
+
+    const blast = function() {
+      try { if (navigator.vibrate) navigator.vibrate([800, 150, 800, 150]); } catch (e) {}
+      try {
+        initQxMasterAudio();
+        const c = window.qxMasterCtx;
+        if (!c) return;
+        const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+        o1.type = "sawtooth"; o2.type = "square";
+        o1.frequency.setValueAtTime(1000, c.currentTime);
+        o1.frequency.linearRampToValueAtTime(1450, c.currentTime + 0.35);
+        o2.frequency.setValueAtTime(750, c.currentTime);
+        o2.frequency.linearRampToValueAtTime(1100, c.currentTime + 0.35);
+        g.gain.setValueAtTime(1.0, c.currentTime);
+        o1.connect(g); o2.connect(g); g.connect(c.destination);
+        o1.start(); o2.start();
+        o1.stop(c.currentTime + 0.65); o2.stop(c.currentTime + 0.65);
+      } catch (e) {}
+    };
+
+    blast();
+    window.qxMasterSirenLoop = setInterval(blast, 800);
+  };
+
+  window.stopEmergencySiren = function() {
+    if (window.qxMasterSirenLoop) { clearInterval(window.qxMasterSirenLoop); window.qxMasterSirenLoop = null; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    const ov = document.getElementById("qxSirenOverlay");
+    if (ov) ov.style.display = "none";
+  };
+
+  // ಪ್ರತಿ 1.5 ಸೆಕೆಂಡ್‌ಗೆ ಅಲರ್ಟ್ ಚೆಕ್ ಮಾಡಿ ಸ್ವೀಕರಿಸುವವರ (Recipient) ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಸೈರನ್ ಮೊಳಗಿಸುವುದು
+  setInterval(function() {
+    if (!qxDb) return;
+    const savedMob = localStorage.getItem("qubix_mobile") || "";
+    const my10 = savedMob.replace(/\D/g, "").slice(-10);
+    if (my10.length < 10) return;
+
+    qxDb.collection("emergency_alerts").where("to10", "==", my10).where("status", "==", "active").get()
+      .then(function(snap) {
+        snap.forEach(function(doc) {
+          if (window.qxCaughtAlerts.has(doc.id)) return;
+          if (window.mySentAlertIds && window.mySentAlertIds.has(doc.id)) return;
+          const d = doc.data();
+          if (d && (Date.now() - (d.ts || 0)) < 600000) {
+            window.qxCaughtAlerts.add(doc.id);
+            window.startEmergencySiren(d.msg);
+            qxDb.collection("emergency_alerts").doc(doc.id).update({ status: "received" }).catch(() => {});
+          }
+        });
+      }).catch(() => {});
+  }, 1500);
+</script>
+</body>
 </html>
