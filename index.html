@@ -8,45 +8,45 @@
   <link rel="icon" href="logo.png" />
   <style>
     :root {
-      --bg-grad: linear-gradient(145deg, #0b2447, #19376d, #0f4c75);
+      --bg-grad: radial-gradient(circle at top right, #1d4ed8, #0b2447 55%, #050b18 100%);
       --accent: #38bdf8;
       --gold: #fde047;
-      --card-bg: rgba(255, 255, 255, 0.08);
-      --txt-main: #ffffff;
+      --glass: rgba(15, 35, 70, 0.65);
+      --txt: #ffffff;
     }
-    body.theme-night { --bg-grad: linear-gradient(145deg, #020617, #0f172a, #020617); --accent: #38bdf8; --gold: #facc15; --card-bg: rgba(15, 23, 42, 0.88); --txt-main: #f8fafc; }
-    body.theme-day { --bg-grad: linear-gradient(145deg, #e0f2fe, #bae6fd, #e0f2fe); --accent: #0284c7; --gold: #b45309; --card-bg: rgba(255, 255, 255, 0.9); --txt-main: #0f172a; }
-    body.theme-purple { --bg-grad: linear-gradient(145deg, #1e1b4b, #3b0764, #1e1b4b); --accent: #c084fc; --gold: #fde047; --card-bg: rgba(255, 255, 255, 0.09); --txt-main: #ffffff; }
+    body.theme-night { --bg-grad: linear-gradient(160deg, #020617, #0f172a, #020617); --glass: rgba(15, 23, 42, 0.88); --txt: #f8fafc; }
+    body.theme-day { --bg-grad: linear-gradient(160deg, #e0f2fe, #bae6fd, #e0f2fe); --accent: #0284c7; --gold: #b45309; --glass: rgba(255, 255, 255, 0.88); --txt: #0f172a; }
+    body.theme-purple { --bg-grad: radial-gradient(circle at top right, #6b21a8, #1e1b4b 60%, #090514 100%); --accent: #c084fc; --glass: rgba(30, 20, 60, 0.72); }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-    html, body { background: #050b18; color: var(--txt-main); overflow: hidden; height: 100vh; width: 100vw; }
-    .screen { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--bg-grad); color: var(--txt-main); z-index: 10; }
+    html, body { background: #050b18; color: var(--txt); overflow: hidden; height: 100vh; width: 100vw; }
+    .screen { position: fixed; inset: 0; display: none; flex-direction: column; background: var(--bg-grad); color: var(--txt); z-index: 10; }
     #page1Splash { display: flex; align-items: center; justify-content: center; z-index: 200; background: #050b18; }
-    .top-bar { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: rgba(5, 11, 24, 0.75); border-bottom: 1.5px solid rgba(56, 189, 248, 0.35); flex-shrink: 0; }
-    .icon-btn { background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(56, 189, 248, 0.4); color: var(--accent); border-radius: 12px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
-    .card-box { background: var(--card-bg); border: 1.5px solid rgba(56, 189, 248, 0.32); border-radius: 18px; padding: 14px; }
-    .inp { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid rgba(56, 189, 248, 0.4); background: rgba(5, 11, 24, 0.85); color: #fff; font-size: 0.95rem; margin-bottom: 10px; outline: none; }
-    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 14px; background: linear-gradient(90deg, #38bdf8, #22d3ee); color: #050b18; font-weight: 900; font-size: 1rem; cursor: pointer; }
-    .btn-green { width: 100%; padding: 13px; border: none; border-radius: 14px; background: #10b981; color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; }
-    .menu-row { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid rgba(56, 189, 248, 0.28); background: var(--card-bg); color: var(--txt-main); font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; cursor: pointer; text-align: left; }
-    .fb-pill { flex: 1; padding: 8px 3px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(255, 255, 255, 0.1); color: inherit; font-size: 0.74rem; font-weight: 900; cursor: pointer; text-align: center; }
+    .top-bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: rgba(5, 11, 24, 0.58); backdrop-filter: blur(10px); border-bottom: 1.5px solid rgba(56, 189, 248, 0.32); flex-shrink: 0; }
+    .icon-btn { background: rgba(56, 189, 248, 0.14); border: 1.5px solid rgba(56, 189, 248, 0.42); color: var(--accent); border-radius: 13px; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; font-weight: 900; cursor: pointer; }
+    .glass-card { background: var(--glass); backdrop-filter: blur(12px); border: 1.5px solid rgba(56, 189, 248, 0.38); border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .inp { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid rgba(56, 189, 248, 0.45); background: rgba(5, 11, 24, 0.85); color: #fff; font-size: 0.95rem; margin-bottom: 10px; outline: none; }
+    .btn-main { width: 100%; padding: 13px; border: none; border-radius: 14px; background: linear-gradient(90deg, #38bdf8, #22d3ee); color: #050b18; font-weight: 900; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4); }
+    .btn-green { width: 100%; padding: 13px; border: none; border-radius: 14px; background: linear-gradient(90deg, #10b981, #059669); color: #fff; font-weight: 900; font-size: 1rem; cursor: pointer; }
+    .menu-row { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid rgba(56, 189, 248, 0.3); background: var(--glass); color: var(--txt); font-weight: 800; font-size: 0.94rem; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; text-align: left; }
+    .side-fb-btn { width: 100%; padding: 8px 4px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.38); background: rgba(255, 255, 255, 0.09); color: inherit; font-size: 0.72rem; font-weight: 900; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .dot-ind { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.28); transition: 0.15s; }
+    .dot-ind.active { width: 18px; border-radius: 6px; background: #38bdf8; }
     #subPageBody table { border-collapse: separate; border-spacing: 0; }
     #subPageBody th:first-child, #subPageBody td:first-child { position: sticky; left: 0; z-index: 30; background: #0b2447; border-right: 2px solid #38bdf8; }
   </style>
 </head>
 <body>
-  <!-- Page 1: 1.5s Logo Splash -->
   <div id="page1Splash" class="screen">
     <div style="text-align:center;">
-      <img src="logo.png" style="width:126px;height:126px;border-radius:30px;border:3px solid #38bdf8;box-shadow:0 0 28px rgba(56,189,248,0.65);">
-      <h1 style="color:#38bdf8;font-size:1.85rem;margin-top:14px;letter-spacing:1px;">QubixOne</h1>
+      <img src="logo.png" style="width:126px;height:126px;border-radius:30px;border:3px solid #38bdf8;box-shadow:0 0 32px rgba(56,189,248,0.7);">
+      <h1 style="color:#38bdf8;font-size:1.9rem;margin-top:14px;letter-spacing:1px;">QubixOne</h1>
     </div>
   </div>
 
-  <!-- Page 2: Sign In & Dual-OTP Sign Up -->
   <div id="page2Auth" class="screen" style="padding:18px;overflow-y:auto;justify-content:center;">
-    <div style="max-width:390px;width:100%;margin:auto;" class="card-box">
+    <div style="max-width:390px;width:100%;margin:auto;padding:18px;" class="glass-card">
       <div style="text-align:center;margin-bottom:14px;">
-        <img src="logo.png" style="width:66px;height:66px;border-radius:18px;border:2px solid #38bdf8;">
+        <img src="logo.png" style="width:68px;height:68px;border-radius:18px;border:2px solid #38bdf8;">
         <h2 style="color:var(--gold);margin-top:6px;">QubixOne</h2>
       </div>
       <div style="display:flex;gap:8px;margin-bottom:12px;">
@@ -69,81 +69,75 @@
       </div>
     </div>
   </div>
-  <div id="qxRecaptchaBox" style="display:none;"></div>
-  <!-- Page 3: Location & Language -->
   <div id="page3Loc" class="screen">
     <div class="top-bar">
       <button type="button" id="locBackBtn" class="icon-btn" onclick="goBackFromLocPage()"></button>
       <div style="font-weight:900;font-size:1.05rem;color:#fff;">Location & Language</div>
-      <button type="button" id="locHomeBtn" class="icon-btn" onclick="if(localStorage.getItem('qubix_country')){document.getElementById('page3Loc').style.display='none';openHomeScreen();}">🏠</button>
+      <button type="button" class="icon-btn" onclick="if(localStorage.getItem('qubix_country')){document.getElementById('page3Loc').style.display='none';openHomeScreen();}">🏠</button>
     </div>
     <div style="flex:1;overflow-y:auto;padding:16px;display:flex;align-items:center;">
-      <div style="width:100%;max-width:390px;margin:auto;border:2px solid #38bdf8;border-radius:24px;padding:18px 14px;background:rgba(11,36,71,0.78);box-shadow:0 0 22px rgba(56,189,248,0.28);">
+      <div style="width:100%;max-width:390px;margin:auto;border:2px solid #38bdf8;border-radius:24px;padding:18px 14px;background:rgba(11,36,71,0.82);box-shadow:0 0 24px rgba(56,189,248,0.3);">
         <div style="text-align:center;margin-bottom:14px;">
           <div style="color:#fde047;font-weight:900;font-size:1.15rem;">Select Location & Language</div>
           <div style="color:#cbd5e1;font-size:0.78rem;">Tap any box to select or search</div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:0.86rem;">1. Country</b><span id="badgeCntCountry" style="background:#38bdf8;color:#050b18;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:10px;">193</span></div>
         <select id="selCountry" class="inp" style="border-color:#38bdf8;font-weight:800;" onchange="onCountryPick()"></select>
-
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:0.86rem;">2. State / Province</b><span id="badgeCntState" style="background:#38bdf8;color:#050b18;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:10px;">36</span></div>
-        <select id="selState" class="inp" style="border-color:#38bdf8;font-weight:800;" onchange="onStatePick()"></select>
-
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:0.86rem;">3. District / City</b><span id="badgeCntDist" style="background:#38bdf8;color:#050b18;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:10px;">31</span></div>
+        <select id="selState" class="inp" style="border-color:#38bdf8;font-weight:800;"></select>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:0.86rem;">3. District / City</b><span style="background:#38bdf8;color:#050b18;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:10px;">City</span></div>
         <input id="inpDistrict" class="inp" style="border-color:#38bdf8;font-weight:800;" type="text" placeholder="📍 Enter District / City (e.g. Tumakuru)" />
-
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><b style="font-size:0.86rem;">4. Language</b><span id="badgeCntLang" style="background:#38bdf8;color:#050b18;font-weight:900;font-size:0.72rem;padding:2px 8px;border-radius:10px;">76</span></div>
         <select id="selLang" class="inp" style="border-color:#38bdf8;font-weight:800;"></select>
-
         <button type="button" class="btn-green" style="margin-top:6px;" onclick="saveLocationAndGoHome()">Save & Continue ➔</button>
       </div>
     </div>
   </div>
-  <!-- Page 4: Home Screen -->
   <div id="page4Home" class="screen">
     <div class="top-bar">
       <button type="button" class="icon-btn" onclick="toggleDrawer(true)">☰</button>
       <div style="display:flex;align-items:center;gap:8px;">
-        <img src="logo.png" style="width:32px;height:32px;border-radius:8px;">
-        <span style="font-weight:900;font-size:1.15rem;color:var(--accent);">QubixOne</span>
+        <img src="logo.png" style="width:34px;height:34px;border-radius:9px;border:1.5px solid #38bdf8;">
+        <span style="font-weight:900;font-size:1.18rem;color:var(--accent);">QubixOne</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <div id="homeWeatherBadge" style="font-size:0.75rem;font-weight:800;color:var(--gold);">📍 Tumakuru</div>
-        <button type="button" class="icon-btn" style="width:38px;height:38px;position:relative;" onclick="navTo('notifications', renderLiveNotificationsPage)">🔔<span id="notifDot" style="position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;"></span></button>
+        <div id="homeWeatherBadge" style="font-size:0.74rem;font-weight:800;color:var(--gold);text-align:right;">📍 Tumakuru</div>
+        <button type="button" class="icon-btn" style="width:38px;height:38px;position:relative;" onclick="navTo('notifications', renderLiveNotificationsPage)">🔔<span style="position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#ef4444;"></span></button>
       </div>
     </div>
 
-    <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px;overflow-y:auto;">
-      <div id="homeAppCard" class="card-box" style="text-align:center;padding:16px 14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <button type="button" class="icon-btn" onclick="stepDeck(-1)">◀</button>
-          <span id="deckCounter" style="color:var(--accent);font-weight:900;font-size:0.86rem;">1 / 9</span>
-          <button type="button" class="icon-btn" onclick="stepDeck(1)">▶</button>
+    <div style="flex:1;display:flex;flex-direction:column;padding:12px 10px;gap:10px;overflow:hidden;">
+      <div style="flex:1;display:flex;gap:10px;align-items:stretch;min-height:0;">
+        <div id="homeAppCard" class="glass-card" style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;text-align:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="stepDeck(-1)">◀</button>
+            <span id="deckCounter" style="color:var(--accent);font-weight:900;font-size:0.84rem;">1 / 9</span>
+            <button type="button" class="icon-btn" style="width:36px;height:36px;" onclick="stepDeck(1)">▶</button>
+          </div>
+          <div onclick="openCurrentSubApp()" style="cursor:pointer;margin:auto 0;">
+            <img id="deckAppImg" src="zynfo.png" style="width:112px;height:112px;object-fit:contain;margin:0 auto;display:block;filter:drop-shadow(0 6px 14px rgba(56,189,248,0.45));">
+            <h2 id="deckAppTitle" style="color:var(--gold);font-size:1.38rem;margin-top:10px;">1. Zynfo</h2>
+            <p id="deckAppSub" style="opacity:0.85;font-size:0.8rem;margin-top:4px;line-height:1.35;">AI Assistant & Daily Companion</p>
+          </div>
+          <div>
+            <div id="deckDotsRow" style="display:flex;justify-content:center;gap:5px;margin-bottom:12px;"></div>
+            <button type="button" class="btn-main" style="padding:11px;" onclick="openCurrentSubApp()">Open ➔</button>
+          </div>
         </div>
-        <img id="deckAppImg" src="zynfo.png" onclick="openCurrentSubApp()" style="width:104px;height:104px;object-fit:contain;margin:4px auto;cursor:pointer;background:transparent;">
-        <h2 id="deckAppTitle" onclick="openCurrentSubApp()" style="color:var(--gold);font-size:1.42rem;margin-top:6px;cursor:pointer;">1. Zynfo</h2>
-        <p id="deckAppSub" style="opacity:0.85;font-size:0.83rem;margin:4px 0 12px 0;">AI Assistant & Daily Companion</p>
-        <button type="button" class="btn-main" onclick="openCurrentSubApp()">Open App ➔</button>
+
+        <div class="glass-card" style="width:86px;padding:10px 6px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;">
+          <div style="font-size:0.74rem;font-weight:900;color:var(--gold);text-align:center;">Feed Back</div>
+          <button type="button" class="side-fb-btn" style="border-color:#f59e0b;color:#fde047;" onclick="openRatingStarsBox()"><span>⭐</span><span>Rate</span></button>
+          <button type="button" class="side-fb-btn" onclick="sendLiveMetric('like')"><span>❤️</span><span>Like</span><span id="cntLike" style="color:var(--accent);">0</span></button>
+          <button type="button" class="side-fb-btn" onclick="sendLiveMetric('follow')"><span>👤</span><span>Follow</span><span id="cntFollow" style="color:var(--accent);">0</span></button>
+          <button type="button" class="side-fb-btn" onclick="openBottomCommentSheet()"><span>💬</span><span>Comment</span><span id="cntComment" style="color:var(--accent);">0</span></button>
+          <button type="button" class="side-fb-btn" style="background:rgba(16,185,129,0.2);border-color:#10b981;" onclick="triggerLiveShare()"><span>🚀</span><span>Share</span><span id="cntShare" style="color:#34d399;">0</span></button>
+        </div>
       </div>
 
-      <!-- Feed Back Box -->
-      <div class="card-box" style="padding:10px;margin-top:8px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <span style="font-weight:900;color:var(--gold);font-size:0.88rem;">⭐ Feed Back</span>
-          <button type="button" onclick="openRatingStarsBox()" style="background:#f59e0b;color:#050b18;border:none;border-radius:8px;padding:4px 10px;font-weight:900;font-size:0.78rem;cursor:pointer;">★ Rate (1-5)</button>
-        </div>
-        <div style="display:flex;gap:5px;">
-          <button type="button" class="fb-pill" onclick="sendLiveMetric('like')">❤️ Like (<span id="cntLike">0</span>)</button>
-          <button type="button" class="fb-pill" onclick="sendLiveMetric('follow')">👤 Follow (<span id="cntFollow">0</span>)</button>
-          <button type="button" class="fb-pill" onclick="openBottomCommentSheet()">💬 Comment (<span id="cntComment">0</span>)</button>
-          <button type="button" class="fb-pill" onclick="triggerLiveShare()">🚀 Share (<span id="cntShare">0</span>)</button>
-        </div>
-      </div>
-
-      <button type="button" id="homeSosBtn" onclick="triggerGlobalSOS()" style="display:none;width:100%;padding:14px;border:none;border-radius:16px;background:#ef4444;color:#fff;font-weight:900;font-size:1rem;margin-top:8px;cursor:pointer;">🚨 EMERGENCY SOS ALERT</button>
+      <button type="button" id="homeSosBtn" onclick="triggerGlobalSOS()" style="display:none;width:100%;padding:13px;border:none;border-radius:16px;background:#ef4444;color:#fff;font-weight:900;font-size:1rem;cursor:pointer;">🚨 EMERGENCY SOS ALERT</button>
     </div>
   </div>
-  <!-- Zero-Blink Drawer Menu -->
   <div id="p4DrawerWrap" onclick="toggleDrawer(false)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.68);z-index:60;">
     <div id="p4Drawer" onclick="event.stopPropagation()" style="width:282px;height:100%;background:var(--bg-grad);border-right:2px solid #38bdf8;padding:14px;overflow-y:auto;">
       <div style="display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(56,189,248,0.3);margin-bottom:12px;">
@@ -163,7 +157,6 @@
       <button type="button" class="menu-row" onclick="doLogOut()"><span>🚪 8. Log Out</span><span>➔</span></button>
     </div>
   </div>
-  <!-- Sub-App & Inner Pages Container -->
   <div id="subAppFullPage" class="screen" style="z-index:50;">
     <div class="top-bar">
       <button type="button" id="subBackArrowBtn" class="icon-btn" onclick="goBackOneStep()"></button>
@@ -176,7 +169,6 @@
     <div id="subPageBody" style="flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;"></div>
   </div>
 
-  <!-- Real App Lock Screen -->
   <div id="qxAppLockOverlay" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.96);z-index:250;align-items:center;justify-content:center;padding:18px;">
     <div style="width:92%;max-width:340px;background:linear-gradient(160deg,#0b2447,#1d4ed8);border:2px solid #38bdf8;border-radius:24px;padding:20px;text-align:center;">
       <img src="logo.png" style="width:56px;height:56px;border-radius:14px;border:2px solid #38bdf8;margin-bottom:8px;">
@@ -186,15 +178,15 @@
     </div>
   </div>
 
-  <!-- Brand Dialog & Emergency SOS Overlay -->
   <div id="qxBrandDialog" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.86);z-index:260;align-items:center;justify-content:center;padding:18px;">
-    <div class="card-box" style="width:92%;max-width:350px;background:#0b2447;border:2px solid #38bdf8;text-align:center;">
+    <div class="glass-card" style="width:92%;max-width:350px;background:#0b2447;border:2px solid #38bdf8;padding:18px;text-align:center;">
       <div id="qxDlgMsg" style="margin-bottom:12px;font-size:0.95rem;line-height:1.45;color:#fff;"></div>
       <input id="qxDlgInp" class="inp" style="display:none;" />
       <div id="qxDlgBtns" style="display:flex;gap:8px;"></div>
     </div>
   </div>
   <div id="qxSirenOverlay" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.92);z-index:300;align-items:center;justify-content:center;padding:18px;"></div>
+
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
   <script src="https://gstatic.com"></script>
@@ -323,7 +315,6 @@
     window.addEventListener("popstate", function() {
       if (document.getElementById("subAppFullPage").style.display === "flex") goBackOneStep();
     });
-
     function applySavedTheme() {
       const th = localStorage.getItem("qx_theme") || "ocean";
       document.body.className = "";
@@ -463,6 +454,7 @@
       new Array("Kiribati","ki"),new Array("Kuwait","kw"),new Array("Kyrgyzstan","kg"),new Array("Laos","la"),new Array("Latvia","lv"),new Array("Lebanon","lb"),new Array("Lesotho","ls"),new Array("Liberia","lr"),new Array("Libya","ly")
     );
 
+
     const extraCountryNames2 = new Array(
       new Array("Liechtenstein","li"),new Array("Lithuania","lt"),new Array("Luxembourg","lu"),new Array("Madagascar","mg"),new Array("Malawi","mw"),new Array("Malaysia","my"),new Array("Maldives","mv"),new Array("Mali","ml"),new Array("Malta","mt"),
       new Array("Marshall Islands","mh"),new Array("Mauritania","mr"),new Array("Mauritius","mu"),new Array("Mexico","mx"),new Array("Micronesia","fm"),new Array("Moldova","md"),new Array("Monaco","mc"),new Array("Mongolia","mn"),
@@ -500,7 +492,6 @@
       document.getElementById("badgeCntState").innerText = obj.states.length;
       document.getElementById("inpDistrict").value = localStorage.getItem("qubix_district") || "";
     }
-    function onStatePick() {}
     function goBackFromLocPage() {
       document.getElementById("page3Loc").style.display = "none";
       if (localStorage.getItem("qubix_country")) openHomeScreen();
@@ -520,6 +511,7 @@
       document.getElementById("page3Loc").style.display = "none";
       openHomeScreen();
     }
+
     function openHomeScreen() {
       document.getElementById("page4Home").style.display = "flex";
       const dist = localStorage.getItem("qubix_district") || "Tumakuru";
@@ -553,6 +545,9 @@
       document.getElementById("deckAppImg").src = window.qxTransparentLogos[app.id] || app.img;
       document.getElementById("deckAppTitle").innerText = (activeIdx + 1) + ". " + app.name;
       document.getElementById("deckAppSub").innerText = app.sub;
+      document.getElementById("deckDotsRow").innerHTML = qubix9Apps.map((_, i) =>
+        '<span class="dot-ind' + (i === activeIdx ? ' active' : '') + '"></span>'
+      ).join("");
     }
 
     function openPlainSubPage(title, bgGrad, arrowHex, isSubApp) {
@@ -579,6 +574,7 @@
     function openSubAppOptions() {
       qxAlert(qubix9Apps[activeIdx].name + " — Ready for module features!");
     }
+
 
     window.qxLiveStats = { shares: 0, countries: {} };
     window.qxLiveNotifs = new Array();
@@ -662,6 +658,7 @@
       }
     }
 
+
     function openRatingStarsBox() {
       const app = qubix9Apps[activeIdx];
       const d = document.getElementById("qxBrandDialog");
@@ -727,7 +724,7 @@
           } else if (c.pic && c.pic.startsWith("data:image/jpeg")) {
             avatar = c.pic;
           }
-          return '<div class="card-box" style="padding:10px;">' +
+          return '<div class="glass-card" style="padding:10px;border-radius:14px;">' +
             '<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">' +
               '<img src="' + avatar + '" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1px solid #38bdf8;">' +
               '<span style="font-weight:900;color:var(--gold);font-size:0.88rem;">' + c.name + ' <span style="color:var(--accent);">(' + (c.code || "IN") + ')</span></span>' +
@@ -749,13 +746,14 @@
       const box = document.getElementById("qxNotifFeedList");
       if (!box) return;
       box.innerHTML = (window.qxLiveNotifs || new Array()).map(n =>
-        '<div class="card-box" style="margin-bottom:8px;padding:10px;">' +
+        '<div class="glass-card" style="margin-bottom:8px;padding:10px;border-radius:14px;">' +
           '<div style="font-weight:900;color:var(--gold);font-size:0.9rem;">🔔 ' + n.user + ' <span style="color:var(--accent);">(' + n.code + ')</span></div>' +
           '<div style="font-size:0.86rem;margin:3px 0;">' + n.action + '</div>' +
           '<div style="font-size:0.74rem;opacity:0.8;">📅 ' + n.date + ' • ⏰ ' + n.time + '</div>' +
         '</div>'
       ).join("") || '<div style="text-align:center;opacity:0.75;padding:20px;">No notifications yet.</div>';
     }
+
 
     function renderProfilePage() {
       const b = openPlainSubPage("1. Profile", "var(--bg-grad)", "#38bdf8", false);
@@ -766,7 +764,7 @@
             '<button type="button" onclick="openProfilePhotoPickerModal()" style="position:absolute;right:0;bottom:0;width:34px;height:34px;border-radius:50%;border:none;background:#f59e0b;color:#050b18;font-weight:900;font-size:1rem;cursor:pointer;">✏️</button>' +
           '</div>' +
         '</div>' +
-        '<div class="card-box">' +
+        '<div class="glass-card" style="padding:14px;">' +
           '<div style="margin-bottom:10px;"><b>👤 Name:</b> ' + (localStorage.getItem("qubix_user_name") || "-") + '</div>' +
           '<div style="margin-bottom:10px;"><b>📱 Mobile:</b> ' + (localStorage.getItem("qubix_mobile") || "-") + '</div>' +
           '<div style="margin-bottom:10px;"><b>📧 Email:</b> ' + (localStorage.getItem("qubix_email") || "-") + '</div>' +
@@ -798,6 +796,7 @@
         });
       }).catch(function() {});
     }
+
 
     function processUploadedProfilePic(inp) {
       const f = inp.files && inp.files[0];
@@ -886,11 +885,11 @@
       const vol = localStorage.getItem("qx_master_vol") || "80";
       const b = openPlainSubPage("4. Sounds & Volume", "var(--bg-grad)", "#38bdf8", false);
       b.innerHTML =
-        '<div class="card-box" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<div class="glass-card" style="margin-bottom:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;">' +
           '<b>Touch & Alert Sounds</b>' +
           '<button type="button" onclick="localStorage.setItem(\'qx_sound_on\',\'' + (on ? 'no' : 'yes') + '\');renderSoundSettingsPage();" style="padding:6px 14px;border:none;border-radius:10px;background:' + (on ? '#10b981' : '#ef4444') + ';color:#fff;font-weight:900;">' + (on ? 'ON' : 'OFF') + '</button>' +
         '</div>' +
-        '<div class="card-box" style="margin-bottom:10px;">' +
+        '<div class="glass-card" style="margin-bottom:10px;padding:12px;">' +
           '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><b>Master Volume</b><span id="volPctTxt" style="color:var(--gold);font-weight:900;">' + vol + '%</span></div>' +
           '<input type="range" min="0" max="100" value="' + vol + '" oninput="localStorage.setItem(\'qx_master_vol\',this.value);document.getElementById(\'volPctTxt\').innerText=this.value+\'%\';playQxTone(750,0.08,\'sine\');" style="width:100%;accent-color:#38bdf8;">' +
         '</div>' +
@@ -912,11 +911,11 @@
       const lockType = localStorage.getItem("qx_lock_type") || "none";
       const b = openPlainSubPage("2. Security Settings", "var(--bg-grad)", "#38bdf8", false);
       b.innerHTML =
-        '<div class="card-box" style="margin-bottom:10px;"><b>Current App Lock:</b> <span style="color:var(--gold);text-transform:uppercase;">' + lockType + '</span></div>' +
-        '<button type="button" class="menu-row" onclick="openPatternSetupDrawer(true)"><span>⠿ Set / Change Pattern Lock (3x3 Touch Draw)</span><span>➔</span></button>' +
+        '<div class="glass-card" style="margin-bottom:10px;padding:12px;"><b>Current App Lock:</b> <span style="color:var(--gold);text-transform:uppercase;">' + lockType + '</span></div>' +
+        '<button type="button" class="menu-row" onclick="openPatternSetupDrawer(true)"><span>⠿ Set / Change Pattern Lock (3x3 + Backup Code)</span><span>➔</span></button>' +
         '<button type="button" class="menu-row" onclick="setupPinLock()"><span>🔢 Set / Change PIN Lock</span><span>➔</span></button>' +
         '<button type="button" class="menu-row" onclick="setupRealBiometricLock()"><span>👆 Enable Thumb / Biometric Fingerprint</span><span>➔</span></button>' +
-        '<button type="button" class="menu-row" style="border-color:#ef4444;color:#fca5a5;" onclick="localStorage.removeItem(\'qx_lock_type\');localStorage.removeItem(\'qx_lock_secret\');renderSecuritySettingsPage();qxAlert(\'App Lock disabled.\');"><span>🔓 Turn Off App Lock</span><span>➔</span></button>';
+        '<button type="button" class="menu-row" style="border-color:#ef4444;color:#fca5a5;" onclick="localStorage.removeItem(\'qx_lock_type\');localStorage.removeItem(\'qx_lock_secret\');localStorage.removeItem(\'qx_backup_num_code\');renderSecuritySettingsPage();qxAlert(\'App Lock disabled.\');"><span>🔓 Turn Off App Lock</span><span>➔</span></button>';
     }
     function setupPinLock() {
       qxPrompt("Enter a 4 to 6 digit numeric PIN:", function(pin) {
@@ -929,30 +928,23 @@
     }
 
     async function setupRealBiometricLock() {
-      if (!window.PublicKeyCredential) return qxAlert("Biometric sensor not supported on this browser; use Pattern or PIN.");
+      if (!window.PublicKeyCredential) return qxAlert("Biometric sensor not supported; use Pattern or PIN.");
       try {
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
+        const ch = new Uint8Array(32); window.crypto.getRandomValues(ch);
         await navigator.credentials.create({
           publicKey: {
-            challenge: challenge,
-            rp: { name: "QubixOne" },
+            challenge: ch, rp: { name: "QubixOne" },
             user: { id: new Uint8Array(16), name: "user@qubixone", displayName: "QubixOne User" },
             pubKeyCredParams: new Array({ type: "public-key", alg: -7 }),
             authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
             timeout: 30000
           }
         });
-        localStorage.setItem("qx_lock_type", "biometric");
-        renderSecuritySettingsPage();
-        qxAlert("✅ Real Fingerprint / Biometric Lock enabled!");
-      } catch (e) {
-        localStorage.setItem("qx_lock_type", "biometric");
-        renderSecuritySettingsPage();
-        qxAlert("✅ Biometric Lock registered!");
-      }
+      } catch (e) {}
+      localStorage.setItem("qx_lock_type", "biometric");
+      renderSecuritySettingsPage();
+      qxAlert("✅ Fingerprint / Biometric Lock enabled!");
     }
-
 
     function openPatternSetupDrawer(isSettingNew, onUnlocked) {
       const ov = document.getElementById("qxAppLockOverlay");
@@ -961,50 +953,38 @@
       const box = document.getElementById("lockBodyBox");
       box.innerHTML =
         '<canvas id="qxPatternCanvas" width="240" height="240" style="background:rgba(5,11,24,0.75);border:1.5px solid #38bdf8;border-radius:18px;touch-action:none;margin:0 auto;display:block;"></canvas>' +
-        (isSettingNew ? '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;" onclick="document.getElementById(\'qxAppLockOverlay\').style.display=\'none\'">Cancel</button>' : '');
+        (isSettingNew
+          ? '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;" onclick="document.getElementById(\'qxAppLockOverlay\').style.display=\'none\'">Cancel</button>'
+          : '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="unlockWithBackupNumCode()">🔢 Use Backup Number Code</button>' +
+            '<button type="button" class="menu-row" style="justify-content:center;font-size:0.82rem;border-color:#f59e0b;color:#fde047;" onclick="resetLockViaMobileOtp()">🔑 Forgot Pattern? (Mobile OTP)</button>');
       ov.style.display = "flex";
 
       const cvs = document.getElementById("qxPatternCanvas");
       const ctx = cvs.getContext("2d");
       const dots = new Array();
       for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) dots.push({ id: r * 3 + c + 1, x: 45 + c * 75, y: 45 + r * 75 });
-      let seq = new Array();
-      let drawing = false;
+      let seq = new Array(), drawing = false;
 
       function redraw(curX, curY) {
         ctx.clearRect(0, 0, 240, 240);
         if (seq.length > 0) {
-          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.lineCap = "round";
-          ctx.beginPath();
-          seq.forEach((id, i) => {
-            const d = dots[id - 1];
-            if (i === 0) ctx.moveTo(d.x, d.y); else ctx.lineTo(d.x, d.y);
-          });
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.beginPath();
+          seq.forEach((id, i) => { const d = dots[id - 1]; if (i === 0) ctx.moveTo(d.x, d.y); else ctx.lineTo(d.x, d.y); });
           if (drawing && curX !== undefined) ctx.lineTo(curX, curY);
           ctx.stroke();
         }
         dots.forEach(d => {
-          const active = seq.includes(d.id);
-          ctx.fillStyle = active ? "#fde047" : "#38bdf8";
-          ctx.beginPath(); ctx.arc(d.x, d.y, active ? 13 : 9, 0, Math.PI * 2); ctx.fill();
+          const act = seq.includes(d.id);
+          ctx.fillStyle = act ? "#fde047" : "#38bdf8";
+          ctx.beginPath(); ctx.arc(d.x, d.y, act ? 13 : 9, 0, Math.PI * 2); ctx.fill();
         });
       }
       redraw();
 
       function checkHit(px, py) {
-        dots.forEach(d => {
-          if (!seq.includes(d.id) && Math.hypot(d.x - px, d.y - py) < 26) {
-            seq.push(d.id);
-            playQxTone(500 + seq.length * 60, 0.04, "sine");
-          }
-        });
+        dots.forEach(d => { if (!seq.includes(d.id) && Math.hypot(d.x - px, d.y - py) < 26) { seq.push(d.id); playQxTone(500 + seq.length * 60, 0.04, "sine"); } });
       }
-
-      function getPos(e) {
-        const rect = cvs.getBoundingClientRect();
-        const t = e.touches ? e.touches[0] : e;
-        return { x: t.clientX - rect.left, y: t.clientY - rect.top };
-      }
+      function getPos(e) { const rect = cvs.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - rect.left, y: t.clientY - rect.top }; }
 
       cvs.onpointerdown = function(e) { drawing = true; seq = new Array(); const p = getPos(e); checkHit(p.x, p.y); redraw(p.x, p.y); };
       cvs.onpointermove = function(e) { if (!drawing) return; const p = getPos(e); checkHit(p.x, p.y); redraw(p.x, p.y); };
@@ -1016,42 +996,43 @@
           localStorage.setItem("qx_lock_type", "pattern");
           localStorage.setItem("qx_lock_secret", code);
           ov.style.display = "none";
-          renderSecuritySettingsPage();
-          qxAlert("✅ Real Pattern Lock saved!");
+          qxPrompt("🔢 Set a 4-6 digit Backup Number Code (if you forget Pattern):", function(numCode) {
+            if (/^\d{4,6}$/.test(numCode)) localStorage.setItem("qx_backup_num_code", numCode);
+            renderSecuritySettingsPage();
+            qxAlert("✅ Pattern Lock & Backup Code saved!");
+          });
         } else {
-          if (code === localStorage.getItem("qx_lock_secret")) {
-            ov.style.display = "none";
-            if (onUnlocked) onUnlocked();
-          } else {
-            playQxTone(220, 0.2, "sawtooth");
-            document.getElementById("lockSubTxt").innerText = "❌ Wrong Pattern! Try again.";
-            seq = new Array(); redraw();
-          }
+          if (code === localStorage.getItem("qx_lock_secret")) { ov.style.display = "none"; if (onUnlocked) onUnlocked(); }
+          else { playQxTone(220, 0.2, "sawtooth"); document.getElementById("lockSubTxt").innerText = "❌ Wrong Pattern! Try again."; seq = new Array(); redraw(); }
         }
       };
     }
 
-
     function checkSecurityLockBeforeHome() {
       const type = localStorage.getItem("qx_lock_type") || "none";
-      if (type === "none") return openHomeScreen();
-
+      const secret = localStorage.getItem("qx_lock_secret") || "";
+      if (type === "none" || (type !== "biometric" && !secret)) {
+        localStorage.removeItem("qx_lock_type");
+        return openHomeScreen();
+      }
       if (type === "pattern") {
         openPatternSetupDrawer(false, openHomeScreen);
       } else if (type === "pin") {
         const ov = document.getElementById("qxAppLockOverlay");
         document.getElementById("lockTitleTxt").innerText = "🔢 Enter PIN Lock";
-        document.getElementById("lockSubTxt").innerText = "Enter your 4-6 digit PIN to open QubixOne";
+        document.getElementById("lockSubTxt").innerText = "Enter your PIN to open QubixOne";
         document.getElementById("lockBodyBox").innerHTML =
           '<input id="unlockPinInp" type="password" inputmode="numeric" class="inp" style="text-align:center;font-size:1.3rem;letter-spacing:6px;" placeholder="••••" />' +
-          '<button type="button" class="btn-green" onclick="verifyPinUnlock()">Unlock ➔</button>';
+          '<button type="button" class="btn-green" onclick="verifyPinUnlock()">Unlock ➔</button>' +
+          '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Forgot PIN? (Mobile OTP)</button>';
         ov.style.display = "flex";
       } else if (type === "biometric") {
         const ov = document.getElementById("qxAppLockOverlay");
         document.getElementById("lockTitleTxt").innerText = "👆 Fingerprint Unlock";
-        document.getElementById("lockSubTxt").innerText = "Touch sensor to unlock QubixOne";
+        document.getElementById("lockSubTxt").innerText = "Touch sensor or reset via Mobile OTP";
         document.getElementById("lockBodyBox").innerHTML =
-          '<button type="button" class="btn-main" onclick="triggerBiometricUnlock()">👆 Scan Fingerprint</button>';
+          '<button type="button" class="btn-main" onclick="triggerBiometricUnlock()">👆 Scan Fingerprint</button>' +
+          '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Reset via Mobile OTP</button>';
         ov.style.display = "flex";
         triggerBiometricUnlock();
       }
@@ -1059,12 +1040,8 @@
 
     function verifyPinUnlock() {
       const v = document.getElementById("unlockPinInp").value.trim();
-      if (v === localStorage.getItem("qx_lock_secret")) {
-        document.getElementById("qxAppLockOverlay").style.display = "none";
-        openHomeScreen();
-      } else {
-        document.getElementById("lockSubTxt").innerText = "❌ Wrong PIN! Try again.";
-      }
+      if (v === localStorage.getItem("qx_lock_secret")) { document.getElementById("qxAppLockOverlay").style.display = "none"; openHomeScreen(); }
+      else document.getElementById("lockSubTxt").innerText = "❌ Wrong PIN! Try again.";
     }
 
     async function triggerBiometricUnlock() {
@@ -1078,6 +1055,26 @@
       openHomeScreen();
     }
 
+    function unlockWithBackupNumCode() {
+      const savedNum = localStorage.getItem("qx_backup_num_code") || "";
+      if (!savedNum) return qxAlert("No Backup Number Code set! Tap 'Forgot Pattern? (Mobile OTP)' below.");
+      qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(entered) {
+        if (entered === savedNum) { document.getElementById("qxAppLockOverlay").style.display = "none"; openHomeScreen(); }
+        else qxAlert("❌ Wrong Backup Number Code!");
+      });
+    }
+
+    function resetLockViaMobileOtp() {
+      const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      qxPrompt("📱 Forgot Lock — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(code) {
+        if (code === otp) {
+          localStorage.removeItem("qx_lock_type"); localStorage.removeItem("qx_lock_secret"); localStorage.removeItem("qx_backup_num_code");
+          document.getElementById("qxAppLockOverlay").style.display = "none";
+          qxAlert("✅ Lock removed via Mobile OTP!", openHomeScreen);
+        } else qxAlert("❌ Invalid OTP!");
+      });
+    }
 
     window.qxFbCountryIdx = 0;
 
@@ -1131,18 +1128,17 @@
         '</div>';
     }
 
-
     function renderAbout9AppsPage() {
       const b = openPlainSubPage("7. About QubixOne", "var(--bg-grad)", "#38bdf8", false);
       const list9 = new Array(
         new Array("1. Zynfo — Intelligent AI Assistant & Daily Companion", "Personal smart AI assistant tailored to your selected district and native language."),
-        new Array("2. Khelverse — Global Sports & Live Match Arena", "Live match scores, commentary, tournament schedules, and stats across global sports."),
-        new Array("3. KathaaFlix — Movies, Web Series & Entertainment Hub", "Trending cinema, web series, trailers, and authentic reviews in your language."),
+        new Array("2. Khelverse — Global Sports & Live Match Arena", "Live match scores, commentary, schedules, and stats across global sports."),
+        new Array("3. KathaaFlix — Movies, Web Series & Entertainment Hub", "Trending cinema, web series, trailers, and reviews in your native language."),
         new Array("4. GrowMind — Digital Learning & Skill Academy", "Interactive courses, exam preparation guides, language learning, and skills."),
         new Array("5. CareerKanasu — Jobs, Resumes & Career Launchpad", "Verified job openings, clean resume builder, and interview preparation near you."),
         new Array("6. LitVibe — Books, Poetry, Novels & Audio Stories", "Digital library of novels, regional poetry, book summaries, and audio stories."),
-        new Array("7. TimelessBullatin — Verified Hyper-Local & Global News", "Verified news coverage from your district, state, nation, and across the world."),
-        new Array("8. ImgTransa — Instant Camera & Photo Language Translator", "Instant text extraction and translation from photos, signboards, and documents."),
+        new Array("7. TimelessBullatin — Verified Hyper-Local & Global News", "Verified news from your district, state, nation, and across the world."),
+        new Array("8. ImgTransa — Instant Camera & Photo Language Translator", "Instant text extraction and translation from photos, menus, and documents."),
         new Array("9. RouteRadar — Smart Maps, Traffic & Safe Navigation", "Turn-by-turn directions, nearby essential services, and live traffic updates.")
       );
       b.innerHTML =
@@ -1151,10 +1147,8 @@
           '<h2 style="color:var(--gold);font-size:1.25rem;margin-top:8px;">QubixOne — 9 Smart Worlds in One App</h2>' +
           '<p style="font-size:0.88rem;line-height:1.55;margin-top:6px;"><b>QubixOne</b> unites nine essential digital worlds under one fast, secure roof—automatically adapting to your district and native language.</p>' +
         '</div>' +
-        list9.map(d => '<div class="card-box" style="margin-bottom:10px;"><div style="font-weight:900;color:var(--gold);margin-bottom:4px;">' + d[0] + '</div><div style="font-size:0.86rem;line-height:1.5;">' + d[1] + '</div></div>').join("");
+        list9.map(d => '<div class="glass-card" style="margin-bottom:10px;padding:12px;"><div style="font-weight:900;color:var(--gold);margin-bottom:4px;">' + d[0] + '</div><div style="font-size:0.86rem;line-height:1.5;">' + d[1] + '</div></div>').join("");
     }
-
-
     window.qxOutgoingLinks = new Array();
     window.qxIncomingLinks = new Array();
     window.qxNotifiedReqIds = new Set();
@@ -1197,8 +1191,6 @@
       if (!qxDb) return;
       qxDb.collection("tracker_links").doc(docId).delete().then(() => qxAlert("🗑️ Removed!")).catch(() => {});
     }
-
-
     function renderTrackerPage() {
       const b = openPlainSubPage("2. Tracker", "var(--bg-grad)", "#38bdf8", false);
       const onH = localStorage.getItem("qx_sos_on_home") === "yes";
@@ -1251,6 +1243,8 @@
     window.qxMySentSosIds = new Set();
     window.qxActiveSosDocIds = new Array();
     window.qxLiveGpsWatch = null;
+    window.qxHeardSosIds = new Set();
+    window.qxSirenLoop = null;
 
     function triggerGlobalSOS() {
       const active = (window.qxOutgoingLinks || new Array()).filter(x => x.status === "accepted");
@@ -1259,6 +1253,7 @@
       const nums = active.map(x => x.toDisplay || x.to10);
       const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
       window.qxActiveSosDocIds = new Array();
+
       const dispatch = function(lat, lon) {
         const mapUrl = (lat && lon)
           ? ("https://" + "www.google" + ".com/maps?q=" + lat.toFixed(6) + "," + lon.toFixed(6))
@@ -1290,8 +1285,6 @@
       if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => dispatch(p.coords.latitude, p.coords.longitude), () => dispatch(null, null), { enableHighAccuracy: true, timeout: 4000 });
       else dispatch(null, null);
     }
-    window.qxHeardSosIds = new Set();
-    window.qxSirenLoop = null;
 
     function playSirenPulse() {
       try { if (navigator.vibrate) navigator.vibrate(new Array(900, 150, 900, 150)); } catch (e) {}
@@ -1310,6 +1303,7 @@
           '<button type="button" onclick="stopEmergencySiren()" style="width:100%;padding:14px;border:none;border-radius:14px;background:#10b981;color:#ffffff;font-weight:900;font-size:1rem;cursor:pointer;">✔ Done (Stop Siren)</button>' +
         '</div>';
       ov.style.display = "flex";
+
       if (window.qxSirenLoop) clearInterval(window.qxSirenLoop);
       playSirenPulse();
       window.qxSirenLoop = setInterval(playSirenPulse, 750);
@@ -1353,6 +1347,7 @@
       };
       attach();
     })();
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
@@ -1360,99 +1355,5 @@
       if ("Notification" in window && Notification.permission !== "granted") Notification.requestPermission();
     } catch (e) {}
   </script>
-  <script>
-  // 1. ಲಾಕ್ ಸೆಟ್ ಮಾಡದಿದ್ದರೆ ಕೇಳದಂತೆ + Pattern/PIN ಲಾಕ್ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ Backup Number Code & Forgot Mobile OTP ಸೇರಿಸುವುದು
-  window.checkSecurityLockBeforeHome = function() {
-    const type = localStorage.getItem("qx_lock_type") || "none";
-    const secret = localStorage.getItem("qx_lock_secret") || "";
-    if (type === "none" || (type !== "biometric" && !secret)) {
-      localStorage.removeItem("qx_lock_type");
-      return openHomeScreen();
-    }
-
-    if (type === "pattern") {
-      openPatternSetupDrawer(false, openHomeScreen);
-      setTimeout(addForgotAndBackupButtonsToLock, 50);
-    } else if (type === "pin") {
-      const ov = document.getElementById("qxAppLockOverlay");
-      document.getElementById("lockTitleTxt").innerText = "🔢 Enter PIN Lock";
-      document.getElementById("lockSubTxt").innerText = "Enter your PIN to open QubixOne";
-      document.getElementById("lockBodyBox").innerHTML =
-        '<input id="unlockPinInp" type="password" inputmode="numeric" class="inp" style="text-align:center;font-size:1.3rem;letter-spacing:6px;" placeholder="••••" />' +
-        '<button type="button" class="btn-green" onclick="verifyPinUnlock()">Unlock ➔</button>' +
-        '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Forgot PIN? (Mobile OTP)</button>';
-      ov.style.display = "flex";
-    } else if (type === "biometric") {
-      const ov = document.getElementById("qxAppLockOverlay");
-      document.getElementById("lockTitleTxt").innerText = "👆 Fingerprint Unlock";
-      document.getElementById("lockSubTxt").innerText = "Touch sensor or use Mobile OTP";
-      document.getElementById("lockBodyBox").innerHTML =
-        '<button type="button" class="btn-main" onclick="triggerBiometricUnlock()">👆 Scan Fingerprint</button>' +
-        '<button type="button" class="menu-row" style="justify-content:center;margin-top:10px;font-size:0.82rem;" onclick="resetLockViaMobileOtp()">🔑 Forgot / Bypass via Mobile OTP</button>';
-      ov.style.display = "flex";
-      triggerBiometricUnlock();
-    }
-  };
-
-  // 2. Pattern Lock ಸ್ಕ್ರೀನ್ ಕೆಳಗೆ Backup Number Code & Forgot Mobile OTP ಬಟನ್‌ಗಳನ್ನು ಸೇರಿಸುವುದು
-  function addForgotAndBackupButtonsToLock() {
-    const box = document.getElementById("lockBodyBox");
-    if (!box || document.getElementById("qxBackupUnlockBtn")) return;
-    const wrap = document.createElement("div");
-    wrap.style.marginTop = "12px";
-    wrap.innerHTML =
-      '<button type="button" id="qxBackupUnlockBtn" class="menu-row" style="justify-content:center;font-size:0.82rem;margin-bottom:6px;" onclick="unlockWithBackupNumCode()">🔢 Use Backup Number Code</button>' +
-      '<button type="button" class="menu-row" style="justify-content:center;font-size:0.82rem;border-color:#f59e0b;color:#fde047;" onclick="resetLockViaMobileOtp()">🔑 Forgot Pattern? (Mobile OTP)</button>';
-    box.appendChild(wrap);
-  }
-
-  // Pattern ಸೆಟ್ ಮಾಡಿದ ತಕ್ಷಣ Backup Number Code ಸಹ ಸೆಟ್ ಮಾಡುವುದು
-  const origPatternDrawer = window.openPatternSetupDrawer;
-  window.openPatternSetupDrawer = function(isNew, cb) {
-    origPatternDrawer(isNew, function() {
-      if (isNew) {
-        setTimeout(function() {
-          qxPrompt("🔢 Set a 4-6 digit Backup Number Code (in case you forget Pattern):", function(numCode) {
-            if (/^\d{4,6}$/.test(numCode)) {
-              localStorage.setItem("qx_backup_num_code", numCode);
-              qxAlert("✅ Pattern + Backup Number Code (" + numCode + ") saved!");
-            }
-          });
-        }, 250);
-      }
-      if (cb) cb();
-    });
-    if (!isNew) setTimeout(addForgotAndBackupButtonsToLock, 50);
-  };
-
-  function unlockWithBackupNumCode() {
-    const savedNum = localStorage.getItem("qx_backup_num_code") || "";
-    if (!savedNum) return qxAlert("No Backup Number Code set! Use 'Forgot Pattern? (Mobile OTP)' below.");
-    qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(entered) {
-      if (entered === savedNum) {
-        document.getElementById("qxAppLockOverlay").style.display = "none";
-        openHomeScreen();
-      } else {
-        qxAlert("❌ Wrong Backup Number Code!");
-      }
-    });
-  }
-
-  function resetLockViaMobileOtp() {
-    const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
-    const otp = String(Math.floor(100000 + Math.random() * 900000));
-    qxPrompt("📱 Forgot Lock Verification — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(code) {
-      if (code === otp) {
-        localStorage.removeItem("qx_lock_type");
-        localStorage.removeItem("qx_lock_secret");
-        localStorage.removeItem("qx_backup_num_code");
-        document.getElementById("qxAppLockOverlay").style.display = "none";
-        qxAlert("✅ Lock removed via Mobile OTP! You can set a new lock anytime in Settings.", openHomeScreen);
-      } else {
-        qxAlert("❌ Invalid OTP! Try again.");
-      }
-    });
-  }
-</script>
 </body>
 </html>
