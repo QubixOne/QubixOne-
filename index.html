@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en" style="background:#0b2447;">
 <head>
+  <script>
+  if (!window.location.search.includes("loggedIn=true")) {
+    window.location.replace("login.html");
+  }
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <title>QubixOne — 9 Smart Worlds in One Super App</title>
