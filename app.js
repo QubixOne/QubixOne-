@@ -59,6 +59,7 @@ function openSettings(user) {
     '<strong>ಸಕ್ರಿಯ ಖಾತೆ (Active Account)</strong><br>' +
     'ಇಮೇಲ್: ' + (user.email || 'ನೀಡಿಲ್ಲ') + '<br>' +
     'ಮೊಬೈಲ್: ' + (user.phoneNumber || 'ನೀಡಿಲ್ಲ');
+  window.location.href = "index.html?loggedIn=true";
 }
 
 window.sendPhoneOTP = async () => {
