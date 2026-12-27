@@ -70,6 +70,33 @@
   <div id="settingsScreen" class="screen">
     <div class="profile-card" id="userDetails"></div>
 
+    <!-- Settings ನಲ್ಲಿ ಹೊಸ ಮೊಬೈಲ್ ನಂಬರ್ ಸೇರಿಸಲು (Link Phone + OTP) -->
+    <div class="field">
+      <label>ಹೊಸ ಮೊಬೈಲ್ ನಂಬರ್ ಸೇರಿಸಿ (+91 ಸಹಿತ)</label>
+      <div class="inline-group">
+        <input type="tel" id="setPhone" placeholder="+919876543210">
+        <button class="btn-small" onclick="linkNewPhone()">OTP ಕಳುಹಿಸಿ</button>
+      </div>
+    </div>
+
+    <div class="field" id="setPhoneOtpBox" style="display:none;">
+      <label>ಮೊಬೈಲ್‌ಗೆ ಬಂದ 6-ಅಂಕಿಯ OTP</label>
+      <div class="inline-group">
+        <input type="number" id="setPhoneOtpCode" placeholder="123456">
+        <button class="btn-small" onclick="verifyLinkedPhone()">ದೃಢೀಕರಿಸಿ</button>
+      </div>
+    </div>
+
+    <!-- Settings ನಲ್ಲಿ ಹೊಸ ಇಮೇಲ್ ಸೇರಿಸಲು (Link Email + Verification) -->
+    <div class="field">
+      <label>ಹೊಸ ಇಮೇಲ್ ID ಸೇರಿಸಿ</label>
+      <div class="inline-group">
+        <input type="email" id="setEmail" placeholder="new@example.com">
+        <button class="btn-small" onclick="linkNewEmail()">OTP / ಲಿಂಕ್ ಕಳುಹಿಸಿ</button>
+      </div>
+    </div>
+
+    <!-- ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾವಣೆ -->
     <div class="field">
       <label>ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ (ಕನಿಷ್ಠ 6 ಅಂಕಿಗಳು)</label>
       <div class="inline-group">
@@ -78,6 +105,7 @@
       </div>
     </div>
 
+    <div id="settings-recaptcha"></div>
     <button class="btn-primary" style="background:#374151;" onclick="handleLogout()">Logout</button>
     <button class="btn-danger" onclick="handleDeleteAccount()">ಖಾತೆ ಡಿಲೀಟ್ ಮಾಡಿ (Delete Account)</button>
   </div>
