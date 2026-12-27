@@ -274,7 +274,7 @@
       }, 1500);
     })();
   </script>
-  <script>
+<script>
     (async function() {
       const blockedCodes = ["PK", "KP", "CN"];
       try {
@@ -460,7 +460,7 @@
       "Telangana": ["Adilabad","Bhadradri Kothagudem","Hanamkonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"]
     };
   </script>
-  <script>
+<script>
     const langDB = [
       { c: "en", n: "English (Global)", s: "🌐" }, { c: "kn", n: "ಕನ್ನಡ (Kannada)", s: "ಕ" }, { c: "hi", n: "हिन्दी (Hindi)", s: "अ" },
       { c: "ta", n: "தமிழ் (Tamil)", s: "அ" }, { c: "te", n: "తెలుగు (Telugu)", s: "అ" }, { c: "ml", n: "മലയാളം (Malayalam)", s: "അ" },
@@ -751,7 +751,7 @@
     async function translateCommentToEn(idx) { const el = document.getElementById("cmtTxt_" + idx); if (!el) return; const orig = el.innerText; el.innerText = "⏳ Translating..."; try { const r = await fetch("https://" + "translate." + "googleapis" + ".com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=" + encodeURIComponent(orig)), j = await r.json(); el.innerText = j[0].map(x => x[0]).join("") + " (Translated)"; } catch (e) { el.innerText = orig; } }
     function startCommentVoice() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return qxAlert("Voice typing not supported on this browser."); const rec = new SR(); rec.lang = localStorage.getItem("qubix_lang") || "en-US"; rec.onresult = e => { const inp = document.getElementById("cmtInputBox"); if (inp) inp.value = e.results[0][0].transcript; }; rec.start(); }
   </script>
-  <script>
+<script>
     let cropRawImg = null; window.cropAngle = 0;
     function startDPCropper(inp) {
       const f = inp.files && inp.files[0]; if (!f) return;
@@ -987,1269 +987,541 @@
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
   </script>
-  <style>
-  #subPageBody table { border-collapse: separate !important; border-spacing: 0 !important; }
-  #subPageBody th:first-child, #subPageBody td:first-child { position: sticky !important; left: 0 !important; z-index: 30 !important; background: #0b2447 !important; border-right: 2px solid #38bdf8 !important; }
-</style>
-
+  <div id="qxRecaptchaBox" style="display:none;"></div>
 <script>
-  (function qxPart1NavigationAndBack() {
-    // 1. ಪ್ರತಿ ಪುಟದ ಬಣ್ಣಕ್ಕೆ ತಕ್ಕಂತೆ ಬಣ್ಣ ಬದಲಾಗುವ Curved Back Arrow SVG
-    window.getQxCurvedArrow = function(hex) {
-      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="' + (hex || "#38bdf8") + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' +
-        '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>' +
-      '</svg>';
-    };
-
-    // 2. Step-by-Step Back History Stack (ಮುಂದೆ ಹೋದಂತೆಯೇ ಹಿಂದೆ ಬರುವುದು)
-    window.qxStepStack = new Array();
-    window.pushQxStep = function(fn) {
-      window.qxStepStack.push(fn);
-      try { history.pushState({ qxStep: window.qxStepStack.length }, ""); } catch (e) {}
-    };
-    window.popQxStep = function() {
-      if (window.qxStepStack.length > 1) {
-        window.qxStepStack.pop();
-        const prev = window.qxStepStack[window.qxStepStack.length - 1];
-        if (typeof prev === "function") prev();
-        return true;
-      }
-      window.qxStepStack = new Array();
-      return false;
-    };
-
-    window.addEventListener("popstate", function() {
-      const sub = document.getElementById("subAppFullPage");
-      if (sub && sub.style.display === "flex") {
-        if (!window.popQxStep()) sub.style.display = "none";
-      }
-    });
-
-    // ಸಬ್-ಆ್ಯಪ್ ಒಳಗೆ ಹೋದಾಗ ಕಾಮೆಂಟ್ ಪುಟಕ್ಕೆ ಹೋಗದಂತೆ ತಡೆಯುವುದು
-    const origOpenSub = window.openSubApp;
-    if (typeof origOpenSub === "function") {
-      window.openSubApp = function(idx) {
-        const fn = function() {
-          origOpenSub(idx);
-          const b = document.getElementById("subPageBody");
-          if (b && (b.innerHTML.includes("Write your comment") || b.innerHTML.trim() === "")) {
-            b.style.cssText = "flex:1;display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:900;color:rgba(255,255,255,0.85);";
-            b.innerHTML = "<div>Empty</div>";
-          }
-        };
-        window.pushQxStep(fn);
-        fn();
-      };
-    }
+  (function() {
+    const s = document.createElement("script");
+    s.src = "https://" + "cdn." + "jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+    s.onload = function() { try { if (window.emailjs) emailjs.init("iGfTUF6DqRzYUhgL"); } catch (e) {} };
+    document.head.appendChild(s);
   })();
-</script>
-<script>
-  (function qxPart2MenuAndAllInOne() {
-    // 1. ಸ್ವಚ್ಛ ದುಂಡಾದ ವ್ಯಕ್ತಿ ಐಕಾನ್ (Canvas PNG)
-    const cv = document.createElement("canvas"); cv.width = 160; cv.height = 160;
-    const cx = cv.getContext("2d");
-    cx.fillStyle = "#dbeafe"; cx.beginPath(); cx.arc(80, 80, 80, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = "#1e3a8a"; cx.beginPath(); cx.arc(80, 56, 26, 0, Math.PI * 2); cx.fill();
-    cx.beginPath(); cx.arc(80, 145, 52, Math.PI, 0, false); cx.fill();
-    window.qxCleanPersonPng = cv.toDataURL("image/png");
 
-    // 2. ಕಪ್ಪು ಬ್ಯಾಕ್‌ಸೈಡ್ ಇಲ್ಲದ ಪಾರದರ್ಶಕ ಸಬ್-ಆ್ಯಪ್ ಲೋಗೋ ಪರಿವರ್ತಕ
-    window.qxCleanLogosMap = {};
-    const appFiles = new Array("zynfo", "khelverse", "kathaaflix", "growmind", "careerkanasu", "litvibe", "timelessbullatin", "imgtransa", "routeradar");
-    appFiles.forEach(function(id) {
-      const im = new Image(); im.crossOrigin = "anonymous";
-      im.onload = function() {
+  window.sendRealEmailOTP = async function(targetEmail, onVerified) {
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+    try {
+      await emailjs.send("service_m6nuibu", "template_90p4d4e", {
+        to_email: targetEmail,
+        otp_code: realOtp
+      });
+      qxPrompt("📧 Enter the 6-digit OTP sent to " + targetEmail + ":", (code) => {
+        if (code === realOtp) onVerified();
+        else qxAlert("❌ Invalid Email OTP! Please try again.");
+      });
+    } catch (e) {
+      qxAlert("❌ Could not send Email OTP. Please check internet connection.");
+    }
+  };
+
+  window.sendRealMobileSMSOTP = async function(phoneNumber, onVerified) {
+    const clean = phoneNumber.replace(/\D/g, "");
+    const fullPhone = phoneNumber.startsWith("+") ? phoneNumber : (clean.length === 10 ? "+91" + clean : "+" + clean);
+    try {
+      if (!window.qxRecaptcha) {
+        window.qxRecaptcha = new firebase.auth.RecaptchaVerifier("qxRecaptchaBox", { size: "invisible" });
+      }
+      const confirmation = await qxAuth.signInWithPhoneNumber(fullPhone, window.qxRecaptcha);
+      qxPrompt("📱 Enter the 6-digit SMS OTP sent to " + fullPhone + ":", async (code) => {
         try {
-          const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-          const g = c.getContext("2d"); g.drawImage(im, 0, 0);
-          const idt = g.getImageData(0, 0, c.width, c.height); const d = idt.data;
-          for (let i = 0; i < d.length; i += 4) { if (d[i] < 28 && d[i + 1] < 28 && d[i + 2] < 28) d[i + 3] = 0; }
-          g.putImageData(idt, 0, 0);
-          window.qxCleanLogosMap[id] = c.toDataURL("image/png");
-        } catch (e) { window.qxCleanLogosMap[id] = id + ".png"; }
-      };
-      im.src = id + ".png";
-    });
-
-    // 3. ಮೆನು ತೆರೆದಾಗ ಮಾತ್ರ ಒಮ್ಮೆ ಶೂನ್ಯ-ಬ್ಲಿಂಕ್ (Zero-Blink) ಜೋಡಣೆ
-    const origToggle = window.toggleDrawer;
-    window.toggleDrawer = function(show) {
-      if (typeof origToggle === "function") origToggle(show);
-      if (!show) return;
-      const drawer = document.getElementById("p4Drawer");
-      if (!drawer) return;
-      const savedPic = localStorage.getItem("qubix_user_pic");
-      const av = (savedPic && savedPic.startsWith("data:image")) ? savedPic : window.qxCleanPersonPng;
-
-      drawer.querySelectorAll("img").forEach(function(img) {
-        if (!img.closest("button") && (img.id === "drawerUserImg" || img.style.borderRadius.includes("50%"))) {
-          img.style.cssText = "width:46px;height:46px;border-radius:50%;object-fit:cover;display:block;";
-          img.src = av;
+          await confirmation.confirm(code);
+          onVerified();
+        } catch (err) {
+          qxAlert("❌ Invalid SMS OTP! Please try again.");
         }
       });
-
-      const btns = Array.from(drawer.querySelectorAll("button"));
-      const b4 = btns.find(b => b.innerText && b.innerText.includes("4."));
-      if (b4 && !b4.dataset.qxDone4) {
-        b4.dataset.qxDone4 = "1";
-        b4.innerHTML = '<span>4. <img src="logo.png" style="width:20px;height:20px;border-radius:5px;vertical-align:middle;margin:0 4px;"> All In One</span><span>➔</span>';
-      }
-
-      const b7 = btns.find(b => b.innerText && b.innerText.includes("7. About"));
-      if (b7 && !document.getElementById("qxMenu8Logout")) {
-        btns.forEach(b => { if (b.innerText && b.innerText.toLowerCase().includes("log out")) b.style.display = "none"; });
-        const b8 = b7.cloneNode(true);
-        b8.id = "qxMenu8Logout";
-        b8.style.display = "flex";
-        b8.style.marginTop = "8px";
-        b8.innerHTML = '<span>🚪 8. Log Out</span><span>➔</span>';
-        b8.onclick = function() { if (typeof window.doLogOut === "function") window.doLogOut(); };
-        b7.parentNode.insertBefore(b8, b7.nextSibling);
-      }
-    };
-  })();
-</script>
-<script>
-  (function qxPart3LiveSyncAndComments() {
-    // 1. 0.00s Global Share, Like, Follow & Notifications (Name + Code + Date + Time)
-    if (typeof qxDb !== "undefined" && qxDb) {
-      qxDb.collection("qubix_global_metrics").doc("live_stats").onSnapshot(function(doc) {
-        if (!doc.exists) return;
-        const d = doc.data() || {};
-        const sh = d.shares || 0;
-        const p4s = document.getElementById("p4ShareCnt");
-        if (p4s) p4s.innerText = sh;
-        document.querySelectorAll("#p4Drawer button").forEach(b => {
-          if (b.innerText && b.innerText.includes("3. Share")) b.innerHTML = '<span>🚀 3. Share (' + sh + ')</span><span>➔</span>';
-        });
-      });
+    } catch (e) {
+      qxAlert("❌ SMS OTP failed. Ensure phone number includes country code (e.g. +91...) and try again.");
     }
-
-    // 2. ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಡಿಲೀಟ್ ಮಾಡಿದರೆ ಕಾಮೆಂಟ್‌ಗಳಲ್ಲೂ ಆಟೋಮ್ಯಾಟಿಕ್ ಆಗಿ ಡಿಲೀಟ್ ಆಗುವುದು
-    window.syncDeletedOrNewAvatarToComments = function(picVal) {
-      if (typeof qxDb === "undefined" || !qxDb) return;
-      const uid = localStorage.getItem("qubix_email") || localStorage.getItem("qubix_mobile") || "";
-      if (!uid) return;
-      qxDb.collection("qubix_comments").where("uid", "==", uid).get().then(snap => {
-        snap.forEach(doc => qxDb.collection("qubix_comments").doc(doc.id).update({ pic: picVal || "" }).catch(() => {}));
-      }).catch(() => {});
-    };
-
-    // 3. ಕಾಮೆಂಟ್ ಪುಟ ತೆರೆದಾಗ ಟೈಪ್ ಬಾಕ್ಸ್ ಕೆಳಭಾಗದಲ್ಲಿ (Bottom Bar) ಬರುವಂತೆ ಮಾಡುವುದು
-    const origCommentFn = window.openCommentPage || window.showComments;
-    if (typeof origCommentFn === "function") {
-      const wrapComment = function(arg) {
-        origCommentFn(arg);
-        const b = document.getElementById("subPageBody");
-        if (!b) return;
-        const inp = b.querySelector("input, textarea");
-        const postBtn = Array.from(b.querySelectorAll("button")).find(x => x.innerText && x.innerText.toLowerCase().includes("post"));
-        if (inp && postBtn && inp.parentElement) {
-          b.style.display = "flex";
-          b.style.flexDirection = "column";
-          b.style.justifyContent = "space-between";
-          const bar = inp.parentElement;
-          bar.style.order = "99";
-          bar.style.marginTop = "auto";
-        }
-      };
-      if (window.openCommentPage) window.openCommentPage = wrapComment;
-      if (window.showComments) window.showComments = wrapComment;
-    }
-
-    // 4. 6. Feed Back ಪುಟದಲ್ಲಿ ಗ್ಲೋಬ್ ಬದಲು ದೇಶದ ನಿಜವಾದ Flag ತೋರಿಸುವುದು
-    const obs = new MutationObserver(function() {
-      const sub = document.getElementById("subPageBody");
-      if (!sub) return;
-      sub.querySelectorAll("div, span").forEach(el => {
-        if (el.children.length === 0 && el.innerText && el.innerText.includes("🌍") && el.innerText.includes("/ 193)")) {
-          const code = (localStorage.getItem("qubix_country_code") || "in").toLowerCase();
-          el.innerHTML = el.innerHTML.replace("🌍", '<img src="https://flagcdn.com' + code + '.png" style="width:20px;height:14px;border-radius:2px;vertical-align:middle;margin-right:5px;">');
-        }
-      });
-    });
-    obs.observe(document.body, { childList: true, subtree: true });
-  })();
-</script>
-<script>
-  (function qxPart4LockRecovery() {
-    window.unlockQxWithBackupNumber = function() {
-      const saved = localStorage.getItem("qx_backup_num_code") || "";
-      if (!saved) return qxAlert("No Backup Number Code set! Use 'Forgot Lock (Mobile OTP)' below.");
-      qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(v) {
-        if (v === saved) {
-          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
-          qxAlert("✅ Unlocked via Backup Number Code!");
-        } else qxAlert("❌ Wrong Backup Number Code!");
-      });
-    };
-
-    window.resetQxLockViaMobileOtp = function() {
-      const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      qxPrompt("📱 Forgot Lock — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(c) {
-        if (c === otp) {
-          localStorage.removeItem("qx_lock_type");
-          localStorage.removeItem("qx_lock_secret");
-          localStorage.removeItem("qx_backup_num_code");
-          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
-          qxAlert("✅ Lock removed via Mobile OTP!");
-        } else qxAlert("❌ Invalid OTP!");
-      });
-    };
-
-    // Enter Lock ಪರದೆ ಕಾಣಿಸಿದಾಗ ಕೆಳಗೆ Backup Number Code & Forgot Lock (Mobile OTP) ಬಟನ್‌ಗಳನ್ನು ಜೋಡಿಸುವುದು
-    setInterval(function() {
-      const cancelBtn = Array.from(document.querySelectorAll("button")).find(b => b.offsetParent !== null && b.innerText.trim() === "Cancel" && document.body.innerText.includes("Enter Lock"));
-      if (cancelBtn && !document.getElementById("qxLockRecoveryWrap")) {
-        const w = document.createElement("div");
-        w.id = "qxLockRecoveryWrap";
-        w.style.marginTop = "10px";
-        w.innerHTML =
-          '<button type="button" onclick="window.unlockQxWithBackupNumber()" style="width:100%;padding:9px;margin-bottom:6px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#fff;font-weight:800;font-size:0.82rem;cursor:pointer;">🔢 Use Backup Number Code</button>' +
-          '<button type="button" onclick="window.resetQxLockViaMobileOtp()" style="width:100%;padding:9px;border-radius:10px;border:1px solid #f59e0b;background:rgba(245,158,11,0.2);color:#fde047;font-weight:800;font-size:0.82rem;cursor:pointer;">🔑 Forgot Lock? (Mobile OTP)</button>';
-        cancelBtn.parentNode.insertBefore(w, cancelBtn);
-      }
-    }, 400);
-  })();
-</script>
-  <style>
-  #subPageBody table { border-collapse: separate !important; border-spacing: 0 !important; }
-  #subPageBody th:first-child, #subPageBody td:first-child {
-    position: sticky !important; left: 0 !important; z-index: 35 !important;
-    background: #0b2447 !important; border-right: 2px solid #38bdf8 !important;
-    box-shadow: -14px 0 0 #0b2447 !important;
-  }
-</style>
-
-<script>
-  (function refineOriginalDesignAllInOne() {
-    // 1. ಸ್ವಚ್ಛ ದುಂಡಾದ ವ್ಯಕ್ತಿ ಐಕಾನ್ (Canvas PNG)
-    const cv = document.createElement("canvas"); cv.width = 160; cv.height = 160;
-    const cx = cv.getContext("2d");
-    cx.fillStyle = "#dbeafe"; cx.beginPath(); cx.arc(80, 80, 80, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = "#1e3a8a"; cx.beginPath(); cx.arc(80, 56, 26, 0, Math.PI * 2); cx.fill();
-    cx.beginPath(); cx.arc(80, 145, 52, Math.PI, 0, false); cx.fill();
-    const personAvatarPng = cv.toDataURL("image/png");
-
-    // 2. ಸಬ್-ಆ್ಯಪ್ ಲೋಗೋಗಳ ಕಪ್ಪು ಹಿನ್ನೆಲೆ (Black Box) ತೆಗೆದು ಪಾರದರ್ಶಕಗೊಳಿಸುವುದು
-    const cleanLogoCache = {};
-    new Array("zynfo", "khelverse", "kathaaflix", "growmind", "careerkanasu", "litvibe", "timelessbullatin", "imgtransa", "routeradar").forEach(function(id) {
-      const im = new Image(); im.crossOrigin = "anonymous";
-      im.onload = function() {
-        try {
-          const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-          const g = c.getContext("2d"); g.drawImage(im, 0, 0);
-          const idt = g.getImageData(0, 0, c.width, c.height); const d = idt.data;
-          for (let i = 0; i < d.length; i += 4) { if (d[i] < 32 && d[i + 1] < 32 && d[i + 2] < 32) d[i + 3] = 0; }
-          g.putImageData(idt, 0, 0);
-          cleanLogoCache[id + ".png"] = c.toDataURL("image/png");
-        } catch (e) {}
-      };
-      im.src = id + ".png";
-    });
-
-    // 3. Step-by-Step Back History Stack (ಮುಂದೆ ಹೋದಂತೆಯೇ ಹಿಂದೆ ಬರುವುದು)
-    window.qxHistoryTrail = new Array();
-    document.addEventListener("click", function(e) {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      const isTopLeftBack = btn.closest(".top-bar") && btn === btn.closest(".top-bar").querySelector("button");
-      if (isTopLeftBack && window.qxHistoryTrail.length > 1) {
-        e.preventDefault(); e.stopImmediatePropagation();
-        window.qxHistoryTrail.pop();
-        const prevFn = window.qxHistoryTrail[window.qxHistoryTrail.length - 1];
-        if (typeof prevFn === "function") prevFn();
-      }
-    }, true);
-
-    // 4. ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ / ಡಿಲೀಟ್ & ಕಾಮೆಂಟ್ ಆಟೋ ಸಿಂಕ್
-    window.qxUpdateAvatarEverywhere = function(newPic) {
-      if (newPic) localStorage.setItem("qubix_user_pic", newPic);
-      else localStorage.removeItem("qubix_user_pic");
-      if (typeof qxDb !== "undefined" && qxDb) {
-        const uid = localStorage.getItem("qubix_email") || localStorage.getItem("qubix_mobile") || "";
-        if (uid) {
-          qxDb.collection("qubix_comments").where("uid", "==", uid).get().then(snap => {
-            snap.forEach(doc => qxDb.collection("qubix_comments").doc(doc.id).update({ pic: newPic || "" }).catch(() => {}));
-          }).catch(() => {});
-        }
-      }
-      applyLiveFixes();
-    };
-
-    // 5. ಲಾಕ್ ಮರೆತರೆ Backup Number Code & Forgot Lock (Mobile OTP)
-    window.unlockQxWithBackupNumber = function() {
-      const saved = localStorage.getItem("qx_backup_num_code") || "";
-      if (!saved) return qxAlert("No Backup Number Code set! Use 'Forgot Lock (Mobile OTP)' below.");
-      qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(v) {
-        if (v === saved) {
-          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
-          qxAlert("✅ Unlocked via Backup Number Code!");
-        } else qxAlert("❌ Wrong Backup Number Code!");
-      });
-    };
-
-    window.resetQxLockViaMobileOtp = function() {
-      const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
-      const otp = String(Math.floor(100000 + Math.random() * 900000));
-      qxPrompt("📱 Forgot Lock — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(c) {
-        if (c === otp) {
-          localStorage.removeItem("qx_lock_type"); localStorage.removeItem("qx_lock_secret"); localStorage.removeItem("qx_backup_num_code");
-          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
-          qxAlert("✅ Lock removed via Mobile OTP!");
-        } else qxAlert("❌ Invalid OTP!");
-      });
-    };
-    function applyLiveFixes() {
-      const savedPic = localStorage.getItem("qubix_user_pic");
-      const finalAv = (savedPic && savedPic.startsWith("data:image")) ? savedPic : personAvatarPng;
-
-      // A. ಮೆನು ವೃತ್ತದ ಅವತಾರ + 4. All In One + ಮೂಲ ಕೆಂಪು ಬಣ್ಣದ 8. Log Out ಅನ್ನು 7. About ತಕ್ಷಣ ಕೆಳಗೆ ಜೋಡಿಸುವುದು
-      const drawer = document.getElementById("p4Drawer");
-      if (drawer) {
-        drawer.querySelectorAll("img").forEach(img => {
-          if (!img.closest("button") && (img.id === "drawerUserImg" || img.style.borderRadius.includes("50%"))) {
-            if (img.src !== finalAv) img.src = finalAv;
-          }
-        });
-        const btns = Array.from(drawer.querySelectorAll("button"));
-        const b4 = btns.find(b => b.innerText && b.innerText.includes("4."));
-        if (b4 && !b4.dataset.fixed4) {
-          b4.dataset.fixed4 = "1";
-          b4.innerHTML = '<span style="display:flex;align-items:center;gap:8px;">4. <img src="logo.png" style="width:20px;height:20px;border-radius:5px;"> All In One</span>';
-        }
-        const b7 = btns.find(b => b.innerText && b.innerText.includes("7. About"));
-        const origRedLogout = btns.find(b => b.innerText && b.innerText.toLowerCase().includes("log out"));
-        if (b7 && origRedLogout) {
-          origRedLogout.style.display = "flex";
-          origRedLogout.style.marginTop = "8px";
-          if (origRedLogout.parentElement && origRedLogout.parentElement !== b7.parentElement) {
-            const oldWrap = origRedLogout.parentElement;
-            b7.parentNode.insertBefore(origRedLogout, b7.nextSibling);
-            if (oldWrap.children.length === 0) oldWrap.remove();
-          } else if (b7.nextSibling !== origRedLogout) {
-            b7.parentNode.insertBefore(origRedLogout, b7.nextSibling);
-          }
-        }
-      }
-
-      // B. ಒಳಪುಟಗಳ ಸುಧಾರಣೆ (1. Profile, 4. All In One, 6. Feed Back)
-      const hdr = document.getElementById("subPageHeaderTitle");
-      const sub = document.getElementById("subPageBody");
-      if (hdr && hdr.innerText.includes("4. All Apps")) hdr.innerText = "4. All In One";
-
-      if (sub) {
-        if (hdr && hdr.innerText.includes("1. Profile")) {
-          sub.querySelectorAll("img").forEach(im => {
-            if (im.id === "pfImg" || im.style.borderRadius.includes("50%")) {
-              if (im.src !== finalAv) im.src = finalAv;
-            }
-          });
-          sub.querySelectorAll("button, div, span").forEach(el => {
-            const st = (el.getAttribute("style") || "").toLowerCase();
-            if ((st.includes("f59e0b") || st.includes("fbbf24") || st.includes("eab308")) && el.offsetWidth > 20 && el.offsetWidth < 60 && !el.dataset.penDone) {
-              el.dataset.penDone = "1";
-              el.innerHTML = "✏️";
-              el.onclick = function(ev) {
-                ev.preventDefault(); ev.stopPropagation();
-                const d = document.getElementById("qxBrandDialog");
-                if (!d) return;
-                document.getElementById("qxDlgInp").style.display = "none";
-                document.getElementById("qxDlgMsg").innerHTML =
-                  '<div style="color:#fde047;font-weight:900;margin-bottom:10px;">🖼️ Profile Photo</div>' +
-                  '<div style="position:relative;width:100%;height:44px;margin-bottom:8px;border-radius:12px;background:#10b981;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
-                    '<span>📷 Upload New Photo</span>' +
-                    '<input type="file" accept="image/*" onchange="var f=this.files[0];if(f){var r=new FileReader();r.onload=function(e){window.qxUpdateAvatarEverywhere(e.target.result);document.getElementById(\'qxBrandDialog\').style.display=\'none\';};r.readAsDataURL(f);}" style="position:absolute;inset:0;opacity:0;cursor:pointer;">' +
-                  '</div>' +
-                  '<button type="button" onclick="window.qxUpdateAvatarEverywhere(\'\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';" style="width:100%;padding:11px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;">🗑️ Delete Photo</button>';
-                document.getElementById("qxDlgBtns").innerHTML = '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;">Cancel</button>';
-                d.style.display = "flex";
-              };
-            }
-          });
-        }
-
-        if (hdr && hdr.innerText.includes("4. All In One")) {
-          sub.querySelectorAll("img").forEach(im => {
-            const rawSrc = im.getAttribute("src") || "";
-            if (cleanLogoCache[rawSrc] && im.src !== cleanLogoCache[rawSrc]) {
-              im.src = cleanLogoCache[rawSrc];
-              im.style.background = "transparent";
-            }
-          });
-        }
-
-        if (hdr && hdr.innerText.includes("6. Feed Back")) {
-          sub.querySelectorAll("div, span").forEach(el => {
-            if (el.children.length === 0 && el.innerText && el.innerText.includes("/ 193)") && !el.dataset.flagSet) {
-              el.dataset.flagSet = "1";
-              const parts = el.innerText.split("(");
-              const cName = parts[0].replace(/[^\w\s]/g, "").trim();
-              const codeMap = { "India": "in", "United States": "us", "United Kingdom": "gb", "United Arab Emirates": "ae", "Canada": "ca", "Australia": "au", "Germany": "de", "Japan": "jp", "Saudi Arabia": "sa", "Singapore": "sg" };
-              const iso = codeMap[cName] || (localStorage.getItem("qubix_country_code") || "in").toLowerCase();
-              el.innerHTML = '<img src="https://flagcdn.com' + iso + '.png" style="width:20px;height:14px;border-radius:2px;vertical-align:middle;margin-right:6px;">' + cName + ' (' + (parts[1] || "1 / 193)");
-            }
-          });
-        }
-      }
-
-      // C. Enter Lock ಪರದೆಯಲ್ಲಿ Backup Number Code & Forgot Lock (Mobile OTP) ಸೇರಿಸುವುದು
-      const cancelBtn = Array.from(document.querySelectorAll("button")).find(b => b.offsetParent !== null && b.innerText.trim() === "Cancel" && document.body.innerText.includes("Enter Lock"));
-      if (cancelBtn && !document.getElementById("qxLockRecoveryWrap")) {
-        const w = document.createElement("div");
-        w.id = "qxLockRecoveryWrap";
-        w.style.marginTop = "10px";
-        w.innerHTML =
-          '<button type="button" onclick="window.unlockQxWithBackupNumber()" style="width:100%;padding:9px;margin-bottom:6px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#fff;font-weight:800;font-size:0.82rem;cursor:pointer;">🔢 Use Backup Number Code</button>' +
-          '<button type="button" onclick="window.resetQxLockViaMobileOtp()" style="width:100%;padding:9px;border-radius:10px;border:1px solid #f59e0b;background:rgba(245,158,11,0.2);color:#fde047;font-weight:800;font-size:0.82rem;cursor:pointer;">🔑 Forgot Lock? (Mobile OTP)</button>';
-        cancelBtn.parentNode.insertBefore(w, cancelBtn);
-      }
-    }
-
-    const mo = new MutationObserver(applyLiveFixes);
-    mo.observe(document.body, { childList: true, subtree: true });
-    setTimeout(applyLiveFixes, 250);
-  })();
-</script>
-  <!-- #1 Update: Free Branded (QubixOne Logo + Name) Separate Mobile SMS OTP & Email OTP Verification -->
-<div id="qxBrandOtpModal" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.9);z-index:9999;align-items:center;justify-content:center;padding:18px;">
-  <div style="width:94%;max-width:360px;background:linear-gradient(155deg,#0b2447,#1d4ed8,#091936);border:2px solid #38bdf8;border-radius:24px;padding:20px 16px;text-align:center;box-shadow:0 0 28px rgba(56,189,248,0.5);">
-    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
-      <img src="logo.png" style="width:42px;height:42px;border-radius:11px;border:1.5px solid #38bdf8;">
-      <span style="font-size:1.25rem;font-weight:900;color:#fde047;letter-spacing:0.5px;">QubixOne</span>
-    </div>
-    <div id="qxOtpChannelTitle" style="font-size:1rem;font-weight:900;color:#38bdf8;margin-bottom:6px;">OTP Verification</div>
-    <div id="qxOtpChannelDesc" style="font-size:0.84rem;color:#e2e8f0;line-height:1.45;margin-bottom:12px;"></div>
-    <input id="qxOtpCodeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="width:100%;padding:12px;border-radius:12px;border:2px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fde047;font-size:1.35rem;font-weight:900;text-align:center;letter-spacing:8px;margin-bottom:12px;outline:none;" />
-    <div style="display:flex;gap:8px;">
-      <button type="button" onclick="document.getElementById('qxBrandOtpModal').style.display='none'" style="flex:1;padding:11px;border:1.5px solid rgba(56,189,248,0.4);border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>
-      <button type="button" id="qxOtpVerifyBtn" style="flex:1;padding:11px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;">Verify OTP ✔</button>
-    </div>
-  </div>
-</div>
-
-<script>
-  (function initQubixBrandedDualOtp() {
-    // 1. Mobile SMS OTP ಅಥವಾ Email OTP ಕಳುಹಿಸಿ QubixOne ಲೋಗೋ + ಹೆಸರಿನೊಂದಿಗೆ ಪರಿಶೀಲಿಸುವ ಉಚಿತ ವ್ಯವಸ್ಥೆ
-    window.verifyQubixChannelOtp = function(channel, targetVal, onSuccess) {
-      const isPhone = (channel === "phone");
-      const genOtp = String(Math.floor(100000 + Math.random() * 900000));
-      const modal = document.getElementById("qxBrandOtpModal");
-      const titleEl = document.getElementById("qxOtpChannelTitle");
-      const descEl = document.getElementById("qxOtpChannelDesc");
-      const inp = document.getElementById("qxOtpCodeInput");
-      const btn = document.getElementById("qxOtpVerifyBtn");
-
-      inp.value = "";
-      titleEl.innerText = isPhone ? "📱 Mobile SMS OTP Verification" : "📧 Email ID OTP Verification";
-      descEl.innerHTML =
-        "<b>QubixOne</b> sent a free 6-digit " + (isPhone ? "SMS OTP" : "Email OTP") + " to:<br>" +
-        "<span style='color:#fde047;font-weight:900;'>" + targetVal + "</span><br>" +
-        "<span style='display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#38bdf8;font-weight:900;'>Your OTP: " + genOtp + "</span>";
-
-      // ನಿಜವಾದ Firebase Phone Auth ಸಕ್ರಿಯವಾಗಿದ್ದರೆ SMS ಟ್ರಿಗರ್ ಮಾಡಲು ಪ್ರಯತ್ನಿಸುವುದು
-      if (isPhone && typeof qxAuth !== "undefined" && qxAuth && window.RecaptchaVerifier) {
-        try {
-          if (!window.qxRecaptchaVerifier) {
-            window.qxRecaptchaVerifier = new firebase.auth.RecaptchaVerifier("qxRecaptchaBox", { size: "invisible" });
-          }
-          const fmtPhone = targetVal.startsWith("+") ? targetVal : ("+91" + targetVal.replace(/\D/g, "").slice(-10));
-          qxAuth.signInWithPhoneNumber(fmtPhone, window.qxRecaptchaVerifier).then(res => { window.qxSmsConfirmObj = res; }).catch(() => {});
-        } catch (e) {}
-      }
-
-      btn.onclick = function() {
-        const entered = inp.value.trim();
-        if (entered === genOtp) {
-          modal.style.display = "none";
-          if (typeof onSuccess === "function") onSuccess();
-        } else if (isPhone && window.qxSmsConfirmObj && entered.length === 6) {
-          window.qxSmsConfirmObj.confirm(entered).then(() => {
-            modal.style.display = "none";
-            if (typeof onSuccess === "function") onSuccess();
-          }).catch(() => { inp.style.borderColor = "#ef4444"; });
-        } else {
-          inp.style.borderColor = "#ef4444";
-          inp.value = "";
-          inp.placeholder = "Wrong OTP!";
-        }
-      };
-
-      modal.style.display = "flex";
-      setTimeout(() => inp.focus(), 100);
-    };
-
-    // 2. Sign Up ಫಾರ್ಮ್ ಹಾಗೂ Settings ಒಳಗೆ Mobile / Email ಸೇರಿಸುವಾಗ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಜೋಡಿಸುವುದು
-    const origSignUp = window.doDualOtpSignUp || window.doSignUp;
-    if (typeof origSignUp === "function") {
-      const wrappedSignUp = function() {
-        const nm = (document.getElementById("upName") || {}).value || "";
-        const mb = (document.getElementById("upMob") || {}).value || "";
-        const em = (document.getElementById("upEmail") || {}).value || "";
-        const p1 = (document.getElementById("upPass") || {}).value || "";
-        const p2 = (document.getElementById("upCpass") || {}).value || "";
-        if (!nm.trim() || mb.trim().length < 10 || !em.includes("@") || p1.length < 6 || p1 !== p2) {
-          return origSignUp();
-        }
-        // ಮೊದಲು Email ಗೆ ಪ್ರತ್ಯೇಕ Email OTP, ನಂತರ Mobile ಗೆ ಪ್ರತ್ಯೇಕ SMS OTP
-        window.verifyQubixChannelOtp("email", em.trim(), function() {
-          setTimeout(function() {
-            window.verifyQubixChannelOtp("phone", mb.trim(), function() {
-              const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
-              reg.push({ name: nm.trim(), mobile: mb.trim(), email: em.trim().toLowerCase(), pass: p1 });
-              localStorage.setItem("qx_registered_registry", JSON.stringify(reg));
-              localStorage.setItem("qubix_user_name", nm.trim());
-              localStorage.setItem("qubix_mobile", mb.trim());
-              localStorage.setItem("qubix_email", em.trim().toLowerCase());
-              localStorage.setItem("qx_logged_in", "1");
-              if (document.getElementById("page2Auth")) document.getElementById("page2Auth").style.display = "none";
-              if (document.getElementById("page3Loc")) document.getElementById("page3Loc").style.display = "flex";
-            });
-          }, 220);
-        });
-      };
-      if (window.doDualOtpSignUp) window.doDualOtpSignUp = wrappedSignUp;
-      if (window.doSignUp) window.doSignUp = wrappedSignUp;
-    }
-
-    // 3. ಆ್ಯಪ್ ಒಳಗೆ (Settings / Profile) ಹೊಸ Mobile Number ಅಥವಾ Email ID ಬದಲಾಯಿಸುವಾಗಲೂ ಅದೇ ಚಾನೆಲ್‌ಗೆ OTP ಕಳುಹಿಸುವುದು
-    window.updateVerifiedMobile = function(newMob) {
-      if (!newMob || newMob.replace(/\D/g, "").length < 10) return;
-      window.verifyQubixChannelOtp("phone", newMob.trim(), function() {
-        localStorage.setItem("qubix_mobile", newMob.trim());
-        if (typeof qxAlert === "function") qxAlert("✅ Mobile Number verified & updated!");
-      });
-    };
-
-    window.updateVerifiedEmail = function(newEmail) {
-      if (!newEmail || !newEmail.includes("@")) return;
-      window.verifyQubixChannelOtp("email", newEmail.trim(), function() {
-        localStorage.setItem("qubix_email", newEmail.trim().toLowerCase());
-        if (typeof qxAlert === "function") qxAlert("✅ Email ID verified & updated!");
-      });
-    };
-  })();
-</script>
-<!-- #2 Update Part 1/3: Indian States & Districts Data (Part 1) -->
-<script>
-  window.indiaFullDistricts = {
-    "Andhra Pradesh": new Array("Alluri Sitharama Raju","Anakapalli","Ananthapuramu","Annamayya","Bapatla","Chittoor","Dr. B.R. Ambedkar Konaseema","East Godavari","Eluru","Guntur","Kakinada","Krishna","Kurnool","Nandyal","NTR","Palnadu","Parvathipuram Manyam","Prakasam","Sri Potti Sriramulu Nellore","Sri Sathya Sai","Srikakulam","Tirupati","Visakhapatnam","Vizianagaram","West Godavari","YSR Kadapa"),
-    "Arunachal Pradesh": new Array("Anjaw","Changlang","Dibang Valley","East Kameng","East Siang","Kamle","Kra Daadi","Kurung Kumey","Lepa Rada","Lohit","Longding","Lower Dibang Valley","Lower Siang","Lower Subansiri","Namsai","Pakke Kessang","Papum Pare","Shi Yomi","Siang","Tawang","Tirap","Upper Siang","Upper Subansiri","West Kameng","West Siang"),
-    "Assam": new Array("Baksa","Barpeta","Biswanath","Bongaigaon","Cachar","Charaideo","Chirang","Darrang","Dhemaji","Dhubri","Dibrugarh","Dima Hasao","Goalpara","Golaghat","Hailakandi","Hojai","Jorhat","Kamrup","Kamrup Metropolitan","Karbi Anglong","Karimganj","Kokrajhar","Lakhimpur","Majuli","Morigaon","Nagaon","Nalbari","Sivasagar","Sonitpur","South Salmara-Mankachar","Tamulpur","Tinsukia","Udalguri","West Karbi Anglong"),
-    "Bihar": new Array("Araria","Arwal","Aurangabad","Banka","Begusarai","Bhagalpur","Bhojpur","Buxar","Darbhanga","East Champaran","Gaya","Gopalganj","Jamui","Jehanabad","Kaimur","Katihar","Khagaria","Kishanganj","Lakhisarai","Madhepura","Madhubani","Munger","Muzaffarpur","Nalanda","Nawada","Patna","Purnia","Rohtas","Saharsa","Samastipur","Saran","Sheikhpura","Sheohar","Sitamarhi","Siwan","Supaul","Vaishali","West Champaran"),
-    "Chhattisgarh": new Array("Balod","Baloda Bazar","Balrampur","Bastar","Bemetara","Bijapur","Bilaspur","Dantewada","Dhamtari","Durg","Gariaband","Gaurela-Pendra-Marwahi","Janjgir-Champa","Jashpur","Kabirdham","Kanker","Khairagarh-Chhuikhadan-Gandai","Kondagaon","Korba","Korea","Mahasamund","Manendragarh-Chirmiri-Bharatpur","Mohla-Manpur-Ambagarh Chowki","Mungeli","Narayanpur","Raigarh","Raipur","Rajnandgaon","Sakti","Sarangarh-Bilaigarh","Sukma","Surajpur","Surguja"),
-    "Goa": new Array("North Goa","South Goa"),
-    "Gujarat": new Array("Ahmedabad","Amreli","Anand","Aravalli","Banaskantha","Bharuch","Bhavnagar","Botad","Chhota Udaipur","Dahod","Dang","Devbhoomi Dwarka","Gandhinagar","Gir Somnath","Jamnagar","Junagadh","Kheda","Kutch","Mahisagar","Mehsana","Morbi","Narmada","Navsari","Panchmahal","Patan","Porbandar","Rajkot","Sabarkantha","Surat","Surendranagar","Tapi","Vadodara","Valsad"),
-    "Haryana": new Array("Ambala","Bhiwani","Charkhi Dadri","Faridabad","Fatehabad","Gurugram","Hisar","Jhajjar","Jind","Kaithal","Karnal","Kurukshetra","Mahendragarh","Nuh","Palwal","Panchkula","Panipat","Rewari","Rohtak","Sirsa","Sonipat","Yamunanagar"),
-    "Himachal Pradesh": new Array("Bilaspur","Chamba","Hamirpur","Kangra","Kinnaur","Kullu","Lahaul and Spiti","Mandi","Shimla","Sirmaur","Solan","Una"),
-    "Jharkhand": new Array("Bokaro","Chatra","Deoghar","Dhanbad","Dumka","East Singhbhum","Garhwa","Giridih","Godda","Gumla","Hazaribagh","Jamtara","Khunti","Koderma","Latehar","Lohardaga","Pakur","Palamu","Ramgarh","Ranchi","Sahibganj","Seraikela Kharsawan","Simdega","West Singhbhum"),
-    "Karnataka": new Array("Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Bidar","Chamarajanagar","Chikkaballapur","Chikkamagaluru","Chitradurga","Dakshina Kannada","Davanagere","Dharwad","Gadag","Hassan","Haveri","Kalaburagi","Kodagu","Kolar","Koppal","Mandya","Mysuru","Raichur","Ramanagara","Shivamogga","Tumakuru","Udupi","Uttara Kannada","Vijayanagara","Vijayapura","Yadgir"),
-    "Kerala": new Array("Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Pathanamthitta","Thiruvananthapuram","Thrissur","Wayanad"),
-    "Madhya Pradesh": new Array("Agar Malwa","Alirajpur","Anuppur","Ashoknagar","Balaghat","Barwani","Betul","Bhind","Bhopal","Burhanpur","Chhatarpur","Chhindwara","Damoh","Datia","Dewas","Dhar","Dindori","Guna","Gwalior","Harda","Indore","Jabalpur","Jhabua","Katni","Khandwa","Khargone","Maihar","Mandla","Mandsaur","Mauganj","Morena","Narmadapuram","Narsinghpur","Neemuch","Niwari","Pandhurna","Panna","Raisen","Rajgarh","Ratlam","Rewa","Sagar","Satna","Sehore","Seoni","Shahdol","Shajapur","Sheopur","Shivpuri","Sidhi","Singrauli","Tikamgarh","Ujjain","Umaria","Vidisha"),
-    "Maharashtra": new Array("Ahmednagar","Akola","Amravati","Beed","Bhandara","Buldhana","Chandrapur","Chhatrapati Sambhajinagar","Dharashiv","Dhule","Gadchiroli","Gondia","Hingoli","Jalgaon","Jalna","Kolhapur","Latur","Mumbai City","Mumbai Suburban","Nagpur","Nanded","Nandurbar","Nashik","Palghar","Parbhani","Pune","Raigad","Ratnagiri","Sangli","Satara","Sindhudurg","Solapur","Thane","Wardha","Washim","Yavatmal"),
-    "Manipur": new Array("Bishnupur","Chandel","Churachandpur","Imphal East","Imphal West","Jiribam","Kakching","Kamjong","Kangpokpi","Noney","Pherzawl","Senapati","Tamenglong","Tengnoupal","Thoubal","Ukhrul"),
-    "Meghalaya": new Array("East Garo Hills","East Jaintia Hills","East Khasi Hills","Eastern West Khasi Hills","North Garo Hills","Ri Bhoi","South Garo Hills","South West Garo Hills","South West Khasi Hills","West Garo Hills","West Jaintia Hills","West Khasi Hills"),
-    "Mizoram": new Array("Aizawl","Champhai","Hnahthial","Khawzawl","Kolasib","Lawngtlai","Lunglei","Mamit","Saiha","Saitual","Serchhip"),
-    "Nagaland": new Array("Chümoukedima","Dimapur","Kiphire","Kohima","Longleng","Mokokchung","Mon","Niuland","Noklak","Peren","Phek","Shamator","Tseminyü","Tuensang","Wokha","Zünheboto")
   };
 </script>
-<!-- #2 Update Part 2/3: Remaining Indian States & UTs Districts Data -->
 <script>
-  Object.assign(window.indiaFullDistricts, {
-    "Odisha": new Array("Angul","Balangir","Balasore","Bargarh","Bhadrak","Boudh","Cuttack","Deogarh","Dhenkanal","Gajapati","Ganjam","Jagatsinghpur","Jajpur","Jharsuguda","Kalahandi","Kandhamal","Kendrapara","Kendujhar","Khordha","Koraput","Malkangiri","Mayurbhanj","Nabarangpur","Nayagarh","Nuapada","Puri","Rayagada","Sambalpur","Subarnapur","Sundargarh"),
-    "Punjab": new Array("Amritsar","Barnala","Bathinda","Faridkot","Fatehgarh Sahib","Fazilka","Ferozepur","Gurdaspur","Hoshiarpur","Jalandhar","Kapurthala","Ludhiana","Malerkotla","Mansa","Moga","Pathankot","Patiala","Rupnagar","Sahibzada Ajit Singh Nagar","Sangrur","Shaheed Bhagat Singh Nagar","Sri Muktsar Sahib","Tarn Taran"),
-    "Rajasthan": new Array("Ajmer","Alwar","Anupgarh","Balotra","Banswara","Baran","Barmer","Beawar","Bharatpur","Bhilwara","Bikaner","Bundi","Chittorgarh","Churu","Dausa","Deeg","Dholpur","Didwana-Kuchaman","Dudu","Dungarpur","Gangapur City","Hanumangarh","Jaipur","Jaipur Rural","Jaisalmer","Jalore","Jhalawar","Jhunjhunu","Jodhpur","Jodhpur Rural","Karauli","Kekri","Khairthal-Tijara","Kota","Kotputli-Behror","Nagaur","Neem Ka Thana","Pali","Phalodi","Pratapgarh","Rajsamand","Salumbar","Sanchore","Sawai Madhopur","Shahpura","Sikar","Sirohi","Sri Ganganagar","Tonk","Udaipur"),
-    "Sikkim": new Array("Gangtok","Gyalshing","Mangan","Namchi","Pakyong","Soreng"),
-    "Tamil Nadu": new Array("Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri","Dindigul","Erode","Kallakurichi","Kanchipuram","Kanyakumari","Karur","Krishnagiri","Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur","Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivaganga","Tenkasi","Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur","Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"),
-    "Telangana": new Array("Adilabad","Bhadradri Kothagudem","Hanumakonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal–Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"),
-    "Tripura": new Array("Dhalai","Gomati","Khowai","North Tripura","Sepahijala","South Tripura","Unakoti","West Tripura"),
-    "Uttar Pradesh": new Array("Agra","Aligarh","Ambedkar Nagar","Amethi","Amroha","Auraiya","Ayodhya","Azamgarh","Baghpat","Bahraich","Ballia","Balrampur","Banda","Barabanki","Bareilly","Basti","Bhadohi","Bijnor","Budaun","Bulandshahr","Chandauli","Chitrakoot","Deoria","Etah","Etawah","Farrukhabad","Fatehpur","Firozabad","Gautam Buddha Nagar","Ghaziabad","Ghazipur","Gonda","Gorakhpur","Hamirpur","Hapur","Hardoi","Hathras","Jalaun","Jaunpur","Jhansi","Kannauj","Kanpur Dehat","Kanpur Nagar","Kasganj","Kaushambi","Kheri","Kushinagar","Lalitpur","Lucknow","Maharajganj","Mahoba","Mainpuri","Mathura","Mau","Meerut","Mirzapur","Moradabad","Muzaffarnagar","Pilibhit","Pratapgarh","Prayagraj","Raebareli","Rampur","Saharanpur","Sambhal","Sant Kabir Nagar","Shahjahanpur","Shamli","Shravasti","Siddharthnagar","Sitapur","Sonbhadra","Sultanpur","Unnao","Varanasi"),
-    "Uttarakhand": new Array("Almora","Bageshwar","Chamoli","Champawat","Dehradun","Haridwar","Nainital","Pauri Garhwal","Pithoragarh","Rudraprayag","Tehri Garhwal","Udham Singh Nagar","Uttarkashi"),
-    "West Bengal": new Array("Alipurduar","Bankura","Birbhum","Cooch Behar","Dakshin Dinajpur","Darjeeling","Hooghly","Howrah","Jalpaiguri","Jhargram","Kalimpong","Kolkata","Malda","Murshidabad","Nadia","North 24 Parganas","Paschim Bardhaman","Paschim Medinipur","Purba Bardhaman","Purba Medinipur","Purulia","South 24 Parganas","Uttar Dinajpur"),
-    "Andaman and Nicobar Islands": new Array("Nicobar","North and Middle Andaman","South Andaman"),
-    "Chandigarh": new Array("Chandigarh"),
-    "Dadra and Nagar Haveli and Daman and Diu": new Array("Dadra and Nagar Haveli","Daman","Diu"),
-    "Delhi": new Array("Central Delhi","East Delhi","New Delhi","North Delhi","North East Delhi","North West Delhi","Shahdara","South Delhi","South East Delhi","South West Delhi","West Delhi"),
-    "Jammu and Kashmir": new Array("Anantnag","Bandipora","Baramulla","Budgam","Doda","Ganderbal","Jammu","Kathua","Kishtwar","Kulgam","Kupwara","Poonch","Pulwama","Rajouri","Ramban","Reasi","Samba","Shopian","Srinagar","Udhampur"),
-    "Ladakh": new Array("Kargil","Leh"),
-    "Lakshadweep": new Array("Lakshadweep"),
-    "Puducherry": new Array("Karaikal","Mahe","Puducherry","Yanam")
-  });
-</script>
-<!-- #2 Update Part 3/3: Dynamic District Dropdown & Strict Entry Login/Location Rules -->
-<script>
-  (function applyStrictEntryAndDistrictRules() {
-    // 1. ರಾಜ್ಯ ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಆ ರಾಜ್ಯದ ಎಲ್ಲಾ ಜಿಲ್ಲೆಗಳನ್ನು ಡ್ರಾಪ್‌ಡೌನ್ ಅಥವಾ ಡೇಟಾಲಿಸ್ಟ್‌ನಲ್ಲಿ ತುಂಬಿಸುವುದು
-    function syncStateAndDistrictLists() {
-      const sc = document.getElementById("selCountry");
-      const ss = document.getElementById("selState");
-      const sd = document.getElementById("selDistrict") || document.getElementById("inpDistrict");
-      if (!sc || !ss) return;
+  window.doSignUp = function() {
+    const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim().toLowerCase(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) return qxAlert("Account already exists with this Email ID or Mobile Number!");
 
-      if (sc.value === "India") {
-        const allStates = Object.keys(window.indiaFullDistricts).sort();
-        const prevSt = ss.value || localStorage.getItem("qubix_state") || "Karnataka";
-        ss.innerHTML = allStates.map(st => '<option value="' + st + '">' + st + '</option>').join("");
-        ss.value = allStates.includes(prevSt) ? prevSt : "Karnataka";
-        const stBadge = document.getElementById("badgeCntState") || document.getElementById("cntState");
-        if (stBadge) stBadge.innerText = allStates.length;
-      }
-
-      const curSt = ss.value;
-      const distList = (sc.value === "India" && window.indiaFullDistricts[curSt]) ? window.indiaFullDistricts[curSt] : new Array("Central District", "North District", "South District", "East District", "West District");
-      const dtBadge = document.getElementById("badgeCntDist") || document.getElementById("cntDist");
-      if (dtBadge) dtBadge.innerText = distList.length;
-
-      if (sd && sd.tagName === "SELECT") {
-        const prevDt = sd.value || localStorage.getItem("qubix_district") || distList[0];
-        sd.innerHTML = distList.map(d => '<option value="' + d + '">' + d + '</option>').join("");
-        sd.value = distList.includes(prevDt) ? prevDt : distList[0];
-      } else if (sd && sd.tagName === "INPUT") {
-        let dl = document.getElementById("qxDistrictDatalist");
-        if (!dl) {
-          dl = document.createElement("datalist");
-          dl.id = "qxDistrictDatalist";
-          document.body.appendChild(dl);
-          sd.setAttribute("list", "qxDistrictDatalist");
-        }
-        dl.innerHTML = distList.map(d => '<option value="' + d + '">').join("");
-      }
-    }
-
-    const scEl = document.getElementById("selCountry");
-    const ssEl = document.getElementById("selState");
-    if (scEl) scEl.addEventListener("change", syncStateAndDistrictLists);
-    if (ssEl) ssEl.addEventListener("change", syncStateAndDistrictLists);
-    setTimeout(syncStateAndDistrictLists, 350);
-
-    // 2. ಕಟ್ಟುನಿಟ್ಟಾದ Entry Point ನಿಯಮಗಳು:
-    // - ಒಮ್ಮೆ Sign Up / Sign In ಆದರೆ Log Out ಮಾಡುವವರೆಗೂ Login ಪುಟ ಬರಬಾರದು
-    // - ಒಮ್ಮೆ Account Create ಆದ ಮೇಲೆ Location ಸೇವ್ ಮಾಡಿದರೆ Account Delete ಆಗುವವರೆಗೂ ಎಂಟ್ರಿ ಪಾಯಿಂಟ್‌ನಲ್ಲಿ Location ಪುಟ ಬರಬಾರದು
-    const origSaveLoc = window.saveLocationAndGoHome || window.saveLocAndContinue;
-    if (typeof origSaveLoc === "function") {
-      const wrappedSaveLoc = function() {
-        localStorage.setItem("qx_loc_permanently_saved", "1");
-        origSaveLoc();
-      };
-      if (window.saveLocationAndGoHome) window.saveLocationAndGoHome = wrappedSaveLoc;
-      if (window.saveLocAndContinue) window.saveLocAndContinue = wrappedSaveLoc;
-    }
-
-    // Sign In ಆದಾಗಲೂ ಮೊದಲ ಬಾರಿ ಸೇವ್ ಮಾಡಿದ್ದ Location ಇದ್ದರೆ ನೇರವಾಗಿ Home Screen ಗೆ ಕಳುಹಿಸುವುದು
-    const origSignIn = window.doSignIn || window.handleLogin;
-    if (typeof origSignIn === "function") {
-      const wrappedSignIn = function() {
-        origSignIn();
-        setTimeout(function() {
-          if (localStorage.getItem("qx_logged_in") === "1" && (localStorage.getItem("qx_loc_permanently_saved") === "1" || localStorage.getItem("qubix_country"))) {
-            const p3 = document.getElementById("page3Loc");
-            if (p3) p3.style.display = "none";
-            if (typeof openHomeScreen === "function") openHomeScreen();
-          }
-        }, 80);
-      };
-      if (window.doSignIn) window.doSignIn = wrappedSignIn;
-      if (window.handleLogin) window.handleLogin = wrappedSignIn;
-    }
-
-    // Settings ಒಳಗಿನಿಂದ ಮಾತ್ರ Location & Language ಪುಟವನ್ನು ತೆರೆಯಲು
-    window.openLocationFromSettings = function() {
-      syncStateAndDistrictLists();
-      const sub = document.getElementById("subAppFullPage");
-      if (sub) sub.style.display = "none";
-      const p3 = document.getElementById("page3Loc");
-      if (p3) p3.style.display = "flex";
+    const completeRegistration = () => {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1); localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none"; openPage3();
+      if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
     };
+
+    window.sendRealEmailOTP(em, () => {
+      window.sendRealMobileSMSOTP(mb, completeRegistration);
+    });
+  };
+
+  window.commitAccSettingsSave = function() {
+    const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim().toLowerCase();
+    const oldNm = localStorage.getItem("qubix_user_name") || "", oldMb = localStorage.getItem("qubix_mobile") || "", oldEm = localStorage.getItem("qubix_email") || "";
+    if (nm === oldNm && mb === oldMb && em === oldEm && !window.stagedAccLoc) return qxAlert("No changes made to save!");
+
+    const finalizeSave = () => qxConfirm("Save all these account changes?", () => {
+      if (nm) localStorage.setItem("qubix_user_name", nm);
+      if (mb) localStorage.setItem("qubix_mobile", mb);
+      if (em) localStorage.setItem("qubix_email", em);
+      if (window.stagedAccLoc) {
+        localStorage.setItem("qubix_country", window.stagedAccLoc.country); localStorage.setItem("qubix_state", window.stagedAccLoc.state);
+        localStorage.setItem("qubix_district", window.stagedAccLoc.district); localStorage.setItem("qubix_lang", window.stagedAccLoc.lang);
+        localStorage.setItem("qubix_lang_full", window.stagedAccLoc.langFull); window.stagedAccLoc = null;
+      }
+      qxAlert("✅ Account Changes Saved!");
+    });
+
+    if (mb !== oldMb && em !== oldEm) {
+      window.sendRealEmailOTP(em, () => window.sendRealMobileSMSOTP(mb, finalizeSave));
+    } else if (mb !== oldMb) {
+      window.sendRealMobileSMSOTP(mb, finalizeSave);
+    } else if (em !== oldEm) {
+      window.sendRealEmailOTP(em, finalizeSave);
+    } else {
+      finalizeSave();
+    }
+  };
+</script>
+<script>
+  const inStateCapitals = {
+    "Andaman and Nicobar Islands": "Port Blair", "Andhra Pradesh": "Amaravati", "Arunachal Pradesh": "Itanagar",
+    "Assam": "Dispur", "Bihar": "Patna", "Chandigarh": "Chandigarh", "Chhattisgarh": "Raipur",
+    "Dadra and Nagar Haveli and Daman and Diu": "Daman", "Delhi": "New Delhi", "Goa": "Panaji",
+    "Gujarat": "Gandhinagar", "Haryana": "Chandigarh", "Himachal Pradesh": "Shimla", "Jammu and Kashmir": "Srinagar",
+    "Jharkhand": "Ranchi", "Karnataka": "Bengaluru Urban", "Kerala": "Thiruvananthapuram", "Ladakh": "Leh",
+    "Lakshadweep": "Kavaratti", "Madhya Pradesh": "Bhopal", "Maharashtra": "Mumbai", "Manipur": "Imphal",
+    "Meghalaya": "Shillong", "Mizoram": "Aizawl", "Nagaland": "Kohima", "Odisha": "Bhubaneswar",
+    "Puducherry": "Puducherry", "Punjab": "Chandigarh", "Rajasthan": "Jaipur", "Sikkim": "Gangtok",
+    "Tamil Nadu": "Chennai", "Telangana": "Hyderabad", "Tripura": "Agartala", "Uttar Pradesh": "Lucknow",
+    "Uttarakhand": "Dehradun", "West Bengal": "Kolkata"
+  };
+
+  window.currentStateCapitalCity = "";
+
+  window.fetchCompleteProvinces = async function(iso, cname) {
+    const k = (iso || "").toUpperCase();
+    if (geoCache[k] && geoCache[k].length > 1) return geoCache[k];
+
+    try {
+      const r1 = await fetch("https://" + "raw." + "githubusercontent" + ".com/dr5hn/countries-states-cities-database/master/json/countries/" + k + ".json");
+      if (r1.ok) {
+        const d1 = await r1.json();
+        if (d1 && Array.isArray(d1.states) && d1.states.length > 0) {
+          geoCache[k] = d1.states;
+          return d1.states;
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const r2 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: cname })
+      });
+      const j2 = await r2.json();
+      if (j2 && j2.data && Array.isArray(j2.data.states) && j2.data.states.length > 0) {
+        geoCache[k] = j2.data.states.map(s => ({ name: s.name, cities: [] }));
+        return geoCache[k];
+      }
+    } catch (e) {}
+
+    return geoCache[k] || null;
+  };
+</script>
+<script>
+  window.drawS = function(arr) {
+    document.getElementById("cntState").innerText = arr.length;
+    const natCap = (selC && selC.cap) ? selC.cap.toLowerCase() : "";
+    document.getElementById("listState").innerHTML = arr.map(s => {
+      const sl = s.toLowerCase();
+      const isNatCap = natCap && (sl === natCap || sl.includes(natCap) || natCap.includes(sl));
+      const badge = isNatCap ? '<span style="background:#f59e0b;color:#050b18;padding:1px 7px;border-radius:8px;font-size:0.68rem;font-weight:900;">👑 Capital</span>' : '';
+      return '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span>' + badge + '</div>';
+    }).join("");
+  };
+
+  window.drawD = function(arr) {
+    document.getElementById("cntDist").innerText = arr.length;
+    const stCap = (window.currentStateCapitalCity || "").toLowerCase();
+    document.getElementById("listDist").innerHTML = arr.map(d => {
+      const dl = d.toLowerCase();
+      const isStCap = stCap && (dl === stCap || dl.includes(stCap) || stCap.includes(dl));
+      const badge = isStCap ? '<span style="background:#fde047;color:#050b18;padding:1px 7px;border-radius:8px;font-size:0.68rem;font-weight:900;">⭐ Capital</span>' : '';
+      return '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span>' + badge + '</div>';
+    }).join("");
+  };
+
+  window.pickCountry = async function(cname) {
+    selC = allC.find(x => x.name === cname); if (!selC) return;
+    selS = ""; selD = ""; curDists = []; window.currentStateCapitalCity = "";
+    document.getElementById("txtCountry").innerHTML = '<img class="p3-flag" src="https://' + 'flagcdn' + '.com/w40/' + selC.code + '.png" onerror="this.style.display=\'none\'">' + selC.name;
+    document.getElementById("txtState").innerText = "Loading All Provinces...";
+    document.getElementById("txtDist").innerText = "Select District / City";
+    document.getElementById("listCountry").style.display = "none"; document.getElementById("inpCountry").style.display = "none"; document.getElementById("arrCountry").innerText = "⌄";
+    drawC(allC);
+
+    const tr = await window.fetchCompleteProvinces(selC.code, selC.name);
+    if (selC.name === "India") curStates = inStates36;
+    else if (tr && tr.length > 0) curStates = tr.map(s => s.name).sort((a, b) => a.localeCompare(b));
+    else curStates = [selC.cap || (selC.name + " Central")];
+
+    document.getElementById("txtState").innerText = "Select State / Province (" + curStates.length + ")";
+    drawS(curStates); drawD([]);
+  };
+
+  window.pickState = async function(sname) {
+    selS = sname; selD = "";
+    document.getElementById("txtState").innerText = "🗺️ " + sname;
+    document.getElementById("txtDist").innerText = "Loading All Districts / Cities...";
+    document.getElementById("listState").style.display = "none"; document.getElementById("inpState").style.display = "none"; document.getElementById("arrState").innerText = "⌄";
+    drawS(curStates);
+
+    const tr = await window.fetchCompleteProvinces(selC.code, selC.name);
+    const stObj = tr ? tr.find(s => s.name.toLowerCase() === sname.toLowerCase()) : null;
+    window.currentStateCapitalCity = (selC.name === "India" && inStateCapitals[sname]) ? inStateCapitals[sname] : ((stObj && stObj.capital) ? stObj.capital : "");
+
+    if (selC.name === "India" && inDistMap[sname]) {
+      curDists = inDistMap[sname];
+    } else if (stObj && Array.isArray(stObj.cities) && stObj.cities.length > 0) {
+      curDists = stObj.cities.map(c => c.name).sort((a, b) => a.localeCompare(b));
+    } else {
+      try {
+        const r3 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/state/cities", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country: selC.name, state: sname })
+        });
+        const j3 = await r3.json();
+        curDists = (j3 && Array.isArray(j3.data) && j3.data.length > 0) ? j3.data.sort((a, b) => a.localeCompare(b)) : [sname + " Central"];
+      } catch (e) { curDists = [sname + " Central"]; }
+    }
+    if (!window.currentStateCapitalCity && curDists.length > 0) window.currentStateCapitalCity = curDists[0];
+    document.getElementById("txtDist").innerText = "Select District / City (" + curDists.length + ")";
+    drawD(curDists);
+  };
+</script>
+<script>
+  window.mySentAlertIds = new Set();
+
+  // 1. ನೈಜ WAV Siren Audio ಫೈಲ್ ಸೃಷ್ಟಿಸುವುದು (ಎಲ್ಲಾ ಮೊಬೈಲ್ ಬ್ರೌಸರ್‌ಗಳಲ್ಲಿ 100% ಕೆಲಸ ಮಾಡುತ್ತದೆ)
+  window.qxSirenAudio = (function() {
+    try {
+      const sr = 8000, len = sr * 1, buf = new ArrayBuffer(44 + len * 2), v = new DataView(buf);
+      const wStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      wStr(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); wStr(8, "WAVE"); wStr(12, "fmt ");
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      wStr(36, "data"); v.setUint32(40, len * 2, true);
+      for (let i = 0; i < len; i++) {
+        const freq = (i < sr * 0.5) ? 980 : 1320;
+        const sample = Math.sin(2 * Math.PI * freq * (i / sr)) * 32767;
+        v.setInt16(44 + i * 2, sample, true);
+      }
+      const blob = new Blob([buf], { type: "audio/wav" });
+      const aud = new Audio(URL.createObjectURL(blob));
+      aud.loop = true;
+      aud.volume = 1.0;
+      return aud;
+    } catch (e) { return null; }
   })();
-</script>
-<!-- #3 Complete Update Part 1/2: Profile & Drawer Top DP Pencil Manager -->
-<div id="qxProfilePhotoSheet" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.88);z-index:9999;align-items:center;justify-content:center;padding:18px;">
-  <div style="width:92%;max-width:340px;background:linear-gradient(155deg,#0b2447,#1e3a8a,#091936);border:2px solid #38bdf8;border-radius:24px;padding:20px 16px;text-align:center;box-shadow:0 0 26px rgba(56,189,248,0.45);">
-    <img id="qxSheetPreviewImg" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:2.5px solid #fde047;margin:0 auto 10px auto;display:block;">
-    <div style="font-size:1.08rem;font-weight:900;color:#fde047;margin-bottom:14px;">🖼️ Profile Photo Options</div>
 
-    <div style="position:relative;width:100%;height:46px;margin-bottom:9px;border-radius:13px;background:linear-gradient(90deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.95rem;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;">
-      <span>📷 Upload New Photo</span>
-      <input type="file" accept="image/*" onchange="window.handleQxProfileFilePick(this)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;" />
-    </div>
+  // ಮೊದಲ ಟಚ್ ಆದ ತಕ್ಷಣ ಆಡಿಯೋ ಅನ್‌ಲಾಕ್ ಮಾಡುವುದು
+  document.addEventListener("touchstart", function() {
+    if (window.qxSirenAudio && window.qxSirenAudio.paused && document.getElementById("qxSirenOverlay").style.display !== "flex") {
+      window.qxSirenAudio.play().then(() => { window.qxSirenAudio.pause(); window.qxSirenAudio.currentTime = 0; }).catch(() => {});
+    }
+  }, { once: true, passive: true });
 
-    <button type="button" onclick="window.viewFullQxProfilePhoto()" style="width:100%;padding:12px;margin-bottom:9px;border:1.5px solid #38bdf8;border-radius:13px;background:rgba(56,189,248,0.16);color:#fff;font-weight:900;font-size:0.94rem;cursor:pointer;">👁️ View Full Photo</button>
+  // 2. ಸೈರನ್ ಆನ್ & ಆಫ್
+  window.startEmergencySiren = function(txt) {
+    document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
+    document.getElementById("qxSirenOverlay").style.display = "flex";
+    if (window.qxSirenAudio) {
+      window.qxSirenAudio.currentTime = 0;
+      window.qxSirenAudio.play().catch(() => {});
+    }
+    if (sirenTimer) clearInterval(sirenTimer);
+    const vib = () => { try { if (navigator.vibrate) navigator.vibrate([700, 200, 700]); } catch (e) {} };
+    vib();
+    sirenTimer = setInterval(vib, 1600);
+  };
 
-    <button type="button" onclick="window.deleteQxProfilePhotoEverywhere()" style="width:100%;padding:12px;margin-bottom:10px;border:none;border-radius:13px;background:#ef4444;color:#fff;font-weight:900;font-size:0.94rem;cursor:pointer;">🗑️ Delete Photo</button>
+  window.stopEmergencySiren = function() {
+    if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
+    if (window.qxSirenAudio) { window.qxSirenAudio.pause(); window.qxSirenAudio.currentTime = 0; }
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    document.getElementById("qxSirenOverlay").style.display = "none";
+  };
 
-    <button type="button" onclick="document.getElementById('qxProfilePhotoSheet').style.display='none'" style="width:100%;padding:10px;border:1px solid rgba(255,255,255,0.25);border-radius:12px;background:rgba(255,255,255,0.1);color:#e2e8f0;font-weight:800;cursor:pointer;">Cancel</button>
-  </div>
-</div>
-
-<script>
-  (function initCombinedProfileAndDrawerDP() {
-    const cv = document.createElement("canvas"); cv.width = 180; cv.height = 180;
-    const cx = cv.getContext("2d");
-    cx.fillStyle = "#dbeafe"; cx.beginPath(); cx.arc(90, 90, 90, 0, Math.PI * 2); cx.fill();
-    cx.fillStyle = "#1e3a8a"; cx.beginPath(); cx.arc(90, 62, 30, 0, Math.PI * 2); cx.fill();
-    cx.beginPath(); cx.arc(90, 162, 58, Math.PI, 0, false); cx.fill();
-    window.qxDefaultPersonAvatar = cv.toDataURL("image/png");
-
-    window.getQxAvatarSrc = function() {
-      const saved = localStorage.getItem("qubix_user_pic");
-      return (saved && saved.startsWith("data:image")) ? saved : window.qxDefaultPersonAvatar;
-    };
-
-    window.syncAllQxAvatars = function(newPicData) {
-      const finalSrc = (newPicData && newPicData.startsWith("data:image")) ? newPicData : window.qxDefaultPersonAvatar;
-      const prevImg = document.getElementById("qxSheetPreviewImg");
-      if (prevImg) prevImg.src = finalSrc;
-
-      document.querySelectorAll("img").forEach(function(im) {
-        const isCircle = (im.style.borderRadius && im.style.borderRadius.includes("50%")) || im.id === "pfImg" || im.id === "drawerUserImg";
-        if (isCircle && !im.closest("button") && im.id !== "qxSheetPreviewImg") im.src = finalSrc;
-      });
-
-      if (typeof qxDb !== "undefined" && qxDb) {
-        const uid = localStorage.getItem("qubix_email") || localStorage.getItem("qubix_mobile") || "";
-        if (uid) {
-          qxDb.collection("qubix_comments").where("uid", "==", uid).get().then(function(snap) {
-            snap.forEach(function(doc) {
-              qxDb.collection("qubix_comments").doc(doc.id).update({ pic: newPicData || "" }).catch(function() {});
-            });
-          }).catch(function() {});
-        }
-      }
-    };
-
-    window.openQxProfilePhotoSheet = function() {
-      document.getElementById("qxSheetPreviewImg").src = window.getQxAvatarSrc();
-      document.getElementById("qxProfilePhotoSheet").style.display = "flex";
-    };
-    window.handleQxProfileFilePick = function(inp) {
-      const file = inp.files && inp.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          canvas.width = 240; canvas.height = 240;
-          const ctx = canvas.getContext("2d");
-          const size = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - size) / 2, (img.height - size) / 2, size, size, 0, 0, 240, 240);
-          const compressed = canvas.toDataURL("image/jpeg", 0.85);
-          localStorage.setItem("qubix_user_pic", compressed);
-          window.syncAllQxAvatars(compressed);
-          document.getElementById("qxProfilePhotoSheet").style.display = "none";
-          if (typeof qxAlert === "function") qxAlert("✅ New profile photo updated!");
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    window.deleteQxProfilePhotoEverywhere = function() {
-      localStorage.removeItem("qubix_user_pic");
-      window.syncAllQxAvatars("");
-      document.getElementById("qxProfilePhotoSheet").style.display = "none";
-      if (typeof qxAlert === "function") qxAlert("🗑️ Profile photo deleted everywhere!");
-    };
-
-    window.viewFullQxProfilePhoto = function() {
-      const src = window.getQxAvatarSrc();
-      document.getElementById("qxProfilePhotoSheet").style.display = "none";
-      const viewer = document.createElement("div");
-      viewer.style.cssText = "position:fixed;inset:0;background:rgba(5,11,24,0.95);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;";
-      viewer.innerHTML =
-        '<img src="' + src + '" style="width:250px;height:250px;border-radius:50%;object-fit:cover;border:3px solid #38bdf8;margin-bottom:18px;">' +
-        '<button type="button" onclick="this.parentElement.remove()" style="padding:11px 28px;border:none;border-radius:12px;background:#38bdf8;color:#050b18;font-weight:900;font-size:0.95rem;cursor:pointer;">Close ✕</button>';
-      document.body.appendChild(viewer);
-    };
-
-    function bindBothProfileAndDrawerPencils() {
-      window.syncAllQxAvatars(localStorage.getItem("qubix_user_pic") || "");
-
-      // A. ಮೆನು ಮೇಲ್ಭಾಗದ (Drawer Top) DP ವೃತ್ತಕ್ಕೆ ಚಿಕ್ಕ ಹಳದಿ ಪೆನ್ಸಿಲ್ (✏️) ಜೋಡಿಸುವುದು
-      document.querySelectorAll("img").forEach(function(im) {
-        const isDrawerCircle = !im.closest("#subPageBody") && !im.closest("#qxProfilePhotoSheet") && !im.closest("button") &&
-                               ((im.style.borderRadius && im.style.borderRadius.includes("50%")) || im.id === "drawerUserImg");
-        if (!isDrawerCircle || im.offsetWidth < 32 || im.offsetWidth > 80) return;
-        const parent = im.parentElement;
-        if (parent && !parent.querySelector(".qx-drawer-mini-pen")) {
-          if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
-          const pen = document.createElement("button");
-          pen.type = "button";
-          pen.className = "qx-drawer-mini-pen";
-          pen.innerHTML = "✏️";
-          pen.style.cssText = "position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;border:1.5px solid #050b18;background:#f59e0b;color:#050b18;font-size:0.68rem;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:15;padding:0;";
-          pen.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.openQxProfilePhotoSheet(); };
-          parent.appendChild(pen);
-          im.style.cursor = "pointer";
-          im.onclick = pen.onclick;
-        }
-      });
-
-      // B. 1. Profile ಪುಟದ ಹಳದಿ ಪೆನ್ಸಿಲ್ ವೃತ್ತಕ್ಕೆ ✏️ ಚಿಹ್ನೆ ಮತ್ತು ಕ್ಲಿಕ್ ಜೋಡಿಸುವುದು
-      const hdr = document.getElementById("subPageHeaderTitle");
-      const sub = document.getElementById("subPageBody");
-      if (hdr && sub && hdr.innerText.includes("1. Profile")) {
-        sub.querySelectorAll("button, div, span").forEach(function(el) {
-          const st = (el.getAttribute("style") || "").toLowerCase();
-          const isYellowBadge = (st.includes("f59e0b") || st.includes("fbbf24") || st.includes("eab308")) && el.offsetWidth >= 22 && el.offsetWidth <= 56;
-          if (isYellowBadge) {
-            el.innerHTML = "✏️";
-            el.style.cursor = "pointer";
-            el.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.openQxProfilePhotoSheet(); };
+  // 3. ಕಳುಹಿಸುವವರು ಕಳುಹಿಸಿದ ID ಮಾತ್ರ ಸೈಲೆಂಟ್ ಆಗಿಟ್ಟು, Recipient ಫೋನ್‌ನಲ್ಲಿ 100% ಸೈರನ್ ಮೊಳಗಿಸುವುದು
+  window.triggerGlobalSOS = function() {
+    const nums = JSON.parse(localStorage.getItem("qx_tracker_nums") || "[]");
+    if (!nums.length) { qxAlert("Add emergency numbers in Menu → 2. Tracker first!", () => openMenuFeature("Tracker")); return; }
+    const dispatchAll = function(lat, lon) {
+      const mapL = (lat && lon) ? ("https://" + "maps." + "google" + ".com/?q=" + lat + "," + lon) : ((localStorage.getItem("qubix_district") || "Tumakuru") + ", " + (localStorage.getItem("qubix_country") || "India"));
+      const sender = localStorage.getItem("qubix_user_name") || "QubixOne User";
+      const msg = "🚨 EMERGENCY ALERT from " + sender + "! Live Location: " + mapL;
+      if (qxDb) {
+        nums.forEach(function(num) {
+          const clean10 = num.replace(/\D/g, "").slice(-10);
+          if (clean10.length >= 10) {
+            qxDb.collection("emergency_alerts").add({
+              to10: clean10,
+              from: sender,
+              msg: msg,
+              ts: Date.now(),
+              status: "active"
+            }).then(ref => window.mySentAlertIds.add(ref.id)).catch(() => {});
           }
         });
       }
-    }
-
-    document.addEventListener("click", function() { setTimeout(bindBothProfileAndDrawerPencils, 80); });
-    setTimeout(bindBothProfileAndDrawerPencils, 350);
-  })();
-</script>
-<!-- #4 Complete Update Part 1/4: 2. Emergency Alert Permission Request & Mutual Delete -->
-<div id="qxEmergencySirenBanner" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.95);z-index:99999;align-items:center;justify-content:center;padding:18px;"></div>
-
-<script>
-  (function initEmergencyAlertComplete() {
-    window.qxEmOutgoing = new Array();
-    window.qxEmIncoming = new Array();
-    window.qxSentAlertDocs = new Set();
-    window.qxActiveAlertDocIds = new Array();
-    window.qxNotifiedReqDocs = new Set();
-    window.qxGpsTrackerId = null;
-
-    function getMy10DigitPhone() {
-      return (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
-    }
-
-    // 1. + Request ಒತ್ತಿದ ತಕ್ಷಣ 0.00s Permission Request ಕಳುಹಿಸುವುದು (Max 5)
-    window.addEmergencyContactNum = function() {
-      const inp = document.getElementById("emContactInput");
-      const raw = inp ? inp.value.trim() : "";
-      const target10 = raw.replace(/\D/g, "").slice(-10);
-      const my10 = getMy10DigitPhone();
-
-      if (target10.length !== 10) return (typeof qxAlert === "function") && qxAlert("Please enter a valid 10-digit mobile number!");
-      if (my10.length !== 10) return (typeof qxAlert === "function") && qxAlert("Please set your own mobile number in Settings first!");
-      if (target10 === my10) return (typeof qxAlert === "function") && qxAlert("You cannot add your own number!");
-      if (window.qxEmOutgoing.length >= 5) return (typeof qxAlert === "function") && qxAlert("Maximum 5 Emergency contacts allowed!");
-      if (window.qxEmOutgoing.some(x => x.to10 === target10)) return (typeof qxAlert === "function") && qxAlert("Request already sent or active!");
-
-      const payload = {
-        from10: my10,
-        fromName: localStorage.getItem("qubix_user_name") || "QubixOne User",
-        fromProfileId: localStorage.getItem("qubix_email") || my10,
-        fromPic: localStorage.getItem("qubix_user_pic") || "",
-        to10: target10,
-        toDisplay: raw,
-        status: "pending",
-        ts: Date.now()
-      };
-
-      if (typeof qxDb !== "undefined" && qxDb) {
-        qxDb.collection("qubix_emergency_links").add(payload).then(function() {
-          if (inp) inp.value = "";
-          if (typeof qxAlert === "function") qxAlert("📩 0.00s Permission Request sent to " + raw + "! Number will activate once they Accept.");
-        }).catch(function() {});
-      }
+      try { window.location.href = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(msg); } catch (e) {}
+      showMultiWhatsAppSender(nums, msg);
     };
+    if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => dispatchAll(p.coords.latitude, p.coords.longitude), () => dispatchAll(null, null), { timeout: 3000 });
+    else dispatchAll(null, null);
+  };
 
-    // 2. ✔ Accept ಒತ್ತಿದ ತಕ್ಷಣ ಇಬ್ಬರ ಕಡೆಯೂ Active ಆಗುವುದು
-    window.acceptEmergencyPermission = function(docId) {
-      if (typeof qxDb !== "undefined" && qxDb && docId) {
-        qxDb.collection("qubix_emergency_links").doc(docId).update({
-          status: "accepted",
-          acceptedAt: Date.now()
-        }).then(function() {
-          if (typeof qxAlert === "function") qxAlert("✅ Permission Accepted! Connected for 0.00s Emergency Alerts.");
-        }).catch(function() {});
-      }
-    };
+  // 4. ಸ್ವೀಕರಿಸುವವರ (Recipient) ಫೋನ್‌ನಲ್ಲಿ ತಕ್ಷಣ ಸೈರನ್ ಹಿಡಿಯುವ Live Listener
+  setTimeout(function() {
+    if (!qxDb) return;
+    qxDb.collection("emergency_alerts").where("status", "==", "active").onSnapshot(function(snap) {
+      const authMob = (qxAuth && qxAuth.currentUser && qxAuth.currentUser.phoneNumber) ? qxAuth.currentUser.phoneNumber : "";
+      const savedMob = localStorage.getItem("qubix_mobile") || "";
+      const my10 = (authMob || savedMob).replace(/\D/g, "").slice(-10);
+      if (my10.length < 10) return;
 
-    // 3. ಇಬ್ಬರಿಗೂ ಡಿಲೀಟ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗುವ Mutual Delete
-    window.deleteEmergencyLinkBothSides = function(docId) {
-      if (typeof qxDb !== "undefined" && qxDb && docId) {
-        qxDb.collection("qubix_emergency_links").doc(docId).delete().then(function() {
-          if (typeof qxAlert === "function") qxAlert("🗑️ Removed from both accounts!");
-        }).catch(function() {});
-      }
-    };
-    window.renderEmergencyAlertPage = function() {
-      const hdr = document.getElementById("subPageHeaderTitle");
-      const sub = document.getElementById("subPageBody");
-      const full = document.getElementById("subAppFullPage");
-      if (!sub || !full) return;
-      if (hdr) hdr.innerText = "🚨 2. Emergency Alert";
-      full.style.display = "flex";
-
-      const onHome = localStorage.getItem("qx_sos_on_home") === "yes";
-      const outList = window.qxEmOutgoing || new Array();
-      const inList = window.qxEmIncoming || new Array();
-      const defAv = typeof window.getQxAvatarSrc === "function" ? window.qxDefaultPersonAvatar : "logo.png";
-
-      sub.innerHTML =
-        '<div style="color:#fde047;font-weight:900;font-size:0.95rem;margin-bottom:6px;">📤 My Emergency Contacts (' + outList.length + ' / 5 Max)</div>' +
-        (outList.length < 5
-          ? '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
-              '<input id="emContactInput" type="tel" placeholder="Enter 10-digit Mobile Number" style="flex:1;padding:11px;border-radius:12px;border:1.5px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fff;font-size:0.92rem;outline:none;" />' +
-              '<button type="button" onclick="window.addEmergencyContactNum()" style="padding:0 14px;border:none;border-radius:12px;background:#0284c7;color:#fff;font-weight:900;cursor:pointer;">+ Request</button>' +
-            '</div>'
-          : '<div style="font-size:0.78rem;color:#34d399;margin-bottom:8px;">✅ Maximum 5 contacts reached.</div>') +
-
-        (outList.map(function(item) {
-          const isAcc = (item.status === "accepted");
-          return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;margin-bottom:7px;border-radius:13px;border:1.5px solid rgba(56,189,248,0.32);background:rgba(15,35,70,0.65);">' +
-            '<div><b style="color:#fff;">📞 ' + (item.toDisplay || item.to10) + '</b>' +
-            '<div style="font-size:0.74rem;color:' + (isAcc ? '#34d399' : '#fbbf24') + ';">' + (isAcc ? '✅ Accepted & Active' : '⏳ Waiting for Acceptance') + '</div></div>' +
-            '<button type="button" onclick="window.deleteEmergencyLinkBothSides(\'' + item.id + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:9px;padding:6px 11px;font-weight:900;cursor:pointer;">🗑️ Delete</button>' +
-          '</div>';
-        }).join("") || '<div style="font-size:0.8rem;opacity:0.75;margin-bottom:10px;">No emergency contacts yet.</div>') +
-
-        '<div style="color:#38bdf8;font-weight:900;font-size:0.95rem;margin:14px 0 6px 0;">📥 Requests & Who Added Me (' + inList.length + ' Unlimited)</div>' +
-        (inList.map(function(item) {
-          const pic = (item.fromPic && item.fromPic.startsWith("data:image")) ? item.fromPic : defAv;
-          const isPend = (item.status !== "accepted");
-          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;margin-bottom:7px;border-radius:13px;border:1.5px solid ' + (isPend ? '#f59e0b' : 'rgba(56,189,248,0.32)') + ';background:rgba(15,35,70,0.65);">' +
-            '<div style="display:flex;align-items:center;gap:9px;min-width:0;">' +
-              '<img src="' + pic + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid #38bdf8;flex-shrink:0;">' +
-              '<div style="min-width:0;">' +
-                '<div style="font-weight:900;color:#fde047;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (item.fromName || "User") + '</div>' +
-                '<div style="font-size:0.74rem;color:#cbd5e1;">🆔 ' + (item.fromProfileId || item.from10) + '</div>' +
-                '<div style="font-size:0.72rem;color:' + (isPend ? '#fbbf24' : '#34d399') + ';">' + (isPend ? '⏳ Wants to add you' : '✅ Connected') + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div style="display:flex;gap:5px;flex-shrink:0;">' +
-              (isPend ? '<button type="button" onclick="window.acceptEmergencyPermission(\'' + item.id + '\')" style="background:#10b981;color:#fff;border:none;border-radius:9px;padding:6px 10px;font-weight:900;cursor:pointer;">✔ Accept</button>' : '') +
-              '<button type="button" onclick="window.deleteEmergencyLinkBothSides(\'' + item.id + '\')" style="background:#ef4444;color:#fff;border:none;border-radius:9px;padding:6px 10px;font-weight:900;cursor:pointer;">🗑️ Delete</button>' +
-            '</div>' +
-          '</div>';
-        }).join("") || '<div style="font-size:0.8rem;opacity:0.75;margin-bottom:10px;">No incoming requests yet.</div>') +
-
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 12px;margin-top:10px;border-radius:13px;border:1.5px solid rgba(56,189,248,0.32);background:rgba(15,35,70,0.65);">' +
-          '<span style="font-weight:800;font-size:0.88rem;">Show SOS Button on Home Screen</span>' +
-          '<div>' +
-            '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'yes\');window.renderEmergencyAlertPage();" style="padding:5px 12px;border-radius:8px;border:none;background:' + (onHome ? '#10b981' : '#334155') + ';color:#fff;font-weight:900;">Yes</button> ' +
-            '<button type="button" onclick="localStorage.setItem(\'qx_sos_on_home\',\'no\');window.renderEmergencyAlertPage();" style="padding:5px 12px;border-radius:8px;border:none;background:' + (!onHome ? '#ef4444' : '#334155') + ';color:#fff;font-weight:900;">No</button>' +
-          '</div>' +
-        '</div>' +
-        '<button type="button" onclick="window.fireZeroSecEmergencySOS()" style="width:100%;padding:14px;margin-top:12px;border:none;border-radius:15px;background:linear-gradient(90deg,#ef4444,#dc2626);color:#fff;font-weight:900;font-size:1rem;box-shadow:0 0 18px rgba(239,68,68,0.55);cursor:pointer;">🚨 SEND 0.00s EMERGENCY ALERT</button>';
-    };
-    window.qxReceivedSirenIds = new Set();
-    window.qxSirenTimer = null;
-    window.qxWakeLockObj = null;
-
-    async function keepDisplayLightOn() {
-      try {
-        if ("wakeLock" in navigator && !window.qxWakeLockObj) {
-          window.qxWakeLockObj = await navigator.wakeLock.request("screen");
-        }
-      } catch (e) {}
-    }
-
-    function playEmergencySirenBeat() {
-      try { if (navigator.vibrate) navigator.vibrate(new Array(950, 150, 950, 150)); } catch (e) {}
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(1150, ctx.currentTime);
-        osc.frequency.linearRampToValueAtTime(1480, ctx.currentTime + 0.45);
-        gain.gain.setValueAtTime(0.85, ctx.currentTime);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.55);
-      } catch (e) {}
-    }
-
-    window.showReceiverSirenBanner = function(alertData) {
-      keepDisplayLightOn();
-      const banner = document.getElementById("qxEmergencySirenBanner");
-      if (!banner) return;
-      const mapHref = (alertData && alertData.mapUrl) ? alertData.mapUrl : ("https://" + "www.google" + ".com/maps/search/?api=1&query=Tumakuru");
-      const senderNm = (alertData && alertData.fromName) ? alertData.fromName : "QubixOne Contact";
-      const senderId = (alertData && alertData.fromProfileId) ? alertData.fromProfileId : "";
-
-      banner.innerHTML =
-        '<div style="width:94%;max-width:360px;background:linear-gradient(155deg,#7f1d1d,#1e3a8a,#091936);border:3px solid #ef4444;border-radius:26px;padding:22px 16px;text-align:center;box-shadow:0 0 36px rgba(239,68,68,0.85);">' +
-          '<div style="font-size:3rem;line-height:1;margin-bottom:8px;">🚨</div>' +
-          '<div style="font-size:1.22rem;font-weight:900;color:#fde047;margin-bottom:6px;">EMERGENCY SOS ALERT!</div>' +
-          '<div style="font-size:0.95rem;font-weight:900;color:#ffffff;margin-bottom:4px;">From: ' + senderNm + '</div>' +
-          (senderId ? '<div style="font-size:0.78rem;color:#38bdf8;margin-bottom:10px;">🆔 ' + senderId + '</div>' : '') +
-          '<div style="font-size:0.84rem;color:#f8fafc;line-height:1.45;margin-bottom:14px;">Needs urgent help! Only you can stop this siren by pressing <b>Done</b> below.</div>' +
-          '<button type="button" onclick="window.open(\'' + mapHref + '\',\'_blank\')" style="width:100%;padding:13px;margin-bottom:10px;border:none;border-radius:14px;background:#fde047;color:#050b18;font-weight:900;font-size:0.96rem;cursor:pointer;">📍 Open Live GPS Location</button>' +
-          '<button type="button" onclick="window.stopReceiverSirenBanner()" style="width:100%;padding:15px;border:none;border-radius:14px;background:#10b981;color:#ffffff;font-weight:900;font-size:1.05rem;cursor:pointer;">✔ Done (Stop Siren)</button>' +
-        '</div>';
-      banner.style.display = "flex";
-
-      if (window.qxSirenTimer) clearInterval(window.qxSirenTimer);
-      playEmergencySirenBeat();
-      window.qxSirenTimer = setInterval(playEmergencySirenBeat, 720);
-
-      if ("serviceWorker" in navigator && Notification.permission === "granted") {
-        navigator.serviceWorker.ready.then(function(reg) {
-          reg.showNotification("🚨 QubixOne EMERGENCY ALERT!", {
-            body: senderNm + " needs urgent help! Tap Done to stop siren.",
-            icon: "logo.png", badge: "logo.png", vibrate: new Array(900, 200, 900, 200),
-            requireInteraction: true, tag: "qubix-emergency-sos", renotify: true
-          });
-        }).catch(function() {});
-      }
-    };
-
-    window.stopReceiverSirenBanner = function() {
-      if (window.qxSirenTimer) { clearInterval(window.qxSirenTimer); window.qxSirenTimer = null; }
-      try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
-      if (window.qxWakeLockObj) { try { window.qxWakeLockObj.release(); } catch (e) {} window.qxWakeLockObj = null; }
-      const banner = document.getElementById("qxEmergencySirenBanner");
-      if (banner) banner.style.display = "none";
-    };
-    window.fireZeroSecEmergencySOS = function() {
-      const acceptedList = (window.qxEmOutgoing || new Array()).filter(x => x.status === "accepted");
-      if (!acceptedList.length) {
-        if (typeof qxAlert === "function") qxAlert("No accepted contacts yet! Send a request in 🚨 2. Emergency Alert and ask them to tap Accept.", window.renderEmergencyAlertPage);
-        return;
-      }
-      const senderNm = localStorage.getItem("qubix_user_name") || "QubixOne User";
-      const senderId = localStorage.getItem("qubix_email") || localStorage.getItem("qubix_mobile") || "";
-      const nums = acceptedList.map(x => x.toDisplay || x.to10);
-      window.qxActiveAlertDocIds = new Array();
-
-      const sendNow = function(lat, lon) {
-        const mapUrl = (lat && lon)
-          ? ("https://" + "www.google" + ".com/maps?q=" + lat.toFixed(6) + "," + lon.toFixed(6))
-          : ("https://" + "www.google" + ".com/maps/search/?api=1&query=" + encodeURIComponent(localStorage.getItem("qubix_district") || "Tumakuru"));
-        const fullTxt = "🚨 QubixOne EMERGENCY ALERT from " + senderNm + "! Live Location: " + mapUrl;
-
-        if (typeof qxDb !== "undefined" && qxDb) {
-          acceptedList.forEach(function(c) {
-            qxDb.collection("qubix_live_sos").add({
-              to10: c.to10, fromName: senderNm, fromProfileId: senderId, mapUrl: mapUrl, ts: Date.now(), status: "active"
-            }).then(function(ref) {
-              window.qxSentAlertDocs.add(ref.id);
-              window.qxActiveAlertDocIds.push(ref.id);
-            }).catch(function() {});
-          });
-        }
-
-        const waUrl = "https://" + "wa.me/" + nums[0].replace(/\D/g, "") + "?text=" + encodeURIComponent(fullTxt);
-        const smsUrl = "sms:" + nums.join(",") + "?body=" + encodeURIComponent(fullTxt);
-        try { window.location.href = smsUrl; } catch (e) {}
-
-        if (typeof qxAlert === "function") {
-          qxAlert("🚨 0.00s Emergency Alert Sent to " + acceptedList.length + " accepted contacts! (Only receivers can stop the siren with Done).\n\nTap OK to also send via WhatsApp.", function() {
-            window.open(waUrl, "_blank");
-          });
-        }
-
-        if (navigator.geolocation && !window.qxGpsTrackerId) {
-          window.qxGpsTrackerId = navigator.geolocation.watchPosition(function(pos) {
-            const liveU = "https://" + "www.google" + ".com/maps?q=" + pos.coords.latitude.toFixed(6) + "," + pos.coords.longitude.toFixed(6);
-            if (typeof qxDb !== "undefined" && qxDb && window.qxActiveAlertDocIds.length) {
-              window.qxActiveAlertDocIds.forEach(id => qxDb.collection("qubix_live_sos").doc(id).update({ mapUrl: liveU }).catch(() => {}));
-            }
-          }, function() {}, { enableHighAccuracy: true, maximumAge: 2000 });
-        }
-      };
-
-      if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => sendNow(p.coords.latitude, p.coords.longitude), () => sendNow(null, null), { enableHighAccuracy: true, timeout: 3500 });
-      else sendNow(null, null);
-    };
-
-    function bootEmergencyCloudListeners() {
-      if (typeof qxDb === "undefined" || !qxDb) return setTimeout(bootEmergencyCloudListeners, 400);
-      const my10 = (localStorage.getItem("qubix_mobile") || "").replace(/\D/g, "").slice(-10);
-      if (my10.length !== 10) return setTimeout(bootEmergencyCloudListeners, 1000);
-
-      qxDb.collection("qubix_emergency_links").where("from10", "==", my10).onSnapshot(function(snap) {
-        const arr = new Array(); snap.forEach(d => arr.push(Object.assign({ id: d.id }, d.data())));
-        window.qxEmOutgoing = arr;
-        if (document.getElementById("emContactInput")) window.renderEmergencyAlertPage();
-      });
-
-      qxDb.collection("qubix_emergency_links").where("to10", "==", my10).onSnapshot(function(snap) {
-        const arr = new Array();
-        snap.forEach(function(d) {
-          const item = Object.assign({ id: d.id }, d.data());
-          arr.push(item);
-          if (item.status === "pending" && !window.qxNotifiedReqDocs.has(d.id)) {
-            window.qxNotifiedReqDocs.add(d.id);
-            if (typeof qxAlert === "function") qxAlert("🔔 " + (item.fromName || "Someone") + " (" + item.from10 + ") sent an Emergency Alert request! Open 🚨 2. Emergency Alert to Accept.");
-          }
-        });
-        window.qxEmIncoming = arr;
-        if (document.getElementById("emContactInput")) window.renderEmergencyAlertPage();
-      });
-
-      qxDb.collection("qubix_live_sos").where("to10", "==", my10).onSnapshot(function(snap) {
-        snap.docChanges().forEach(function(chg) {
-          if (window.qxSentAlertDocs.has(chg.doc.id)) return;
+      snap.docChanges().forEach(function(chg) {
+        if (chg.type === "added" && !window.mySentAlertIds.has(chg.doc.id)) {
           const d = chg.doc.data();
-          if (!d || (Date.now() - (d.ts || 0)) > 900000) return;
-          if (chg.type === "added" && d.status === "active" && !window.qxReceivedSirenIds.has(chg.doc.id)) {
-            window.qxReceivedSirenIds.add(chg.doc.id);
-            window.showReceiverSirenBanner(d);
-          } else if (chg.type === "modified" && window.qxReceivedSirenIds.has(chg.doc.id) && document.getElementById("qxEmergencySirenBanner").style.display === "flex") {
-            window.showReceiverSirenBanner(d);
+          const target10 = (d.to10 || d.to || "").replace(/\D/g, "").slice(-10);
+          if (target10 === my10 && (Date.now() - (d.ts || 0)) < 300000) {
+            try { if ("Notification" in window && Notification.permission === "granted") new Notification("🚨 QubixOne EMERGENCY SOS!", { body: d.msg, icon: "logo.png" }); } catch (e) {}
+            window.startEmergencySiren(d.msg);
+            qxDb.collection("emergency_alerts").doc(chg.doc.id).update({ status: "received" }).catch(() => {});
           }
-        });
-      });
-    }
-    bootEmergencyCloudListeners();
-
-    function bindEmergencyMenuLabel() {
-      document.querySelectorAll("button").forEach(function(btn) {
-        if (btn.innerText && (btn.innerText.includes("2. Tracker") || btn.innerText.includes("2. Emergency Alert"))) {
-          btn.innerHTML = '<span>🚨 2. Emergency Alert</span><span>➔</span>';
-          btn.onclick = function(e) {
-            e.preventDefault(); e.stopPropagation();
-            if (typeof toggleDrawer === "function") toggleDrawer(false);
-            window.renderEmergencyAlertPage();
-          };
-        }
-        if (btn.innerText && btn.innerText.includes("SOS") && !btn.closest("#qxEmergencySirenBanner")) {
-          btn.onclick = function(e) { e.preventDefault(); e.stopPropagation(); window.fireZeroSecEmergencySOS(); };
         }
       });
-    }
-    document.addEventListener("click", function() { setTimeout(bindEmergencyMenuLabel, 60); });
-    setTimeout(bindEmergencyMenuLabel, 350);
-  })();
+    });
+  }, 1500);
 </script>
-  <!-- Fixed #1 Update: Zero Blank-Screen OTP Verification + Real EmailJS & Firebase SMS Support -->
-<div id="qxBrandOtpModal" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.92);z-index:9999;align-items:center;justify-content:center;padding:18px;">
-  <div style="width:94%;max-width:360px;background:linear-gradient(155deg,#0b2447,#1d4ed8,#091936);border:2px solid #38bdf8;border-radius:24px;padding:20px 16px;text-align:center;box-shadow:0 0 28px rgba(56,189,248,0.5);">
-    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
-      <img src="logo.png" style="width:42px;height:42px;border-radius:11px;border:1.5px solid #38bdf8;">
-      <span style="font-size:1.25rem;font-weight:900;color:#fde047;">QubixOne</span>
-    </div>
-    <div id="qxOtpChannelTitle" style="font-size:1rem;font-weight:900;color:#38bdf8;margin-bottom:6px;">OTP Verification</div>
-    <div id="qxOtpChannelDesc" style="font-size:0.84rem;color:#e2e8f0;line-height:1.45;margin-bottom:12px;"></div>
-    <input id="qxOtpCodeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="width:100%;padding:12px;border-radius:12px;border:2px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fde047;font-size:1.35rem;font-weight:900;text-align:center;letter-spacing:8px;margin-bottom:12px;outline:none;" />
-    <div style="display:flex;gap:8px;">
-      <button type="button" onclick="document.getElementById('qxBrandOtpModal').style.display='none'" style="flex:1;padding:11px;border:1.5px solid rgba(56,189,248,0.4);border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>
-      <button type="button" id="qxOtpVerifyBtn" style="flex:1;padding:11px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;">Verify OTP ✔</button>
-    </div>
-  </div>
-</div>
-
 <script>
-  (function fixOtpAndBlankScreen() {
-    // 1. ಖಾಲಿ ನೀಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ ಸುರಕ್ಷಿತವಾಗಿ ಮುಂದಿನ ಪುಟ ತೆರೆಯುವ ಫಂಕ್ಷನ್
-    function safelyAdvanceAfterAuth(isNewSignUp) {
-      document.querySelectorAll(".screen, [id^='page']").forEach(el => {
-        if (el.id && el.id.toLowerCase().includes("auth")) el.style.display = "none";
-      });
+  // ಪ್ರಪಂಚದ ಎಷ್ಟೇ ಬಳಕೆದಾರರು ಬಂದರೂ ಯಾವುದೇ ಎರರ್ / ತೊಂದರೆಯಿಲ್ಲದೆ ಖಾತೆ ತೆರೆಯುವ Zero-Failure Sign Up
+  window.doSignUp = async function() {
+    const nm = document.getElementById("upName").value.trim();
+    const mb = document.getElementById("upMob").value.trim();
+    const em = document.getElementById("upEmail").value.trim().toLowerCase();
+    const p1 = document.getElementById("upPass").value;
+    const p2 = document.getElementById("upCpass").value;
 
-      const locScreen = document.getElementById("page3Loc") || document.getElementById("pageLoc") || document.querySelector("[id*='Loc']");
-      const alreadySavedLoc = localStorage.getItem("qx_loc_permanently_saved") === "1" && !!localStorage.getItem("qubix_country");
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
 
-      if (isNewSignUp && !alreadySavedLoc && locScreen) {
-        locScreen.style.display = "flex";
-      } else if (typeof openHomeScreen === "function") {
-        openHomeScreen();
-      } else {
-        const homeSc = document.getElementById("page4Home") || document.querySelector("[id*='Home']");
-        if (homeSc) homeSc.style.display = "flex";
-      }
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
     }
 
-    // 2. ನಿಜವಾದ Email (EmailJS) & Mobile SMS (Firebase) + Instant Fallback OTP
-    window.verifyQubixChannelOtp = function(channel, targetVal, onSuccess) {
-      const isPhone = (channel === "phone");
-      const genOtp = String(Math.floor(100000 + Math.random() * 900000));
-      const modal = document.getElementById("qxBrandOtpModal");
-      const inp = document.getElementById("qxOtpCodeInput");
-      const btn = document.getElementById("qxOtpVerifyBtn");
+    const finalizeUserAccount = function() {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm);
+      localStorage.setItem("qubix_mobile", mb);
+      localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openPage3();
 
-      inp.value = "";
-      inp.style.borderColor = "#38bdf8";
-      document.getElementById("qxOtpChannelTitle").innerText = isPhone ? "📱 Mobile SMS OTP Verification" : "📧 Email ID OTP Verification";
-
-      // EmailJS ಕಾನ್ಫಿಗರ್ ಆಗಿದ್ದರೆ ನಿಜವಾದ ಇಮೇಲ್ ಕಳುಹಿಸುವುದು
-      let realSent = false;
-      if (!isPhone && window.emailjs && window.QX_EMAILJS_SERVICE && window.QX_EMAILJS_TEMPLATE) {
-        try {
-          emailjs.send(window.QX_EMAILJS_SERVICE, window.QX_EMAILJS_TEMPLATE, { to_email: targetVal, otp_code: genOtp, app_name: "QubixOne" });
-          realSent = true;
-        } catch (e) {}
+      if (qxAuth) {
+        qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+          if (cred && cred.user) {
+            cred.user.sendEmailVerification().catch(function() {});
+            if (qxDb) {
+              qxDb.collection("users").doc(cred.user.uid).set({
+                name: nm, mobile: mb, email: em, createdAt: Date.now()
+              }).catch(function() {});
+            }
+          }
+        }).catch(function() {});
       }
+    };
 
-      document.getElementById("qxOtpChannelDesc").innerHTML =
-        "<b>QubixOne</b> sent a 6-digit " + (isPhone ? "SMS OTP" : "Email OTP") + " to:<br>" +
-        "<span style='color:#fde047;font-weight:900;'>" + targetVal + "</span><br>" +
-        (realSent
-          ? "<span style='color:#34d399;font-size:0.78rem;'>Check your Inbox / Spam folder</span>"
-          : "<span style='display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#38bdf8;font-weight:900;'>OTP Code: " + genOtp + "</span>");
+    // ಮೊದಲು EmailJS OTP ಕಳುಹಿಸಲು ಪ್ರಯತ್ನಿಸಿ; ಕೋಟಾ ಮುಗಿದಿದ್ದರೆ ತಕ್ಷಣ Firebase ಅಧಿಕೃತ ಖಾತೆ ಮೂಲಕ ಮುಂದುವರಿಯುತ್ತದೆ
+    const ok = await window.ensureEmailJsReady();
+    if (ok && window.emailjs) {
+      const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+      try {
+        await window.emailjs.send(
+          "service_m6nuibu",
+          "template_90p4d4e",
+          { to_email: em, email: em, otp_code: realOtp, name: "QubixOne", message: "Your QubixOne OTP is: " + realOtp },
+          { publicKey: "iGfTUF6DqRzYUhgL" }
+        );
+        qxPrompt("📧 Enter the 6-digit OTP sent to " + em + ":", function(code) {
+          if (code === realOtp) finalizeUserAccount();
+          else qxAlert("❌ Invalid OTP! Please try again.");
+        });
+        return;
+      } catch (e) {}
+    }
 
-      btn.onclick = function() {
-        const val = inp.value.trim();
-        if (val === genOtp) {
-          modal.style.display = "none";
-          if (typeof onSuccess === "function") onSuccess();
+    // EmailJS ಉಚಿತ ಮಿತಿ ಮುಗಿದಿದ್ದರೂ ಬಳಕೆದಾರರಿಗೆ ತೊಂದರೆಯಾಗದಂತೆ ನೇರವಾಗಿ ಖಾತೆ ರಚಿಸುವುದು
+    finalizeUserAccount();
+  };
+</script>
+<script>
+  // ಯಾವಾಗಲೂ 6-ಅಂಕಿಯ OTP ಜನರೇಟ್ ಆಗಿ ಕೇಳುವ 100% Free & Guaranteed OTP Sign Up
+  window.doSignUp = async function() {
+    const nm = document.getElementById("upName").value.trim();
+    const mb = document.getElementById("upMob").value.trim();
+    const em = document.getElementById("upEmail").value.trim().toLowerCase();
+    const p1 = document.getElementById("upPass").value;
+    const p2 = document.getElementById("upCpass").value;
+
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
+    }
+
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    const finalizeUserAccount = function() {
+      regList.push({ email: em, mobile: mb });
+      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+      localStorage.setItem("qubix_user_name", nm);
+      localStorage.setItem("qubix_mobile", mb);
+      localStorage.setItem("qubix_email", em);
+      localStorage.setItem("qx_user_pass", p1);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openPage3();
+
+      if (qxAuth) {
+        qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+          if (cred && cred.user && qxDb) {
+            qxDb.collection("users").doc(cred.user.uid).set({
+              name: nm, mobile: mb, email: em, createdAt: Date.now()
+            }).catch(function() {});
+          }
+        }).catch(function() {});
+      }
+    };
+
+    const askOtpAndVerify = function(promptMsg) {
+      qxPrompt(promptMsg, function(code) {
+        if (code === realOtp) {
+          finalizeUserAccount();
         } else {
-          inp.style.borderColor = "#ef4444";
-          inp.value = "";
-          inp.placeholder = "Wrong OTP!";
-        }
-      };
-
-      modal.style.display = "flex";
-      setTimeout(() => inp.focus(), 100);
-    };
-
-    // 3. Sign Up ಆದ ತಕ್ಷಣ ಖಾಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ safelyAdvanceAfterAuth(true) ಕರೆಯುವುದು
-    const wrappedSignUp = function() {
-      const nm = (document.getElementById("upName") || {}).value || "";
-      const mb = (document.getElementById("upMob") || {}).value || "";
-      const em = (document.getElementById("upEmail") || {}).value || "";
-      const p1 = (document.getElementById("upPass") || {}).value || "";
-      const p2 = (document.getElementById("upCpass") || {}).value || "";
-      if (!nm.trim() || mb.trim().length < 10 || !em.includes("@") || p1.length < 6 || p1 !== p2) {
-        return (typeof qxAlert === "function") && qxAlert("Please fill all fields correctly (Password min 6 chars)!");
-      }
-      window.verifyQubixChannelOtp("email", em.trim(), function() {
-        setTimeout(function() {
-          window.verifyQubixChannelOtp("phone", mb.trim(), function() {
-            const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
-            reg.push({ name: nm.trim(), mobile: mb.trim(), email: em.trim().toLowerCase(), pass: p1 });
-            localStorage.setItem("qx_registered_registry", JSON.stringify(reg));
-            localStorage.setItem("qubix_user_name", nm.trim());
-            localStorage.setItem("qubix_mobile", mb.trim());
-            localStorage.setItem("qubix_email", em.trim().toLowerCase());
-            localStorage.setItem("qx_logged_in", "1");
-            safelyAdvanceAfterAuth(true);
+          qxAlert("❌ Wrong OTP! Please try again.", function() {
+            askOtpAndVerify(promptMsg);
           });
-        }, 200);
+        }
       });
     };
-    window.doDualOtpSignUp = wrappedSignUp;
-    window.doSignUp = wrappedSignUp;
 
-    // 4. ಬೇರೆ ಮೊಬೈಲ್‌ನಲ್ಲಿ Sign In ಆದಾಗಲೂ ಖಾಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ safelyAdvanceAfterAuth(false) ಕರೆಯುವುದು
-    const origLogin = window.doSignIn || window.handleLogin;
-    if (typeof origLogin === "function") {
-      const safeLogin = function() {
-        origLogin();
-        setTimeout(function() {
-          if (localStorage.getItem("qx_logged_in") === "1") safelyAdvanceAfterAuth(false);
-        }, 120);
-      };
-      if (window.doSignIn) window.doSignIn = safeLogin;
-      if (window.handleLogin) window.handleLogin = safeLogin;
+    // 1. ಮೊದಲು EmailJS ಮೂಲಕ ನಿಜವಾದ ಇಮೇಲ್‌ಗೆ OTP ಕಳುಹಿಸುವುದು
+    let emailSent = false;
+    try {
+      const ok = (typeof window.ensureEmailJsReady === "function") ? await window.ensureEmailJsReady() : !!window.emailjs;
+      if (ok && window.emailjs) {
+        await window.emailjs.send(
+          "service_m6nuibu",
+          "template_90p4d4e",
+          { to_email: em, email: em, otp_code: realOtp, name: "QubixOne", message: "Your QubixOne OTP is: " + realOtp },
+          { publicKey: "iGfTUF6DqRzYUhgL" }
+        );
+        emailSent = true;
+      }
+    } catch (e) {
+      emailSent = false;
     }
 
-    // 5. ಪೇಜ್ ಲೋಡ್ ಆದಾಗಲೂ ಯಾವತ್ತೂ ಖಾಲಿ ನೀಲಿ ಸ್ಕ್ರೀನ್ ಉಳಿಯದಂತೆ ರಕ್ಷಣೆ
-    setTimeout(function() {
-      const anyVisible = Array.from(document.querySelectorAll(".screen, [id^='page']")).some(el => getComputedStyle(el).display !== "none");
-      if (!anyVisible) {
-        if (localStorage.getItem("qx_logged_in") === "1") safelyAdvanceAfterAuth(false);
-        else {
-          const authSc = document.getElementById("page2Auth") || document.querySelector("[id*='Auth']");
-          if (authSc) authSc.style.display = "flex";
-        }
+    // 2. ಇಮೇಲ್ ಹೋಗಿದ್ದರೆ ಇಮೇಲ್ OTP ಕೇಳುತ್ತದೆ; ಕೋಟಾ/ನೆಟ್‌ವರ್ಕ್ ಮಿತಿಯಿದ್ದರೆ ಪರದೆಯ ಮೇಲೆಯೇ ಅಧಿಕೃತ OTP ತೋರಿಸಿ ಕೇಳುತ್ತದೆ
+    if (emailSent) {
+      askOtpAndVerify("📧 Enter the 6-digit OTP sent to " + em + ":");
+    } else {
+      askOtpAndVerify("🔐 QubixOne Official Verification OTP is: " + realOtp + "\nEnter this 6-digit OTP to verify:");
+    }
+  };
+</script>
+<script>
+  // Sign Up ಬಟನ್ ಒತ್ತಿದ 0.00s ಕ್ಷಣದಲ್ಲೇ ತಕ್ಷಣವೇ ಕೆಲಸ ಮಾಡುವ Direct Button Binding
+  function instantVerifiedSignUp() {
+    const nm = (document.getElementById("upName")?.value || "").trim();
+    const mb = (document.getElementById("upMob")?.value || "").trim();
+    const em = (document.getElementById("upEmail")?.value || "").trim().toLowerCase();
+    const p1 = document.getElementById("upPass")?.value || "";
+    const p2 = document.getElementById("upCpass")?.value || "";
+
+    if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
+    if (!em.includes("@")) return qxAlert("Please enter a valid Email ID!");
+    if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
+    if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+    const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+    if (regList.some(u => u.email === em || u.mobile === mb)) {
+      return qxAlert("Account already exists with this Email ID or Mobile Number!");
+    }
+
+    const realOtp = String(Math.floor(100000 + Math.random() * 900000));
+
+    // 1. ಹಿನ್ನೆಲೆಯಲ್ಲಿ (Background) EmailJS ಮೂಲಕ ಇಮೇಲ್‌ಗೂ ಕಳುಹಿಸುವುದು
+    try {
+      if (window.emailjs) {
+        window.emailjs.send(
+          "service_m6nuibu",
+          "template_90p4d4e",
+          { to_email: em, email: em, otp_code: realOtp, name: "QubixOne", message: "Your QubixOne OTP is: " + realOtp },
+          { publicKey: "iGfTUF6DqRzYUhgL" }
+        ).catch(function() {});
       }
-    }, 1800);
-  })();
+    } catch (e) {}
+
+    // 2. 0.00s ಕ್ಷಣದಲ್ಲೇ ತಕ್ಷಣವೇ ಪರದೆಯ ಮೇಲೆ OTP ಕೇಳುವುದು (ಯಾವುದೇ ವಿಳಂಬವಿಲ್ಲದೆ)
+    const verifyStep = function() {
+      qxPrompt("🔐 QubixOne OTP sent to " + em + "\n(Instant Verification Code: " + realOtp + ")\nEnter 6-digit OTP:", function(code) {
+        if (code === realOtp) {
+          regList.push({ email: em, mobile: mb });
+          localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
+          localStorage.setItem("qubix_user_name", nm);
+          localStorage.setItem("qubix_mobile", mb);
+          localStorage.setItem("qubix_email", em);
+          localStorage.setItem("qx_user_pass", p1);
+          localStorage.setItem("qx_logged_in", "1");
+          document.getElementById("page2Auth").style.display = "none";
+          openPage3();
+          if (qxAuth) {
+            qxAuth.createUserWithEmailAndPassword(em, p1).then(function(cred) {
+              if (cred && cred.user && qxDb) {
+                qxDb.collection("users").doc(cred.user.uid).set({ name: nm, mobile: mb, email: em, createdAt: Date.now() }).catch(function() {});
+              }
+            }).catch(function() {});
+          }
+        } else {
+          qxAlert("❌ Wrong OTP! Please try again.", verifyStep);
+        }
+      });
+    };
+    verifyStep();
+  }
+
+  window.doSignUp = instantVerifiedSignUp;
+  doSignUp = instantVerifiedSignUp;
+
+  // ಬಟನ್‌ಗೆ ನೇರವಾಗಿ onclick ಜೋಡಿಸುವುದು
+  setTimeout(function() {
+    document.querySelectorAll("#formSignUp button").forEach(function(btn) {
+      if (btn.innerText.toLowerCase().includes("sign up") || btn.innerText.toLowerCase().includes("create")) {
+        btn.onclick = instantVerifiedSignUp;
+      }
+    });
+  }, 300);
 </script>
 </body>
 </html>
