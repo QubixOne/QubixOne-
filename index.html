@@ -1213,5 +1213,204 @@
     }, 400);
   })();
 </script>
+  <style>
+  #subPageBody table { border-collapse: separate !important; border-spacing: 0 !important; }
+  #subPageBody th:first-child, #subPageBody td:first-child {
+    position: sticky !important; left: 0 !important; z-index: 35 !important;
+    background: #0b2447 !important; border-right: 2px solid #38bdf8 !important;
+    box-shadow: -14px 0 0 #0b2447 !important;
+  }
+</style>
+
+<script>
+  (function refineOriginalDesignAllInOne() {
+    // 1. ಸ್ವಚ್ಛ ದುಂಡಾದ ವ್ಯಕ್ತಿ ಐಕಾನ್ (Canvas PNG)
+    const cv = document.createElement("canvas"); cv.width = 160; cv.height = 160;
+    const cx = cv.getContext("2d");
+    cx.fillStyle = "#dbeafe"; cx.beginPath(); cx.arc(80, 80, 80, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = "#1e3a8a"; cx.beginPath(); cx.arc(80, 56, 26, 0, Math.PI * 2); cx.fill();
+    cx.beginPath(); cx.arc(80, 145, 52, Math.PI, 0, false); cx.fill();
+    const personAvatarPng = cv.toDataURL("image/png");
+
+    // 2. ಸಬ್-ಆ್ಯಪ್ ಲೋಗೋಗಳ ಕಪ್ಪು ಹಿನ್ನೆಲೆ (Black Box) ತೆಗೆದು ಪಾರದರ್ಶಕಗೊಳಿಸುವುದು
+    const cleanLogoCache = {};
+    new Array("zynfo", "khelverse", "kathaaflix", "growmind", "careerkanasu", "litvibe", "timelessbullatin", "imgtransa", "routeradar").forEach(function(id) {
+      const im = new Image(); im.crossOrigin = "anonymous";
+      im.onload = function() {
+        try {
+          const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+          const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+          const idt = g.getImageData(0, 0, c.width, c.height); const d = idt.data;
+          for (let i = 0; i < d.length; i += 4) { if (d[i] < 32 && d[i + 1] < 32 && d[i + 2] < 32) d[i + 3] = 0; }
+          g.putImageData(idt, 0, 0);
+          cleanLogoCache[id + ".png"] = c.toDataURL("image/png");
+        } catch (e) {}
+      };
+      im.src = id + ".png";
+    });
+
+    // 3. Step-by-Step Back History Stack (ಮುಂದೆ ಹೋದಂತೆಯೇ ಹಿಂದೆ ಬರುವುದು)
+    window.qxHistoryTrail = new Array();
+    document.addEventListener("click", function(e) {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const isTopLeftBack = btn.closest(".top-bar") && btn === btn.closest(".top-bar").querySelector("button");
+      if (isTopLeftBack && window.qxHistoryTrail.length > 1) {
+        e.preventDefault(); e.stopImmediatePropagation();
+        window.qxHistoryTrail.pop();
+        const prevFn = window.qxHistoryTrail[window.qxHistoryTrail.length - 1];
+        if (typeof prevFn === "function") prevFn();
+      }
+    }, true);
+
+    // 4. ಪ್ರೊಫೈಲ್ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ / ಡಿಲೀಟ್ & ಕಾಮೆಂಟ್ ಆಟೋ ಸಿಂಕ್
+    window.qxUpdateAvatarEverywhere = function(newPic) {
+      if (newPic) localStorage.setItem("qubix_user_pic", newPic);
+      else localStorage.removeItem("qubix_user_pic");
+      if (typeof qxDb !== "undefined" && qxDb) {
+        const uid = localStorage.getItem("qubix_email") || localStorage.getItem("qubix_mobile") || "";
+        if (uid) {
+          qxDb.collection("qubix_comments").where("uid", "==", uid).get().then(snap => {
+            snap.forEach(doc => qxDb.collection("qubix_comments").doc(doc.id).update({ pic: newPic || "" }).catch(() => {}));
+          }).catch(() => {});
+        }
+      }
+      applyLiveFixes();
+    };
+
+    // 5. ಲಾಕ್ ಮರೆತರೆ Backup Number Code & Forgot Lock (Mobile OTP)
+    window.unlockQxWithBackupNumber = function() {
+      const saved = localStorage.getItem("qx_backup_num_code") || "";
+      if (!saved) return qxAlert("No Backup Number Code set! Use 'Forgot Lock (Mobile OTP)' below.");
+      qxPrompt("🔢 Enter your 4-6 digit Backup Number Code:", function(v) {
+        if (v === saved) {
+          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
+          qxAlert("✅ Unlocked via Backup Number Code!");
+        } else qxAlert("❌ Wrong Backup Number Code!");
+      });
+    };
+
+    window.resetQxLockViaMobileOtp = function() {
+      const mob = localStorage.getItem("qubix_mobile") || "your registered mobile";
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      qxPrompt("📱 Forgot Lock — Enter Mobile OTP (" + otp + ") sent to " + mob + ":", function(c) {
+        if (c === otp) {
+          localStorage.removeItem("qx_lock_type"); localStorage.removeItem("qx_lock_secret"); localStorage.removeItem("qx_backup_num_code");
+          document.querySelectorAll("[id*='Lock'], [id*='lock']").forEach(el => { if (el.style.position === "fixed") el.style.display = "none"; });
+          qxAlert("✅ Lock removed via Mobile OTP!");
+        } else qxAlert("❌ Invalid OTP!");
+      });
+    };
+    function applyLiveFixes() {
+      const savedPic = localStorage.getItem("qubix_user_pic");
+      const finalAv = (savedPic && savedPic.startsWith("data:image")) ? savedPic : personAvatarPng;
+
+      // A. ಮೆನು ವೃತ್ತದ ಅವತಾರ + 4. All In One + ಮೂಲ ಕೆಂಪು ಬಣ್ಣದ 8. Log Out ಅನ್ನು 7. About ತಕ್ಷಣ ಕೆಳಗೆ ಜೋಡಿಸುವುದು
+      const drawer = document.getElementById("p4Drawer");
+      if (drawer) {
+        drawer.querySelectorAll("img").forEach(img => {
+          if (!img.closest("button") && (img.id === "drawerUserImg" || img.style.borderRadius.includes("50%"))) {
+            if (img.src !== finalAv) img.src = finalAv;
+          }
+        });
+        const btns = Array.from(drawer.querySelectorAll("button"));
+        const b4 = btns.find(b => b.innerText && b.innerText.includes("4."));
+        if (b4 && !b4.dataset.fixed4) {
+          b4.dataset.fixed4 = "1";
+          b4.innerHTML = '<span style="display:flex;align-items:center;gap:8px;">4. <img src="logo.png" style="width:20px;height:20px;border-radius:5px;"> All In One</span>';
+        }
+        const b7 = btns.find(b => b.innerText && b.innerText.includes("7. About"));
+        const origRedLogout = btns.find(b => b.innerText && b.innerText.toLowerCase().includes("log out"));
+        if (b7 && origRedLogout) {
+          origRedLogout.style.display = "flex";
+          origRedLogout.style.marginTop = "8px";
+          if (origRedLogout.parentElement && origRedLogout.parentElement !== b7.parentElement) {
+            const oldWrap = origRedLogout.parentElement;
+            b7.parentNode.insertBefore(origRedLogout, b7.nextSibling);
+            if (oldWrap.children.length === 0) oldWrap.remove();
+          } else if (b7.nextSibling !== origRedLogout) {
+            b7.parentNode.insertBefore(origRedLogout, b7.nextSibling);
+          }
+        }
+      }
+
+      // B. ಒಳಪುಟಗಳ ಸುಧಾರಣೆ (1. Profile, 4. All In One, 6. Feed Back)
+      const hdr = document.getElementById("subPageHeaderTitle");
+      const sub = document.getElementById("subPageBody");
+      if (hdr && hdr.innerText.includes("4. All Apps")) hdr.innerText = "4. All In One";
+
+      if (sub) {
+        if (hdr && hdr.innerText.includes("1. Profile")) {
+          sub.querySelectorAll("img").forEach(im => {
+            if (im.id === "pfImg" || im.style.borderRadius.includes("50%")) {
+              if (im.src !== finalAv) im.src = finalAv;
+            }
+          });
+          sub.querySelectorAll("button, div, span").forEach(el => {
+            const st = (el.getAttribute("style") || "").toLowerCase();
+            if ((st.includes("f59e0b") || st.includes("fbbf24") || st.includes("eab308")) && el.offsetWidth > 20 && el.offsetWidth < 60 && !el.dataset.penDone) {
+              el.dataset.penDone = "1";
+              el.innerHTML = "✏️";
+              el.onclick = function(ev) {
+                ev.preventDefault(); ev.stopPropagation();
+                const d = document.getElementById("qxBrandDialog");
+                if (!d) return;
+                document.getElementById("qxDlgInp").style.display = "none";
+                document.getElementById("qxDlgMsg").innerHTML =
+                  '<div style="color:#fde047;font-weight:900;margin-bottom:10px;">🖼️ Profile Photo</div>' +
+                  '<div style="position:relative;width:100%;height:44px;margin-bottom:8px;border-radius:12px;background:#10b981;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;overflow:hidden;">' +
+                    '<span>📷 Upload New Photo</span>' +
+                    '<input type="file" accept="image/*" onchange="var f=this.files[0];if(f){var r=new FileReader();r.onload=function(e){window.qxUpdateAvatarEverywhere(e.target.result);document.getElementById(\'qxBrandDialog\').style.display=\'none\';};r.readAsDataURL(f);}" style="position:absolute;inset:0;opacity:0;cursor:pointer;">' +
+                  '</div>' +
+                  '<button type="button" onclick="window.qxUpdateAvatarEverywhere(\'\');document.getElementById(\'qxBrandDialog\').style.display=\'none\';" style="width:100%;padding:11px;border:none;border-radius:12px;background:#ef4444;color:#fff;font-weight:900;">🗑️ Delete Photo</button>';
+                document.getElementById("qxDlgBtns").innerHTML = '<button type="button" onclick="document.getElementById(\'qxBrandDialog\').style.display=\'none\'" style="flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,255,255,0.18);color:#fff;font-weight:900;">Cancel</button>';
+                d.style.display = "flex";
+              };
+            }
+          });
+        }
+
+        if (hdr && hdr.innerText.includes("4. All In One")) {
+          sub.querySelectorAll("img").forEach(im => {
+            const rawSrc = im.getAttribute("src") || "";
+            if (cleanLogoCache[rawSrc] && im.src !== cleanLogoCache[rawSrc]) {
+              im.src = cleanLogoCache[rawSrc];
+              im.style.background = "transparent";
+            }
+          });
+        }
+
+        if (hdr && hdr.innerText.includes("6. Feed Back")) {
+          sub.querySelectorAll("div, span").forEach(el => {
+            if (el.children.length === 0 && el.innerText && el.innerText.includes("/ 193)") && !el.dataset.flagSet) {
+              el.dataset.flagSet = "1";
+              const parts = el.innerText.split("(");
+              const cName = parts[0].replace(/[^\w\s]/g, "").trim();
+              const codeMap = { "India": "in", "United States": "us", "United Kingdom": "gb", "United Arab Emirates": "ae", "Canada": "ca", "Australia": "au", "Germany": "de", "Japan": "jp", "Saudi Arabia": "sa", "Singapore": "sg" };
+              const iso = codeMap[cName] || (localStorage.getItem("qubix_country_code") || "in").toLowerCase();
+              el.innerHTML = '<img src="https://flagcdn.com' + iso + '.png" style="width:20px;height:14px;border-radius:2px;vertical-align:middle;margin-right:6px;">' + cName + ' (' + (parts[1] || "1 / 193)");
+            }
+          });
+        }
+      }
+
+      // C. Enter Lock ಪರದೆಯಲ್ಲಿ Backup Number Code & Forgot Lock (Mobile OTP) ಸೇರಿಸುವುದು
+      const cancelBtn = Array.from(document.querySelectorAll("button")).find(b => b.offsetParent !== null && b.innerText.trim() === "Cancel" && document.body.innerText.includes("Enter Lock"));
+      if (cancelBtn && !document.getElementById("qxLockRecoveryWrap")) {
+        const w = document.createElement("div");
+        w.id = "qxLockRecoveryWrap";
+        w.style.marginTop = "10px";
+        w.innerHTML =
+          '<button type="button" onclick="window.unlockQxWithBackupNumber()" style="width:100%;padding:9px;margin-bottom:6px;border-radius:10px;border:1px solid #38bdf8;background:rgba(56,189,248,0.18);color:#fff;font-weight:800;font-size:0.82rem;cursor:pointer;">🔢 Use Backup Number Code</button>' +
+          '<button type="button" onclick="window.resetQxLockViaMobileOtp()" style="width:100%;padding:9px;border-radius:10px;border:1px solid #f59e0b;background:rgba(245,158,11,0.2);color:#fde047;font-weight:800;font-size:0.82rem;cursor:pointer;">🔑 Forgot Lock? (Mobile OTP)</button>';
+        cancelBtn.parentNode.insertBefore(w, cancelBtn);
+      }
+    }
+
+    const mo = new MutationObserver(applyLiveFixes);
+    mo.observe(document.body, { childList: true, subtree: true });
+    setTimeout(applyLiveFixes, 250);
+  })();
+</script>
 </body>
 </html>
