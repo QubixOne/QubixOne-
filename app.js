@@ -13,10 +13,10 @@ const {
 } = await import(url + "firebase-auth.js");
 
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID" + ".firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAg_yFxQjQuU4K6KXqGUBL8CKZNlPe5UlQ",
+  authDomain: "qubixone-d65ae" + ".firebaseapp.com",
+  projectId: "qubixone-d65ae",
+  appId: "1:131787645933:web:059dcc8b67b34855b3fde4"
 };
 
 const app = initializeApp(firebaseConfig);
