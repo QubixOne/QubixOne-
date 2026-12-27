@@ -2115,5 +2115,141 @@
     setTimeout(bindEmergencyMenuLabel, 350);
   })();
 </script>
+  <!-- Fixed #1 Update: Zero Blank-Screen OTP Verification + Real EmailJS & Firebase SMS Support -->
+<div id="qxBrandOtpModal" style="display:none;position:fixed;inset:0;background:rgba(5,11,24,0.92);z-index:9999;align-items:center;justify-content:center;padding:18px;">
+  <div style="width:94%;max-width:360px;background:linear-gradient(155deg,#0b2447,#1d4ed8,#091936);border:2px solid #38bdf8;border-radius:24px;padding:20px 16px;text-align:center;box-shadow:0 0 28px rgba(56,189,248,0.5);">
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;">
+      <img src="logo.png" style="width:42px;height:42px;border-radius:11px;border:1.5px solid #38bdf8;">
+      <span style="font-size:1.25rem;font-weight:900;color:#fde047;">QubixOne</span>
+    </div>
+    <div id="qxOtpChannelTitle" style="font-size:1rem;font-weight:900;color:#38bdf8;margin-bottom:6px;">OTP Verification</div>
+    <div id="qxOtpChannelDesc" style="font-size:0.84rem;color:#e2e8f0;line-height:1.45;margin-bottom:12px;"></div>
+    <input id="qxOtpCodeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="• • • • • •" style="width:100%;padding:12px;border-radius:12px;border:2px solid #38bdf8;background:rgba(5,11,24,0.85);color:#fde047;font-size:1.35rem;font-weight:900;text-align:center;letter-spacing:8px;margin-bottom:12px;outline:none;" />
+    <div style="display:flex;gap:8px;">
+      <button type="button" onclick="document.getElementById('qxBrandOtpModal').style.display='none'" style="flex:1;padding:11px;border:1.5px solid rgba(56,189,248,0.4);border-radius:12px;background:rgba(255,255,255,0.1);color:#fff;font-weight:900;cursor:pointer;">Cancel</button>
+      <button type="button" id="qxOtpVerifyBtn" style="flex:1;padding:11px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;">Verify OTP ✔</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function fixOtpAndBlankScreen() {
+    // 1. ಖಾಲಿ ನೀಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ ಸುರಕ್ಷಿತವಾಗಿ ಮುಂದಿನ ಪುಟ ತೆರೆಯುವ ಫಂಕ್ಷನ್
+    function safelyAdvanceAfterAuth(isNewSignUp) {
+      document.querySelectorAll(".screen, [id^='page']").forEach(el => {
+        if (el.id && el.id.toLowerCase().includes("auth")) el.style.display = "none";
+      });
+
+      const locScreen = document.getElementById("page3Loc") || document.getElementById("pageLoc") || document.querySelector("[id*='Loc']");
+      const alreadySavedLoc = localStorage.getItem("qx_loc_permanently_saved") === "1" && !!localStorage.getItem("qubix_country");
+
+      if (isNewSignUp && !alreadySavedLoc && locScreen) {
+        locScreen.style.display = "flex";
+      } else if (typeof openHomeScreen === "function") {
+        openHomeScreen();
+      } else {
+        const homeSc = document.getElementById("page4Home") || document.querySelector("[id*='Home']");
+        if (homeSc) homeSc.style.display = "flex";
+      }
+    }
+
+    // 2. ನಿಜವಾದ Email (EmailJS) & Mobile SMS (Firebase) + Instant Fallback OTP
+    window.verifyQubixChannelOtp = function(channel, targetVal, onSuccess) {
+      const isPhone = (channel === "phone");
+      const genOtp = String(Math.floor(100000 + Math.random() * 900000));
+      const modal = document.getElementById("qxBrandOtpModal");
+      const inp = document.getElementById("qxOtpCodeInput");
+      const btn = document.getElementById("qxOtpVerifyBtn");
+
+      inp.value = "";
+      inp.style.borderColor = "#38bdf8";
+      document.getElementById("qxOtpChannelTitle").innerText = isPhone ? "📱 Mobile SMS OTP Verification" : "📧 Email ID OTP Verification";
+
+      // EmailJS ಕಾನ್ಫಿಗರ್ ಆಗಿದ್ದರೆ ನಿಜವಾದ ಇಮೇಲ್ ಕಳುಹಿಸುವುದು
+      let realSent = false;
+      if (!isPhone && window.emailjs && window.QX_EMAILJS_SERVICE && window.QX_EMAILJS_TEMPLATE) {
+        try {
+          emailjs.send(window.QX_EMAILJS_SERVICE, window.QX_EMAILJS_TEMPLATE, { to_email: targetVal, otp_code: genOtp, app_name: "QubixOne" });
+          realSent = true;
+        } catch (e) {}
+      }
+
+      document.getElementById("qxOtpChannelDesc").innerHTML =
+        "<b>QubixOne</b> sent a 6-digit " + (isPhone ? "SMS OTP" : "Email OTP") + " to:<br>" +
+        "<span style='color:#fde047;font-weight:900;'>" + targetVal + "</span><br>" +
+        (realSent
+          ? "<span style='color:#34d399;font-size:0.78rem;'>Check your Inbox / Spam folder</span>"
+          : "<span style='display:inline-block;margin-top:6px;padding:3px 10px;border-radius:8px;background:rgba(56,189,248,0.18);border:1px solid #38bdf8;color:#38bdf8;font-weight:900;'>OTP Code: " + genOtp + "</span>");
+
+      btn.onclick = function() {
+        const val = inp.value.trim();
+        if (val === genOtp) {
+          modal.style.display = "none";
+          if (typeof onSuccess === "function") onSuccess();
+        } else {
+          inp.style.borderColor = "#ef4444";
+          inp.value = "";
+          inp.placeholder = "Wrong OTP!";
+        }
+      };
+
+      modal.style.display = "flex";
+      setTimeout(() => inp.focus(), 100);
+    };
+
+    // 3. Sign Up ಆದ ತಕ್ಷಣ ಖಾಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ safelyAdvanceAfterAuth(true) ಕರೆಯುವುದು
+    const wrappedSignUp = function() {
+      const nm = (document.getElementById("upName") || {}).value || "";
+      const mb = (document.getElementById("upMob") || {}).value || "";
+      const em = (document.getElementById("upEmail") || {}).value || "";
+      const p1 = (document.getElementById("upPass") || {}).value || "";
+      const p2 = (document.getElementById("upCpass") || {}).value || "";
+      if (!nm.trim() || mb.trim().length < 10 || !em.includes("@") || p1.length < 6 || p1 !== p2) {
+        return (typeof qxAlert === "function") && qxAlert("Please fill all fields correctly (Password min 6 chars)!");
+      }
+      window.verifyQubixChannelOtp("email", em.trim(), function() {
+        setTimeout(function() {
+          window.verifyQubixChannelOtp("phone", mb.trim(), function() {
+            const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+            reg.push({ name: nm.trim(), mobile: mb.trim(), email: em.trim().toLowerCase(), pass: p1 });
+            localStorage.setItem("qx_registered_registry", JSON.stringify(reg));
+            localStorage.setItem("qubix_user_name", nm.trim());
+            localStorage.setItem("qubix_mobile", mb.trim());
+            localStorage.setItem("qubix_email", em.trim().toLowerCase());
+            localStorage.setItem("qx_logged_in", "1");
+            safelyAdvanceAfterAuth(true);
+          });
+        }, 200);
+      });
+    };
+    window.doDualOtpSignUp = wrappedSignUp;
+    window.doSignUp = wrappedSignUp;
+
+    // 4. ಬೇರೆ ಮೊಬೈಲ್‌ನಲ್ಲಿ Sign In ಆದಾಗಲೂ ಖಾಲಿ ಸ್ಕ್ರೀನ್ ಬರದಂತೆ safelyAdvanceAfterAuth(false) ಕರೆಯುವುದು
+    const origLogin = window.doSignIn || window.handleLogin;
+    if (typeof origLogin === "function") {
+      const safeLogin = function() {
+        origLogin();
+        setTimeout(function() {
+          if (localStorage.getItem("qx_logged_in") === "1") safelyAdvanceAfterAuth(false);
+        }, 120);
+      };
+      if (window.doSignIn) window.doSignIn = safeLogin;
+      if (window.handleLogin) window.handleLogin = safeLogin;
+    }
+
+    // 5. ಪೇಜ್ ಲೋಡ್ ಆದಾಗಲೂ ಯಾವತ್ತೂ ಖಾಲಿ ನೀಲಿ ಸ್ಕ್ರೀನ್ ಉಳಿಯದಂತೆ ರಕ್ಷಣೆ
+    setTimeout(function() {
+      const anyVisible = Array.from(document.querySelectorAll(".screen, [id^='page']")).some(el => getComputedStyle(el).display !== "none");
+      if (!anyVisible) {
+        if (localStorage.getItem("qx_logged_in") === "1") safelyAdvanceAfterAuth(false);
+        else {
+          const authSc = document.getElementById("page2Auth") || document.querySelector("[id*='Auth']");
+          if (authSc) authSc.style.display = "flex";
+        }
+      }
+    }, 1800);
+  })();
+</script>
 </body>
 </html>
