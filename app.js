@@ -12,12 +12,27 @@ const {
   signOut 
 } = await import(url + "firebase-auth.js");
 
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyAg_yFxQjQuU4K6KXqGUBL8CKZNlPe5UlQ",
-  authDomain: "qubixone-d65ae" + ".firebaseapp.com",
+  apiKey: "AIzaSyAg_yFxQJquU4K6KXqGUBL8CKZNlPe5U1Q",
+  authDomain: "qubixone-d65ae.firebaseapp.com",
   projectId: "qubixone-d65ae",
-  appId: "1:131787645933:web:059dcc8b67b34855b3fde4"
+  storageBucket: "qubixone-d65ae.firebasestorage.app",
+  messagingSenderId: "131787645933",
+  appId: "1:131787645933:web:059dcc8b67b34855b3fde4",
+  measurementId: "G-5XT89096WE"
 };
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app);
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
