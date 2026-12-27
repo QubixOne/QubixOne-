@@ -152,3 +152,52 @@ window.handleDeleteAccount = async () => {
     showAlert('ಸುರಕ್ಷತೆಗಾಗಿ ಒಮ್ಮೆ Logout ಆಗಿ ಮತ್ತೆ Login ಆದ ತಕ್ಷಣ Delete ಒತ್ತಿ.');
   }
 };
+// Settings ಒಳಗೆ ಹೊಸ ಮೊಬೈಲ್‌ಗೆ OTP ಕಳುಹಿಸಿ ಲಿಂಕ್ ಮಾಡುವುದು
+let setPhoneConfirmation = null;
+
+window.linkNewPhone = async () => {
+  const phone = document.getElementById('setPhone').value.trim();
+  if (!phone.startsWith('+') || phone.length < 12) {
+    return showAlert('ದೇಶದ ಕೋಡ್ ಸಹಿತ ಸರಿಯಾದ ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿ (ಉದಾ: +919876543210)');
+  }
+  try {
+    const { linkWithPhoneNumber } = await import(url + "firebase-auth.js");
+    window.setRecaptcha = new RecaptchaVerifier(auth, 'settings-recaptcha', { size: 'invisible' });
+    setPhoneConfirmation = await linkWithPhoneNumber(auth.currentUser, phone, window.setRecaptcha);
+    document.getElementById('setPhoneOtpBox').style.display = 'block';
+    showAlert('ಹೊಸ ಮೊಬೈಲ್ ನಂಬರ್‌ಗೆ ನೈಜ OTP ಕಳುಹಿಸಲಾಗಿದೆ!', 'success');
+  } catch (e) {
+    showAlert('ಮೊಬೈಲ್ OTP ದೋಷ: ' + e.message);
+  }
+};
+
+window.verifyLinkedPhone = async () => {
+  const code = document.getElementById('setPhoneOtpCode').value.trim();
+  try {
+    const res = await setPhoneConfirmation.confirm(code);
+    document.getElementById('setPhoneOtpBox').style.display = 'none';
+    openSettings(res.user);
+    showAlert('ಹೊಸ ಮೊಬೈಲ್ ನಂಬರ್ ನಿಮ್ಮ ಖಾತೆಗೆ ಯಶಸ್ವಿಯಾಗಿ ಸೇರ್ಪಡೆಯಾಗಿದೆ!', 'success');
+  } catch (e) {
+    showAlert('ತಪ್ಪಾದ OTP! ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.');
+  }
+};
+
+// Settings ಒಳಗೆ ಹೊಸ ಇಮೇಲ್ ID ಸೇರಿಸಿ ದೃಢೀಕರಣ ಕಳುಹಿಸುವುದು
+window.linkNewEmail = async () => {
+  const email = document.getElementById('setEmail').value.trim();
+  const pass = prompt('ಸುರಕ್ಷತೆಗಾಗಿ ನಿಮ್ಮ 6-ಅಂಕಿಯ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ:');
+  if (!email.includes('@') || !pass || pass.length < 6) {
+    return showAlert('ಸರಿಯಾದ ಇಮೇಲ್ ಮತ್ತು ಕನಿಷ್ಠ 6-ಅಂಕಿ ಪಾಸ್‌ವರ್ಡ್ ಅಗತ್ಯವಿದೆ.');
+  }
+  try {
+    const { EmailAuthProvider, linkWithCredential } = await import(url + "firebase-auth.js");
+    const credential = EmailAuthProvider.credential(email, pass);
+    const res = await linkWithCredential(auth.currentUser, credential);
+    await sendEmailVerification(res.user);
+    openSettings(res.user);
+    showAlert('ಹೊಸ ಇಮೇಲ್ ಸೇರಿಸಲಾಗಿದೆ & ದೃಢೀಕರಣ ಲಿಂಕ್ ಕಳುಹಿಸಲಾಗಿದೆ!', 'success');
+  } catch (e) {
+    showAlert('ಇಮೇಲ್ ಸೇರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: ' + e.message);
+  }
+};
