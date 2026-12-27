@@ -1270,5 +1270,93 @@
     };
   })();
 </script>
+  <script>
+  (function finalWorkingEmailOtp() {
+    const PUBLIC_KEY = "5FOBmkxjgZg723TRc";
+    const SERVICE_ID = "service_m6nuibu";
+    const TEMPLATE_ID = "template_j8ulomi";
+
+    const s = document.createElement("script");
+    s.src = "https://" + "cdn.jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+    s.onload = function() { if (window.emailjs) emailjs.init(PUBLIC_KEY); };
+    document.head.appendChild(s);
+
+    function openOtpVerifyModal(email, expectedOtp, onDone) {
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(5,11,24,0.94);z-index:999999;display:flex;align-items:center;justify-content:center;padding:18px;";
+      ov.innerHTML =
+        '<div style="width:92%;max-width:340px;background:linear-gradient(155deg,#0b2447,#1d4ed8);border:2px solid #38bdf8;border-radius:22px;padding:18px;text-align:center;color:#fff;">' +
+          '<img src="logo.png" style="width:46px;height:46px;border-radius:12px;border:1.5px solid #38bdf8;margin-bottom:6px;">' +
+          '<div style="color:#fde047;font-weight:900;font-size:1.1rem;">QubixOne</div>' +
+          '<div style="font-size:0.84rem;margin:6px 0 12px 0;">Enter 6-digit OTP sent to <b>' + email + '</b></div>' +
+          '<input id="qxFinalOtpBox" type="tel" maxlength="6" placeholder="••••••" style="width:100%;padding:11px;border-radius:11px;border:2px solid #38bdf8;background:#050b18;color:#fde047;font-size:1.3rem;font-weight:900;text-align:center;letter-spacing:6px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" id="qxFinalCancel" style="flex:1;padding:10px;border-radius:10px;border:1px solid #38bdf8;background:transparent;color:#fff;font-weight:900;">Cancel</button>' +
+            '<button type="button" id="qxFinalVerify" style="flex:1;padding:10px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:900;">Verify ✔</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      ov.querySelector("#qxFinalCancel").onclick = () => ov.remove();
+      ov.querySelector("#qxFinalVerify").onclick = () => {
+        if (ov.querySelector("#qxFinalOtpBox").value.trim() === expectedOtp) { ov.remove(); onDone(); }
+        else ov.querySelector("#qxFinalOtpBox").style.borderColor = "#ef4444";
+      };
+    }
+
+    document.addEventListener("click", function(e) {
+      const btn = e.target.closest("button");
+      if (!btn || !btn.innerText || !btn.innerText.includes("Send OTP")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      const inputs = Array.from(document.querySelectorAll("input")).filter(i => i.offsetParent !== null);
+      const emailInp = inputs.find(i => i.type === "email" || (i.placeholder || "").toLowerCase().includes("mail"));
+      const mobInp = inputs.find(i => i.type === "tel" || (i.placeholder || "").toLowerCase().includes("mob") || (i.placeholder || "").toLowerCase().includes("num"));
+      const passInps = inputs.filter(i => i.type === "password");
+      const nameInp = inputs.find(i => i.type === "text" && i !== emailInp && i !== mobInp);
+
+      const em = (emailInp ? emailInp.value : "").trim().toLowerCase();
+      const mb = (mobInp ? mobInp.value : "").trim();
+      const nm = (nameInp ? nameInp.value : "").trim() || "QubixOne User";
+      const p1 = passInps[0] ? passInps[0].value : "";
+      const p2 = passInps[1] ? passInps[1].value : p1;
+
+      if (!em.includes("@") || mb.length < 10 || p1.length < 6 || p1 !== p2) {
+        return alert("Please enter valid Name, 10-digit Mobile, Email & matching 6+ char Password!");
+      }
+      if (!window.emailjs) return alert("Email service loading... tap again in 1 second.");
+
+      btn.disabled = true;
+      const oldTxt = btn.innerText;
+      btn.innerText = "Sending OTP...";
+
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+        to_email: em,
+        name: nm,
+        email: "sparsharam.manpowersolutions@gmail.com",
+        otp_code: otp
+      }).then(function() {
+        btn.disabled = false;
+        btn.innerText = oldTxt;
+        openOtpVerifyModal(em, otp, function() {
+          const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+          reg.push({ name: nm, mobile: mb, email: em, pass: p1 });
+          localStorage.setItem("qx_registered_registry", JSON.stringify(reg));
+          localStorage.setItem("qubix_user_name", nm);
+          localStorage.setItem("qubix_mobile", mb);
+          localStorage.setItem("qubix_email", em);
+          localStorage.setItem("qx_logged_in", "1");
+          document.querySelectorAll(".screen, [id^='page']").forEach(el => { if (el.id && el.id.toLowerCase().includes("auth")) el.style.display = "none"; });
+          (document.getElementById("page3Loc") || document.getElementById("page4Home")).style.display = "flex";
+        });
+      }).catch(function(err) {
+        btn.disabled = false;
+        btn.innerText = oldTxt;
+        alert("EmailJS Error: " + (err && err.text ? err.text : "Check EmailJS Template"));
+      });
+    }, true);
+  })();
+</script>
 </body>
 </html>
