@@ -987,5 +987,66 @@
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
   </script>
+  <script src="https://jsdelivr.net"></script>
+<script>
+  (function initFreeQubixOtp() {
+    emailjs.init("5FOBmkxjgZg723TRc");
+    const SERVICE_ID = "service_m6nuibu";
+    const TEMPLATE_ID = "YOUR_TEMPLATE_ID"; // ಇಲ್ಲಿ ನಿಮ್ಮ template_xxxxxxx ಹಾಕಿ
+
+    window.sendFreeBrandedOtp = function(type, target, onVerified) {
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      if (type === "email") {
+        emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+          to_email: target,
+          name: "QubixOne",
+          email: "sparsharam.manpowersolutions@gmail.com",
+          otp_code: otp
+        }).catch(function() {});
+      } else {
+        try { window.location.href = "sms:" + target + "?body=" + encodeURIComponent("QubixOne Official Verification OTP: " + otp); } catch (e) {}
+      }
+
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(5,11,24,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;";
+      ov.innerHTML =
+        '<div style="width:92%;max-width:340px;background:linear-gradient(155deg,#0b2447,#1d4ed8);border:2px solid #38bdf8;border-radius:22px;padding:18px;text-align:center;color:#fff;">' +
+          '<img src="logo.png" style="width:46px;height:46px;border-radius:12px;border:1.5px solid #38bdf8;margin-bottom:6px;">' +
+          '<div style="color:#fde047;font-weight:900;font-size:1.1rem;">QubixOne</div>' +
+          '<div style="font-size:0.84rem;margin:6px 0 10px 0;">Enter 6-digit ' + (type === "email" ? "Email" : "Mobile SMS") + ' OTP sent to <b>' + target + '</b></div>' +
+          '<input id="qxFreeOtpInp" type="tel" maxlength="6" placeholder="••••••" style="width:100%;padding:11px;border-radius:11px;border:2px solid #38bdf8;background:#050b18;color:#fde047;font-size:1.3rem;font-weight:900;text-align:center;letter-spacing:6px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" id="qxOtpCancel" style="flex:1;padding:10px;border-radius:10px;border:1px solid #38bdf8;background:transparent;color:#fff;font-weight:900;">Cancel</button>' +
+            '<button type="button" id="qxOtpOk" style="flex:1;padding:10px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:900;">Verify ✔</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      ov.querySelector("#qxOtpCancel").onclick = () => ov.remove();
+      ov.querySelector("#qxOtpOk").onclick = () => {
+        if (ov.querySelector("#qxFreeOtpInp").value.trim() === otp) { ov.remove(); onVerified(); }
+        else ov.querySelector("#qxFreeOtpInp").style.borderColor = "#ef4444";
+      };
+    };
+
+    const origUp = window.doDualOtpSignUp || window.doSignUp;
+    window.doDualOtpSignUp = window.doSignUp = function() {
+      const nm = (document.getElementById("upName") || {}).value || "";
+      const mb = (document.getElementById("upMob") || {}).value || "";
+      const em = (document.getElementById("upEmail") || {}).value || "";
+      const p1 = (document.getElementById("upPass") || {}).value || "";
+      if (!nm.trim() || mb.trim().length < 10 || !em.includes("@") || p1.length < 6) return origUp && origUp();
+      window.sendFreeBrandedOtp("email", em.trim(), function() {
+        window.sendFreeBrandedOtp("phone", mb.trim(), function() {
+          localStorage.setItem("qubix_user_name", nm.trim());
+          localStorage.setItem("qubix_mobile", mb.trim());
+          localStorage.setItem("qubix_email", em.trim().toLowerCase());
+          localStorage.setItem("qx_logged_in", "1");
+          document.getElementById("page2Auth").style.display = "none";
+          (document.getElementById("page3Loc") || document.getElementById("page4Home")).style.display = "flex";
+        });
+      });
+    };
+  })();
+</script>
 </body>
 </html>
