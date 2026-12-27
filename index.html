@@ -1163,5 +1163,112 @@
     };
   })();
 </script>
+  <!-- Ready-to-Use Verified Public Auth (Template ID: template_j8ulomi Included) -->
+<script>
+  (function initCheckedQubixAuth() {
+    const PUBLIC_KEY = "5FOBmkxjgZg723TRc";
+    const SERVICE_ID = "service_m6nuibu";
+    const TEMPLATE_ID = "template_j8ulomi";
+
+    if (!window.emailjs) {
+      const s = document.createElement("script");
+      s.src = "https://" + "cdn.jsdelivr" + ".net/npm/@emailjs/browser@4/dist/email.min.js";
+      s.onload = function() { if (window.emailjs) emailjs.init(PUBLIC_KEY); };
+      document.head.appendChild(s);
+    } else {
+      emailjs.init(PUBLIC_KEY);
+    }
+
+    function showVerifiedOtpBox(emailAddr, expectedOtp, onSuccess) {
+      const ov = document.createElement("div");
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(5,11,24,0.92);z-index:99999;display:flex;align-items:center;justify-content:center;padding:18px;";
+      ov.innerHTML =
+        '<div style="width:92%;max-width:340px;background:linear-gradient(155deg,#0b2447,#1d4ed8);border:2px solid #38bdf8;border-radius:22px;padding:18px;text-align:center;color:#fff;">' +
+          '<img src="logo.png" style="width:46px;height:46px;border-radius:12px;border:1.5px solid #38bdf8;margin-bottom:6px;">' +
+          '<div style="color:#fde047;font-weight:900;font-size:1.1rem;">QubixOne</div>' +
+          '<div style="font-size:0.84rem;margin:6px 0 12px 0;">Enter 6-digit OTP sent to <b>' + emailAddr + '</b></div>' +
+          '<input id="qxVerOtpInp" type="tel" maxlength="6" placeholder="••••••" style="width:100%;padding:11px;border-radius:11px;border:2px solid #38bdf8;background:#050b18;color:#fde047;font-size:1.3rem;font-weight:900;text-align:center;letter-spacing:6px;margin-bottom:10px;">' +
+          '<div style="display:flex;gap:8px;">' +
+            '<button type="button" id="qxVerCancel" style="flex:1;padding:10px;border-radius:10px;border:1px solid #38bdf8;background:transparent;color:#fff;font-weight:900;">Cancel</button>' +
+            '<button type="button" id="qxVerOk" style="flex:1;padding:10px;border-radius:10px;border:none;background:#10b981;color:#fff;font-weight:900;">Verify ✔</button>' +
+          '</div>' +
+        '</div>';
+      document.body.appendChild(ov);
+      ov.querySelector("#qxVerCancel").onclick = () => ov.remove();
+      ov.querySelector("#qxVerOk").onclick = () => {
+        if (ov.querySelector("#qxVerOtpInp").value.trim() === expectedOtp) { ov.remove(); onSuccess(); }
+        else ov.querySelector("#qxVerOtpInp").style.borderColor = "#ef4444";
+      };
+    }
+
+    window.doSignIn = window.handleLogin = function() {
+      const u = ((document.getElementById("inUser") || {}).value || "").trim().toLowerCase();
+      const p = (document.getElementById("inPass") || {}).value || "";
+      if (!u || !p) return alert("Please enter Email/Mobile and Password!");
+
+      const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+      const found = reg.find(x => (x.email === u || x.mobile === u) && x.pass === p);
+      if (!found) return alert("❌ Account not found or wrong password! Please Sign Up first.");
+
+      localStorage.setItem("qubix_user_name", found.name);
+      localStorage.setItem("qubix_mobile", found.mobile);
+      localStorage.setItem("qubix_email", found.email);
+      localStorage.setItem("qx_logged_in", "1");
+
+      document.getElementById("page2Auth").style.display = "none";
+      if (localStorage.getItem("qubix_country")) {
+        if (typeof openHomeScreen === "function") openHomeScreen();
+        else document.getElementById("page4Home").style.display = "flex";
+      } else {
+        document.getElementById("page3Loc").style.display = "flex";
+      }
+    };
+
+    window.doDualOtpSignUp = window.doSignUp = function() {
+      const nm = ((document.getElementById("upName") || {}).value || "").trim();
+      const mb = ((document.getElementById("upMob") || {}).value || "").trim();
+      const em = ((document.getElementById("upEmail") || {}).value || "").trim().toLowerCase();
+      const p1 = (document.getElementById("upPass") || {}).value || "";
+      const p2 = (document.getElementById("upCpass") || {}).value || "";
+
+      if (!nm || mb.length < 10 || !em.includes("@") || p1.length < 6 || p1 !== p2) {
+        return alert("Please fill all fields properly (Password min 6 chars & must match)!");
+      }
+      const reg = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
+      if (reg.some(x => x.email === em || x.mobile === mb)) {
+        return alert("Account already exists with this Email or Mobile! Please Sign In.");
+      }
+      if (!window.emailjs) return alert("Loading email service... tap again in 2 seconds.");
+
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+        to_email: em,
+        name: nm,
+        email: "sparsharam.manpowersolutions@gmail.com",
+        otp_code: otp
+      }).then(function() {
+        showVerifiedOtpBox(em, otp, function() {
+          reg.push({ name: nm, mobile: mb, email: em, pass: p1 });
+          localStorage.setItem("qx_registered_registry", JSON.stringify(reg));
+          localStorage.setItem("qubix_user_name", nm);
+          localStorage.setItem("qubix_mobile", mb);
+          localStorage.setItem("qubix_email", em);
+          localStorage.setItem("qx_logged_in", "1");
+          document.getElementById("page2Auth").style.display = "none";
+          document.getElementById("page3Loc").style.display = "flex";
+        });
+      }).catch(function(err) {
+        alert("Email Error: " + (err && err.text ? err.text : "Check EmailJS Save button"));
+      });
+    };
+
+    window.confirmDeleteFullAccount = function() {
+      if (confirm("Are you sure you want to permanently DELETE your account?")) {
+        localStorage.clear();
+        location.reload();
+      }
+    };
+  })();
+</script>
 </body>
 </html>
