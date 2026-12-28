@@ -312,37 +312,95 @@
 
   <script>
     function qxAlert(msg, cb) {
-      const d = document.getElementById("qxBrandDialog");
-      document.getElementById("qxDlgMsg").innerText = msg;
-      document.getElementById("qxDlgInp").style.display = "none";
-      document.getElementById("qxDlgBtns").innerHTML = '<button type="button" id="qxDlgOk" style="flex:1;padding:10px;border:none;border-radius:12px;background:#f59e0b;color:#050b18;font-weight:900;cursor:pointer;">OK ✔</button>';
-      d.style.display = "flex";
-      document.getElementById("qxDlgOk").onclick = () => { d.style.display = "none"; if (cb) cb(); };
-    }
+      // Firebase Real OTP & Auth Setup for Old QubixOne UI
+const fbBase = String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,103,115,116,97,116,105,99,46,99,111,109,47,102,105,114,101,98,97,115,101,106,115,47,49,48,46,49,50,46,50,47);
+let fbAuth = null, fbPhoneConfirm = null;
 
-    function qxConfirm(msg, onYes) {
-      const d = document.getElementById("qxBrandDialog");
-      document.getElementById("qxDlgMsg").innerText = msg;
-      document.getElementById("qxDlgInp").style.display = "none";
-      document.getElementById("qxDlgBtns").innerHTML =
-        '<button type="button" id="qxDlgNo" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.16);color:#fff;font-weight:800;cursor:pointer;">Cancel</button>' +
-        '<button type="button" id="qxDlgYes" style="flex:1;padding:10px;border:none;border-radius:12px;background:#10b981;color:#fff;font-weight:900;cursor:pointer;">Confirm ✔</button>';
-      d.style.display = "flex";
-      document.getElementById("qxDlgNo").onclick = () => { d.style.display = "none"; };
-      document.getElementById("qxDlgYes").onclick = () => { d.style.display = "none"; if (onYes) onYes(); };
-    }
+(async () => {
+  const { initializeApp } = await import(fbBase + "firebase-app.js");
+  const { getAuth } = await import(fbBase + "firebase-auth.js");
+  const cfg = {
+    apiKey: "AIzaSyAg_yFxQjQuU4K6KXqGUBL8CKZNlPe5UlQ",
+    authDomain: "qubixone-d65ae" + ".firebaseapp.com",
+    projectId: "qubixone-d65ae",
+    appId: "1:131787645933:web:059dcc8b67b34855b3fde4"
+  };
+  fbAuth = getAuth(initializeApp(cfg));
+})();
 
-    function qxPrompt(msg, onOk, isPass) {
-      const d = document.getElementById("qxBrandDialog"), inp = document.getElementById("qxDlgInp");
-      document.getElementById("qxDlgMsg").innerText = msg;
-      inp.value = ""; inp.type = isPass ? "password" : "text"; inp.style.display = "block";
-      document.getElementById("qxDlgBtns").innerHTML =
-        '<button type="button" id="qxDlgNo" style="flex:1;padding:10px;border:none;border-radius:12px;background:rgba(255,255,255,0.16);color:#fff;font-weight:800;cursor:pointer;">Cancel</button>' +
-        '<button type="button" id="qxDlgYes" style="flex:1;padding:10px;border:none;border-radius:12px;background:#38bdf8;color:#050b18;font-weight:900;cursor:pointer;">Submit ✔</button>';
-      d.style.display = "flex"; inp.focus();
-      document.getElementById("qxDlgNo").onclick = () => { d.style.display = "none"; };
-      document.getElementById("qxDlgYes").onclick = () => { const v = inp.value.trim(); d.style.display = "none"; if (v && onOk) onOk(v); };
+async function doSignIn() {
+  const id = document.getElementById("inId").value.trim();
+  const pw = document.getElementById("inPass").value;
+  if (!id || !pw) return qxAlert("Please enter Email and Password");
+  if (pw.length < 6) return qxAlert("Password must be at least 6 digits");
+  try {
+    const { signInWithEmailAndPassword } = await import(fbBase + "firebase-auth.js");
+    await signInWithEmailAndPassword(fbAuth, id, pw);
+    localStorage.setItem("qx_user_pass", pw);
+    localStorage.setItem("qx_logged_in", "1");
+    document.getElementById("page2Auth").style.display = "none";
+    openPage3();
+  } catch (e) {
+    qxAlert("Account not found or wrong password!");
+  }
+}
+
+async function doSignUp() {
+  const nm = document.getElementById("upName").value.trim();
+  const mb = document.getElementById("upMobile").value.trim();
+  const em = document.getElementById("upEmail").value.trim();
+  const p1 = document.getElementById("upPass").value;
+  const p2 = document.getElementById("upPass2").value;
+
+  if (!nm || !em || !p1 || !p2) return qxAlert("Please fill all required fields!");
+  if (p1.length < 6) return qxAlert("Password must be at least 6 digits!");
+  if (p1 !== p2) return qxAlert("Passwords do not match!");
+
+  const { RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, sendEmailVerification } = await import(fbBase + "firebase-auth.js");
+
+  // 1. ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿದ್ದರೆ ಮೊದಲು Real SMS OTP ಕಳುಹಿಸಿ ದೃಢೀಕರಿಸುವುದು
+  if (mb && !fbPhoneConfirm) {
+    const phone = mb.startsWith("+") ? mb : "+91" + mb;
+    try {
+      if (!document.getElementById("fb-recap")) {
+        const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
+      }
+      window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
+      fbPhoneConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
+      document.getElementById("upOtpBox").style.display = "block";
+      return qxAlert("Real OTP sent to " + phone);
+    } catch (e) {
+      return qxAlert("SMS OTP Error: " + e.message);
     }
+  }
+
+  // 2. ಬಂದಿರುವ SMS OTP ಪರಿಶೀಲಿಸುವುದು
+  if (fbPhoneConfirm) {
+    const code = document.getElementById("upOtpIn").value.trim();
+    if (!code) return qxAlert("Enter the 6-digit OTP sent to your mobile");
+    try {
+      await fbPhoneConfirm.confirm(code);
+    } catch (e) {
+      return qxAlert("Invalid OTP! Please check again.");
+    }
+  }
+
+  // 3. ಹೊಸ ಖಾತೆ ರಚಿಸಿ ಇಮೇಲ್‌ಗೆ ದೃಢೀಕರಣ ಲಿಂಕ್ ಕಳುಹಿಸುವುದು
+  try {
+    const res = await createUserWithEmailAndPassword(fbAuth, em, p1);
+    await sendEmailVerification(res.user);
+    localStorage.setItem("qubix_user_name", nm);
+    localStorage.setItem("qubix_mobile", mb);
+    localStorage.setItem("qubix_email", em);
+    localStorage.setItem("qx_user_pass", p1);
+    localStorage.setItem("qx_logged_in", "1");
+    document.getElementById("page2Auth").style.display = "none";
+    qxAlert("Account created! Verification link sent to " + em);
+    openPage3();
+  } catch (e) {
+    qxAlert("Sign Up Error: " + e.message);
+  }
+}
 
     let sirenTimer = null;
     function startEmergencySiren(txt) {
