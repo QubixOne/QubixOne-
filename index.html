@@ -127,21 +127,28 @@
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
         <div style="display:flex;gap:6px;margin-bottom:8px;">
-  <input type="tel" id="upMobile" class="p2-inp" style="margin:0;flex:1;" placeholder="Mobile Number (+91...)" required>
-  <button type="button" id="btnMobVerify" onclick="sendSeparateMobOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Verify</button>
-</div>
-<div id="mobOtpRow" style="display:none;gap:6px;margin-bottom:10px;">
-  <input type="number" id="mobOtpInput" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter Mobile 6-digit OTP">
-  <button type="button" onclick="confirmSeparateMobOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;">Confirm</button>
+  <!-- OTP ವಿಧಾನ ಆಯ್ಕೆ (User Choice) -->
+<div style="display:flex;gap:8px;margin-bottom:10px;background:#0f172a;padding:6px;border-radius:10px;border:1px solid #1e293b;">
+  <button type="button" id="optEmailBtn" onclick="selectOtpMethod('email')" style="flex:1;padding:7px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">Email OTP</button>
+  <button type="button" id="optMobBtn" onclick="selectOtpMethod('mobile')" style="flex:1;padding:7px;border:none;border-radius:8px;background:transparent;color:#94a3b8;font-size:12px;font-weight:bold;cursor:pointer;">Mobile OTP</button>
 </div>
 
+<!-- ಮೊಬೈಲ್ ನಂಬರ್ ಬಾಕ್ಸ್ -->
 <div style="display:flex;gap:6px;margin-bottom:8px;">
-  <input type="email" id="upEmail" class="p2-inp" style="margin:0;flex:1;" placeholder="Email ID (Mandatory)" required>
-  <button type="button" id="btnEmailVerify" onclick="sendSeparateEmailOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Verify</button>
+  <input type="tel" id="upMobile" class="p2-inp" style="margin:0;flex:1;" placeholder="Mobile Number (+91...)" required>
+  <button type="button" id="btnMobVerify" onclick="sendSeparateMobOtp()" style="display:none;padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Send OTP</button>
 </div>
-<div id="emailOtpRow" style="display:none;gap:6px;margin-bottom:10px;">
-  <input type="number" id="emailOtpInput" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter Email 6-digit OTP">
-  <button type="button" onclick="confirmSeparateEmailOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;">Confirm</button>
+
+<!-- ಇಮೇಲ್ ID ಬಾಕ್ಸ್ -->
+<div style="display:flex;gap:6px;margin-bottom:8px;">
+  <input type="email" id="upEmail" class="p2-inp" style="margin:0;flex:1;" placeholder="Email ID" required>
+  <button type="button" id="btnEmailVerify" onclick="sendSeparateEmailOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Send OTP</button>
+</div>
+
+<!-- ಒಂದೇ ಅಚ್ಚುಕಟ್ಟಾದ OTP ಬಾಕ್ಸ್ (ಆಯ್ಕೆಗೆ ತಕ್ಕಂತೆ ತೆರೆಯುತ್ತದೆ) -->
+<div id="sharedOtpRow" style="display:none;gap:6px;margin-bottom:10px;">
+  <input type="number" id="sharedOtpInput" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter 6-digit OTP">
+  <button type="button" id="btnConfirmOtp" onclick="confirmSelectedOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;">Verify</button>
 </div>
         <div class="p2-field"><input type="password" id="upPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('upPass',this)">👁️</button></div>
         <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
@@ -354,12 +361,24 @@ async function doSignIn() {
   }
 }
 
-let mobVerified = false, emailVerified = false, generatedEmailOtp = null;
+let chosenOtpMode = "email", isOtpVerified = false, generatedEmailOtp = null;
 
-// 1. ಮೊಬೈಲ್ Verify ಒತ್ತಿದಾಗ ಪ್ರತ್ಯೇಕ OTP ಬಾಕ್ಸ್ ತೆರೆಯುವುದು
+function selectOtpMethod(mode) {
+  chosenOtpMode = mode;
+  isOtpVerified = false;
+  document.getElementById("sharedOtpRow").style.display = "none";
+  document.getElementById("sharedOtpInput").value = "";
+  document.getElementById("optEmailBtn").style.background = mode === "email" ? "#0ea5e9" : "transparent";
+  document.getElementById("optEmailBtn").style.color = mode === "email" ? "#fff" : "#94a3b8";
+  document.getElementById("optMobBtn").style.background = mode === "mobile" ? "#0ea5e9" : "transparent";
+  document.getElementById("optMobBtn").style.color = mode === "mobile" ? "#fff" : "#94a3b8";
+  document.getElementById("btnEmailVerify").style.display = mode === "email" ? "block" : "none";
+  document.getElementById("btnMobVerify").style.display = mode === "mobile" ? "block" : "none";
+}
+
 async function sendSeparateMobOtp() {
   const mb = document.getElementById("upMobile").value.trim();
-  if (!mb || mb.length < 10) return qxAlert("Enter valid 10-digit mobile number!");
+  if (!mb || mb.length < 10) return qxAlert("Enter valid mobile number!");
   const phone = mb.startsWith("+") ? mb : "+91" + mb;
   try {
     const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
@@ -368,66 +387,55 @@ async function sendSeparateMobOtp() {
     }
     window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
     fbPhoneConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
-    document.getElementById("mobOtpRow").style.display = "flex";
-    qxAlert("Mobile OTP sent to " + phone);
-  } catch (e) {
-    qxAlert("Mobile OTP Error: " + e.message);
-  }
+    document.getElementById("sharedOtpRow").style.display = "flex";
+    qxAlert("SMS OTP sent to " + phone);
+  } catch (e) { qxAlert("SMS Error: " + e.message); }
 }
 
-async function confirmSeparateMobOtp() {
-  const code = document.getElementById("mobOtpInput").value.trim();
-  if (!code) return qxAlert("Enter Mobile OTP!");
-  try {
-    await fbPhoneConfirm.confirm(code);
-    mobVerified = true;
-    document.getElementById("mobOtpRow").style.display = "none";
-    document.getElementById("btnMobVerify").textContent = "Verified ✓";
-    document.getElementById("btnMobVerify").style.background = "#059669";
-    qxAlert("Mobile Verified Successfully!");
-  } catch (e) {
-    qxAlert("Invalid Mobile OTP!");
-  }
-}
-
-// 2. ಇಮೇಲ್ Verify ಒತ್ತಿದಾಗ ಪ್ರತ್ಯೇಕ 6-ಅಂಕಿ OTP ಕಳುಹಿಸಿ ಬಾಕ್ಸ್ ತೆರೆಯುವುದು (EmailJS Free)
 async function sendSeparateEmailOtp() {
   const em = document.getElementById("upEmail").value.trim();
   if (!em || !em.includes("@")) return qxAlert("Enter valid Email ID!");
   generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
   try {
-    const res = await fetch("https://api.emailjs." + "com/api/v1.0/email/send", {
+    const res = await fetch("https://api.brevo." + "com/v3/smtp/email", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "accept": "application/json", "api-key": "YOUR_BREVO_API_KEY", "content-type": "application/json" },
       body: JSON.stringify({
-        service_id: "YOUR_EMAILJS_SERVICE_ID",
-        template_id: "YOUR_EMAILJS_TEMPLATE_ID",
-        user_id: "YOUR_EMAILJS_PUBLIC_KEY",
-        template_params: { to_email: em, otp_code: generatedEmailOtp }
+        sender: { name: "QubixOne", email: "YOUR_GMAIL_ID" },
+        to: [{ email: em }],
+        subject: "QubixOne Verification OTP",
+        htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
       })
     });
-    if (!res.ok) throw new Error("EmailJS keys not configured");
-    document.getElementById("emailOtpRow").style.display = "flex";
-    qxAlert("6-digit OTP sent to " + em);
-  } catch (e) {
-    qxAlert("Email OTP Error: " + e.message);
-  }
+    if (!res.ok) throw new Error("Check Brevo API Key");
+    document.getElementById("sharedOtpRow").style.display = "flex";
+    qxAlert("Email OTP sent to " + em);
+  } catch (e) { qxAlert("Email Error: " + e.message); }
 }
 
-function confirmSeparateEmailOtp() {
-  const code = document.getElementById("emailOtpInput").value.trim();
-  if (code === generatedEmailOtp) {
-    emailVerified = true;
-    document.getElementById("emailOtpRow").style.display = "none";
-    document.getElementById("btnEmailVerify").textContent = "Verified ✓";
-    document.getElementById("btnEmailVerify").style.background = "#059669";
-    qxAlert("Email Verified Successfully!");
+async function confirmSelectedOtp() {
+  const code = document.getElementById("sharedOtpInput").value.trim();
+  if (!code) return qxAlert("Enter 6-digit OTP!");
+  if (chosenOtpMode === "mobile") {
+    try {
+      await fbPhoneConfirm.confirm(code);
+      isOtpVerified = true;
+      document.getElementById("sharedOtpRow").style.display = "none";
+      document.getElementById("btnMobVerify").textContent = "Verified ✓";
+      document.getElementById("btnMobVerify").style.background = "#059669";
+      qxAlert("Mobile Verified!");
+    } catch (e) { qxAlert("Invalid Mobile OTP!"); }
   } else {
-    qxAlert("Invalid Email OTP!");
+    if (code === generatedEmailOtp) {
+      isOtpVerified = true;
+      document.getElementById("sharedOtpRow").style.display = "none";
+      document.getElementById("btnEmailVerify").textContent = "Verified ✓";
+      document.getElementById("btnEmailVerify").style.background = "#059669";
+      qxAlert("Email Verified!");
+    } else { qxAlert("Invalid Email OTP!"); }
   }
 }
 
-// 3. ಎರಡೂ Verify ಆದ ನಂತರವೇ ಖಾತೆ ರಚನೆ (Mandatory Check)
 async function doSignUp() {
   const nm = document.getElementById("upName").value.trim();
   const mb = document.getElementById("upMobile").value.trim();
@@ -435,16 +443,18 @@ async function doSignUp() {
   const p1 = document.getElementById("upPass").value;
   const p2 = document.getElementById("upPass2").value;
 
-  if (!nm || !mb || !em || !p1 || !p2) return qxAlert("All fields (Name, Mobile & Email) are mandatory!");
-  if (!mobVerified) return qxAlert("Please verify your Mobile Number first!");
-  if (!emailVerified) return qxAlert("Please verify your Email ID first!");
+  if (!nm || !mb || !em || !p1 || !p2) return qxAlert("Please fill all fields!");
+  if (!isOtpVerified) return qxAlert("Please verify your selected OTP first!");
   if (p1.length < 6) return qxAlert("Password must be at least 6 digits!");
   if (p1 !== p2) return qxAlert("Passwords do not match!");
 
   try {
-    const { EmailAuthProvider, linkWithCredential } = await import(fbBase + "firebase-auth.js");
-    const cred = EmailAuthProvider.credential(em, p1);
-    await linkWithCredential(fbAuth.currentUser, cred);
+    const { createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential } = await import(fbBase + "firebase-auth.js");
+    if (chosenOtpMode === "mobile" && fbAuth.currentUser) {
+      await linkWithCredential(fbAuth.currentUser, EmailAuthProvider.credential(em, p1));
+    } else {
+      await createUserWithEmailAndPassword(fbAuth, em, p1);
+    }
     localStorage.setItem("qubix_user_name", nm);
     localStorage.setItem("qubix_mobile", mb);
     localStorage.setItem("qubix_email", em);
@@ -452,11 +462,8 @@ async function doSignUp() {
     document.getElementById("page2Auth").style.display = "none";
     qxAlert("Account Created Successfully!");
     openPage3();
-  } catch (e) {
-    qxAlert("Sign Up Error: " + e.message);
-  }
+  } catch (e) { qxAlert("Sign Up Error: " + e.message); }
 }
-
     let sirenTimer = null;
     function startEmergencySiren(txt) {
       document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
