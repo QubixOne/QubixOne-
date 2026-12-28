@@ -126,7 +126,10 @@
       </div>
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
-  <input type="tel" id="upMobile" class="p2-inp" placeholder="Mobile Number (+91...)" required>
+  <div style="display:flex;gap:6px;margin-bottom:8px;">
+  <select id="upCountryCode" class="p2-inp" style="margin:0;width:105px;padding:10px 6px;"></select>
+  <input type="tel" id="upMobile" class="p2-inp" style="margin:0;flex:1;" placeholder="Mobile Number" required>
+</div>
 <input type="email" id="upEmail" class="p2-inp" placeholder="Email ID" required>
 
 <!-- ಒಂದೇ ಮುಖ್ಯ OTP ಬಟನ್ -->
@@ -267,7 +270,8 @@
 <div style="background:#0f172a;padding:14px;border-radius:12px;border:1px solid #1e293b;margin-top:12px;">
   <h4 style="margin:0 0 10px;color:#38bdf8;font-size:14px;">Update Contact (Once in 30 Days)</h4>
   <div style="display:flex;gap:6px;margin-bottom:8px;">
-    <input type="tel" id="setNewMob" class="p2-inp" style="margin:0;flex:1;" placeholder="New Mobile (+91...)">
+    <select id="setCountryCode" class="p2-inp" style="margin:0;width:95px;padding:10px 4px;"></select>
+<input type="tel" id="setNewMob" class="p2-inp" style="margin:0;flex:1;" placeholder="New Mobile">
     <button type="button" onclick="reqSettingsMobOtp()" style="padding:0 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">SMS OTP</button>
   </div>
   <div id="setMobOtpBox" style="display:none;gap:6px;margin-bottom:12px;">
@@ -400,8 +404,8 @@ async function triggerOtp(mode) {
   document.getElementById("otpChoiceBox").style.display = "none";
   if (mode === "mobile") {
     const mb = document.getElementById("upMobile").value.trim();
-    const phone = mb.startsWith("+") ? mb : "+91" + mb;
-    try {
+    const codePrefix = document.getElementById("upCountryCode").value;
+const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
       const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
       if (!document.getElementById("fb-recap")) {
         const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
@@ -486,7 +490,8 @@ async function reqSettingsMobOtp() {
   if (!check30DayLock("qx_mob_changed_at")) return;
   const mb = document.getElementById("setNewMob").value.trim();
   if (!mb || mb.length < 10) return qxAlert("Enter valid mobile!");
-  const phone = mb.startsWith("+") ? mb : "+91" + mb;
+  const codePrefix = document.getElementById("setCountryCode").value;
+const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
   try {
     const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
     if (!document.getElementById("fb-recap")) {
@@ -599,7 +604,27 @@ async function doForgot() {
       "Taiwan|tw|Taipei,Tajikistan|tj|Dushanbe,Tanzania|tz|Dodoma,Thailand|th|Bangkok,Timor-Leste|tl|Dili,Togo|tg|Lomé,Tonga|to|Nukuʻalofa,Trinidad and Tobago|tt|Port of Spain,Tunisia|tn|Tunis,Turkey|tr|Ankara,Turkmenistan|tm|Ashgabat,Tuvalu|tv|Funafuti," +
       "Uganda|ug|Kampala,Ukraine|ua|Kyiv,United Arab Emirates|ae|Abu Dhabi,United Kingdom|gb|London,United States|us|Washington D.C.,Uruguay|uy|Montevideo,Uzbekistan|uz|Tashkent,Vanuatu|vu|Port Vila,Vatican City|va|Vatican City,Venezuela|ve|Caracas,Vietnam|vn|Hanoi,Yemen|ye|Sana'a,Zambia|zm|Lusaka,Zimbabwe|zw|Harare"
     ).split(",").map(r => { const [name, code, cap] = r.split("|"); return { name, code, cap }; });
-
+const COUNTRY_DIAL_CODES = {
+  "India": "+91", "United States": "+1", "United Kingdom": "+44", "United Arab Emirates": "+971",
+  "Saudi Arabia": "+966", "Qatar": "+974", "Kuwait": "+965", "Oman": "+968", "Bahrain": "+973",
+  "Canada": "+1", "Australia": "+61", "Germany": "+49", "France": "+33", "Japan": "+81",
+  "Singapore": "+65", "Malaysia": "+60", "South Korea": "+82", "Italy": "+39", "Spain": "+34",
+  "Brazil": "+55", "Russia": "+7", "South Africa": "+27", "Nepal": "+977", "Sri Lanka": "+94",
+  "Bangladesh": "+880", "Indonesia": "+62", "Thailand": "+66", "Vietnam": "+84", "Philippines": "+63",
+  "New Zealand": "+64", "Switzerland": "+41", "Netherlands": "+31", "Sweden": "+46", "Norway": "+47"
+};
+function syncAllowedCountryCodes() {
+  if (typeof ALL_C === "undefined") return;
+  const optionsHtml = ALL_C
+    .filter(c => COUNTRY_DIAL_CODES[c.name])
+    .map(c => `<option value="${COUNTRY_DIAL_CODES[c.name]}">${COUNTRY_DIAL_CODES[c.name]} (${c.name})</option>`)
+    .join("");
+  const upSel = document.getElementById("upCountryCode");
+  const setSel = document.getElementById("setCountryCode");
+  if (upSel) upSel.innerHTML = optionsHtml;
+  if (setSel) setSel.innerHTML = optionsHtml;
+}
+syncAllowedCountryCodes();
     const inStates36 = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
     const inDistMap = {
       "Karnataka": ["Bagalkot","Ballari","Belagavi","Bengaluru Rural","Bengaluru Urban","Bidar","Chamarajanagar","Chikkaballapur","Chikkamagaluru","Chitradurga","Dakshina Kannada","Davanagere","Dharwad","Gadag","Hassan","Haveri","Kalaburagi","Kodagu","Kolar","Koppal","Mandya","Mysuru","Raichur","Ramanagara","Shivamogga","Tumakuru","Udupi","Uttara Kannada","Vijayanagara","Vijayapura","Yadgir"],
