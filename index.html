@@ -568,7 +568,8 @@ async function saveSettingsEmail() {
       document.getElementById("qxSirenOverlay").style.display = "none";
     }
 
-  function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
+  
+    function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
 function p2Switch(m) {
   document.getElementById("formIn").style.display = m === "in" ? "block" : "none";
   document.getElementById("formUp").style.display = m === "up" ? "block" : "none";
@@ -586,8 +587,7 @@ async function doForgot() {
     qxAlert("Password reset link sent to " + em);
   } catch (e) { qxAlert("Error: " + e.message); }
 }
-
-  <script>
+    </script>
     const allC = (
       "Afghanistan|af|Kabul,Albania|al|Tirana,Algeria|dz|Algiers,Andorra|ad|Andorra la Vella,Angola|ao|Luanda,Antigua and Barbuda|ag|Saint John's,Argentina|ar|Buenos Aires,Armenia|am|Yerevan,Australia|au|Canberra,Austria|at|Vienna,Azerbaijan|az|Baku," +
       "Bahamas|bs|Nassau,Bahrain|bh|Manama,Bangladesh|bd|Dhaka,Barbados|bb|Bridgetown,Belarus|by|Minsk,Belgium|be|Brussels,Belize|bz|Belmopan,Benin|bj|Porto-Novo,Bhutan|bt|Thimphu,Bolivia|bo|Sucre,Bosnia and Herzegovina|ba|Sarajevo,Botswana|bw|Gaborone,Brazil|br|Brasília,Brunei|bn|Bandar Seri Begawan,Bulgaria|bg|Sofia,Burkina Faso|bf|Ouagadougou,Burundi|bi|Gitega," +
