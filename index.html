@@ -133,8 +133,7 @@
 <input type="email" id="upEmail" class="p2-inp" placeholder="Email ID" required>
 
 <!-- ಒಂದೇ ಮುಖ್ಯ OTP ಬಟನ್ -->
-<button type="button" id="btnMainGetOtp" onclick="openOtpChoiceBox()" style="width:100%;padding:10px;margin-bottom:10px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Get OTP</button>
-
+<button type="button" id="btnMainGetOtp" onclick="if(openOtpChoiceBox()) triggerOtp('email')" style="width:100%;padding:10px;margin-bottom:10px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Get Email OTP</button>
 <!-- ಆಯ್ಕೆ ಬಾಕ್ಸ್ (Email ಅಥವಾ Mobile) -->
 <div id="otpChoiceBox" style="display:none;background:#0f172a;padding:10px;border-radius:10px;border:1px solid #1e293b;margin-bottom:10px;text-align:center;">
   <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Where do you want to receive OTP?</div>
@@ -272,7 +271,7 @@
   <div style="display:flex;gap:6px;margin-bottom:8px;">
     <select id="setCountryCode" class="p2-inp" style="margin:0;width:95px;padding:10px 4px;"></select>
 <input type="tel" id="setNewMob" class="p2-inp" style="margin:0;flex:1;" placeholder="New Mobile">
-    <button type="button" onclick="reqSettingsMobOtp()" style="padding:0 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">SMS OTP</button>
+    <button type="button" onclick="reqSettingsMobOtp()" style="display:none;padding:0 12px;border:none;border-radius:8px;background:#059669;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">SMS OTP</button>
   </div>
   <div id="setMobOtpBox" style="display:none;gap:6px;margin-bottom:12px;">
     <input type="number" id="setMobOtpIn" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter SMS OTP">
@@ -395,7 +394,7 @@ function openOtpChoiceBox() {
   if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
   if (p1.length < 6) return qxAlert("Password must be at least 6 digits!");
   if (p1 !== p2) return qxAlert("Passwords do not match!");
-  document.getElementById("otpChoiceBox").style.display = "block";
+  return true;
 }
 
 async function triggerOtp(mode) {
