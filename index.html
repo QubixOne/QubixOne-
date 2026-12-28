@@ -417,9 +417,9 @@ async function triggerOtp(mode) {
     try {
       const res = await fetch("https://api.brevo." + "com/v3/smtp/email", {
         method: "POST",
-        headers: { "accept": "application/json", "api-key": "YOUR_BREVO_API_KEY", "content-type": "application/json" },
+        headers: { "accept": "application/json", "api-key": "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", "content-type": "application/json" },
         body: JSON.stringify({
-          sender: { name: "QubixOne", email: "YOUR_GMAIL_ID" },
+          sender: { name: "QubixOne", email: "sparsharam.manpowersolutions@gmail.com" },
           to: [{ email: em }],
           subject: "QubixOne Verification OTP",
           htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
@@ -517,9 +517,9 @@ async function reqSettingsEmailOtp() {
   try {
     const res = await fetch("https://api.brevo." + "com/v3/smtp/email", {
       method: "POST",
-      headers: { "accept": "application/json", "api-key": "YOUR_BREVO_API_KEY", "content-type": "application/json" },
+      headers: { "accept": "application/json", "api-key": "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", "content-type": "application/json" },
       body: JSON.stringify({
-        sender: { name: "QubixOne", email: "YOUR_GMAIL_ID" },
+        sender: { name: "QubixOne", email: "sparsharam.manpowersolutions@gmail.com" },
         to: [{ email: em }],
         subject: "QubixOne Email Update OTP",
         htmlContent: "<h2>Your OTP is: <b>" + setEmailCode + "</b></h2>"
