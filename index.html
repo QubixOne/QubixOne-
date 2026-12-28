@@ -340,6 +340,80 @@ async function doSignIn() {
   }
 }
 
+let mobVerified = false, emailVerified = false, generatedEmailOtp = null;
+
+// 1. ಮೊಬೈಲ್ Verify ಒತ್ತಿದಾಗ ಪ್ರತ್ಯೇಕ OTP ಬಾಕ್ಸ್ ತೆರೆಯುವುದು
+async function sendSeparateMobOtp() {
+  const mb = document.getElementById("upMobile").value.trim();
+  if (!mb || mb.length < 10) return qxAlert("Enter valid 10-digit mobile number!");
+  const phone = mb.startsWith("+") ? mb : "+91" + mb;
+  try {
+    const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
+    if (!document.getElementById("fb-recap")) {
+      const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
+    }
+    window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
+    fbPhoneConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
+    document.getElementById("mobOtpRow").style.display = "flex";
+    qxAlert("Mobile OTP sent to " + phone);
+  } catch (e) {
+    qxAlert("Mobile OTP Error: " + e.message);
+  }
+}
+
+async function confirmSeparateMobOtp() {
+  const code = document.getElementById("mobOtpInput").value.trim();
+  if (!code) return qxAlert("Enter Mobile OTP!");
+  try {
+    await fbPhoneConfirm.confirm(code);
+    mobVerified = true;
+    document.getElementById("mobOtpRow").style.display = "none";
+    document.getElementById("btnMobVerify").textContent = "Verified ✓";
+    document.getElementById("btnMobVerify").style.background = "#059669";
+    qxAlert("Mobile Verified Successfully!");
+  } catch (e) {
+    qxAlert("Invalid Mobile OTP!");
+  }
+}
+
+// 2. ಇಮೇಲ್ Verify ಒತ್ತಿದಾಗ ಪ್ರತ್ಯೇಕ 6-ಅಂಕಿ OTP ಕಳುಹಿಸಿ ಬಾಕ್ಸ್ ತೆರೆಯುವುದು (EmailJS Free)
+async function sendSeparateEmailOtp() {
+  const em = document.getElementById("upEmail").value.trim();
+  if (!em || !em.includes("@")) return qxAlert("Enter valid Email ID!");
+  generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  try {
+    const res = await fetch("https://api.emailjs." + "com/api/v1.0/email/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        service_id: "YOUR_EMAILJS_SERVICE_ID",
+        template_id: "YOUR_EMAILJS_TEMPLATE_ID",
+        user_id: "YOUR_EMAILJS_PUBLIC_KEY",
+        template_params: { to_email: em, otp_code: generatedEmailOtp }
+      })
+    });
+    if (!res.ok) throw new Error("EmailJS keys not configured");
+    document.getElementById("emailOtpRow").style.display = "flex";
+    qxAlert("6-digit OTP sent to " + em);
+  } catch (e) {
+    qxAlert("Email OTP Error: " + e.message);
+  }
+}
+
+function confirmSeparateEmailOtp() {
+  const code = document.getElementById("emailOtpInput").value.trim();
+  if (code === generatedEmailOtp) {
+    emailVerified = true;
+    document.getElementById("emailOtpRow").style.display = "none";
+    document.getElementById("btnEmailVerify").textContent = "Verified ✓";
+    document.getElementById("btnEmailVerify").style.background = "#059669";
+    qxAlert("Email Verified Successfully!");
+  } else {
+    qxAlert("Invalid Email OTP!");
+  }
+}
+
+// 3. ಎರಡೂ Verify ಆದ ನಂತರವೇ ಖಾತೆ ರಚನೆ (Mandatory Check)
 async function doSignUp() {
   const nm = document.getElementById("upName").value.trim();
   const mb = document.getElementById("upMobile").value.trim();
@@ -347,50 +421,22 @@ async function doSignUp() {
   const p1 = document.getElementById("upPass").value;
   const p2 = document.getElementById("upPass2").value;
 
-  if (!nm || !em || !p1 || !p2) return qxAlert("Please fill all required fields!");
+  if (!nm || !mb || !em || !p1 || !p2) return qxAlert("All fields (Name, Mobile & Email) are mandatory!");
+  if (!mobVerified) return qxAlert("Please verify your Mobile Number first!");
+  if (!emailVerified) return qxAlert("Please verify your Email ID first!");
   if (p1.length < 6) return qxAlert("Password must be at least 6 digits!");
   if (p1 !== p2) return qxAlert("Passwords do not match!");
 
-  const { RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword, sendEmailVerification } = await import(fbBase + "firebase-auth.js");
-
-  // 1. ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿದ್ದರೆ ಮೊದಲು Real SMS OTP ಕಳುಹಿಸಿ ದೃಢೀಕರಿಸುವುದು
-  if (mb && !fbPhoneConfirm) {
-    const phone = mb.startsWith("+") ? mb : "+91" + mb;
-    try {
-      if (!document.getElementById("fb-recap")) {
-        const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
-      }
-      window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
-      fbPhoneConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
-      document.getElementById("upOtpBox").style.display = "block";
-      return qxAlert("Real OTP sent to " + phone);
-    } catch (e) {
-      return qxAlert("SMS OTP Error: " + e.message);
-    }
-  }
-
-  // 2. ಬಂದಿರುವ SMS OTP ಪರಿಶೀಲಿಸುವುದು
-  if (fbPhoneConfirm) {
-    const code = document.getElementById("upOtpIn").value.trim();
-    if (!code) return qxAlert("Enter the 6-digit OTP sent to your mobile");
-    try {
-      await fbPhoneConfirm.confirm(code);
-    } catch (e) {
-      return qxAlert("Invalid OTP! Please check again.");
-    }
-  }
-
-  // 3. ಹೊಸ ಖಾತೆ ರಚಿಸಿ ಇಮೇಲ್‌ಗೆ ದೃಢೀಕರಣ ಲಿಂಕ್ ಕಳುಹಿಸುವುದು
   try {
-    const res = await createUserWithEmailAndPassword(fbAuth, em, p1);
-    await sendEmailVerification(res.user);
+    const { EmailAuthProvider, linkWithCredential } = await import(fbBase + "firebase-auth.js");
+    const cred = EmailAuthProvider.credential(em, p1);
+    await linkWithCredential(fbAuth.currentUser, cred);
     localStorage.setItem("qubix_user_name", nm);
     localStorage.setItem("qubix_mobile", mb);
     localStorage.setItem("qubix_email", em);
-    localStorage.setItem("qx_user_pass", p1);
     localStorage.setItem("qx_logged_in", "1");
     document.getElementById("page2Auth").style.display = "none";
-    qxAlert("Account created! Verification link sent to " + em);
+    qxAlert("Account Created Successfully!");
     openPage3();
   } catch (e) {
     qxAlert("Sign Up Error: " + e.message);
