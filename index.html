@@ -126,11 +126,25 @@
       </div>
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
-        <div class="p2-field"><input type="tel" id="upMob" class="p2-inp" placeholder="Mobile Number"></div>
-        <div class="p2-field"><input type="email" id="upEmail" class="p2-inp" placeholder="Email ID"></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+  <input type="tel" id="upMobile" class="p2-inp" style="margin:0;flex:1;" placeholder="Mobile Number (+91...)" required>
+  <button type="button" id="btnMobVerify" onclick="sendSeparateMobOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Verify</button>
+</div>
+<div id="mobOtpRow" style="display:none;gap:6px;margin-bottom:10px;">
+  <input type="number" id="mobOtpInput" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter Mobile 6-digit OTP">
+  <button type="button" onclick="confirmSeparateMobOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;">Confirm</button>
+</div>
+
+<div style="display:flex;gap:6px;margin-bottom:8px;">
+  <input type="email" id="upEmail" class="p2-inp" style="margin:0;flex:1;" placeholder="Email ID (Mandatory)" required>
+  <button type="button" id="btnEmailVerify" onclick="sendSeparateEmailOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:bold;cursor:pointer;">Verify</button>
+</div>
+<div id="emailOtpRow" style="display:none;gap:6px;margin-bottom:10px;">
+  <input type="number" id="emailOtpInput" class="p2-inp" style="margin:0;flex:1;" placeholder="Enter Email 6-digit OTP">
+  <button type="button" onclick="confirmSeparateEmailOtp()" style="padding:0 14px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:bold;cursor:pointer;">Confirm</button>
+</div>
         <div class="p2-field"><input type="password" id="upPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('upPass',this)">👁️</button></div>
         <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
-        <div id="upOtpBox" class="p2-field" style="display:none;"><input type="number" id="upOtpInp" class="p2-inp" placeholder="Enter 6-Digit OTP"></div>
         <button type="button" class="p2-btn" id="upMainBtn" onclick="doSignUp()">Send OTP & Verify →</button>
       </div>
       <div id="formFg" style="display:none;">
