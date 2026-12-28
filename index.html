@@ -126,7 +126,6 @@
       </div>
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
   <!-- OTP ವಿಧಾನ ಆಯ್ಕೆ (User Choice) -->
 <div style="display:flex;gap:8px;margin-bottom:10px;background:#0f172a;padding:6px;border-radius:10px;border:1px solid #1e293b;">
   <button type="button" id="optEmailBtn" onclick="selectOtpMethod('email')" style="flex:1;padding:7px;border:none;border-radius:8px;background:#0ea5e9;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;">Email OTP</button>
@@ -484,79 +483,25 @@ async function doSignUp() {
       try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
       document.getElementById("qxSirenOverlay").style.display = "none";
     }
-  </script>
 
-  <script>
-    const firebaseConfig = { apiKey: "AIzaSyAwjvgeXCNzIXPlbiScgtygYL2eeMUIE", authDomain: "qubixone-38f7b" + ".firebaseapp" + ".com", projectId: "qubixone-38f7b", storageBucket: "qubixone-38f7b.firebasestorage.app", messagingSenderId: "425480209628", appId: "1:425480209628:web:13a9ff9ec9accb23b6e819" };
-    let qxAuth = null, qxDb = null;
-    try { firebase.initializeApp(firebaseConfig); qxAuth = firebase.auth(); qxDb = firebase.firestore(); } catch (e) {}
-
-    function showSavedAccounts() {
-      const drop = document.getElementById("savedAccDrop"), q = document.getElementById("inId").value.trim().toLowerCase();
-      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]").filter(a => !q || a.id.toLowerCase().includes(q));
-      if (!list.length) { drop.style.display = "none"; return; }
-      drop.innerHTML = list.map((acc, idx) =>
-        '<div class="saved-row" onclick="pickSavedAcc(' + idx + ')"><span>🔑 ' + acc.id + '</span>' +
-        '<button type="button" onclick="event.stopPropagation();removeSavedAcc(' + idx + ')" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 8px;font-weight:900;">✖</button></div>'
-      ).join("");
-      drop.style.display = "flex";
-    }
-    function pickSavedAcc(idx) {
-      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]");
-      if (list[idx]) { document.getElementById("inId").value = list[idx].id; document.getElementById("inPass").value = list[idx].pass; }
-      document.getElementById("savedAccDrop").style.display = "none";
-    }
-    function removeSavedAcc(idx) {
-      const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]");
-      list.splice(idx, 1); localStorage.setItem("qx_saved_accounts", JSON.stringify(list)); showSavedAccounts();
-    }
-    document.addEventListener("click", e => { if (!e.target.closest("#formIn .p2-field")) document.getElementById("savedAccDrop").style.display = "none"; });
-
-    let pendingSignUpOtp = null;
-    function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; b.innerText = el.type === "password" ? "👁️" : "🙈"; }
-    function p2Switch(m) {
-      document.getElementById("formIn").style.display = m === "in" ? "block" : "none"; document.getElementById("formUp").style.display = m === "up" ? "block" : "none"; document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
-      document.getElementById("p2TabBar").style.display = m === "fg" ? "none" : "flex"; document.getElementById("p2Socials").style.display = m === "in" ? "block" : "none";
-      document.getElementById("tabIn").classList.toggle("active", m === "in"); document.getElementById("tabUp").classList.toggle("active", m === "up");
-    }
-
-    function doSignIn() {
-      const id = document.getElementById("inId").value.trim(), pw = document.getElementById("inPass").value.trim();
-      if (!id || !pw) return qxAlert("Please enter Email/Mobile and Password!");
-      if (document.getElementById("inRem").checked) {
-        const list = JSON.parse(localStorage.getItem("qx_saved_accounts") || "[]").filter(a => a.id !== id);
-        list.unshift({ id: id, pass: pw }); localStorage.setItem("qx_saved_accounts", JSON.stringify(list));
-      }
-      localStorage.setItem("qx_user_pass", pw); localStorage.setItem("qx_logged_in", "1");
-      document.getElementById("page2Auth").style.display = "none"; openPage3();
-      if (qxAuth && id.includes("@")) qxAuth.signInWithEmailAndPassword(id, pw).catch(() => {});
-    }
-  </script>
-
-  <script>
-    function doSignUp() {
-      const nm = document.getElementById("upName").value.trim(), mb = document.getElementById("upMob").value.trim(), em = document.getElementById("upEmail").value.trim().toLowerCase(), p1 = document.getElementById("upPass").value, p2 = document.getElementById("upCpass").value;
-      if (!nm || !mb || !em || !p1) return qxAlert("Please fill all fields!");
-      if (p1 !== p2) return qxAlert("Passwords do not match!");
-      const regList = JSON.parse(localStorage.getItem("qx_registered_registry") || "[]");
-      if (regList.some(u => u.email === em || u.mobile === mb)) return qxAlert("Account already exists with this Email ID or Mobile Number! Delete existing account first.");
-      if (!pendingSignUpOtp) {
-        pendingSignUpOtp = String(Math.floor(100000 + Math.random() * 900000));
-        document.getElementById("upOtpBox").style.display = "block"; document.getElementById("upMainBtn").innerText = "Verify OTP & Create Account →";
-        return qxAlert("📩 Your QubixOne Verification OTP is: " + pendingSignUpOtp);
-      }
-      if (document.getElementById("upOtpInp").value.trim() !== pendingSignUpOtp) return qxAlert("Invalid OTP!");
-      pendingSignUpOtp = null; regList.push({ email: em, mobile: mb });
-      localStorage.setItem("qx_registered_registry", JSON.stringify(regList));
-      localStorage.setItem("qubix_user_name", nm); localStorage.setItem("qubix_mobile", mb); localStorage.setItem("qubix_email", em);
-      localStorage.setItem("qx_user_pass", p1); localStorage.setItem("qx_logged_in", "1");
-      document.getElementById("page2Auth").style.display = "none"; openPage3();
-      if (qxAuth) qxAuth.createUserWithEmailAndPassword(em, p1).then(c => { if (qxDb) qxDb.collection("users").doc(c.user.uid).set({ name: nm, mobile: mb, email: em }); }).catch(() => {});
-    }
-
-    function doForgot() { const em = document.getElementById("fgEmail").value.trim(); if (!em.includes("@")) return qxAlert("Enter valid Email ID!"); if (qxAuth) qxAuth.sendPasswordResetEmail(em).catch(() => {}); qxAlert("Password reset link sent to " + em, () => p2Switch("in")); }
-    function doSocial(p) { localStorage.setItem("qx_logged_in", "1"); document.getElementById("page2Auth").style.display = "none"; openPage3(); if (qxAuth) { const prov = p === "Google" ? new firebase.auth.GoogleAuthProvider() : p === "Facebook" ? new firebase.auth.FacebookAuthProvider() : new firebase.auth.OAuthProvider("apple.com"); qxAuth.signInWithPopup(prov).catch(() => {}); } }
-  </script>
+  function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
+function p2Switch(m) {
+  document.getElementById("formIn").style.display = m === "in" ? "block" : "none";
+  document.getElementById("formUp").style.display = m === "up" ? "block" : "none";
+  document.getElementById("formFg").style.display = m === "fg" ? "block" : "none";
+  document.getElementById("p2Socials").style.display = m === "fg" ? "none" : "flex";
+  document.getElementById("tabIn").classList.toggle("active", m === "in");
+  document.getElementById("tabUp").classList.toggle("active", m === "up");
+}
+async function doForgot() {
+  const em = document.getElementById("fgEmail").value.trim();
+  if (!em.includes("@")) return qxAlert("Enter registered Email ID!");
+  try {
+    const { sendPasswordResetEmail } = await import(fbBase + "firebase-auth.js");
+    await sendPasswordResetEmail(fbAuth, em);
+    qxAlert("Password reset link sent to " + em);
+  } catch (e) { qxAlert("Error: " + e.message); }
+}
 
   <script>
     const allC = (
