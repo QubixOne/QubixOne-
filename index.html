@@ -151,7 +151,7 @@
 </div>
         <div class="p2-field"><input type="password" id="upPass" class="p2-inp" placeholder="Password"><button type="button" class="p2-eye" onclick="p2Eye('upPass',this)">👁️</button></div>
         <div class="p2-field"><input type="password" id="upCpass" class="p2-inp" placeholder="Confirm Password"><button type="button" class="p2-eye" onclick="p2Eye('upCpass',this)">👁️</button></div>
-        <button type="button" class="p2-btn" id="upMainBtn" onclick="doSignUp()">Send OTP & Verify →</button>
+        <button type="button" onclick="doSignUp()" style="width:100%;padding:14px;margin-top:10px;border:none;border-radius:12px;background:linear-gradient(90deg,#f59e0b,#eab308);color:#0f172a;font-size:16px;font-weight:bold;cursor:pointer;">Create Account →</button>
       </div>
       <div id="formFg" style="display:none;">
         <div style="font-size:0.86rem;color:#fde047;font-weight:800;margin-bottom:8px;text-align:center;">Reset Password</div>
@@ -394,8 +394,9 @@ function openOtpChoiceBox() {
   const nm = document.getElementById("upName").value.trim();
   const mb = document.getElementById("upMobile").value.trim();
   const em = document.getElementById("upEmail").value.trim();
-  const p1 = document.getElementById("upPass").value;
-  const p2 = document.getElementById("upPass2").value;
+  const pwInputs = document.querySelectorAll('#formUp input[type="password"]');
+  const p1 = pwInputs[0] ? pwInputs[0].value : "";
+  const p2 = pwInputs[1] ? pwInputs[1].value : p1;
   if (!nm) return qxAlert("Please enter your Name first!");
   if (!mb || mb.length < 10) return qxAlert("Please enter valid Mobile Number!");
   if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
@@ -626,15 +627,18 @@ const COUNTRY_DIAL_CODES = {
   "New Zealand": "+64", "Switzerland": "+41", "Netherlands": "+31", "Sweden": "+46", "Norway": "+47"
 };
 function syncAllowedCountryCodes() {
-  if (typeof ALL_C === "undefined") return;
-  const optionsHtml = ALL_C
-    .filter(c => COUNTRY_DIAL_CODES[c.name])
-    .map(c => `<option value="${COUNTRY_DIAL_CODES[c.name]}">${COUNTRY_DIAL_CODES[c.name]} (${c.name})</option>`)
-    .join("");
+  let optionsHtml = "";
+  if (typeof ALL_C !== "undefined" && Array.isArray(ALL_C)) {
+    optionsHtml = ALL_C
+      .filter(c => COUNTRY_DIAL_CODES[c.name] && c.name !== "India")
+      .map(c => `<option value="${COUNTRY_DIAL_CODES[c.name]}">${COUNTRY_DIAL_CODES[c.name]} (${c.name})</option>`)
+      .join("");
+  }
+  const finalHtml = '<option value="+91">+91 (India)</option>' + optionsHtml;
   const upSel = document.getElementById("upCountryCode");
   const setSel = document.getElementById("setCountryCode");
-  if (upSel) upSel.innerHTML = optionsHtml;
-  if (setSel) setSel.innerHTML = optionsHtml;
+  if (upSel) upSel.innerHTML = finalHtml;
+  if (setSel) setSel.innerHTML = finalHtml;
 }
 syncAllowedCountryCodes();
     const inStates36 = ["Andaman and Nicobar Islands","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu and Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"];
