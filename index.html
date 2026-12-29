@@ -400,20 +400,20 @@ function openOtpChoiceBox() {
 async function triggerOtp(mode) {
   chosenOtpMode = mode;
   isOtpVerified = false;
-  document.getElementById("otpChoiceBox").style.display = "none";
   if (mode === "mobile") {
     const mb = document.getElementById("upMobile").value.trim();
-    const codePrefix = document.getElementById("upCountryCode").value;
-const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
-      const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
+    const codePrefix = document.getElementById("upCountryCode") ? document.getElementById("upCountryCode").value : "+91";
+    const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
+    try {
+      const mod = await import(fbBase + "firebase-auth.js");
       if (!document.getElementById("fb-recap")) {
         const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
       }
-      window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
-      fbPhoneConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
+      window.rv = new mod.RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
+      fbPhoneConfirm = await mod.signInWithPhoneNumber(fbAuth, phone, window.rv);
       document.getElementById("sharedOtpRow").style.display = "flex";
       qxAlert("Mobile SMS OTP sent to " + phone);
-    } catch (e) { document.getElementById("otpChoiceBox").style.display = "block"; qxAlert("SMS Error: " + e.message); }
+    } catch (e) { qxAlert("SMS Error: " + e.message); }
   } else {
     const em = document.getElementById("upEmail").value.trim();
     generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
@@ -428,10 +428,10 @@ const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
           htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
         })
       });
-      if (!res.ok) throw new Error("Check Brevo API Key or Sender Email");
+      if (!res.ok) throw new Error("Email send failed");
       document.getElementById("sharedOtpRow").style.display = "flex";
       qxAlert("Email OTP sent to " + em);
-    } catch (e) { document.getElementById("otpChoiceBox").style.display = "block"; qxAlert("Email Error: " + e.message); }
+    } catch (e) { qxAlert("Email Error: " + e.message); }
   }
 }
 
@@ -459,11 +459,11 @@ async function doSignUp() {
   const p1 = document.getElementById("upPass").value;
   if (!isOtpVerified) return qxAlert("Please verify OTP first!");
   try {
-    const { createUserWithEmailAndPassword, EmailAuthProvider, linkWithCredential } = await import(fbBase + "firebase-auth.js");
+    const mod = await import(fbBase + "firebase-auth.js");
     if (chosenOtpMode === "mobile" && fbAuth.currentUser) {
-      await linkWithCredential(fbAuth.currentUser, EmailAuthProvider.credential(em, p1));
+      await mod.linkWithCredential(fbAuth.currentUser, mod.EmailAuthProvider.credential(em, p1));
     } else {
-      await createUserWithEmailAndPassword(fbAuth, em, p1);
+      await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
     }
     localStorage.setItem("qubix_user_name", nm);
     localStorage.setItem("qubix_mobile", mb);
@@ -474,7 +474,6 @@ async function doSignUp() {
     openPage3();
   } catch (e) { qxAlert("Sign Up Error: " + e.message); }
 }
-
 function check30DayLock(key) {
   const last = Number(localStorage.getItem(key) || 0);
   if (last && Date.now() - last < THIRTY_DAYS_MS) {
@@ -489,15 +488,15 @@ async function reqSettingsMobOtp() {
   if (!check30DayLock("qx_mob_changed_at")) return;
   const mb = document.getElementById("setNewMob").value.trim();
   if (!mb || mb.length < 10) return qxAlert("Enter valid mobile!");
-  const codePrefix = document.getElementById("setCountryCode").value;
-const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
+  const codePrefix = document.getElementById("setCountryCode") ? document.getElementById("setCountryCode").value : "+91";
+  const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
   try {
-    const { RecaptchaVerifier, signInWithPhoneNumber } = await import(fbBase + "firebase-auth.js");
+    const mod = await import(fbBase + "firebase-auth.js");
     if (!document.getElementById("fb-recap")) {
       const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
     }
-    window.rv = new RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
-    setMobConfirm = await signInWithPhoneNumber(fbAuth, phone, window.rv);
+    window.rv = new mod.RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
+    setMobConfirm = await mod.signInWithPhoneNumber(fbAuth, phone, window.rv);
     document.getElementById("setMobOtpBox").style.display = "flex";
     qxAlert("SMS OTP sent to " + phone);
   } catch (e) { qxAlert("SMS Error: " + e.message); }
@@ -529,7 +528,7 @@ async function reqSettingsEmailOtp() {
         htmlContent: "<h2>Your OTP is: <b>" + setEmailCode + "</b></h2>"
       })
     });
-    if (!res.ok) throw new Error("Check Brevo API Key");
+    if (!res.ok) throw new Error("Email send failed");
     document.getElementById("setEmailOtpBox").style.display = "flex";
     qxAlert("Email OTP sent to " + em);
   } catch (e) { qxAlert("Email Error: " + e.message); }
@@ -539,37 +538,43 @@ async function saveSettingsEmail() {
   if (document.getElementById("setEmailOtpIn").value.trim() !== setEmailCode) return qxAlert("Invalid Email OTP!");
   const newEm = document.getElementById("setNewEmail").value.trim();
   try {
-    const { updateEmail } = await import(fbBase + "firebase-auth.js");
-    if (fbAuth.currentUser) await updateEmail(fbAuth.currentUser, newEm);
+    const mod = await import(fbBase + "firebase-auth.js");
+    if (fbAuth.currentUser) await mod.updateEmail(fbAuth.currentUser, newEm);
     localStorage.setItem("qubix_email", newEm);
     localStorage.setItem("qx_email_changed_at", Date.now().toString());
     document.getElementById("setEmailOtpBox").style.display = "none";
     qxAlert("Email updated! Locked for 30 days.");
   } catch (e) { qxAlert("Please re-login once before changing Email: " + e.message); }
 }
-    let sirenTimer = null;
-    function startEmergencySiren(txt) {
-      document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
-      document.getElementById("qxSirenOverlay").style.display = "flex";
-      if (sirenTimer) clearInterval(sirenTimer);
-      const pulse = () => {
-        try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
-        try {
-          const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
-          o.type = "sawtooth"; o.frequency.setValueAtTime(920, c.currentTime); o.frequency.linearRampToValueAtTime(620, c.currentTime + 0.45);
-          g.gain.value = 0.45; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5);
-        } catch (e) {}
-      };
-      pulse(); sirenTimer = setInterval(pulse, 900);
-    }
-    function stopEmergencySiren() {
-      if (sirenTimer) { clearInterval(sirenTimer); sirenTimer = null; }
-      try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
-      document.getElementById("qxSirenOverlay").style.display = "none";
-    }
 
-  
-    function p2Eye(id, b) { const el = document.getElementById(id); el.type = el.type === "password" ? "text" : "password"; }
+let sirenTimer = null;
+function startEmergencySiren(txt) {
+  document.getElementById("qxSirenText").innerText = txt || "Emergency Alert! Press Done to stop.";
+  document.getElementById("qxSirenOverlay").style.display = "flex";
+  if (sirenTimer) clearInterval(sirenTimer);
+  const pulse = () => {
+    try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(880, ctx.currentTime);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.4);
+    } catch (e) {}
+  };
+  pulse(); sirenTimer = setInterval(pulse, 900);
+}
+
+function stopEmergencySiren() {
+  if (sirenTimer) clearInterval(sirenTimer);
+  try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+  document.getElementById("qxSirenOverlay").style.display = "none";
+}
+
+function p2Eye(id, b) {
+  const el = document.getElementById(id);
+  el.type = el.type === "password" ? "text" : "password";
+}
+
 function p2Switch(m) {
   document.getElementById("formIn").style.display = m === "in" ? "block" : "none";
   document.getElementById("formUp").style.display = m === "up" ? "block" : "none";
@@ -578,12 +583,13 @@ function p2Switch(m) {
   document.getElementById("tabIn").classList.toggle("active", m === "in");
   document.getElementById("tabUp").classList.toggle("active", m === "up");
 }
+
 async function doForgot() {
   const em = document.getElementById("fgEmail").value.trim();
   if (!em.includes("@")) return qxAlert("Enter registered Email ID!");
   try {
-    const { sendPasswordResetEmail } = await import(fbBase + "firebase-auth.js");
-    await sendPasswordResetEmail(fbAuth, em);
+    const mod = await import(fbBase + "firebase-auth.js");
+    await mod.sendPasswordResetEmail(fbAuth, em);
     qxAlert("Password reset link sent to " + em);
   } catch (e) { qxAlert("Error: " + e.message); }
 }
