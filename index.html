@@ -128,7 +128,7 @@
       <div id="formUp" style="display:none;">
         <div class="p2-field"><input type="text" id="upName" class="p2-inp" placeholder="User Name"></div>
   <div style="display:flex;gap:6px;margin-bottom:8px;">
-  <select id="upCountryCode" class="p2-inp" style="margin:0;width:105px;padding:10px 6px;"></select>
+  <select id="upCountryCode" class="p2-inp" style="margin:0;width:105px;padding:10px 6px;color:#fff;background:#1e293b;"></select>
   <input type="tel" id="upMobile" class="p2-inp" style="margin:0;flex:1;" placeholder="Mobile Number" required>
 </div>
 <input type="email" id="upEmail" class="p2-inp" placeholder="Email ID" required>
@@ -437,7 +437,7 @@ async function triggerOtp(mode) {
           htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
         })
       });
-      if (!res.ok) throw new Error("Email send failed");
+      if (!res.ok) { const errData = await res.json(); throw new Error(errData.message || "Email failed"); }
       document.getElementById("sharedOtpRow").style.display = "flex";
       qxAlert("Email OTP sent to " + em);
     } catch (e) { qxAlert("Email Error: " + e.message); }
