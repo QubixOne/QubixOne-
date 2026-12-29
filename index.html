@@ -97,6 +97,7 @@
   </style>
 </head>
 <body>
+  <script>window.onerror = function(m, u, l) { alert("Error at line " + l + ": " + m); };</script>
   <div id="winBar" class="notranslate" translate="no">
     <button type="button" class="win-btn" onclick="document.body.style.opacity=document.body.style.opacity==='0.2'?'1':'0.2'">_</button>
     <button type="button" class="win-btn" onclick="qxConfirm('Close QubixOne?',()=>window.close())">✖</button>
