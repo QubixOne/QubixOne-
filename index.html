@@ -346,38 +346,44 @@
   </script>
 
   <script>
-    function qxAlert(msg, cb) {
-      // Firebase Real OTP & Auth Setup for Old QubixOne UI
-const fbBase = String.fromCharCode(104,116,116,112,115,58,47,47,119,119,119,46,103,115,116,97,116,105,99,46,99,111,109,47,102,105,114,101,98,97,115,101,106,115,47,49,48,46,49,50,46,50,47);
-let fbAuth = null, fbPhoneConfirm = null;
-
+const fbBase = "https://gstatic.com";
+let fbApp = null, fbAuth = null, fbPhoneConfirm = null;
 (async () => {
-  const { initializeApp } = await import(fbBase + "firebase-app.js");
-  const { getAuth } = await import(fbBase + "firebase-auth.js");
-  const cfg = {
-    apiKey: "AIzaSyAg_yFxQjQuU4K6KXqGUBL8CKZNlPe5UlQ",
-    authDomain: "qubixone-d65ae" + ".firebaseapp.com",
-    projectId: "qubixone-d65ae",
-    appId: "1:131787645933:web:059dcc8b67b34855b3fde4"
-  };
-  fbAuth = getAuth(initializeApp(cfg));
+  try {
+    const appMod = await import(fbBase + "firebase-app.js");
+    const authMod = await import(fbBase + "firebase-auth.js");
+    fbApp = appMod.initializeApp({ apiKey: "AIzaSyDummy", authDomain: "https://firebaseapp.com", projectId: "qubixone-d65ae" });
+    fbAuth = authMod.getAuth(fbApp);
+  } catch (e) {}
 })();
 
+function showSavedAccounts() {
+  const em = localStorage.getItem("qubix_email");
+  if (em) document.getElementById("inEmail").value = em;
+}
+
 async function doSignIn() {
-  const id = document.getElementById("inId").value.trim();
+  const em = document.getElementById("inEmail").value.trim();
   const pw = document.getElementById("inPass").value;
-  if (!id || !pw) return qxAlert("Please enter Email and Password");
-  if (pw.length < 6) return qxAlert("Password must be at least 6 digits");
+  if (!em || !pw) return qxAlert("Enter Email and Password!");
   try {
-    const { signInWithEmailAndPassword } = await import(fbBase + "firebase-auth.js");
-    await signInWithEmailAndPassword(fbAuth, id, pw);
-    localStorage.setItem("qx_user_pass", pw);
+    const mod = await import(fbBase + "firebase-auth.js");
+    await mod.signInWithEmailAndPassword(fbAuth, em, pw);
     localStorage.setItem("qx_logged_in", "1");
     document.getElementById("page2Auth").style.display = "none";
     openPage3();
-  } catch (e) {
-    qxAlert("Account not found or wrong password!");
-  }
+  } catch (e) { qxAlert("Sign In Error: " + e.message); }
+}
+
+async function doSocial(providerName) {
+  try {
+    const mod = await import(fbBase + "firebase-auth.js");
+    const prov = providerName === "google" ? new mod.GoogleAuthProvider() : new mod.OAuthProvider("apple.com");
+    await mod.signInWithPopup(fbAuth, prov);
+    localStorage.setItem("qx_logged_in", "1");
+    document.getElementById("page2Auth").style.display = "none";
+    openPage3();
+  } catch (e) { qxAlert("Social Login Error: " + e.message); }
 }
 
 let chosenOtpMode = "", isOtpVerified = false, generatedEmailOtp = null;
