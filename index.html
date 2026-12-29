@@ -159,7 +159,10 @@
         <button type="button" class="p2-btn" onclick="doForgot()">Send Reset Link →</button>
         <div onclick="p2Switch('in')" style="text-align:center;color:#38bdf8;font-size:0.8rem;margin-top:10px;cursor:pointer;">← Back to Sign In</div>
       </div>
-      <div id="p2Socials">
+      <div id="p2Socials" style="display:flex;gap:10px;margin-top:14px;">
+  <button type="button" onclick="doSocial('google')" style="flex:1;padding:11px;border:1px solid rgba(255,255,255,0.2);border-radius:10px;background:#fff;color:#0f172a;font-weight:bold;cursor:pointer;">Google</button>
+  <button type="button" onclick="doSocial('facebook')" style="flex:1;padding:11px;border:none;border-radius:10px;background:#1877f2;color:#fff;font-weight:bold;cursor:pointer;">Facebook</button>
+</div>
         <div style="text-align:center;font-size:0.74rem;color:#94a3b8;margin-top:12px;">— Or continue with —</div>
         <div class="p2-soc-row">
           <button type="button" class="p2-soc" onclick="doSocial('Google')" title="Google"><svg width="24" height="24" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 24 12 24z"/></svg></button>
@@ -345,22 +348,29 @@
     })();
   </script>
 
-  <script>
-    window.qxAlert = function(msg) { alert(msg); };
+  window.qxAlert = function(msg) { alert(msg); };
 const fbBase = "https" + "://" + "www." + "gstatic" + ".com/firebasejs/10.8.0/";
 let fbApp = null, fbAuth = null, fbPhoneConfirm = null;
+
 (async () => {
   try {
     const appMod = await import(fbBase + "firebase-app.js");
     const authMod = await import(fbBase + "firebase-auth.js");
-    fbApp = appMod.initializeApp({ apiKey: "AIzaSyDummy", authDomain: "https://firebaseapp.com", projectId: "qubixone-d65ae" });
+    fbApp = appMod.initializeApp({
+      apiKey: "YOUR_FIREBASE_API_KEY",
+      authDomain: "https://firebaseapp.com",
+      projectId: "qubixone-d65ae",
+      storageBucket: "qubixone-d65ae.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    });
     fbAuth = authMod.getAuth(fbApp);
-  } catch (e) {}
+  } catch (e) { console.error(e); }
 })();
 
 function showSavedAccounts() {
   const em = localStorage.getItem("qubix_email");
-  if (em) document.getElementById("inEmail").value = em;
+  if (em && document.getElementById("inEmail")) document.getElementById("inEmail").value = em;
 }
 
 async function doSignIn() {
@@ -379,7 +389,7 @@ async function doSignIn() {
 async function doSocial(providerName) {
   try {
     const mod = await import(fbBase + "firebase-auth.js");
-    const prov = providerName === "google" ? new mod.GoogleAuthProvider() : new mod.OAuthProvider("apple.com");
+    const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
     await mod.signInWithPopup(fbAuth, prov);
     localStorage.setItem("qx_logged_in", "1");
     document.getElementById("page2Auth").style.display = "none";
@@ -409,39 +419,23 @@ function openOtpChoiceBox() {
 async function triggerOtp(mode) {
   chosenOtpMode = mode;
   isOtpVerified = false;
-  if (mode === "mobile") {
-    const mb = document.getElementById("upMobile").value.trim();
-    const codePrefix = document.getElementById("upCountryCode") ? document.getElementById("upCountryCode").value : "+91";
-    const phone = mb.startsWith("+") ? mb : codePrefix + mb.replace(/^0+/, "");
-    try {
-      const mod = await import(fbBase + "firebase-auth.js");
-      if (!document.getElementById("fb-recap")) {
-        const d = document.createElement("div"); d.id = "fb-recap"; document.body.appendChild(d);
-      }
-      window.rv = new mod.RecaptchaVerifier(fbAuth, "fb-recap", { size: "invisible" });
-      fbPhoneConfirm = await mod.signInWithPhoneNumber(fbAuth, phone, window.rv);
-      document.getElementById("sharedOtpRow").style.display = "flex";
-      qxAlert("Mobile SMS OTP sent to " + phone);
-    } catch (e) { qxAlert("SMS Error: " + e.message); }
-  } else {
-    const em = document.getElementById("upEmail").value.trim();
-    generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    try {
-      const res = await fetch("https://api.brevo." + "com/v3/smtp/email", {
-        method: "POST",
-        headers: { "accept": "application/json", "api-key": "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", "content-type": "application/json" },
-        body: JSON.stringify({
-          sender: { name: "QubixOne", email: "sparsharam.manpowersolutions@gmail.com" },
-          to: [{ email: em }],
-          subject: "QubixOne Verification OTP",
-          htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
-        })
-      });
-      if (!res.ok) { const errData = await res.json(); throw new Error(errData.message || "Email failed"); }
-      document.getElementById("sharedOtpRow").style.display = "flex";
-      qxAlert("Email OTP sent to " + em);
-    } catch (e) { qxAlert("Email Error: " + e.message); }
-  }
+  const em = document.getElementById("upEmail").value.trim();
+  generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
+  try {
+    const res = await fetch("https://api.brevo." + "com/v3/smtp/email", {
+      method: "POST",
+      headers: { "accept": "application/json", "api-key": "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", "content-type": "application/json" },
+      body: JSON.stringify({
+        sender: { name: "QubixOne", email: "sparsharam.manpowersolutions@gmail.com" },
+        to: [{ email: em }],
+        subject: "QubixOne Verification OTP",
+        htmlContent: "<h2>Your QubixOne OTP is: <b>" + generatedEmailOtp + "</b></h2>"
+      })
+    });
+    if (!res.ok) { const errData = await res.json(); throw new Error(errData.message || "Email failed"); }
+    document.getElementById("sharedOtpRow").style.display = "flex";
+    qxAlert("Email OTP sent to " + em);
+  } catch (e) { qxAlert("Email Error: " + e.message); }
 }
 
 async function confirmSelectedOtp() {
@@ -627,6 +621,21 @@ const COUNTRY_DIAL_CODES = {
   "Bangladesh": "+880", "Indonesia": "+62", "Thailand": "+66", "Vietnam": "+84", "Philippines": "+63",
   "New Zealand": "+64", "Switzerland": "+41", "Netherlands": "+31", "Sweden": "+46", "Norway": "+47"
 };
+function syncAllowedCountryCodes() {
+  let optionsHtml = "";
+  if (typeof ALL_C !== "undefined" && Array.isArray(ALL_C)) {
+    optionsHtml = ALL_C
+      .filter(c => COUNTRY_DIAL_CODES[c.name] && c.name !== "India")
+      .map(c => `<option value="${COUNTRY_DIAL_CODES[c.name]}">${COUNTRY_DIAL_CODES[c.name]} (${c.name})</option>`)
+      .join("");
+  }
+  const finalHtml = '<option value="+91">+91 (India)</option>' + optionsHtml;
+  const upSel = document.getElementById("upCountryCode");
+  const setSel = document.getElementById("setCountryCode");
+  if (upSel) upSel.innerHTML = finalHtml;
+  if (setSel) setSel.innerHTML = finalHtml;
+}
+window.addEventListener("DOMContentLoaded", syncAllowedCountryCodes);
 function syncAllowedCountryCodes() {
   let optionsHtml = "";
   if (typeof ALL_C !== "undefined" && Array.isArray(ALL_C)) {
