@@ -352,7 +352,7 @@
     };
   </script>
   <script>
-    const fbBase = "https://gstatic.com";
+    const fbBase = "https://" + "www." + "gstatic" + ".com/firebasejs/10.8.0/";
     let fbApp = null, fbAuth = null, fbPhoneConfirm = null;
 
     async function initFirebase() {
@@ -361,7 +361,7 @@
         const authMod = await import(fbBase + "firebase-auth.js");
         fbApp = appMod.initializeApp({
           apiKey: "AIzaSyAg_yFxQJquU4K6KXqGUBL8CKZNlPe5U1Q",
-          authDomain: "https://firebaseapp.com",
+          authDomain: "qubixone-d65ae" + ".firebaseapp.com",
           projectId: "qubixone-d65ae",
           storageBucket: "qubixone-d65ae.firebasestorage.app",
           messagingSenderId: "131787645933",
@@ -439,7 +439,7 @@
       const em = document.getElementById("upEmail").value.trim();
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       try {
-        const res = await fetch("https://brevo.com", {
+        const res = await fetch("https://" + "api." + "brevo" + ".com/v3/smtp/email", {
           method: "POST",
           headers: { "accept": "application/json", "api-key": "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", "content-type": "application/json" },
           body: JSON.stringify({
@@ -478,7 +478,7 @@
       const p1 = document.getElementById("upPass1").value;
       if (!isOtpVerified) return qxAlert("Please verify Email OTP first!");
       try {
-        const mod = await import("https://gstatic.com");
+        const mod = await import(fbBase + "firebase-auth.js");
         await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
         localStorage.setItem("qubix_user_name", nm);
         localStorage.setItem("qubix_mobile", mb);
@@ -548,7 +548,7 @@
       const em = document.getElementById("fgEmail").value.trim();
       if (!em.includes("@")) return qxAlert("Enter registered Email ID!");
       try {
-        const mod = await import("https://gstatic.com");
+        const mod = await import(fbBase + "firebase-auth.js");
         await mod.sendPasswordResetEmail(fbAuth, em);
         qxAlert("Password reset link sent to " + em);
       } catch (e) { qxAlert("Error: " + e.message); }
