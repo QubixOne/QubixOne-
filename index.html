@@ -347,7 +347,7 @@
 
   <script>
     window.qxAlert = function(msg) { alert(msg); };
-const fbBase = "https://gstatic.com";
+const fbBase = "https" + "://" + "www." + "gstatic" + ".com/firebasejs/10.8.0/";
 let fbApp = null, fbAuth = null, fbPhoneConfirm = null;
 (async () => {
   try {
@@ -392,11 +392,12 @@ let setMobConfirm = null, setEmailCode = null;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 function openOtpChoiceBox() {
-  const nm = document.getElementById("upName").value.trim();
-  const mb = document.getElementById("upMobile").value.trim();
-  const em = document.getElementById("upEmail").value.trim();
-  const p1 = document.getElementById("upPass").value;
-  const p2 = document.getElementById("upPass2").value;
+  const nm = (document.getElementById("upName")?.value || "").trim();
+  const mb = (document.getElementById("upMobile")?.value || "").trim();
+  const em = (document.getElementById("upEmail")?.value || "").trim();
+  const pwInputs = document.querySelectorAll('#formUp input[type="password"]');
+  const p1 = pwInputs[0] ? pwInputs[0].value : "";
+  const p2 = pwInputs[1] ? pwInputs[1].value : p1;
   if (!nm) return qxAlert("Please enter your Name first!");
   if (!mb || mb.length < 10) return qxAlert("Please enter valid Mobile Number!");
   if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
