@@ -619,7 +619,6 @@ const COUNTRY_DIAL_CODES = {
   "Bangladesh": "+880", "Indonesia": "+62", "Thailand": "+66", "Vietnam": "+84", "Philippines": "+63",
   "New Zealand": "+64", "Switzerland": "+41", "Netherlands": "+31", "Sweden": "+46", "Norway": "+47"
 };
-function syncAllowedCountryCodes() {
   let optionsHtml = "";
   if (typeof ALL_C !== "undefined" && Array.isArray(ALL_C)) {
     optionsHtml = ALL_C
@@ -660,7 +659,26 @@ syncAllowedCountryCodes();
       "Kerala": ["Alappuzha","Ernakulam","Idukki","Kannur","Kasaragod","Kollam","Kottayam","Kozhikode","Malappuram","Palakkad","Pathanamthitta","Thiruvananthapuram","Thrissur","Wayanad"],
       "Telangana": ["Adilabad","Bhadradri Kothagudem","Hanamkonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Kumuram Bheem","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Rangareddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"]
     };
-  </script>
+    // ಎಲ್ಲಾ ಫಂಕ್ಷನ್‌ಗಳನ್ನು ಹೊರಗಿನ HTML ಬಟನ್‌ಗಳಿಗೆ ಕಾಣುವಂತೆ ಮಾಡುವುದು
+  window.doSignIn = doSignIn;
+  window.doSocial = doSocial;
+  window.openOtpChoiceBox = openOtpChoiceBox;
+  window.triggerOtp = triggerOtp;
+  window.confirmSelectedOtp = confirmSelectedOtp;
+  window.doSignUp = doSignUp;
+  window.reqSettingsMobOtp = reqSettingsMobOtp;
+  window.saveSettingsMob = saveSettingsMob;
+  window.reqSettingsEmailOtp = reqSettingsEmailOtp;
+  window.saveSettingsEmail = saveSettingsEmail;
+  window.startEmergencySiren = startEmergencySiren;
+  window.stopEmergencySiren = stopEmergencySiren;
+  window.p2Eye = p2Eye;
+  window.p2Switch = p2Switch;
+  window.doForgot = doForgot;
+  window.ALL_C = allC; // ಹೆಸರಿನ ಗೊಂದಲ ಸರಿಪಡಿಸಲು
+
+})(); // <-- ಈ ಸಾಲು ಮಿಸ್ ಆಗಿತ್ತು! ಇದನ್ನು ಖಂಡಿತ ಸೇರಿಸಿ.
+</script>
   <script>
     const langDB = [
       { c: "en", n: "English (Global)", s: "🌐" }, { c: "kn", n: "ಕನ್ನಡ (Kannada)", s: "ಕ" }, { c: "hi", n: "हिन्दी (Hindi)", s: "अ" },
