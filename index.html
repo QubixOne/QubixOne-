@@ -400,20 +400,28 @@
       } catch (e) { qxAlert("Sign In Error: " + e.message); }
     }
 
-    async function doSocial(providerName) {
+    async function loginWithFacebook() {
+      const fbProvider = new firebase.auth.FacebookAuthProvider();
       try {
-        const mod = await import(fbBase + "firebase-auth.js");
-        const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
-        const res = await mod.signInWithPopup(fbAuth, prov);
-        if (res && res.user) {
-          if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
-          if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
-          if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
+        await firebase.auth().signInWithPopup(fbProvider);
+      } catch (err) {
+        if (err.code === "auth/account-exists-with-different-credential") {
+          const pendingCred = err.credential;
+          const email = err.email;
+          const methods = await firebase.auth().fetchSignInMethodsForEmail(email);
+          if (methods.includes("google.com")) {
+            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ಖಾತೆಗಳು ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
+            const googleProvider = new firebase.auth.GoogleAuthProvider();
+            googleProvider.setCustomParameters({ login_hint: email });
+            const result = await firebase.auth().signInWithPopup(googleProvider);
+            await result.user.linkWithCredential(pendingCred);
+          } else {
+            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Password ಖಾತೆಯಲ್ಲಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ Email ಮತ್ತು Password ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ.");
+          }
+        } else {
+          qxAlert("Facebook Login Error: " + err.message);
         }
-        localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("page2Auth").style.display = "none";
-        openPage3();
-      } catch (e) { qxAlert("Social Login Error: " + e.message); }
+      }
     }
     let chosenOtpMode = "", isOtpVerified = false, generatedEmailOtp = null;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
