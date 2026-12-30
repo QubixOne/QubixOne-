@@ -383,45 +383,34 @@
       }
     }
 
-    async function doSignIn() {
-      const em = document.getElementById("inId").value.trim();
-      const pw = document.getElementById("inPass").value;
-      if (!em || !pw) return qxAlert("Enter Email and Password!");
+    async function doSocial(providerName) {
       try {
         const mod = await import(fbBase + "firebase-auth.js");
-        await mod.signInWithEmailAndPassword(fbAuth, em, pw);
-        if (document.getElementById("inRem")?.checked) {
-          localStorage.setItem("qubix_email", em);
-          localStorage.setItem("qx_user_pass", pw);
+        const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
+        let res;
+        try {
+          res = await mod.signInWithPopup(fbAuth, prov);
+        } catch (err) {
+          if (err.code === "auth/account-exists-with-different-credential" && err.email) {
+            const pendingCred = mod.FacebookAuthProvider.credentialFromError(err);
+            const gProv = new mod.GoogleAuthProvider();
+            gProv.setCustomParameters({ login_hint: err.email });
+            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
+            res = await mod.signInWithPopup(fbAuth, gProv);
+            if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
+          } else {
+            throw err;
+          }
+        }
+        if (res && res.user) {
+          if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
+          if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
+          if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
         }
         localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("page2Auth").style.display = "none";
-        openPage3();
-      } catch (e) { qxAlert("Sign In Error: " + e.message); }
-    }
-
-    async function loginWithFacebook() {
-      const fbProvider = new firebase.auth.FacebookAuthProvider();
-      try {
-        await firebase.auth().signInWithPopup(fbProvider);
-      } catch (err) {
-        if (err.code === "auth/account-exists-with-different-credential") {
-          const pendingCred = err.credential;
-          const email = err.email;
-          const methods = await firebase.auth().fetchSignInMethodsForEmail(email);
-          if (methods.includes("google.com")) {
-            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ಖಾತೆಗಳು ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
-            const googleProvider = new firebase.auth.GoogleAuthProvider();
-            googleProvider.setCustomParameters({ login_hint: email });
-            const result = await firebase.auth().signInWithPopup(googleProvider);
-            await result.user.linkWithCredential(pendingCred);
-          } else {
-            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Password ಖಾತೆಯಲ್ಲಿದೆ. ದಯವಿಟ್ಟು ನಿಮ್ಮ Email ಮತ್ತು Password ಬಳಸಿ ಲಾಗಿನ್ ಆಗಿ.");
-          }
-        } else {
-          qxAlert("Facebook Login Error: " + err.message);
-        }
-      }
+        document.getElementById("pageAuth").style.display = "none";
+        openPage1();
+      } catch (e) { qxAlert("Social Login Error: " + e.message); }
     }
     let chosenOtpMode = "", isOtpVerified = false, generatedEmailOtp = null;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
