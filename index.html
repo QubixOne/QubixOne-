@@ -420,10 +420,11 @@
         try {
           res = await mod.signInWithPopup(fbAuth, prov);
         } catch (err) {
-          if (err.code === "auth/account-exists-with-different-credential" && err.email) {
+          const conflictEmail = err.email || (err.customData && err.customData.email);
+          if (err.code === "auth/account-exists-with-different-credential" && conflictEmail) {
             const pendingCred = mod.FacebookAuthProvider.credentialFromError(err);
             const gProv = new mod.GoogleAuthProvider();
-            gProv.setCustomParameters({ login_hint: err.email });
+            gProv.setCustomParameters({ login_hint: conflictEmail });
             qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ಖಾತೆಗಳು ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
             res = await mod.signInWithPopup(fbAuth, gProv);
             if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
