@@ -383,6 +383,35 @@
       }
     }
 
+    async function doSignIn() {
+      const em = (document.getElementById("inId")?.value || "").trim();
+      const pw = document.getElementById("inPass")?.value || "";
+      if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
+      if (!pw) return qxAlert("Please enter Password!");
+      try {
+        const mod = await import(fbBase + "firebase-auth.js");
+        const res = await mod.signInWithEmailAndPassword(fbAuth, em, pw);
+        if (document.getElementById("inRem")?.checked) {
+          localStorage.setItem("qubix_email", em);
+          localStorage.setItem("qx_user_pass", pw);
+        }
+        if (res && res.user) {
+          await saveUserToFirestore(res.user.uid, em, localStorage.getItem("qubix_mobile") || "");
+        }
+        localStorage.setItem("qx_logged_in", "1");
+        document.getElementById("page2Auth").style.display = "none";
+        if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
+          document.getElementById("page4Home").style.display = "flex";
+          syncHomeSosVisibility();
+          render3DDeck();
+        } else {
+          openPage3();
+        }
+      } catch (e) {
+        qxAlert("Sign In Error: " + e.message);
+      }
+    }
+
     async function doSocial(providerName) {
       try {
         const mod = await import(fbBase + "firebase-auth.js");
@@ -395,7 +424,7 @@
             const pendingCred = mod.FacebookAuthProvider.credentialFromError(err);
             const gProv = new mod.GoogleAuthProvider();
             gProv.setCustomParameters({ login_hint: err.email });
-            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
+            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ಖಾತೆಗಳು ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
             res = await mod.signInWithPopup(fbAuth, gProv);
             if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
           } else {
@@ -406,11 +435,63 @@
           if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
           if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
           if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
+          await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
         }
         localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("pageAuth").style.display = "none";
-        openPage1();
-      } catch (e) { qxAlert("Social Login Error: " + e.message); }
+        document.getElementById("page2Auth").style.display = "none";
+        if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
+          document.getElementById("page4Home").style.display = "flex";
+          syncHomeSosVisibility();
+          render3DDeck();
+        } else {
+          openPage3();
+        }
+      } catch (e) {
+        if (e.code === "auth/email-already-in-use") qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿದೆ. ದಯವಿಟ್ಟು Login ಆಗಿ.");
+        else if (e.code === "auth/popup-closed-by-user") console.log("Closed");
+        else qxAlert("Social Login Error: " + e.message);
+      }
+    }
+    async function checkBeforeSendOtp(emailVal, phoneVal) {
+      try {
+        const authMod = await import(fbBase + "firebase-auth.js");
+        const fsMod = await import(fbBase + "firebase-firestore.js");
+        const db = fsMod.getFirestore();
+        const cleanEmail = (emailVal || "").trim().toLowerCase();
+        const cleanPhone = (phoneVal || "").trim();
+        let emailUsed = false, phoneUsed = false;
+
+        if (cleanEmail !== "") {
+          const methods = await authMod.fetchSignInMethodsForEmail(fbAuth, cleanEmail);
+          if (methods && methods.length > 0) emailUsed = true;
+          const emailSnap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, "users"), fsMod.where("email", "==", cleanEmail)));
+          if (!emailSnap.empty) emailUsed = true;
+        }
+        if (cleanPhone !== "") {
+          const phoneSnap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, "users"), fsMod.where("phone", "==", cleanPhone)));
+          if (!phoneSnap.empty) phoneUsed = true;
+        }
+
+        if (emailUsed && phoneUsed) { qxAlert("ಈ ಇಮೇಲ್ ಮತ್ತು ಮೊಬೈಲ್ ನಂಬರ್ ಎರಡೂ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿವೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
+        if (emailUsed) { qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
+        if (phoneUsed) { qxAlert("ಈ ಮೊಬೈಲ್ ನಂಬರ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
+        return true;
+      } catch (e) {
+        qxAlert("ಪರಿಶೀಲನೆ ದೋಷ: " + e.message);
+        return false;
+      }
+    }
+
+    async function saveUserToFirestore(uid, emailVal, phoneVal) {
+      try {
+        const fsMod = await import(fbBase + "firebase-firestore.js");
+        const db = fsMod.getFirestore();
+        await fsMod.setDoc(fsMod.doc(db, "users", uid), {
+          email: (emailVal || "").trim().toLowerCase(),
+          phone: (phoneVal || "").trim(),
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
     }
     let chosenOtpMode = "", isOtpVerified = false, generatedEmailOtp = null;
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
@@ -430,10 +511,15 @@
     }
 
     async function triggerOtp(mode) {
-      if (mode === "mobile") { return qxAlert("Mobile OTP is currently unavailable. Please use Email OTP."); }
-      chosenOtpMode = mode;
-      isOtpVerified = false;
+      if (mode === "mobile") return qxAlert("Mobile OTP is currently unavailable. Please use Email OTP.");
+      chosenOtpMode = mode; isOtpVerified = false;
       const em = document.getElementById("upEmail").value.trim();
+      const cc = document.getElementById("upCountryCode")?.value || "+91";
+      const mb = cc + " " + document.getElementById("upMobile").value.trim();
+
+      const canSend = await checkBeforeSendOtp(em, mb);
+      if (!canSend) return;
+
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       const k1 = atob("eGtleXNpYi02NTQyZjAyOGE2OTJiZTNiZDk0YzFjMzk2MjM2ZDI2NTQ1NmZkNGViZjYxMTU1ZmI3NTFkMmUwMmRiYWQxYmMw");
       const k2 = atob("LWt6UEJ0dDk3cm1RT0p6Z2s=");
@@ -462,10 +548,7 @@
       document.getElementById("sharedOtpRow").style.display = "none";
       document.getElementById("otpChoiceBox").style.display = "none";
       const mainBtn = document.getElementById("btnMainGenOtp");
-      if (mainBtn) {
-        mainBtn.textContent = "Email Verified ✓";
-        mainBtn.style.background = "#059669";
-      }
+      if (mainBtn) { mainBtn.textContent = "Email Verified ✓"; mainBtn.style.background = "#059669"; }
       qxAlert("Email OTP Verified Successfully!");
     }
 
@@ -478,7 +561,8 @@
       if (!isOtpVerified) return qxAlert("Please verify Email OTP first!");
       try {
         const mod = await import(fbBase + "firebase-auth.js");
-        await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
+        const userCred = await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
+        if (userCred && userCred.user) await saveUserToFirestore(userCred.user.uid, em, mb);
         localStorage.setItem("qubix_user_name", nm);
         localStorage.setItem("qubix_mobile", mb);
         localStorage.setItem("qubix_email", em);
@@ -487,7 +571,10 @@
         document.getElementById("page2Auth").style.display = "none";
         qxAlert("Account Created Successfully!");
         openPage3();
-      } catch (e) { qxAlert("Sign Up Error: " + e.message); }
+      } catch (e) {
+        if (e.code === "auth/email-already-in-use") qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿದೆ. ದಯವಿಟ್ಟು Sign In ಆಗಿ.");
+        else qxAlert("Sign Up Error: " + e.message);
+      }
     }
     let sirenTimer = null;
     function startEmergencySiren(txt) {
