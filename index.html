@@ -418,16 +418,22 @@
         const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
         let res;
         try {
-          res = await mod.signInWithPopup(fbAuth, prov);
-        } catch (err) {
+          } catch (err) {
           const conflictEmail = err.email || (err.customData && err.customData.email);
           if (err.code === "auth/account-exists-with-different-credential" && conflictEmail) {
             const pendingCred = mod.FacebookAuthProvider.credentialFromError(err);
             const gProv = new mod.GoogleAuthProvider();
             gProv.setCustomParameters({ login_hint: conflictEmail });
-            qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ Google ನಲ್ಲಿದೆ. ಒಂದೇ ಬಾರಿ Google ಮೂಲಕ ದೃಢೀಕರಿಸಿ—ಎರಡೂ ಖಾತೆಗಳು ತಾನಾಗಿಯೇ ಸೇರಿಕೊಳ್ಳುತ್ತವೆ.");
-            res = await mod.signInWithPopup(fbAuth, gProv);
-            if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
+            try {
+              res = await mod.signInWithPopup(fbAuth, gProv);
+              if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
+            } catch (popErr) {
+              if (popErr.code === "auth/popup-blocked") {
+                qxAlert("ನಿಮ್ಮ ಬ್ರೌಸರ್ Pop-up ತಡೆದಿದೆ. ಮೇಲ್ಭಾಗದ 3 ಚುಕ್ಕೆ ಒತ್ತಿ 'Open in Chrome' ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ Google ಬಟನ್ ಒತ್ತಿ ಲಾಗಿನ್ ಆಗಿ.");
+                return;
+              }
+              throw popErr;
+            }
           } else {
             throw err;
           }
