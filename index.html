@@ -383,10 +383,10 @@
       }
     }
 
-    async function doSignIn() {
+   async function doSignIn() {
       const em = (document.getElementById("inId")?.value || "").trim();
       const pw = document.getElementById("inPass")?.value || "";
-      if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
+      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
       if (!pw) return qxAlert("Please enter Password!");
       try {
         const mod = await import(fbBase + "firebase-auth.js");
@@ -415,29 +415,10 @@
     async function doSocial(providerName) {
       try {
         const mod = await import(fbBase + "firebase-auth.js");
-        const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
-        let res;
-        try {
-          } catch (err) {
-          const conflictEmail = err.email || (err.customData && err.customData.email);
-          if (err.code === "auth/account-exists-with-different-credential" && conflictEmail) {
-            const pendingCred = mod.FacebookAuthProvider.credentialFromError(err);
-            const gProv = new mod.GoogleAuthProvider();
-            gProv.setCustomParameters({ login_hint: conflictEmail });
-            try {
-              res = await mod.signInWithPopup(fbAuth, gProv);
-              if (pendingCred) await mod.linkWithCredential(res.user, pendingCred);
-            } catch (popErr) {
-              if (popErr.code === "auth/popup-blocked") {
-                qxAlert("ನಿಮ್ಮ ಬ್ರೌಸರ್ Pop-up ತಡೆದಿದೆ. ಮೇಲ್ಭಾಗದ 3 ಚುಕ್ಕೆ ಒತ್ತಿ 'Open in Chrome' ಆಯ್ಕೆ ಮಾಡಿ ಅಥವಾ Google ಬಟನ್ ಒತ್ತಿ ಲಾಗಿನ್ ಆಗಿ.");
-                return;
-              }
-              throw popErr;
-            }
-          } else {
-            throw err;
-          }
-        }
+        const prov = providerName === "facebook"
+          ? new mod.FacebookAuthProvider()
+          : new mod.GoogleAuthProvider();
+        const res = await mod.signInWithPopup(fbAuth, prov);
         if (res && res.user) {
           if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
           if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
@@ -454,9 +435,9 @@
           openPage3();
         }
       } catch (e) {
-        if (e.code === "auth/email-already-in-use") qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿದೆ. ದಯವಿಟ್ಟು Login ಆಗಿ.");
-        else if (e.code === "auth/popup-closed-by-user") console.log("Closed");
-        else qxAlert("Social Login Error: " + e.message);
+        if (e.code !== "auth/popup-closed-by-user") {
+          qxAlert("Login Error: " + e.message);
+        }
       }
     }
     async function checkBeforeSendOtp(emailVal, phoneVal) {
@@ -479,12 +460,21 @@
           if (!phoneSnap.empty) phoneUsed = true;
         }
 
-        if (emailUsed && phoneUsed) { qxAlert("ಈ ಇಮೇಲ್ ಮತ್ತು ಮೊಬೈಲ್ ನಂಬರ್ ಎರಡೂ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿವೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
-        if (emailUsed) { qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
-        if (phoneUsed) { qxAlert("ಈ ಮೊಬೈಲ್ ನಂಬರ್ ಈಗಾಗಲೇ ಬಳಕೆಯಲ್ಲಿದೆ. OTP ಕಳುಹಿಸಲಾಗಿಲ್ಲ."); return false; }
+        if (emailUsed && phoneUsed) {
+          qxAlert("Both Email ID and Mobile Number are already registered. OTP not sent.");
+          return false;
+        }
+        if (emailUsed) {
+          qxAlert("This Email ID is already registered. OTP not sent.");
+          return false;
+        }
+        if (phoneUsed) {
+          qxAlert("This Mobile Number is already registered. OTP not sent.");
+          return false;
+        }
         return true;
       } catch (e) {
-        qxAlert("ಪರಿಶೀಲನೆ ದೋಷ: " + e.message);
+        qxAlert("Verification Error: " + e.message);
         return false;
       }
     }
@@ -510,8 +500,8 @@
       const p1 = document.getElementById("upPass1")?.value || "";
       const p2 = document.getElementById("upPass2")?.value || "";
       if (!nm) return qxAlert("Please enter your Name first!");
-      if (!mb || mb.length < 7) return qxAlert("Please enter valid Mobile Number!");
-      if (!em || !em.includes("@")) return qxAlert("Please enter valid Email ID!");
+      if (!mb || mb.length < 7) return qxAlert("Please enter a valid Mobile Number!");
+      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
       if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
       if (p1 !== p2) return qxAlert("Passwords do not match!");
       return true;
@@ -530,6 +520,20 @@
       generatedEmailOtp = Math.floor(100000 + Math.random() * 900000).toString();
       const k1 = atob("eGtleXNpYi02NTQyZjAyOGE2OTJiZTNiZDk0YzFjMzk2MjM2ZDI2NTQ1NmZkNGViZjYxMTU1ZmI3NTFkMmUwMmRiYWQxYmMw");
       const k2 = atob("LWt6UEJ0dDk3cm1RT0p6Z2s=");
+      const emailBannerHtml = `
+        <div style="font-family:sans-serif;max-width:480px;margin:auto;border:1.5px solid #38bdf8;border-radius:16px;overflow:hidden;background:#0b2447;color:#ffffff;">
+          <div style="background:linear-gradient(135deg,#0f4c75,#19376d);padding:16px;text-align:center;border-bottom:1px solid #38bdf8;">
+            <img src="https://github.io" alt="QubixOne" style="width:44px;height:44px;border-radius:10px;vertical-align:middle;margin-right:10px;">
+            <span style="font-size:22px;font-weight:900;color:#38bdf8;vertical-align:middle;">QubixOne</span>
+          </div>
+          <div style="padding:24px;text-align:center;">
+            <p style="font-size:15px;color:#cbd5e1;margin-bottom:12px;">Your QubixOne Verification OTP is:</p>
+            <div style="font-size:32px;font-weight:900;letter-spacing:6px;color:#fde047;background:#09152b;padding:12px 24px;border-radius:12px;display:inline-block;border:1px solid #38bdf8;">${generatedEmailOtp}</div>
+            <p style="font-size:12px;color:#94a3b8;margin-top:16px;">9 Smart Worlds in One Super App</p>
+          </div>
+        </div>
+      `;
+
       try {
         const res = await fetch("https://" + "api." + "brevo" + ".com/v3/smtp/email", {
           method: "POST",
@@ -538,7 +542,7 @@
             sender: { name: "QubixOne", email: "sparsharam.manpowersolutions@gmail.com" },
             to: [{ email: em }],
             subject: "QubixOne Verification OTP",
-            htmlContent: "<h2>Your QubixOne Verification OTP is: <b>" + generatedEmailOtp + "</b></h2>"
+            htmlContent: emailBannerHtml
           })
         });
         if (!res.ok) { const errData = await res.json(); throw new Error(errData.message || "Email failed"); }
@@ -557,6 +561,31 @@
       const mainBtn = document.getElementById("btnMainGenOtp");
       if (mainBtn) { mainBtn.textContent = "Email Verified ✓"; mainBtn.style.background = "#059669"; }
       qxAlert("Email OTP Verified Successfully!");
+    }
+
+    async function doSignUp() {
+      const nm = document.getElementById("upName").value.trim();
+      const cc = document.getElementById("upCountryCode")?.value || "+91";
+      const mb = cc + " " + document.getElementById("upMobile").value.trim();
+      const em = document.getElementById("upEmail").value.trim();
+      const p1 = document.getElementById("upPass1").value;
+      if (!isOtpVerified) return qxAlert("Please verify Email OTP first!");
+      try {
+        const mod = await import(fbBase + "firebase-auth.js");
+        const userCred = await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
+        if (userCred && userCred.user) await saveUserToFirestore(userCred.user.uid, em, mb);
+        localStorage.setItem("qubix_user_name", nm);
+        localStorage.setItem("qubix_mobile", mb);
+        localStorage.setItem("qubix_email", em);
+        localStorage.setItem("qx_user_pass", p1);
+        localStorage.setItem("qx_logged_in", "1");
+        document.getElementById("page2Auth").style.display = "none";
+        qxAlert("Account Created Successfully!");
+        openPage3();
+      } catch (e) {
+        if (e.code === "auth/email-already-in-use") qxAlert("This Email ID is already registered. Please Sign In.");
+        else qxAlert("Sign Up Error: " + e.message);
+      }
     }
 
     async function doSignUp() {
