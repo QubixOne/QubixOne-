@@ -588,30 +588,6 @@
       }
     }
 
-    async function doSignUp() {
-      const nm = document.getElementById("upName").value.trim();
-      const cc = document.getElementById("upCountryCode")?.value || "+91";
-      const mb = cc + " " + document.getElementById("upMobile").value.trim();
-      const em = document.getElementById("upEmail").value.trim();
-      const p1 = document.getElementById("upPass1").value;
-      if (!isOtpVerified) return qxAlert("Please verify Email OTP first!");
-      try {
-        const mod = await import(fbBase + "firebase-auth.js");
-        const userCred = await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
-        if (userCred && userCred.user) await saveUserToFirestore(userCred.user.uid, em, mb);
-        localStorage.setItem("qubix_user_name", nm);
-        localStorage.setItem("qubix_mobile", mb);
-        localStorage.setItem("qubix_email", em);
-        localStorage.setItem("qx_user_pass", p1);
-        localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("page2Auth").style.display = "none";
-        qxAlert("Account Created Successfully!");
-        openPage3();
-      } catch (e) {
-        if (e.code === "auth/email-already-in-use") qxAlert("ಈ ಇಮೇಲ್ ಈಗಾಗಲೇ ನೋಂದಾಯಿತವಾಗಿದೆ. ದಯವಿಟ್ಟು Sign In ಆಗಿ.");
-        else qxAlert("Sign Up Error: " + e.message);
-      }
-    }
     let sirenTimer = null;
     function startEmergencySiren(txt) {
       const alertMsg = txt || "Emergency Alert! Press Done to stop.";
