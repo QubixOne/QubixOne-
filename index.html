@@ -145,7 +145,6 @@
             </button>
           </div>
         </div>
-
         <div id="sharedOtpRow" style="display:none;gap:8px;margin-bottom:10px;">
           <input type="number" id="sharedOtpInput" class="p2-inp" style="margin:0;flex:1;letter-spacing:2px;font-weight:bold;text-align:center;" placeholder="Enter 6-Digit OTP">
           <button type="button" onclick="confirmSelectedOtp()" style="padding:0 18px;border:none;border-radius:10px;background:#10b981;color:#fff;font-weight:700;cursor:pointer;">Confirm</button>
@@ -265,7 +264,6 @@
       <div id="qxDlgBtns" style="display:flex;gap:10px;justify-content:center;"></div>
     </div>
   </div>
-
   <div id="qxSirenOverlay" class="notranslate" translate="no">
     <div class="qx-dlg-box" style="border-color:#ef4444;background:linear-gradient(145deg,#450a0a,#7f1d1d);">
       <div style="font-size:2.4rem;">🚨</div>
@@ -274,7 +272,6 @@
       <button type="button" onclick="stopEmergencySiren()" style="width:100%;padding:13px;border:none;border-radius:14px;background:#10b981;color:#fff;font-weight:900;font-size:1.05rem;cursor:pointer;">✔ Done (Stop Siren)</button>
     </div>
   </div>
-
   <div id="qxLockPadModal" class="notranslate" translate="no">
     <div class="lock-box">
       <img src="logo.png" style="width:46px;height:46px;border-radius:12px;margin:0 auto 4px;">
@@ -295,21 +292,29 @@
       document.getElementById("inPass").value = "";
       setTimeout(function() {
         document.getElementById("page1Splash").style.display = "none";
-        document.getElementById("page2Auth").style.display = "flex";
-      }, 1500);
+        if (localStorage.getItem("qx_logged_in") === "1") {
+          if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
+            document.getElementById("page4Home").style.display = "flex";
+            syncHomeSosVisibility();
+            render3DDeck();
+          } else {
+            openPage3();
+          }
+        } else {
+          document.getElementById("page2Auth").style.display = "flex";
+        }
+      }, 900);
     })();
-
     (async function() {
       const blockedCodes = ["PK", "KP", "CN"];
       try {
         const res = await fetch("https://ipapi.co");
         const geo = await res.json();
         if (geo && blockedCodes.includes((geo.country_code || "").toUpperCase())) {
-          document.body.innerHTML = '<div style="height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#02040a;color:#ef4444;text-align:center;padding:20px;"><h2>🚫 Access Restricted</h2><p style="color:#cbd5e1;margin-top:8px;">QubixOne is not available in your region.</p></div>';
+          document.body.innerHTML = '<div style="height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#02040a;color:#ef4444;text-align:center;padding:20px;"><h2>Access Restricted</h2><p style="color:#cbd5e1;margin-top:8px;">QubixOne is not available in your region.</p></div>';
         }
       } catch (e) {}
     })();
-
     let lastBack = 0; history.pushState(null, null, location.href);
     window.addEventListener("popstate", function() {
       if (localStorage.getItem("qx_logged_in") !== "1") {
@@ -330,7 +335,6 @@
       d.style.display = "flex";
       document.getElementById("qxDlgOk").onclick = function() { d.style.display = "none"; if (cb) cb(); };
     };
-
     window.qxConfirm = function(msg, onYes) {
       const d = document.getElementById("qxBrandDialog"), m = document.getElementById("qxDlgMsg"), inp = document.getElementById("qxDlgInp"), btns = document.getElementById("qxDlgBtns");
       if (!d) { if (confirm(msg) && onYes) onYes(); return; }
@@ -340,7 +344,6 @@
       document.getElementById("qxDlgYes").onclick = function() { d.style.display = "none"; if (onYes) onYes(); };
       document.getElementById("qxDlgNo").onclick = function() { d.style.display = "none"; };
     };
-
     window.qxPrompt = function(msg, onOk) {
       const d = document.getElementById("qxBrandDialog"), m = document.getElementById("qxDlgMsg"), inp = document.getElementById("qxDlgInp"), btns = document.getElementById("qxDlgBtns");
       if (!d) { const v = prompt(msg); if (v !== null && onOk) onOk(v); return; }
@@ -369,9 +372,31 @@
           measurementId: "G-5XT89096WE"
         });
         fbAuth = authMod.getAuth(fbApp);
+
+        const redirRes = await authMod.getRedirectResult(fbAuth);
+        if (redirRes && redirRes.user) {
+          await handleSocialUser(redirRes.user);
+        }
       } catch (e) {}
     }
     initFirebase();
+
+    async function handleSocialUser(user) {
+      if (user.displayName) localStorage.setItem("qubix_user_name", user.displayName);
+      if (user.email) localStorage.setItem("qubix_email", user.email);
+      if (user.photoURL) localStorage.setItem("qubix_user_pic", user.photoURL);
+      await saveUserToFirestore(user.uid, user.email || "", localStorage.getItem("qubix_mobile") || "");
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page1Splash").style.display = "none";
+      document.getElementById("page2Auth").style.display = "none";
+      if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
+        document.getElementById("page4Home").style.display = "flex";
+        syncHomeSosVisibility();
+        render3DDeck();
+      } else {
+        openPage3();
+      }
+    }
 
     function showSavedAccounts() {
       const em = localStorage.getItem("qubix_email");
@@ -386,8 +411,8 @@
    async function doSignIn() {
       const em = (document.getElementById("inId")?.value || "").trim();
       const pw = document.getElementById("inPass")?.value || "";
-      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
-      if (!pw) return qxAlert("Please enter Password!");
+      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID.");
+      if (!pw) return qxAlert("Please enter your Password.");
       try {
         const mod = await import(fbBase + "firebase-auth.js");
         const res = await mod.signInWithEmailAndPassword(fbAuth, em, pw);
@@ -408,7 +433,7 @@
           openPage3();
         }
       } catch (e) {
-        qxAlert("Sign In Error: " + e.message);
+        qxAlert("Invalid Email ID or Password. Please try again.");
       }
     }
 
@@ -418,28 +443,19 @@
         const prov = providerName === "facebook"
           ? new mod.FacebookAuthProvider()
           : new mod.GoogleAuthProvider();
-        const res = await mod.signInWithPopup(fbAuth, prov);
-        if (res && res.user) {
-          if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
-          if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
-          if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
-          await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
-        }
-        localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("page2Auth").style.display = "none";
-        if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
-          document.getElementById("page4Home").style.display = "flex";
-          syncHomeSosVisibility();
-          render3DDeck();
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          await mod.signInWithRedirect(fbAuth, prov);
         } else {
-          openPage3();
+          const res = await mod.signInWithPopup(fbAuth, prov);
+          if (res && res.user) await handleSocialUser(res.user);
         }
       } catch (e) {
-        if (e.code !== "auth/popup-closed-by-user") {
-          qxAlert("Login Error: " + e.message);
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
+          qxAlert("Unable to complete sign in. Please try again.");
         }
       }
     }
+
     async function checkBeforeSendOtp(emailVal, phoneVal) {
       try {
         const authMod = await import(fbBase + "firebase-auth.js");
@@ -461,24 +477,23 @@
         }
 
         if (emailUsed && phoneUsed) {
-          qxAlert("Both Email ID and Mobile Number are already registered. OTP not sent.");
+          qxAlert("This Email ID and Mobile Number are already registered.");
           return false;
         }
         if (emailUsed) {
-          qxAlert("This Email ID is already registered. OTP not sent.");
+          qxAlert("This Email ID is already registered.");
           return false;
         }
         if (phoneUsed) {
-          qxAlert("This Mobile Number is already registered. OTP not sent.");
+          qxAlert("This Mobile Number is already registered.");
           return false;
         }
         return true;
       } catch (e) {
-        qxAlert("Verification Error: " + e.message);
+        qxAlert("Unable to verify details right now. Please try again.");
         return false;
       }
     }
-
     async function saveUserToFirestore(uid, emailVal, phoneVal) {
       try {
         const fsMod = await import(fbBase + "firebase-firestore.js");
@@ -499,16 +514,15 @@
       const em = (document.getElementById("upEmail")?.value || "").trim();
       const p1 = document.getElementById("upPass1")?.value || "";
       const p2 = document.getElementById("upPass2")?.value || "";
-      if (!nm) return qxAlert("Please enter your Name first!");
-      if (!mb || mb.length < 7) return qxAlert("Please enter a valid Mobile Number!");
-      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
-      if (p1.length < 6) return qxAlert("Password must be at least 6 characters!");
-      if (p1 !== p2) return qxAlert("Passwords do not match!");
+      if (!nm) return qxAlert("Please enter your User Name.");
+      if (!mb || mb.length < 7) return qxAlert("Please enter a valid Mobile Number.");
+      if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID.");
+      if (p1.length < 6) return qxAlert("Password must be at least 6 characters.");
+      if (p1 !== p2) return qxAlert("Passwords do not match.");
       return true;
     }
-
     async function triggerOtp(mode) {
-      if (mode === "mobile") return qxAlert("Mobile OTP is currently unavailable. Please use Email OTP.");
+      if (mode === "mobile") return qxAlert("Mobile OTP is coming soon. Please use Email OTP.");
       chosenOtpMode = mode; isOtpVerified = false;
       const em = document.getElementById("upEmail").value.trim();
       const cc = document.getElementById("upCountryCode")?.value || "+91";
@@ -523,7 +537,7 @@
       const emailBannerHtml = `
         <div style="font-family:sans-serif;max-width:480px;margin:auto;border:1.5px solid #38bdf8;border-radius:16px;overflow:hidden;background:#0b2447;color:#ffffff;">
           <div style="background:linear-gradient(135deg,#0f4c75,#19376d);padding:16px;text-align:center;border-bottom:1px solid #38bdf8;">
-            <img src="https://qubixone.gthub.io/QubixOne-/logo.png"width:44px;height:44px;border-radius:10px;vertical-align:middle;margin-right:10px;">
+            <img src="https://github.io" style="width:44px;height:44px;border-radius:10px;vertical-align:middle;margin-right:10px;">
             <span style="font-size:22px;font-weight:900;color:#38bdf8;vertical-align:middle;">QubixOne</span>
           </div>
           <div style="padding:24px;text-align:center;">
@@ -533,7 +547,6 @@
           </div>
         </div>
       `;
-
       try {
         const res = await fetch("https://" + "api." + "brevo" + ".com/v3/smtp/email", {
           method: "POST",
@@ -547,29 +560,28 @@
         });
         if (!res.ok) { const errData = await res.json(); throw new Error(errData.message || "Email failed"); }
         document.getElementById("sharedOtpRow").style.display = "flex";
-        qxAlert("Email OTP sent to " + em);
-      } catch (e) { qxAlert("Email Error: " + e.message); }
+        qxAlert("Verification OTP sent to " + em);
+      } catch (e) { qxAlert("Unable to send OTP. Please check your Email ID."); }
     }
 
     async function confirmSelectedOtp() {
       const code = document.getElementById("sharedOtpInput").value.trim();
-      if (!code) return qxAlert("Enter 6-digit OTP!");
+      if (!code) return qxAlert("Please enter the 6-digit OTP.");
       if (code === generatedEmailOtp) isOtpVerified = true;
-      else return qxAlert("Invalid Email OTP!");
+      else return qxAlert("Invalid OTP. Please enter the correct code.");
       document.getElementById("sharedOtpRow").style.display = "none";
       document.getElementById("otpChoiceBox").style.display = "none";
       const mainBtn = document.getElementById("btnMainGenOtp");
       if (mainBtn) { mainBtn.textContent = "Email Verified ✓"; mainBtn.style.background = "#059669"; }
-      qxAlert("Email OTP Verified Successfully!");
+      qxAlert("Email Verified Successfully.");
     }
-
     async function doSignUp() {
       const nm = document.getElementById("upName").value.trim();
       const cc = document.getElementById("upCountryCode")?.value || "+91";
       const mb = cc + " " + document.getElementById("upMobile").value.trim();
       const em = document.getElementById("upEmail").value.trim();
       const p1 = document.getElementById("upPass1").value;
-      if (!isOtpVerified) return qxAlert("Please verify Email OTP first!");
+      if (!isOtpVerified) return qxAlert("Please complete Email OTP verification first.");
       try {
         const mod = await import(fbBase + "firebase-auth.js");
         const userCred = await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
@@ -580,11 +592,11 @@
         localStorage.setItem("qx_user_pass", p1);
         localStorage.setItem("qx_logged_in", "1");
         document.getElementById("page2Auth").style.display = "none";
-        qxAlert("Account Created Successfully!");
+        qxAlert("Account Created Successfully.");
         openPage3();
       } catch (e) {
-        if (e.code === "auth/email-already-in-use") qxAlert("This Email ID is already registered. Please Sign In.");
-        else qxAlert("Sign Up Error: " + e.message);
+        if (e.code === "auth/email-already-in-use") qxAlert("This Email ID is already registered.");
+        else qxAlert("Unable to create account. Please try again.");
       }
     }
 
@@ -593,7 +605,6 @@
       const alertMsg = txt || "Emergency Alert! Press Done to stop.";
       document.getElementById("qxSirenText").innerText = alertMsg;
       document.getElementById("qxSirenOverlay").style.display = "flex";
-
       try {
         if (window.QubixNative && typeof window.QubixNative.triggerCriticalAlert === "function") {
           window.QubixNative.triggerCriticalAlert(alertMsg);
@@ -601,7 +612,6 @@
           window.Capacitor.Plugins.QubixEmergency.startAlarm({ message: alertMsg });
         }
       } catch (e) {}
-
       if (sirenTimer) clearInterval(sirenTimer);
       const pulse = () => {
         try { if (navigator.vibrate) navigator.vibrate([500, 200, 500]); } catch (e) {}
@@ -644,13 +654,14 @@
 
     async function doForgot() {
       const em = document.getElementById("fgEmail").value.trim();
-      if (!em.includes("@")) return qxAlert("Enter registered Email ID!");
+      if (!em.includes("@")) return qxAlert("Please enter your registered Email ID.");
       try {
         const mod = await import(fbBase + "firebase-auth.js");
         await mod.sendPasswordResetEmail(fbAuth, em);
         qxAlert("Password reset link sent to " + em);
-      } catch (e) { qxAlert("Error: " + e.message); }
+      } catch (e) { qxAlert("Unable to send reset link. Please verify your Email ID."); }
     }
+
     const allC = (
       "Afghanistan|af|Kabul,Albania|al|Tirana,Algeria|dz|Algiers,Andorra|ad|Andorra la Vella,Angola|ao|Luanda,Antigua and Barbuda|ag|Saint John's,Argentina|ar|Buenos Aires,Armenia|am|Yerevan,Australia|au|Canberra,Austria|at|Vienna,Azerbaijan|az|Baku," +
       "Bahamas|bs|Nassau,Bahrain|bh|Manama,Bangladesh|bd|Dhaka,Barbados|bb|Bridgetown,Belarus|by|Minsk,Belgium|be|Brussels,Belize|bz|Belmopan,Benin|bj|Porto-Novo,Bhutan|bt|Thimphu,Bolivia|bo|Sucre,Bosnia and Herzegovina|ba|Sarajevo,Botswana|bw|Gaborone,Brazil|br|Brasília,Brunei|bn|Bandar Seri Begawan,Bulgaria|bg|Sofia,Burkina Faso|bf|Ouagadougou,Burundi|bi|Gitega," +
@@ -749,7 +760,6 @@
       { c: "cy", n: "Cymraeg (Welsh)", s: "C" }, { c: "eu", n: "Euskara (Basque)", s: "E" },
       { c: "ca", n: "Català (Catalan)", s: "C" }, { c: "gl", n: "Galego (Galician)", s: "G" }
     ];
-
     let curStates = [], curDists = [], selC = null, selS = "", selD = "", selL = "", selLFull = "";
     const geoCache = {}; window.globalCountriesFullCache = null;
 
@@ -763,6 +773,7 @@
       try { const r3 = await fetch("https://" + "countriesnow" + ".space/api/v0.1/countries/states", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ iso2: k }) }); const j3 = await r3.json(); if (j3 && j3.data && Array.isArray(j3.data.states) && j3.data.states.length > 0) { geoCache[k] = j3.data.states.map(s => ({ name: s.name, cities: [] })); return geoCache[k]; } } catch (e) {}
       return null;
     }
+
     function toggleBox(k) {
       const m = { country: ["listCountry","inpCountry","arrCountry"], state: ["listState","inpState","arrState"], dist: ["listDist","inpDist","arrDist"], lang: ["listLang","inpLang","arrLang"] }[k];
       const l = document.getElementById(m[0]), i = document.getElementById(m[1]), a = document.getElementById(m[2]);
@@ -783,7 +794,6 @@
     function drawS(arr) { document.getElementById("cntState").innerText = arr.length; document.getElementById("listState").innerHTML = arr.map(s => '<div class="p3-item ' + (s === selS ? 'active' : '') + '" data-s="' + s.replace(/"/g, '&quot;') + '"><span>🗺️ ' + s + '</span></div>').join(""); }
     function drawD(arr) { document.getElementById("cntDist").innerText = arr.length; document.getElementById("listDist").innerHTML = arr.map(d => '<div class="p3-item ' + (d === selD ? 'active' : '') + '" data-d="' + d.replace(/"/g, '&quot;') + '"><span>📍 ' + d + '</span></div>').join(""); }
     function drawL(arr) { document.getElementById("cntLang").innerText = arr.length; document.getElementById("listLang").innerHTML = arr.map(l => '<div class="p3-item ' + (l.n === selLFull ? 'active' : '') + '" data-lc="' + l.c + '" data-ln="' + l.n + '" data-ls="' + l.s + '"><span><b>' + l.s + '</b> ' + l.n + '</span></div>').join(""); }
-
     async function pickCountry(cname) {
       selC = allC.find(x => x.name === cname); if (!selC) return;
       selS = ""; selD = ""; curDists = [];
@@ -899,6 +909,7 @@
       recordCountryFeedback(appName, "rate", chosen); delete window.pendingStars[appName];
       pushAutoNotif("Rated " + appName + " " + chosen + "⭐"); qxAlert("✅ Rating (" + chosen + " Stars) Sent!"); render3DDeck();
     }
+
     function render3DDeck() {
       const stage = document.getElementById("p4SwipeStage"), home = document.getElementById("page4Home");
       if (!stage || !home) return;
@@ -958,6 +969,7 @@
     function openSubAppInnerMenu() { const app = window.currentSubApp; if (app) qxAlert(app.name + " Menu: Tap the glowing " + app.name + " button anytime to return to its Home."); }
     function openAutoNotifications() { pushStep("Notifs", openAutoNotifications); openInnerPlainPage("Notifications", "#0f2942", false); const b = document.getElementById("subPageBody"); b.style.alignItems = "stretch"; b.innerHTML = '<div class="pg-scroll">' + window.qxAutoNotifs.map(n => '<div class="ro-row">' + n + '</div>').join("") + '</div>'; }
   </script>
+
   <script>
     window.replyTargetIdx = null;
     function openAppCommentsPage(appName, bgStyle) {
@@ -985,6 +997,7 @@
           '<button type="button" onclick="postAppComment(\'' + appName + '\',\'' + bgStyle + '\')" style="background:#f59e0b;color:#050b18;border:none;border-radius:12px;padding:8px 14px;font-weight:900;cursor:pointer;">➤</button>' +
         '</div></div>';
     }
+
     function setReplyTarget(idx, uname) { window.replyTargetIdx = idx; const rb = document.getElementById("replyBanner"); rb.style.display = "flex"; rb.innerHTML = '<span>Replying to <b>' + uname + '</b></span><span onclick="window.replyTargetIdx=null;document.getElementById(\'replyBanner\').style.display=\'none\'" style="cursor:pointer;">✖</span>'; document.getElementById("cmtInputBox").focus(); }
     function postAppComment(appName, bgStyle) {
       const inp = document.getElementById("cmtInputBox"), txt = inp ? inp.value.trim() : ""; if (!txt) return;
@@ -1025,6 +1038,7 @@
       if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => go(p.coords.latitude, p.coords.longitude), () => go(null, null), { timeout: 3000 }); else go(null, null);
     }
   </script>
+
   <script>
     function toggleDrawer(show) {
       if (show) pushStep("DRAWER", () => toggleDrawer(true));
@@ -1162,8 +1176,19 @@
       const nm = document.getElementById("acNm").value.trim(), mb = document.getElementById("acMb").value.trim(), em = document.getElementById("acEm").value.trim().toLowerCase();
       const oldNm = localStorage.getItem("qubix_user_name") || "", oldMb = localStorage.getItem("qubix_mobile") || "", oldEm = localStorage.getItem("qubix_email") || "";
       if (nm === oldNm && mb === oldMb && em === oldEm && !window.stagedAccLoc) return qxAlert("No changes made to save!");
+
+      const contactChanged = (mb !== oldMb) || (em !== oldEm);
+      if (contactChanged) {
+        const lastUpd = parseInt(localStorage.getItem("qx_last_contact_update") || "0", 10);
+        if (lastUpd > 0 && (Date.now() - lastUpd) < THIRTY_DAYS_MS) {
+          const daysLeft = Math.ceil((THIRTY_DAYS_MS - (Date.now() - lastUpd)) / (24 * 60 * 60 * 1000));
+          return qxAlert("Email or Mobile Number can only be changed once in 30 days. Please try again after " + daysLeft + " day(s).");
+        }
+      }
+
       const finalizeSave = () => qxConfirm("Save all these account changes?", () => {
         if (nm) localStorage.setItem("qubix_user_name", nm); if (mb) localStorage.setItem("qubix_mobile", mb); if (em) localStorage.setItem("qubix_email", em);
+        if (contactChanged) localStorage.setItem("qx_last_contact_update", String(Date.now()));
         if (window.stagedAccLoc) { localStorage.setItem("qubix_country", window.stagedAccLoc.country); localStorage.setItem("qubix_state", window.stagedAccLoc.state); localStorage.setItem("qubix_district", window.stagedAccLoc.district); localStorage.setItem("qubix_lang", window.stagedAccLoc.lang); localStorage.setItem("qubix_lang_full", window.stagedAccLoc.langFull); window.stagedAccLoc = null; }
         qxAlert("✅ Account Changes Saved!");
       });
