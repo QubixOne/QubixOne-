@@ -444,10 +444,6 @@
       try {
         const mod = await import(fbBase + "firebase-auth.js");
         const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
-        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-          await mod.signInWithRedirect(fbAuth, prov);
-          return;
-        }
         const res = await mod.signInWithPopup(fbAuth, prov);
         if (res && res.user) {
           if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
