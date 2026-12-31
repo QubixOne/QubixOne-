@@ -383,7 +383,41 @@
       }
     }
 
-   async function doSignIn() {
+   function getCleanError(err) {
+      const code = err?.code || "";
+      if (code === "auth/wrong-password" || code === "auth/invalid-credential") return "Incorrect Email ID or Password. Please try again.";
+      if (code === "auth/user-not-found") return "No account found with this Email ID. Please Sign Up.";
+      if (code === "auth/email-already-in-use") return "This Email ID is already registered. Please Sign In.";
+      if (code === "auth/weak-password") return "Password should be at least 6 characters.";
+      if (code === "auth/network-request-failed") return "Network error. Please check your internet connection.";
+      return "Unable to complete login. Please try again.";
+    }
+
+    (async function handleSocialRedirect() {
+      try {
+        const mod = await import(fbBase + "firebase-auth.js");
+        const res = await mod.getRedirectResult(fbAuth);
+        if (res && res.user) {
+          if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
+          if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
+          if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
+          await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
+          localStorage.setItem("qx_logged_in", "1");
+          const s = document.getElementById("page1Splash"), a = document.getElementById("page2Auth");
+          if (s) s.style.display = "none";
+          if (a) a.style.display = "none";
+          if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
+            document.getElementById("page4Home").style.display = "flex";
+            syncHomeSosVisibility();
+            render3DDeck();
+          } else { openPage3(); }
+        }
+      } catch (e) {
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(getCleanError(e));
+      }
+    })();
+
+    async function doSignIn() {
       const em = (document.getElementById("inId")?.value || "").trim();
       const pw = document.getElementById("inPass")?.value || "";
       if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
@@ -395,29 +429,25 @@
           localStorage.setItem("qubix_email", em);
           localStorage.setItem("qx_user_pass", pw);
         }
-        if (res && res.user) {
-          await saveUserToFirestore(res.user.uid, em, localStorage.getItem("qubix_mobile") || "");
-        }
+        if (res && res.user) await saveUserToFirestore(res.user.uid, em, localStorage.getItem("qubix_mobile") || "");
         localStorage.setItem("qx_logged_in", "1");
         document.getElementById("page2Auth").style.display = "none";
         if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
           document.getElementById("page4Home").style.display = "flex";
           syncHomeSosVisibility();
           render3DDeck();
-        } else {
-          openPage3();
-        }
-      } catch (e) {
-        qxAlert("Sign In Error: " + e.message);
-      }
+        } else { openPage3(); }
+      } catch (e) { qxAlert(getCleanError(e)); }
     }
 
     async function doSocial(providerName) {
       try {
         const mod = await import(fbBase + "firebase-auth.js");
-        const prov = providerName === "facebook"
-          ? new mod.FacebookAuthProvider()
-          : new mod.GoogleAuthProvider();
+        const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          await mod.signInWithRedirect(fbAuth, prov);
+          return;
+        }
         const res = await mod.signInWithPopup(fbAuth, prov);
         if (res && res.user) {
           if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
@@ -431,13 +461,9 @@
           document.getElementById("page4Home").style.display = "flex";
           syncHomeSosVisibility();
           render3DDeck();
-        } else {
-          openPage3();
-        }
+        } else { openPage3(); }
       } catch (e) {
-        if (e.code !== "auth/popup-closed-by-user") {
-          qxAlert("Login Error: " + e.message);
-        }
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(getCleanError(e));
       }
     }
     async function checkBeforeSendOtp(emailVal, phoneVal) {
@@ -461,15 +487,15 @@
         }
 
         if (emailUsed && phoneUsed) {
-          qxAlert("Both Email ID and Mobile Number are already registered. OTP not sent.");
+          qxAlert("This Email ID and Mobile Number are already registered. Please Sign In.");
           return false;
         }
         if (emailUsed) {
-          qxAlert("This Email ID is already registered. OTP not sent.");
+          qxAlert("This Email ID is already registered. Please Sign In.");
           return false;
         }
         if (phoneUsed) {
-          qxAlert("This Mobile Number is already registered. OTP not sent.");
+          qxAlert("This Mobile Number is already registered. Please Sign In.");
           return false;
         }
         return true;
@@ -584,7 +610,7 @@
         openPage3();
       } catch (e) {
         if (e.code === "auth/email-already-in-use") qxAlert("This Email ID is already registered. Please Sign In.");
-        else qxAlert("Sign Up Error: " + e.message);
+        else qxAlert(getCleanError(e));
       }
     }
 
