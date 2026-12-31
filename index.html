@@ -466,6 +466,10 @@
           const p3El = document.getElementById("page3Lang");
           if (p3El) p3El.style.setProperty("display", "flex", "important");
         }
+      } catch (e) {
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(getCleanError(e));
+      }
+    }
     async function checkBeforeSendOtp(emailVal, phoneVal) {
       try {
         const authMod = await import(fbBase + "firebase-auth.js");
