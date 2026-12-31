@@ -459,7 +459,7 @@
           render3DDeck();
         } else { openPage3(); }
       } catch (e) {
-        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(getCleanError(e));
+        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(e.code + " | " + e.message);
       }
     }
     async function checkBeforeSendOtp(emailVal, phoneVal) {
