@@ -452,16 +452,20 @@
           await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
         }
         localStorage.setItem("qx_logged_in", "1");
-        document.getElementById("page2Auth").style.display = "none";
+        const sEl = document.getElementById("page1Splash");
+        const aEl = document.getElementById("page2Auth");
+        if (sEl) sEl.style.setProperty("display", "none", "important");
+        if (aEl) aEl.style.setProperty("display", "none", "important");
         if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
-          document.getElementById("page4Home").style.display = "flex";
-          syncHomeSosVisibility();
-          render3DDeck();
-        } else { openPage3(); }
-      } catch (e) {
-        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") qxAlert(e.code + " | " + e.message);
-      }
-    }
+          const hEl = document.getElementById("page4Home");
+          if (hEl) hEl.style.setProperty("display", "flex", "important");
+          if (typeof syncHomeSosVisibility === "function") syncHomeSosVisibility();
+          if (typeof render3DDeck === "function") render3DDeck();
+        } else {
+          if (typeof openPage3 === "function") openPage3();
+          const p3El = document.getElementById("page3Lang");
+          if (p3El) p3El.style.setProperty("display", "flex", "important");
+        }
     async function checkBeforeSendOtp(emailVal, phoneVal) {
       try {
         const authMod = await import(fbBase + "firebase-auth.js");
