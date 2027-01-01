@@ -565,6 +565,7 @@ async function checkBeforeSendOtp(emailVal, phoneVal) {
         localStorage.setItem("qubix_email", em);
         localStorage.setItem("qx_user_pass", p1);
         qxAlert("Account Created Successfully!");
+        openNextScreenAfterLogin();
         goAfterLogin();
       } catch (e) { qxAlert(getCleanError(e)); }
     }
