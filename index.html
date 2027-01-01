@@ -383,7 +383,7 @@
       }
     }
 
-    function getCleanError(err) {
+     function getCleanError(err) {
       const code = err?.code || "";
       if (code === "auth/wrong-password" || code === "auth/invalid-credential") return "Incorrect Email ID or Password. Please try again.";
       if (code === "auth/user-not-found") return "No account found with this Email ID. Please Sign Up.";
@@ -393,27 +393,21 @@
       return "Unable to complete login. Please try again.";
     }
 
-    function goAfterLogin() {
+    function openNextScreenAfterLogin() {
       localStorage.setItem("qx_logged_in", "1");
-      const sEl = document.getElementById("page1Splash");
-      const aEl = document.getElementById("page2Auth");
-      if (sEl) sEl.style.setProperty("display", "none", "important");
-      if (aEl) aEl.style.setProperty("display", "none", "important");
+      document.querySelectorAll(".page, .screen, #page1Splash, #page2Auth").forEach(el => {
+        el.style.setProperty("display", "none", "important");
+      });
       if (localStorage.getItem("qubix_country") && localStorage.getItem("qubix_lang_full")) {
-        const hEl = document.getElementById("page4Home");
-        if (hEl) hEl.style.setProperty("display", "flex", "important");
+        const home = document.getElementById("page4Home");
+        if (home) home.style.setProperty("display", "flex", "important");
         if (typeof syncHomeSosVisibility === "function") syncHomeSosVisibility();
         if (typeof render3DDeck === "function") render3DDeck();
       } else {
+        const loc = document.getElementById("page3Loc");
+        if (loc) loc.style.setProperty("display", "flex", "important");
         if (typeof openPage3 === "function") openPage3();
-        const p3El = document.getElementById("page3Loc");
-        if (p3El) p3El.style.setProperty("display", "flex", "important");
       }
-    }
-
-    async function ensureFbReady() {
-      if (!fbAuth && typeof initFirebase === "function") await initFirebase();
-      return await import(fbBase + "firebase-auth.js");
     }
 
     async function doSignIn() {
@@ -422,44 +416,48 @@
       if (!em || !em.includes("@")) return qxAlert("Please enter a valid Email ID!");
       if (!pw) return qxAlert("Please enter Password!");
       try {
-        const mod = await ensureFbReady();
+        if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+        const mod = await import(fbBase + "firebase-auth.js");
         const res = await mod.signInWithEmailAndPassword(fbAuth, em, pw);
         if (document.getElementById("inRem")?.checked) {
           localStorage.setItem("qubix_email", em);
           localStorage.setItem("qx_user_pass", pw);
         }
-        if (res && res.user) await saveUserToFirestore(res.user.uid, em, localStorage.getItem("qubix_mobile") || "");
-        goAfterLogin();
-      } catch (e) { qxAlert(getCleanError(e)); }
+        if (res?.user) await saveUserToFirestore(res.user.uid, em, localStorage.getItem("qubix_mobile") || "");
+        openNextScreenAfterLogin();
+      } catch (e) {
+        qxAlert(getCleanError(e));
+      }
     }
 
     async function doSocial(providerName) {
       try {
-        const mod = await ensureFbReady();
+        if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+        const mod = await import(fbBase + "firebase-auth.js");
         const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
         const res = await mod.signInWithPopup(fbAuth, prov);
-        if (res && res.user) {
+        if (res?.user) {
           if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
           if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
           if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
           await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
         }
-        goAfterLogin();
+        openNextScreenAfterLogin();
       } catch (e) {
         if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
           qxAlert(getCleanError(e));
         }
       }
     }
-    async function checkBeforeSendOtp(emailVal, phoneVal) {
+async function checkBeforeSendOtp(emailVal, phoneVal) {
       try {
-        const authMod = await ensureFbReady();
+        if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+        const authMod = await import(fbBase + "firebase-auth.js");
         const fsMod = await import(fbBase + "firebase-firestore.js");
         const db = fsMod.getFirestore();
         const cleanEmail = (emailVal || "").trim().toLowerCase();
         const cleanPhone = (phoneVal || "").trim();
         let emailUsed = false, phoneUsed = false;
-
         if (cleanEmail !== "") {
           const methods = await authMod.fetchSignInMethodsForEmail(fbAuth, cleanEmail);
           if (methods && methods.length > 0) emailUsed = true;
@@ -470,7 +468,6 @@
           const phoneSnap = await fsMod.getDocs(fsMod.query(fsMod.collection(db, "users"), fsMod.where("phone", "==", cleanPhone)));
           if (!phoneSnap.empty) phoneUsed = true;
         }
-
         if (emailUsed && phoneUsed) { qxAlert("This Email ID and Mobile Number are already registered. Please Sign In."); return false; }
         if (emailUsed) { qxAlert("This Email ID is already registered. Please Sign In."); return false; }
         if (phoneUsed) { qxAlert("This Mobile Number is already registered. Please Sign In."); return false; }
