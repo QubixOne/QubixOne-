@@ -369,7 +369,15 @@
           measurementId: "G-5XT89096WE"
         });
         fbAuth = authMod.getAuth(fbApp);
-
+authMod.onAuthStateChanged(fbAuth, async (user) => {
+          if (user && localStorage.getItem("qx_logged_in") !== "1") {
+            if (user.displayName) localStorage.setItem("qubix_user_name", user.displayName);
+            if (user.email) localStorage.setItem("qubix_email", user.email);
+            if (user.photoURL) localStorage.setItem("qubix_user_pic", user.photoURL);
+            await saveUserToFirestore(user.uid, user.email || "", localStorage.getItem("qubix_mobile") || "");
+            openNextScreenAfterLogin();
+          }
+        });
         const redirRes = await authMod.getRedirectResult(fbAuth);
         if (redirRes && redirRes.user) {
           if (redirRes.user.displayName) localStorage.setItem("qubix_user_name", redirRes.user.displayName);
