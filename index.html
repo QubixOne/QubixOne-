@@ -596,7 +596,7 @@
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
           (pos) => {
-            const mapLink = "https://" + "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
+            const mapLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
             const fullAlert = `${baseMsg}\nLive Location: ${mapLink}`;
             if (sirenEl) sirenEl.innerText = fullAlert;
             sendSosToContacts(fullAlert);
