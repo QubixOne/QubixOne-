@@ -1557,6 +1557,40 @@ function openBulletinCategory(catName) {
     if (formIn) formIn.style.display = "none";
   }
 }
+    function p2Switch(mode) {
+  const tabBar = document.getElementById("p2TabBar");
+  const tabIn = document.getElementById("tabIn");
+  const tabUp = document.getElementById("tabUp");
+  const formIn = document.getElementById("formIn");
+  const formUp = document.getElementById("formUp");
+  const formFg = document.getElementById("formFg");
+  const socials = document.getElementById("p2Socials");
+
+  if (mode === "fg") {
+    if (tabBar) tabBar.style.display = "none";
+    if (socials) socials.style.display = "none";
+    if (formIn) formIn.style.display = "none";
+    if (formUp) formUp.style.display = "none";
+    if (formFg) formFg.style.display = "block";
+    return;
+  }
+
+  if (tabBar) tabBar.style.display = "flex";
+  if (socials) socials.style.display = "block";
+  if (formFg) formFg.style.display = "none";
+
+  if (mode === "in") {
+    if (tabIn) tabIn.classList.add("active");
+    if (tabUp) tabUp.classList.remove("active");
+    if (formIn) formIn.style.display = "block";
+    if (formUp) formUp.style.display = "none";
+  } else {
+    if (tabUp) tabUp.classList.add("active");
+    if (tabIn) tabIn.classList.remove("active");
+    if (formUp) formUp.style.display = "block";
+    if (formIn) formIn.style.display = "none";
+  }
+}
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
