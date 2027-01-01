@@ -466,25 +466,7 @@
         }
       }
     }
-    async function doSocial(providerName) {
-      try {
-        if (!fbAuth && typeof initFirebase === "function") await initFirebase();
-        const mod = await import(fbBase + "firebase-auth.js");
-        const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
-        const res = await mod.signInWithPopup(fbAuth, prov);
-        if (res?.user) {
-          if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
-          if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
-          if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
-          await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
-        }
-        openNextScreenAfterLogin();
-      } catch (e) {
-        if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
-          qxAlert(getCleanError(e));
-        }
-      }
-    }
+    
 async function checkBeforeSendOtp(emailVal, phoneVal) {
       try {
         if (!fbAuth && typeof initFirebase === "function") await initFirebase();
@@ -603,18 +585,6 @@ async function checkBeforeSendOtp(emailVal, phoneVal) {
         localStorage.setItem("qx_user_pass", p1);
         qxAlert("Account Created Successfully!");
         openNextScreenAfterLogin();
-      } catch (e) { qxAlert(getCleanError(e)); }
-    }
-        const mod = await ensureFbReady();
-        const userCred = await mod.createUserWithEmailAndPassword(fbAuth, em, p1);
-        if (userCred && userCred.user) await saveUserToFirestore(userCred.user.uid, em, mb);
-        localStorage.setItem("qubix_user_name", nm);
-        localStorage.setItem("qubix_mobile", mb);
-        localStorage.setItem("qubix_email", em);
-        localStorage.setItem("qx_user_pass", p1);
-        qxAlert("Account Created Successfully!");
-        openNextScreenAfterLogin();
-        goAfterLogin();
       } catch (e) { qxAlert(getCleanError(e)); }
     }
 
