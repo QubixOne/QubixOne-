@@ -452,21 +452,11 @@ authMod.onAuthStateChanged(fbAuth, async (user) => {
         if (!fbAuth && typeof initFirebase === "function") await initFirebase();
         const mod = await import(fbBase + "firebase-auth.js");
         const prov = providerName === "facebook" ? new mod.FacebookAuthProvider() : new mod.GoogleAuthProvider();
-        try {
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+          await mod.signInWithRedirect(fbAuth, prov);
+        } else {
           const res = await mod.signInWithPopup(fbAuth, prov);
-          if (res?.user) {
-            if (res.user.displayName) localStorage.setItem("qubix_user_name", res.user.displayName);
-            if (res.user.email) localStorage.setItem("qubix_email", res.user.email);
-            if (res.user.photoURL) localStorage.setItem("qubix_user_pic", res.user.photoURL);
-            await saveUserToFirestore(res.user.uid, res.user.email || "", localStorage.getItem("qubix_mobile") || "");
-            openNextScreenAfterLogin();
-          }
-        } catch (popErr) {
-          if (popErr.code === "auth/popup-blocked") {
-            await mod.signInWithRedirect(fbAuth, prov);
-          } else {
-            throw popErr;
-          }
+          if (res?.user) openNextScreenAfterLogin();
         }
       } catch (e) {
         if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") {
