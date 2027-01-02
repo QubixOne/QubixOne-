@@ -1597,6 +1597,67 @@ function openBulletinCategory(catName) {
     if (el) { el.removeAttribute("readonly"); el.removeAttribute("disabled"); }
   });
 });
+    // ===== FORCE UNLOCK ALL INPUTS & WORKING LOGIN =====
+setInterval(() => {
+  document.querySelectorAll("#page2Auth input").forEach(inp => {
+    inp.readOnly = false;
+    inp.disabled = false;
+    inp.removeAttribute("readonly");
+    inp.removeAttribute("disabled");
+  });
+}, 500);
+
+window.addEventListener("load", () => {
+  localStorage.removeItem("qubix_email");
+  ["inEmail", "upEmail", "fgEmail", "inPass", "upPass"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.value = "";
+      el.readOnly = false;
+      el.disabled = false;
+    }
+  });
+});
+
+window.doSignIn = async function() {
+  const email = (document.getElementById("inEmail")?.value || "").trim();
+  const pass = (document.getElementById("inPass")?.value || "").trim();
+  if (!email || !pass) return qxAlert("ದಯವಿಟ್ಟು ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಿ.");
+  try {
+    if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+    const mod = await import(fbBase + "firebase-auth.js");
+    const res = await mod.signInWithEmailAndPassword(fbAuth, email, pass);
+    if (res?.user) {
+      localStorage.setItem("qubix_email", email);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openNextScreenAfterLogin();
+    }
+  } catch (e) {
+    qxAlert("ದೋಷ: " + (e.message || e.code));
+  }
+};
+
+window.doSignUp = async function() {
+  const name = (document.getElementById("upName")?.value || "").trim();
+  const email = (document.getElementById("upEmail")?.value || "").trim();
+  const pass = (document.getElementById("upPass")?.value || "").trim();
+  if (!email || !pass) return qxAlert("ದಯವಿಟ್ಟು ಹೆಸರು, ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಿ.");
+  try {
+    if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+    const mod = await import(fbBase + "firebase-auth.js");
+    const res = await mod.createUserWithEmailAndPassword(fbAuth, email, pass);
+    if (res?.user) {
+      if (name) localStorage.setItem("qubix_user_name", name);
+      localStorage.setItem("qubix_email", email);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openNextScreenAfterLogin();
+    }
+  } catch (e) {
+    qxAlert("ದೋಷ: " + (e.message || e.code));
+  }
+};
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
