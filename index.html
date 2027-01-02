@@ -1992,6 +1992,70 @@ function renderBulletinArchive() {
     '</div>';
   }).join("");
 }
+    // ===== UNIVERSAL AUTO-TRANSLATOR FOR ALL APP LANGUAGES =====
+async function autoTranslateText(text, targetLang) {
+  if (!text || !targetLang || targetLang === "en") return text;
+  const cacheKey = "tb_tr_" + targetLang + "_" + text;
+  const cached = localStorage.getItem(cacheKey);
+  if (cached) return cached;
+  try {
+    const url = "https://translate.googleapis." + "com/translate_a/single?client=gtx&sl=auto&tl=" + encodeURIComponent(targetLang) + "&dt=t&q=" + encodeURIComponent(text);
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data && data[0]) {
+      const translated = data[0].map(part => part[0]).join("");
+      localStorage.setItem(cacheKey, translated);
+      return translated;
+    }
+  } catch (e) {}
+  return text;
+}
+
+function getSelectedAppLang() {
+  const raw = (localStorage.getItem("qubix_lang") || localStorage.getItem("qx_lang") || "kn").trim().toLowerCase();
+  const map = {
+    kannada: "kn", hindi: "hi", tamil: "ta", telugu: "te", malayalam: "ml",
+    marathi: "mr", bengali: "bn", gujarati: "gu", punjabi: "pa", urdu: "ur",
+    odia: "or", oriya: "or", assamese: "as", sanskrit: "sa", nepali: "ne",
+    konkani: "gom", maithili: "mai", dogri: "doi", sindhi: "sd", kashmiri: "ks",
+    manipuri: "mni-Mtei", santali: "sat", bodo: "brx", english: "en",
+    spanish: "es", french: "fr", german: "de", arabic: "ar", japanese: "ja",
+    korean: "ko", chinese: "zh-CN", russian: "ru", portuguese: "pt"
+  };
+  for (const key in map) {
+    if (raw.includes(key)) return map[key];
+  }
+  return raw.length === 2 ? raw : "en";
+}
+
+(function() {
+  const prevOpen = window.openTimelessBulletin;
+  window.openTimelessBulletin = async function() {
+    if (typeof prevOpen === "function") prevOpen();
+    const lang = getSelectedAppLang();
+    const sc = document.getElementById("pageTimelessBulletin");
+    if (!sc) return;
+
+    const targets = [
+      { el: sc.querySelector(".tb-part-left"), def: "TIMELESS", size: "21px" },
+      { el: sc.querySelector(".tb-part-right"), def: "BULLETIN", size: "21px" },
+      { el: sc.querySelector(".tb-news-flash-bar"), def: "BREAKING • GLOBAL & LOCAL DESK" },
+      { el: sc.querySelector(".tb-tagline"), def: "Truth • Speed • Every Corner" },
+      { el: sc.querySelector(".tb-card-agri .tb-cat-title"), def: "AGRICULTURE", size: "16px" },
+      { el: sc.querySelector(".tb-card-poli .tb-cat-title"), def: "POLITICS", size: "16px" },
+      { el: sc.querySelector(".tb-card-ent .tb-cat-title"), def: "ENTERTAINMENT", size: "16px" },
+      { el: sc.querySelector(".tb-card-sport .tb-cat-title"), def: "SPORTS", size: "16px" },
+      { el: sc.querySelector(".tb-local-title"), def: "LOCAL", size: "17px" }
+    ];
+
+    for (const item of targets) {
+      if (item.el) {
+        if (item.size) item.el.style.fontSize = item.size;
+        item.el.textContent = await autoTranslateText(item.def, lang);
+      }
+    }
+  };
+})();
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN MAIN HUB SCREEN ===== -->
