@@ -1838,6 +1838,161 @@ window.doSignUp = async function() {
   window.currentSubApp = appObj;
   openInnerPlainPage(appObj.name, appObj.bg, true);
 };
+    function readBulletinAloud(newsId) {
+  if (!("speechSynthesis" in window)) return qxAlert("ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ.");
+  window.speechSynthesis.cancel();
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return; }
+  const item = items.find(i => i.id === newsId);
+  if (!item) return;
+
+  const utter = new SpeechSynthesisUtterance(item.title);
+  utter.lang = /[\u0C80-\u0CFF]/.test(item.title) ? "kn-IN" : "en-IN";
+  utter.rate = 0.95;
+  window.speechSynthesis.speak(utter);
+  qxAlert("🔊 ಸುದ್ದಿಯನ್ನು ಓದಲಾಗುತ್ತಿದೆ...");
+}
+
+function toggleBulletinSave(newsId) {
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return; }
+  const item = items.find(i => i.id === newsId);
+  if (!item) return;
+
+  item.saved = !item.saved;
+  localStorage.setItem(key, JSON.stringify(items));
+
+  const savedKey = getBulletinStorageKey("SAVED");
+  let savedList = [];
+  try { savedList = JSON.parse(localStorage.getItem(savedKey) || "[]"); } catch (e) { savedList = []; }
+
+  if (item.saved) {
+    if (!savedList.some(s => s.link === item.link)) savedList.unshift(item);
+    qxAlert("🔖 ಸುದ್ದಿಯನ್ನು Saved ಪಟ್ಟಿಗೆ ಸೇರಿಸಲಾಗಿದೆ!");
+  } else {
+    savedList = savedList.filter(s => s.link !== item.link);
+  }
+  localStorage.setItem(savedKey, JSON.stringify(savedList));
+  renderBulletinArchive();
+}
+
+function toggleBulletinLike(newsId) {
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return; }
+  const item = items.find(i => i.id === newsId);
+  if (item) {
+    item.liked = !item.liked;
+    item.likes = Math.max(0, (item.likes || 0) + (item.liked ? 1 : -1));
+    localStorage.setItem(key, JSON.stringify(items));
+    renderBulletinArchive();
+  }
+}
+
+function toggleBulletinCommentBox(newsId) {
+  const box = document.getElementById("cbox_" + newsId);
+  if (box) box.style.display = box.style.display === "block" ? "none" : "block";
+}
+
+function addBulletinComment(newsId) {
+  const inp = document.getElementById("cinp_" + newsId);
+  const text = (inp && inp.value ? inp.value : "").trim();
+  if (!text) return;
+
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return; }
+  const item = items.find(i => i.id === newsId);
+  if (item) {
+    if (!Array.isArray(item.comments)) item.comments = [];
+    const user = localStorage.getItem("qubix_user_name") || "Reader";
+    item.comments.push({ user: user, text: text, time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) });
+    localStorage.setItem(key, JSON.stringify(items));
+    renderBulletinArchive();
+    const box = document.getElementById("cbox_" + newsId);
+    if (box) box.style.display = "block";
+  }
+}
+
+function shareBulletinNews(newsId) {
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { return; }
+  const item = items.find(i => i.id === newsId);
+  if (!item) return;
+
+  const shareText = "📰 *Timeless Bulletin*\n" + item.title + "\n\nಪೂರ್ತಿ ಸುದ್ದಿ ಓದಿ: " + item.link;
+  if (navigator.share) {
+    navigator.share({ title: "Timeless Bulletin", text: shareText, url: item.link }).catch(() => {});
+  } else {
+    window.open("https://wa.me" + encodeURIComponent(shareText), "_blank");
+  }
+}
+
+function renderBulletinArchive() {
+  const listEl = document.getElementById("tbFeedList");
+  const tickerEl = document.getElementById("tbTickerText");
+  const searchInp = document.getElementById("tbSearchInput");
+  const query = (searchInp && searchInp.value ? searchInp.value : "").trim().toLowerCase();
+  if (!listEl) return;
+
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { items = []; }
+
+  if (tickerEl && items.length > 0) {
+    tickerEl.textContent = "🔴 BREAKING: " + items.slice(0, 6).map(i => i.title).join("   ★   ");
+  }
+
+  if (query) {
+    items = items.filter(n =>
+      (n.title && n.title.toLowerCase().includes(query)) ||
+      (n.pubDate && n.pubDate.toLowerCase().includes(query))
+    );
+  }
+
+  if (items.length === 0) {
+    const emptyMsg = activeBulletinCat === "SAVED"
+      ? "ಇನ್ನೂ ಯಾವುದೇ ಸುದ್ದಿಯನ್ನು ಬುಕ್‌ಮಾರ್ಕ್ (Save) ಮಾಡಿಲ್ಲ."
+      : "ಟಿವಿ ನ್ಯೂಸ್ ಡೆಸ್ಕ್‌ನಿಂದ ತಾಜಾ ಸುದ್ದಿಗಳನ್ನು ತರಲಾಗುತ್ತಿದೆ... 2 ಸೆಕೆಂಡ್ ಕಾಯಿರಿ.";
+    listEl.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:40px 16px;">' + emptyMsg + '</div>';
+    return;
+  }
+
+  listEl.innerHTML = items.map(n => {
+    const dt = new Date(n.ts || Date.now());
+    const formattedTime = dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + " • " + dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    const imgHtml = n.thumb ? '<img class="tb-news-thumb" src="' + n.thumb + '" alt="News" loading="lazy" onerror="this.style.display=\'none\'" />' : "";
+    const comments = Array.isArray(n.comments) ? n.comments : [];
+    const commentsHtml = comments.map(c => '<div class="tb-comment-item"><b>' + c.user + ':</b> ' + c.text + ' <span style="font-size:9px;color:#94a3b8;">(' + c.time + ')</span></div>').join("");
+
+    return '<div class="tb-news-card">' + imgHtml +
+      '<div class="tb-news-body">' +
+        '<div class="tb-news-meta"><span class="tb-news-badge">' + (n.type || "🔴 LIVE NEWS") + '</span><span>' + formattedTime + '</span></div>' +
+        '<div class="tb-news-headline">' + n.title + '</div>' +
+        '<div class="tb-read-row">' +
+          '<a class="tb-news-link" href="' + n.link + '" target="_blank" rel="noopener">ಪೂರ್ತಿ ಸುದ್ದಿ / ವಿಡಿಯೋ ನೋಡಿ →</a>' +
+          '<button class="tb-audio-btn" onclick="readBulletinAloud(\'' + n.id + '\')">🔊 ಕೇಳಿ</button>' +
+        '</div>' +
+        '<div class="tb-actions-bar">' +
+          '<button class="tb-act-btn ' + (n.liked ? 'liked' : '') + '" onclick="toggleBulletinLike(\'' + n.id + '\')">' + (n.liked ? '❤️' : '🤍') + ' ' + (n.likes || 0) + '</button>' +
+          '<button class="tb-act-btn" onclick="toggleBulletinCommentBox(\'' + n.id + '\')">💬 ' + comments.length + '</button>' +
+          '<button class="tb-act-btn ' + (n.saved ? 'saved' : '') + '" onclick="toggleBulletinSave(\'' + n.id + '\')">🔖 ' + (n.saved ? 'Saved' : 'Save') + '</button>' +
+          '<button class="tb-act-btn" onclick="shareBulletinNews(\'' + n.id + '\')">📤 Share</button>' +
+        '</div>' +
+        '<div class="tb-comment-box" id="cbox_' + n.id + '">' +
+          '<div class="tb-comment-list">' + (commentsHtml || '<div style="font-size:11px;color:#94a3b8;">ಮೊದಲ ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ!</div>') + '</div>' +
+          '<div class="tb-comment-row">' +
+            '<input type="text" class="tb-comment-inp" id="cinp_' + n.id + '" placeholder="ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ..." />' +
+            '<button class="tb-comment-send" onclick="addBulletinComment(\'' + n.id + '\')">Post</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join("");
+}
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN MAIN HUB SCREEN ===== -->
