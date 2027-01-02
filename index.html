@@ -1446,7 +1446,10 @@ async function checkBeforeSendOtp(emailVal, phoneVal) {
 
     function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: false }, 'google_translate_element'); }
     (function() { const s = document.createElement("script"); s.src = "https://" + "translate." + "google" + ".com/translate_a/element.js?cb=googleTranslateElementInit"; document.body.appendChild(s); })();
-    function openTimelessBulletin() {
+    let activeBulletinCat = "LOCAL";
+let tbAutoTimer = null;
+
+function openTimelessBulletin() {
   const screen = document.getElementById("pageTimelessBulletin");
   const dist = localStorage.getItem("qubix_district") || "ನಿಮ್ಮ ಊರಿನ ಸುದ್ದಿ";
   const tag = document.getElementById("tbLocalDistrictTag");
@@ -1464,10 +1467,122 @@ async function checkBeforeSendOtp(emailVal, phoneVal) {
 function closeTimelessBulletin() {
   const screen = document.getElementById("pageTimelessBulletin");
   if (screen) screen.style.display = "none";
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function getUserGeoContext() {
+  const country = (localStorage.getItem("qubix_country") || "India").trim();
+  const state = (localStorage.getItem("qubix_state") || "Karnataka").trim();
+  const district = (localStorage.getItem("qubix_district") || "Tumakuru").trim();
+  const lang = (localStorage.getItem("qubix_lang") || "en").trim().toLowerCase();
+  return { country, state, district, lang };
+}
+
+function getBulletinStorageKey(cat) {
+  if (cat === "SAVED") return "tb_v4_SAVED_ARCHIVE";
+  const { country, state, district } = getUserGeoContext();
+  if (cat === "LOCAL") return ("tb_v4_LOCAL_" + country + "_" + state + "_" + district).toLowerCase().replace(/\s+/g, "_");
+  if (cat === "SPORTS") return "tb_v4_SPORTS_GLOBAL";
+  return ("tb_v4_" + cat + "_" + country).toLowerCase().replace(/\s+/g, "_");
+}
+
+function getBulletinRssUrl(cat) {
+  const { country, state, district, lang } = getUserGeoContext();
+  const hl = lang.startsWith("kn") ? "kn" : "en";
+  const gl = country.toLowerCase() === "india" ? "IN" : "US";
+  const ceid = gl + ":" + hl;
+
+  let q = "";
+  if (cat === "LOCAL") q = district + " " + state + " " + country + " news OR video";
+  else if (cat === "AGRICULTURE") q = country + " agriculture farming crop market mandi news";
+  else if (cat === "POLITICS") q = country + " politics government parliament election news";
+  else if (cat === "ENTERTAINMENT") q = country + " cinema movie serial television entertainment news";
+  else if (cat === "SPORTS") q = "world sports cricket football olympics tournament live news";
+
+  return "https://google.com" + encodeURIComponent(q) + "&hl=" + hl + "&gl=" + gl + "&ceid=" + ceid;
 }
 
 function openBulletinCategory(catName) {
-  qxAlert("📰 " + catName + " ಸುದ್ದಿ ವಿಭಾಗ ತೆರೆಯುತ್ತಿದೆ...");
+  activeBulletinCat = catName;
+  const feedPage = document.getElementById("tbFeedPage");
+  const titleEl = document.getElementById("tbFeedCatTitle");
+  const searchInp = document.getElementById("tbSearchInput");
+  if (searchInp) searchInp.value = "";
+
+  if (catName === "SAVED") titleEl.textContent = "🔖 SAVED NEWS";
+  else if (catName === "LOCAL") titleEl.textContent = "📡 " + (localStorage.getItem("qubix_district") || "LOCAL").toUpperCase() + " NEWS";
+  else if (catName === "SPORTS") titleEl.textContent = "🏆 GLOBAL SPORTS";
+  else titleEl.textContent = catName + " (" + getUserGeoContext().country.toUpperCase() + ")";
+
+  if (feedPage) feedPage.style.display = "flex";
+  renderBulletinArchive();
+
+  if (tbAutoTimer) clearInterval(tbAutoTimer);
+  if (catName !== "SAVED") {
+    fetchLiveRssForCategory(catName);
+    tbAutoTimer = setInterval(() => fetchLiveRssForCategory(activeBulletinCat), 30000);
+  }
+}
+
+function closeBulletinFeed() {
+  const feedPage = document.getElementById("tbFeedPage");
+  if (feedPage) feedPage.style.display = "none";
+  if (tbAutoTimer) clearInterval(tbAutoTimer);
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+
+function refreshCurrentBulletin(manual) {
+  if (activeBulletinCat === "SAVED") return renderBulletinArchive();
+  if (manual) {
+    const st = document.getElementById("tbFeedSyncStatus");
+    if (st) st.textContent = "● Updating live TV feed...";
+  }
+  fetchLiveRssForCategory(activeBulletinCat);
+}
+
+async function fetchLiveRssForCategory(cat) {
+  const rssUrl = getBulletinRssUrl(cat);
+  const apiUrl = "https://rss2json.com" + encodeURIComponent(rssUrl);
+  try {
+    const res = await fetch(apiUrl);
+    const data = await res.json();
+    if (data && data.status === "ok" && Array.isArray(data.items)) {
+      const key = getBulletinStorageKey(cat);
+      let existing = [];
+      try { existing = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { existing = []; }
+      const existingLinks = new Set(existing.map(i => i.link));
+      const freshItems = [];
+
+      data.items.forEach((item, idx) => {
+        if (!existingLinks.has(item.link)) {
+          const isVideo = /video|watch|youtube|tv|ವಿಡಿಯೋ/i.test(item.title + " " + item.link);
+          const imgMatch = (item.description || "").match(/<img[^>]+src="([^">]+)"/i);
+          const thumb = item.thumbnail || (item.enclosure && item.enclosure.link) || (imgMatch ? imgMatch[1] : "");
+          freshItems.push({
+            id: "tb_" + Date.now() + "_" + idx + "_" + Math.floor(Math.random() * 1000),
+            title: item.title,
+            link: item.link,
+            thumb: thumb,
+            pubDate: item.pubDate || new Date().toISOString(),
+            type: isVideo ? "📺 TV VIDEO" : "🔴 LIVE NEWS",
+            ts: new Date(item.pubDate || Date.now()).getTime(),
+            likes: 0, liked: false, saved: false, comments: []
+          });
+        }
+      });
+
+      if (freshItems.length > 0) {
+        const merged = [...freshItems, ...existing].sort((a, b) => b.ts - a.ts);
+        localStorage.setItem(key, JSON.stringify(merged));
+        if (activeBulletinCat === cat) renderBulletinArchive();
+      }
+      const st = document.getElementById("tbFeedSyncStatus");
+      if (st) st.textContent = "● Live TV Desk (" + new Date().toLocaleTimeString() + ")";
+    }
+  } catch (e) {
+    const st = document.getElementById("tbFeedSyncStatus");
+    if (st) st.textContent = "● 0.00s Archive Mode";
+  }
 }
     function p2Switch(mode) {
   const tabBar = document.getElementById("p2TabBar");
