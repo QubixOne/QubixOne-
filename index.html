@@ -2056,6 +2056,28 @@ function getSelectedAppLang() {
     }
   };
 })();
+    // ===== OFFICIAL REAL-TIME TV NEWS CARD VISIBILITY & FRESH FEED FIX =====
+(function() {
+  const st = document.createElement("style");
+  st.textContent = `
+    #tbFeedPage .tb-news-card { background: #131c31 !important; border: 1px solid rgba(255,255,255,0.18) !important; border-left: 4px solid #ef233c !important; margin-bottom: 14px !important; }
+    #tbFeedPage .tb-news-body { display: flex !important; flex-direction: column !important; gap: 8px !important; padding: 14px !important; }
+    #tbFeedPage .tb-news-headline { display: block !important; color: #ffffff !important; font-size: 16px !important; font-weight: 700 !important; line-height: 1.45 !important; opacity: 1 !important; visibility: visible !important; }
+    #tbFeedPage .tb-read-row { display: flex !important; justify-content: space-between !important; align-items: center !important; margin-top: 6px !important; }
+    #tbFeedPage .tb-news-link { display: inline-block !important; color: #38bdf8 !important; font-size: 13px !important; font-weight: 700 !important; }
+    #tbFeedPage .tb-audio-btn { display: inline-block !important; background: #0284c7 !important; color: #ffffff !important; border: none !important; padding: 5px 12px !important; border-radius: 14px !important; font-size: 12px !important; }
+    #tbFeedPage .tb-actions-bar { display: flex !important; gap: 6px !important; margin-top: 10px !important; padding-top: 10px !important; border-top: 1px solid rgba(255,255,255,0.15) !important; }
+    #tbFeedPage .tb-act-btn { display: flex !important; flex: 1 !important; background: rgba(255,255,255,0.1) !important; color: #ffffff !important; border: 1px solid rgba(255,255,255,0.15) !important; padding: 8px 4px !important; border-radius: 10px !important; font-size: 12px !important; justify-content: center !important; align-items: center !important; }
+    #tbFeedPage .tb-tv-banner { width: 100%; height: 140px; background: linear-gradient(135deg, #1e1b4b, #7f1d1d); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; padding: 12px; border-bottom: 2px solid #ef233c; }
+  `;
+  document.head.appendChild(st);
+
+  const origRssUrl = window.getBulletinRssUrl;
+  window.getBulletinRssUrl = function(cat) {
+    const base = typeof origRssUrl === "function" ? origRssUrl(cat) : "";
+    return base ? base + "&scoring=n" : base;
+  };
+})();
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN MAIN HUB SCREEN ===== -->
