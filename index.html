@@ -1769,6 +1769,14 @@ window.doSignUp = async function() {
     qxAlert("ದೋಷ: " + (e.message || e.code));
   }
 };
+    window.openSubAppHome = function(appObj) {
+  if (appObj && appObj.name && appObj.name.toLowerCase().includes("timeless")) {
+    openTimelessBulletin();
+    return;
+  }
+  window.currentSubApp = appObj;
+  openInnerPlainPage(appObj.name, appObj.bg, true);
+};
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
