@@ -2078,6 +2078,143 @@ function getSelectedAppLang() {
     return base ? base + "&scoring=n" : base;
   };
 })();
+    // ===== 100% GUARANTEED FULL CARD RENDERER & AUTO LANGUAGE =====
+window.renderBulletinArchive = function() {
+  const listEl = document.getElementById("tbFeedList");
+  const tickerEl = document.getElementById("tbTickerText");
+  const searchInp = document.getElementById("tbSearchInput");
+  const query = (searchInp && searchInp.value ? searchInp.value : "").trim().toLowerCase();
+  if (!listEl) return;
+
+  const key = getBulletinStorageKey(activeBulletinCat);
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem(key) || "[]"); } catch (e) { items = []; }
+
+  if (tickerEl && items.length > 0) {
+    tickerEl.textContent = "🔴 BREAKING: " + items.slice(0, 6).map(i => i.title).join("   ★   ");
+  }
+
+  if (query) {
+    items = items.filter(n =>
+      (n.title && n.title.toLowerCase().includes(query)) ||
+      (n.pubDate && n.pubDate.toLowerCase().includes(query))
+    );
+  }
+
+  listEl.innerHTML = "";
+  if (items.length === 0) {
+    const empty = document.createElement("div");
+    empty.style.cssText = "text-align:center;color:#cbd5e1;padding:40px 16px;font-size:14px;";
+    empty.textContent = "📡 ಟಿವಿ ನ್ಯೂಸ್ ಡೆಸ್ಕ್‌ನಿಂದ ತಾಜಾ ಸುದ್ದಿಗಳನ್ನು ತರಲಾಗುತ್ತಿದೆ...";
+    listEl.appendChild(empty);
+    return;
+  }
+
+  items.forEach(n => {
+    const card = document.createElement("div");
+    card.className = "tb-news-card";
+    card.style.cssText = "background:#131c31;border:1px solid rgba(255,255,255,0.18);border-left:4px solid #ef233c;border-radius:14px;overflow:hidden;margin-bottom:14px;display:flex;flex-direction:column;";
+
+    if (n.thumb) {
+      const img = document.createElement("img");
+      img.src = n.thumb;
+      img.style.cssText = "width:100%;height:175px;object-fit:cover;display:block;background:#090d16;";
+      img.onerror = () => { img.style.display = "none"; };
+      card.appendChild(img);
+    } else {
+      const banner = document.createElement("div");
+      banner.style.cssText = "width:100%;padding:12px 14px;background:linear-gradient(90deg,#7f1d1d,#1e1b4b);color:#ffbe0b;font-size:11px;font-weight:800;letter-spacing:1.5px;";
+      banner.textContent = "📺 TIMELESS BULLETIN • OFFICIAL TV DESK";
+      card.appendChild(banner);
+    }
+
+    const body = document.createElement("div");
+    body.style.cssText = "padding:14px;display:flex;flex-direction:column;gap:8px;";
+
+    const meta = document.createElement("div");
+    meta.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#94a3b8;";
+    const badge = document.createElement("span");
+    badge.style.cssText = "background:#dc2626;color:#fff;padding:2px 8px;border-radius:4px;font-weight:800;";
+    badge.textContent = n.type || "🔴 LIVE NEWS";
+    const dt = new Date(n.ts || Date.now());
+    const timeSpan = document.createElement("span");
+    timeSpan.textContent = dt.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + " • " + dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+    meta.append(badge, timeSpan);
+    body.appendChild(meta);
+
+    const headline = document.createElement("div");
+    headline.style.cssText = "color:#ffffff;font-size:16px;font-weight:700;line-height:1.45;";
+    headline.textContent = n.title;
+    body.appendChild(headline);
+
+    const readRow = document.createElement("div");
+    readRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-top:4px;";
+    const link = document.createElement("a");
+    link.href = n.link;
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.style.cssText = "color:#38bdf8;font-size:13px;font-weight:700;text-decoration:none;";
+    link.textContent = "ಪೂರ್ತಿ ಸುದ್ದಿ / ವಿಡಿಯೋ ನೋಡಿ →";
+
+    const audioBtn = document.createElement("button");
+    audioBtn.type = "button";
+    audioBtn.style.cssText = "background:#0284c7;color:#fff;border:none;padding:5px 12px;border-radius:14px;font-size:12px;font-weight:700;cursor:pointer;";
+    audioBtn.textContent = "🔊 ಕೇಳಿ";
+    audioBtn.onclick = () => readBulletinAloud(n.id);
+    readRow.append(link, audioBtn);
+    body.appendChild(readRow);
+
+    const actBar = document.createElement("div");
+    actBar.style.cssText = "display:flex;gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.15);";
+
+    const mkBtn = (label, active, onClick) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.style.cssText = "flex:1;padding:8px 4px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(255,255,255,0.18);color:#fff;background:" + (active ? "rgba(239,35,60,0.35)" : "rgba(255,255,255,0.1)");
+      b.textContent = label;
+      b.onclick = onClick;
+      return b;
+    };
+
+    const comments = Array.isArray(n.comments) ? n.comments : [];
+    actBar.append(
+      mkBtn((n.liked ? "❤️ " : "🤍 ") + (n.likes || 0), n.liked, () => toggleBulletinLike(n.id)),
+      mkBtn("💬 " + comments.length, false, () => toggleBulletinCommentBox(n.id)),
+      mkBtn(n.saved ? "🔖 Saved" : "🔖 Save", n.saved, () => toggleBulletinSave(n.id)),
+      mkBtn("📤 Share", false, () => shareBulletinNews(n.id))
+    );
+    body.appendChild(actBar);
+
+    const cBox = document.createElement("div");
+    cBox.id = "cbox_" + n.id;
+    cBox.style.cssText = "display:none;margin-top:8px;background:rgba(0,0,0,0.35);padding:8px;border-radius:10px;";
+    const cList = document.createElement("div");
+    cList.style.cssText = "display:flex;flex-direction:column;gap:4px;margin-bottom:6px;";
+    comments.forEach(c => {
+      const ci = document.createElement("div");
+      ci.style.cssText = "font-size:12px;color:#e2e8f0;background:rgba(255,255,255,0.08);padding:5px 8px;border-radius:6px;";
+      ci.textContent = c.user + ": " + c.text + " (" + c.time + ")";
+      cList.appendChild(ci);
+    });
+    const cRow = document.createElement("div");
+    cRow.style.cssText = "display:flex;gap:6px;";
+    const cInp = document.createElement("input");
+    cInp.id = "cinp_" + n.id;
+    cInp.placeholder = "ಕಾಮೆಂಟ್ ಬರೆಯಿರಿ...";
+    cInp.style.cssText = "flex:1;background:#1e293b;border:1px solid rgba(255,255,255,0.25);border-radius:8px;padding:6px 8px;color:#fff;font-size:12px;";
+    const cSend = document.createElement("button");
+    cSend.type = "button";
+    cSend.textContent = "Post";
+    cSend.style.cssText = "background:#0284c7;color:#fff;border:none;border-radius:8px;padding:0 12px;font-weight:700;cursor:pointer;";
+    cSend.onclick = () => addBulletinComment(n.id);
+    cRow.append(cInp, cSend);
+    cBox.append(cList, cRow);
+    body.appendChild(cBox);
+
+    card.appendChild(body);
+    listEl.appendChild(card);
+  });
+};
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN MAIN HUB SCREEN ===== -->
