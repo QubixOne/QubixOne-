@@ -1723,6 +1723,52 @@ window.doSignUp = async function() {
     qxAlert("ದೋಷ: " + (e.message || e.code));
   }
 };
+    window.doSignIn = async function() {
+  const form = document.getElementById("formIn") || document.getElementById("page2Auth");
+  const emailInp = form.querySelector('input[type="email"], input[placeholder*="mail" i], input[id*="email" i]');
+  const passInp = form.querySelector('input[type="password"], input[placeholder*="pass" i], input[id*="pass" i]');
+  const email = (emailInp?.value || "").trim();
+  const pass = (passInp?.value || "").trim();
+  if (!email || !pass) return qxAlert("ದಯವಿಟ್ಟು ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಿ.");
+  try {
+    if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+    const mod = await import(fbBase + "firebase-auth.js");
+    const res = await mod.signInWithEmailAndPassword(fbAuth, email, pass);
+    if (res?.user) {
+      localStorage.setItem("qubix_email", email);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openNextScreenAfterLogin();
+    }
+  } catch (e) {
+    qxAlert("ಲಾಗಿನ್ ದೋಷ: " + (e.message || e.code));
+  }
+};
+
+window.doSignUp = async function() {
+  const form = document.getElementById("formUp") || document.getElementById("page2Auth");
+  const nameInp = form.querySelector('input[type="text"], input[placeholder*="name" i]');
+  const emailInp = form.querySelector('input[type="email"], input[placeholder*="mail" i], input[id*="email" i]');
+  const passInp = form.querySelector('input[type="password"], input[placeholder*="pass" i], input[id*="pass" i]');
+  const name = (nameInp?.value || "").trim();
+  const email = (emailInp?.value || "").trim();
+  const pass = (passInp?.value || "").trim();
+  if (!email || !pass) return qxAlert("ದಯವಿಟ್ಟು ಹೆಸರು, ಇಮೇಲ್ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಹಾಕಿ.");
+  try {
+    if (!fbAuth && typeof initFirebase === "function") await initFirebase();
+    const mod = await import(fbBase + "firebase-auth.js");
+    const res = await mod.createUserWithEmailAndPassword(fbAuth, email, pass);
+    if (res?.user) {
+      if (name) localStorage.setItem("qubix_user_name", name);
+      localStorage.setItem("qubix_email", email);
+      localStorage.setItem("qx_logged_in", "1");
+      document.getElementById("page2Auth").style.display = "none";
+      openNextScreenAfterLogin();
+    }
+  } catch (e) {
+    qxAlert("ದೋಷ: " + (e.message || e.code));
+  }
+};
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
