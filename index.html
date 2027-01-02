@@ -1591,6 +1591,12 @@ function openBulletinCategory(catName) {
     if (formIn) formIn.style.display = "none";
   }
 }
+    document.addEventListener("DOMContentLoaded", () => {
+  ["inEmail", "upEmail", "fgEmail", "inPass", "upPass"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.removeAttribute("readonly"); el.removeAttribute("disabled"); }
+  });
+});
   </script>
   <div id="fb-recap"></div>
 <!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
