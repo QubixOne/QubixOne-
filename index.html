@@ -1840,14 +1840,16 @@ window.doSignUp = async function() {
 };
   </script>
   <div id="fb-recap"></div>
-<!-- ===== TIMELESS BULLETIN SUB-APP SCREEN ===== -->
+<!-- ===== TIMELESS BULLETIN MAIN HUB SCREEN ===== -->
 <div id="pageTimelessBulletin">
   <div class="tb-topbar">
     <button class="tb-back-btn" onclick="closeTimelessBulletin()">← Home</button>
-    <div class="tb-live-badge"><span class="tb-live-dot"></span> LIVE NEWS</div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="tb-back-btn" onclick="openBulletinCategory('SAVED')" style="background:rgba(255,183,3,0.2); color:#ffb703;">🔖 Saved</button>
+      <div class="tb-live-badge"><span class="tb-live-dot"></span> LIVE TV</div>
+    </div>
   </div>
 
-  <!-- News Channel Grand Entry Main Title -->
   <div class="tb-brand-header">
     <div class="tb-news-flash-bar">BREAKING • GLOBAL & LOCAL DESK</div>
     <div class="tb-title-assemble">
@@ -1858,50 +1860,56 @@ window.doSignUp = async function() {
     <div class="tb-tagline">Truth • Speed • Every Corner</div>
   </div>
 
-  <!-- 4 Corners Surrounding Center LOCAL Hub -->
   <div class="tb-hub-arena">
-    <!-- Top Left: AGRICULTURE -->
     <div class="tb-corner-card tb-card-agri" onclick="openBulletinCategory('AGRICULTURE')">
       <div class="tb-cat-icon">🌾</div>
-      <div>
-        <div class="tb-cat-title">AGRICULTURE</div>
-        <div class="tb-cat-sub">ಕೃಷಿ • ಬೆಳೆ • ಮಾರುಕಟ್ಟೆ</div>
-      </div>
+      <div class="tb-cat-title">AGRICULTURE</div>
+      <div class="tb-cat-sub">ಕೃಷಿ • ಬೆಳೆ • ಮಾರುಕಟ್ಟೆ</div>
     </div>
 
-    <!-- Top Right: POLITICS -->
     <div class="tb-corner-card tb-card-poli" onclick="openBulletinCategory('POLITICS')">
       <div class="tb-cat-icon">🏛️</div>
-      <div>
-        <div class="tb-cat-title">POLITICS</div>
-        <div class="tb-cat-sub">ರಾಜಕೀಯ • ಆಡಳಿತ • ವಿಶ್ಲೇಷಣೆ</div>
-      </div>
+      <div class="tb-cat-title">POLITICS</div>
+      <div class="tb-cat-sub">ರಾಜಕೀಯ • ಆಡಳಿತ • ವಿಶ್ಲೇಷಣೆ</div>
     </div>
 
-    <!-- Bottom Left: ENTERTAINMENT -->
     <div class="tb-corner-card tb-card-ent" onclick="openBulletinCategory('ENTERTAINMENT')">
       <div class="tb-cat-icon">🎬</div>
-      <div>
-        <div class="tb-cat-title">ENTERTAINMENT</div>
-        <div class="tb-cat-sub">ಸಿನಿಮಾ • ಕಲೆ • ಮನರಂಜನೆ</div>
-      </div>
+      <div class="tb-cat-title">ENTERTAINMENT</div>
+      <div class="tb-cat-sub">ಸಿನಿಮಾ • ಧಾರಾವಾಹಿ • ಮನರಂಜನೆ</div>
     </div>
 
-    <!-- Bottom Right: SPORTS -->
     <div class="tb-corner-card tb-card-sport" onclick="openBulletinCategory('SPORTS')">
       <div class="tb-cat-icon">🏆</div>
-      <div>
-        <div class="tb-cat-title">SPORTS</div>
-        <div class="tb-cat-sub">ಕ್ರಿಕೆಟ್ • ಕಬಡ್ಡಿ • ಕ್ರೀಡಾ ಲೋಕ</div>
-      </div>
+      <div class="tb-cat-title">SPORTS</div>
+      <div class="tb-cat-sub">ವಿಶ್ವ ಕ್ರೀಡಾ ಲೋಕ • LIVE</div>
     </div>
 
-    <!-- Center: LOCAL -->
     <div class="tb-center-local" onclick="openBulletinCategory('LOCAL')">
       <div class="tb-local-logo">📡</div>
       <div class="tb-local-title">LOCAL</div>
       <div class="tb-local-sub" id="tbLocalDistrictTag">ನಿಮ್ಮ ಊರಿನ ಸುದ್ದಿ</div>
     </div>
+  </div>
+</div>
+
+<!-- ===== TIMELESS BULLETIN LIVE TV NEWS FEED SCREEN ===== -->
+<div id="tbFeedPage">
+  <div class="tb-feed-header">
+    <button class="tb-back-btn" onclick="closeBulletinFeed()">← Back</button>
+    <div style="text-align:center;">
+      <div class="tb-feed-title" id="tbFeedCatTitle">LOCAL NEWS</div>
+      <div class="tb-feed-status" id="tbFeedSyncStatus">● 0.00s Instant Live TV Feed</div>
+    </div>
+    <button class="tb-back-btn" onclick="refreshCurrentBulletin(true)">↻</button>
+  </div>
+
+  <div class="tb-tv-ticker"><span id="tbTickerText">🔴 BREAKING NEWS: Live 24x7 Auto-Updating News Desk...</span></div>
+
+  <div class="tb-feed-list" id="tbFeedList"></div>
+
+  <div class="tb-bottom-search">
+    <input type="text" id="tbSearchInput" class="tb-search-inp" placeholder="ಹಳೆಯ ಅಥವಾ ಇಂದಿನ ಸುದ್ದಿ ಹುಡುಕಿ (Search news)..." oninput="renderBulletinArchive()" />
   </div>
 </div>
 </body>
