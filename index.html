@@ -1498,8 +1498,7 @@ function getBulletinRssUrl(cat) {
   else if (cat === "POLITICS") q = country + " politics government parliament election news";
   else if (cat === "ENTERTAINMENT") q = country + " cinema movie serial television entertainment news";
   else if (cat === "SPORTS") q = "world sports cricket football olympics tournament live news";
-
-  return "https://google.com" + encodeURIComponent(q) + "&hl=" + hl + "&gl=" + gl + "&ceid=" + ceid;
+return "https://news.google." + "com/rss/search?q=" + encodeURIComponent(q) + "&hl=" + hl + "&gl=" + gl + "&ceid=" + ceid;
 }
 
 function openBulletinCategory(catName) {
@@ -1542,7 +1541,7 @@ function refreshCurrentBulletin(manual) {
 
 async function fetchLiveRssForCategory(cat) {
   const rssUrl = getBulletinRssUrl(cat);
-  const apiUrl = "https://rss2json.com" + encodeURIComponent(rssUrl);
+  const apiUrl = "https://api.rss2json." + "com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl);
   try {
     const res = await fetch(apiUrl);
     const data = await res.json();
