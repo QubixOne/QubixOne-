@@ -148,59 +148,83 @@
   50% { opacity: 0.3; transform: scale(0.7); }
 }
 
-/* News Channel Split-Assemble Header */
+/* News Channel Split-Assemble Grand Header */
 .tb-brand-header {
   text-align: center;
-  padding: 18px 12px 10px;
+  padding: 16px 12px 12px;
   position: relative;
+  background: linear-gradient(180deg, rgba(217, 4, 41, 0.14) 0%, transparent 100%);
+}
+.tb-news-flash-bar {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #ffbe0b;
+  background: rgba(255, 190, 11, 0.12);
+  border: 1px solid rgba(255, 190, 11, 0.35);
+  padding: 2px 10px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  animation: tbDropDown 0.6s ease forwards;
 }
 .tb-title-assemble {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .tb-part-left {
   font-family: 'Cinzel', 'Georgia', serif;
-  font-size: 24px;
+  font-size: 27px;
   font-weight: 900;
-  letter-spacing: 2px;
-  background: linear-gradient(90deg, #ffffff, #cbd5e1);
+  letter-spacing: 2.5px;
+  background: linear-gradient(90deg, #ffffff, #e2e8f0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: slideFromLeft 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: slideFromLeft 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .tb-part-divider {
   width: 4px;
-  height: 24px;
+  height: 28px;
   background: #ef233c;
   border-radius: 2px;
-  animation: tbScaleY 0.6s ease forwards;
+  box-shadow: 0 0 10px #ef233c;
+  animation: tbScaleY 0.65s ease forwards;
 }
 .tb-part-right {
   font-family: 'Montserrat', sans-serif;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 2px;
   color: #ffb703;
-  text-shadow: 0 2px 12px rgba(255, 183, 3, 0.4);
-  animation: slideFromRight 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  text-shadow: 0 2px 15px rgba(255, 183, 3, 0.5);
+  animation: slideFromRight 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .tb-tagline {
   font-size: 11px;
-  letter-spacing: 2.5px;
+  letter-spacing: 3px;
   text-transform: uppercase;
-  color: #94a3b8;
-  margin-top: 4px;
+  color: #cbd5e1;
+  margin-top: 6px;
+  animation: tbRiseUp 0.8s ease forwards;
+}
+@keyframes tbDropDown {
+  0% { opacity: 0; transform: translateY(-25px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes tbRiseUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes slideFromLeft {
-  0% { opacity: 0; transform: translateX(-45px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0; transform: translateX(-60px) scale(0.9); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes slideFromRight {
-  0% { opacity: 0; transform: translateX(45px); }
-  100% { opacity: 1; transform: translateX(0); }
+  0% { opacity: 0; transform: translateX(60px) scale(0.9); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
 }
 @keyframes tbScaleY {
   0% { transform: scaleY(0); }
@@ -263,8 +287,10 @@
   border-top-left-radius: 65px;
 }
 .tb-cat-icon {
-  font-size: 32px;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.35));
+  font-size: 52px;
+  line-height: 1.1;
+  filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+  transition: transform 0.25s ease;
 }
 .tb-cat-title {
   font-size: 16px;
@@ -1512,7 +1538,14 @@ async function checkBeforeSendOtp(emailVal, phoneVal) {
   const dist = localStorage.getItem("qubix_district") || "ನಿಮ್ಮ ಊರಿನ ಸುದ್ದಿ";
   const tag = document.getElementById("tbLocalDistrictTag");
   if (tag) tag.textContent = dist;
-  if (screen) screen.style.display = "flex";
+  if (screen) {
+    screen.style.display = "flex";
+    const header = screen.querySelector(".tb-brand-header");
+    if (header) {
+      const clone = header.cloneNode(true);
+      header.parentNode.replaceChild(clone, header);
+    }
+  }
 }
 
 function closeTimelessBulletin() {
@@ -1786,8 +1819,9 @@ window.doSignUp = async function() {
     <div class="tb-live-badge"><span class="tb-live-dot"></span> LIVE NEWS</div>
   </div>
 
-  <!-- Split-Assemble News Channel Title -->
+  <!-- News Channel Grand Entry Main Title -->
   <div class="tb-brand-header">
+    <div class="tb-news-flash-bar">BREAKING • GLOBAL & LOCAL DESK</div>
     <div class="tb-title-assemble">
       <span class="tb-part-left">TIMELESS</span>
       <span class="tb-part-divider"></span>
